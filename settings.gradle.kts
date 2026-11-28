@@ -24,6 +24,8 @@ include(
     "shared",
     "launcher",
     "runelite",
+    "observer",
+    "observer:memory-reader",
 )
 
 includeSubprojects(":protocol")

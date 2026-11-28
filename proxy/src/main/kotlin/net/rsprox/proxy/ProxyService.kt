@@ -9,6 +9,12 @@ import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprox.cache.Js5MasterIndex
 import net.rsprox.cache.store.ReplayDiskCacheProvider
 import net.rsprox.cache.store.ReplayDiskCacheStore
+import net.rsprox.observer.ManagedClientRegistry
+import net.rsprox.observer.ObservationListener
+import net.rsprox.observer.ObservationListenerFactory
+import net.rsprox.observer.ObservationOptions
+import net.rsprox.observer.ObservationStatus
+import net.rsprox.observer.RuneLiteObserver
 import net.rsprox.patch.NativeClientType
 import net.rsprox.patch.native.Rs3LoginPorts
 import net.rsprox.patch.native.Rs3PatchOptions
@@ -75,6 +81,8 @@ import net.rsprox.proxy.futures.asCompletableFuture
 import net.rsprox.proxy.http.GamePackProvider
 import net.rsprox.proxy.http.REPLAY_WORLDLIST_ENDPOINT
 import net.rsprox.proxy.huffman.HuffmanProvider
+import net.rsprox.proxy.observer.ObservedCacheStore
+import net.rsprox.proxy.observer.ObservedClientSession
 import net.rsprox.proxy.plugin.DecoderLoader
 import net.rsprox.proxy.replay.ReplayCacheProvider
 import net.rsprox.proxy.replay.ReplayPlaybackSession
@@ -147,6 +155,7 @@ import java.nio.file.StandardOpenOption.CREATE_NEW
 import java.nio.file.StandardOpenOption.WRITE
 import java.time.Instant
 import java.util.concurrent.Callable
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ForkJoinPool
 import java.util.concurrent.TimeUnit
@@ -163,6 +172,7 @@ import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.moveTo
+import kotlin.io.path.name
 import kotlin.io.path.nameWithoutExtension
 import kotlin.io.path.notExists
 import kotlin.io.path.readBytes
@@ -177,6 +187,48 @@ public class ProxyService(
     private val forwardProcessOutput: (InputStream, Boolean) -> Unit,
 ) {
     public constructor(allocator: ByteBufAllocator) : this(allocator, ::copyProcessOutput)
+
+    private val managedClients = ManagedClientRegistry()
+    private val observedCaches = ObservedCacheStore()
+    private var runeLiteObserver: RuneLiteObserver? = null
+    private var observationClosed = false
+
+    @Synchronized
+    public fun startRuneLiteObservation(factory: ObservationListenerFactory) {
+        if (observationClosed || runeLiteObserver != null) return
+        try {
+            runeLiteObserver =
+                RuneLiteObserver.start(
+                    ObservationOptions(CONFIGURATION_PATH.resolve("observer")),
+                    managedClients,
+                    factory,
+                )
+        } catch (error: Exception) {
+            logger.warn(error) { "Automatic RuneLite observation is unavailable." }
+        }
+    }
+
+    @Synchronized
+    private fun stopRuneLiteObservation() {
+        observationClosed = true
+        val observer = runeLiteObserver
+        runeLiteObserver = null
+        observer?.close()
+    }
+
+    public fun createObservedSession(
+        monitor: SessionMonitor<BinaryHeader>,
+        status: (ObservationStatus, String) -> Unit,
+    ): ObservationListener =
+        ObservedClientSession(
+            observedCaches,
+            decoderLoader,
+            monitor,
+            filterSetStore,
+            settingsStore,
+            properties.getProperty(BINARY_WRITE_INTERVAL_SECONDS),
+            status,
+        )
 
     public val decoderLoader: DecoderLoader = DecoderLoader()
     private lateinit var bootstrapFactory: BootstrapFactory
@@ -680,6 +732,7 @@ public class ProxyService(
     private fun setShutdownHook() {
         Runtime.getRuntime().addShutdownHook(
             Thread {
+                stopRuneLiteObservation()
                 if (hasAliveProcesses()) {
                     logger.debug {
                         "Unsafe shutdown detected - attempting to shut down gracefully"
@@ -752,16 +805,36 @@ public class ProxyService(
     }
 
     public fun safeShutdown() {
+        stopRuneLiteObservation()
+        val flushed = ArrayList<CompletableFuture<Void>>()
         for (connection in connections.listConnections()) {
             closeActiveChannel(connection.clientChannel)
             closeActiveChannel(connection.serverChannel)
+            val completion = CompletableFuture<Void>()
+            flushed += completion
             try {
-                connection.blob.close()
-                connection.blob.shutdown()
+                try {
+                    connection.blob.close()
+                } finally {
+                    try {
+                        connection.blob.shutdown()
+                    } finally {
+                        connection.blob.flush { completion.complete(null) }
+                    }
+                }
             } catch (t: Throwable) {
+                completion.complete(null)
                 logger.error(t) {
                     "Unable to close blob ${connection.blob}"
                 }
+            }
+        }
+        // A relayed session can reuse the same decoder/cache as an observed one.
+        CompletableFuture.allOf(*flushed.toTypedArray()).whenComplete { _, _ ->
+            try {
+                observedCaches.close()
+            } catch (error: Exception) {
+                logger.error(error) { "Unable to close observed caches" }
             }
         }
         killAliveProcesses()
@@ -1294,7 +1367,10 @@ public class ProxyService(
                 onProcessStart =
                     officialLauncher?.let { native ->
                         { parent ->
-                            native.attach(parent) { child -> processes[localPorts.primary] = listOf(child, parent) }
+                            native.attach(parent) { child ->
+                                managedClients.register(child)
+                                processes[localPorts.primary] = listOf(child, parent)
+                            }
                         }
                     },
             )
@@ -1384,7 +1460,10 @@ public class ProxyService(
                     },
                     onProcessStart = {
                         parent ->
-                        client.attach(parent) { child -> processes[port] = listOf(child, parent) }
+                        client.attach(parent) { child ->
+                            managedClients.register(child)
+                            processes[port] = listOf(child, parent)
+                        }
                     },
                 )
                 return client
@@ -1835,6 +1914,7 @@ public class ProxyService(
             }
         }
         val process = builder.startWithConsoleOutput(forwardProcessOutput)
+        managedClients.register(process.toHandle())
         // Wait for up to half a second for the process to launch, after which we can determine if it's still alive
         process.waitFor(500, TimeUnit.MILLISECONDS)
         // If the process encountered an error during the launching (e.g. exe couldn't be launched), the failure

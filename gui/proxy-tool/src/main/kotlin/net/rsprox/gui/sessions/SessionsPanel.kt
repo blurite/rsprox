@@ -6,6 +6,7 @@ import com.formdev.flatlaf.extras.components.FlatTabbedPane
 import net.rsprox.gui.App
 import net.rsprox.gui.AppIcons
 import net.rsprox.gui.ReplayPanel
+import net.rsprox.observer.ObservedClient
 import net.rsprox.proxy.target.ProxyTargetConfig
 import net.rsprox.shared.account.JagexCharacter
 import java.awt.BorderLayout
@@ -13,9 +14,9 @@ import java.awt.Component
 import java.awt.Dimension
 import java.awt.Insets
 import javax.swing.BorderFactory
+import javax.swing.Icon
 import javax.swing.JOptionPane
 import javax.swing.JPanel
-import javax.swing.SwingConstants
 import javax.swing.SwingUtilities
 
 public class SessionsPanel(
@@ -31,6 +32,7 @@ public class SessionsPanel(
         isHasFullBorder = false
         border = BorderFactory.createEmptyBorder()
         trailingComponent = createHomeButtonContainer()
+        addChangeListener { SwingUtilities.invokeLater(::refreshSelectedSessionMetrics) }
     }
 
     public fun installHomePanel(component: Component) {
@@ -97,7 +99,31 @@ public class SessionsPanel(
         if (type.isRs3 && !rs3LaunchWarning.confirm(this)) return
 
         val session = SessionPanel(type, this, character, rs3Beta = type.isRs3 && rs3Beta, proxyTarget = proxyTarget)
-        addTab("Session ${++counter}", type.icon, session, "")
+        installSession(session, "Session ${++counter}", type.icon, "")
+    }
+
+    internal fun createObservedSession(
+        client: ObservedClient,
+        stop: () -> Unit,
+    ): SessionPanel {
+        check(SwingUtilities.isEventDispatchThread())
+        val session = SessionPanel(this, stop)
+        installSession(
+            session,
+            "RuneLite ${++counter}",
+            SessionType.RuneLite.icon,
+            "Observing RuneLite (PID ${client.identity.pid}). Closing this tab leaves RuneLite running.",
+        )
+        return session
+    }
+
+    private fun installSession(
+        session: SessionPanel,
+        title: String,
+        icon: Icon,
+        tooltip: String,
+    ) {
+        addTab(title, icon, session, tooltip)
         selectedComponent = session
         setTabCloseCallback(tabCount - 1) { tabbedPane, tabIndex ->
             val confirm =
@@ -125,20 +151,24 @@ public class SessionsPanel(
         if (panel !== selectedComponent) {
             return
         }
+        SwingUtilities.invokeLater(::refreshSelectedSessionMetrics)
+    }
+
+    private fun refreshSelectedSessionMetrics() {
         val statusBar = app.statusBar
-        SwingUtilities.invokeLater {
-            val selectedSession = selectedComponent as? SessionPanel
-            if (selectedSession != null) {
-                val metrics = selectedSession.metrics
-                statusBar.updateUser(metrics.username)
-                statusBar.updateWorld(metrics.worldName)
-                if (metrics.bandInPerSec == -1 && metrics.bandOutPerSec == -1) {
-                    statusBar.hideBandwidth()
-                } else {
-                    statusBar.updateBandIn(metrics.bandInPerSec)
-                    statusBar.updateBandOut(metrics.bandOutPerSec)
-                }
-            }
+        val selectedSession = selectedComponent as? SessionPanel
+        val metrics = selectedSession?.metrics
+        statusBar.updateObservationStatus(selectedSession?.observationState, selectedSession?.observationMessage)
+        statusBar.updateUser(metrics?.username.orEmpty())
+        statusBar.updateWorld(metrics?.worldName.orEmpty())
+        if (metrics == null ||
+            !selectedSession.isActive ||
+            (metrics.bandInPerSec == -1 && metrics.bandOutPerSec == -1)
+        ) {
+            statusBar.hideBandwidth()
+        } else {
+            statusBar.updateBandIn(metrics.bandInPerSec)
+            statusBar.updateBandOut(metrics.bandOutPerSec)
         }
     }
 
@@ -166,10 +196,10 @@ public class SessionsPanel(
             isContentAreaFilled = true
             isBorderPainted = false
             isFocusable = false
-            horizontalAlignment = SwingConstants.CENTER
-            verticalAlignment = SwingConstants.CENTER
-            horizontalTextPosition = SwingConstants.RIGHT
-            verticalTextPosition = SwingConstants.CENTER
+            horizontalAlignment = CENTER
+            verticalAlignment = CENTER
+            horizontalTextPosition = RIGHT
+            verticalTextPosition = CENTER
             iconTextGap = 6
             preferredSize = Dimension(TAB_ACTION_BUTTON_WIDTH, TAB_ACTION_BUTTON_HEIGHT)
             minimumSize = preferredSize

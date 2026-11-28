@@ -1,0 +1,191 @@
+package net.rsprox.observer
+
+import com.sun.jna.Native
+import net.rsprox.observer.internal.ClientProcess
+import net.rsprox.observer.internal.EventMailbox
+import net.rsprox.observer.internal.MemoryReader
+import net.rsprox.observer.internal.ProcessDiscovery
+import net.rsprox.observer.internal.ReaderRuntime
+import net.rsprox.observer.internal.windows.WindowsNetworkObserver
+import net.rsprox.observer.internal.windows.WindowsProcessDiscovery
+import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.logging.Level
+import java.util.logging.Logger
+
+/** Automatic discovery of independently launched clients. Closing never terminates a client. */
+public class RuneLiteObserver internal constructor(
+    private val options: ObservationOptions,
+    private val managed: ManagedClientRegistry,
+    private val listeners: ObservationListenerFactory,
+    private val discovery: ProcessDiscovery,
+) : AutoCloseable {
+    private val scanner =
+        Executors.newSingleThreadScheduledExecutor {
+            Thread(it, "RuneLite discovery").apply {
+                isDaemon =
+                    true
+            }
+        }
+    private val clients = ConcurrentHashMap<ProcessIdentity, ClientWorker>()
+    private val closed = AtomicBoolean()
+    private val runtime = ReaderRuntime(options.dataDirectory.resolve("runtimes"))
+
+    init {
+        scanner.scheduleWithFixedDelay({
+            try {
+                managed.prune(Instant.now())
+                for (process in discovery.poll()) {
+                    if (closed.get()) break
+                    if (managed.owns(process.client.identity, process.parentPid)) continue
+                    val worker = ClientWorker(process)
+                    clients[process.client.identity] = worker
+                    worker.start()
+                }
+            } catch (error: Exception) {
+                logger.log(Level.WARNING, "RuneLite discovery failed.", error)
+            }
+        }, 0, options.pollMillis, TimeUnit.MILLISECONDS)
+    }
+
+    private inner class ClientWorker(
+        private val process: ClientProcess,
+    ) {
+        private val stopped = AtomicBoolean()
+        private val mailbox = EventMailbox(options.maximumBufferedBytes)
+
+        @Volatile private var reader: MemoryReader? = null
+
+        @Volatile private var debugger: WindowsNetworkObserver? = null
+        private val backend =
+            Thread(::observe, "RuneLite observer ${process.client.identity.pid}").apply {
+                isDaemon =
+                    true
+            }
+        private val consumer =
+            Thread(::consume, "RuneLite decoder ${process.client.identity.pid}").apply {
+                isDaemon =
+                    true
+            }
+
+        fun start() {
+            consumer.start()
+            backend.start()
+        }
+
+        private fun consume() {
+            var listener: ObservationListener? = null
+            try {
+                listener = listeners.create(process.client, ::stop)
+                while (true) {
+                    when (val item = mailbox.take() ?: break) {
+                        is EventMailbox.Item.Status -> listener.status(item.status, item.message)
+                        is EventMailbox.Item.Event -> listener.event(item.event)
+                    }
+                }
+            } catch (error: Exception) {
+                logger.log(Level.WARNING, "Observed session failed for PID ${process.client.identity.pid}.", error)
+                try {
+                    listener?.status(ObservationStatus.FAILED, error.message ?: "Observation failed.")
+                } catch (
+                    _: Exception,
+                ) {
+                }
+            } finally {
+                stop()
+                try {
+                    listener?.close()
+                } catch (
+                    error: Exception,
+                ) {
+                    logger.log(Level.WARNING, "Observed session cleanup failed.", error)
+                }
+            }
+        }
+
+        private fun observe() {
+            try {
+                status(ObservationStatus.PREPARING, "Connecting traffic capture to RuneLite.")
+                val environment = runtime.resolve(process.jvmLibrary)
+                if (stopped.get()) return
+                MemoryReader(process, environment, options.dataDirectory.resolve("reader")).use { memory ->
+                    reader = memory
+                    memory.prepare(process)
+                    if (stopped.get()) return
+                    WindowsNetworkObserver(process.client.identity, memory, mailbox).use { capture ->
+                        debugger = capture
+                        if (!stopped.get()) capture.run()
+                    }
+                }
+                status(ObservationStatus.STOPPED, "Observation stopped.")
+            } catch (error: Exception) {
+                if (!stopped.get()) {
+                    logger.log(Level.WARNING, "Observation failed for PID ${process.client.identity.pid}.", error)
+                    try {
+                        status(ObservationStatus.FAILED, error.message ?: "Observation failed.")
+                    } catch (
+                        _: Exception,
+                    ) {
+                    }
+                }
+            } finally {
+                reader = null
+                debugger = null
+                mailbox.finish()
+                clients.remove(process.client.identity, this)
+            }
+        }
+
+        private fun status(
+            status: ObservationStatus,
+            message: String,
+        ) = mailbox.publish(EventMailbox.Item.Status(status, message))
+
+        fun stop() {
+            if (!stopped.compareAndSet(false, true)) return
+            debugger?.close()
+            // Interrupt preparation and unblock pipe reads. Never interrupt an attached debug loop:
+            // it must restore debug registers and continue the current event on its owning thread.
+            if (debugger == null) {
+                backend.interrupt()
+                reader?.close()
+            }
+            mailbox.finish(discard = true)
+        }
+
+        fun awaitDetach() {
+            if (Thread.currentThread() != backend) backend.join(1500)
+        }
+    }
+
+    override fun close() {
+        if (!closed.compareAndSet(false, true)) return
+        scanner.shutdownNow()
+        val active = clients.values.toList()
+        active.forEach { it.stop() }
+        active.forEach { it.awaitDetach() }
+        // Discovery handles belong to the scanner; serialize their cleanup with any last poll.
+        if (scanner.awaitTermination(2, TimeUnit.SECONDS)) discovery.close()
+    }
+
+    public companion object {
+        private val logger: Logger = Logger.getLogger(RuneLiteObserver::class.java.name)
+
+        public fun start(
+            options: ObservationOptions,
+            managed: ManagedClientRegistry,
+            listeners: ObservationListenerFactory,
+        ): RuneLiteObserver? {
+            if (!System.getProperty("os.name").startsWith("Windows") ||
+                Native.POINTER_SIZE != 8 ||
+                System.getProperty("os.arch") !in listOf("amd64", "x86_64")
+            ) {
+                return null
+            }
+            return RuneLiteObserver(options, managed, listeners, WindowsProcessDiscovery())
+        }
+    }
+}

@@ -21,7 +21,8 @@ import java.util.concurrent.ForkJoinPool
 
 public class LiveCacheResolver(
     private val connectionInfo: LiveConnectionInfo,
-) : CacheResolver {
+) : CacheResolver,
+    AutoCloseable {
     private val diskCacheDictionary: DiskCacheDictionary =
         DiskCacheDictionary.create(
             DISK_CACHE_DICTIONARY_PATH,
@@ -36,6 +37,12 @@ public class LiveCacheResolver(
         )
     private val js5BootstrapFactory = Js5BootstrapFactory(ByteBufAllocator.DEFAULT)
     private var downloader = Js5GroupDownloader(js5BootstrapFactory, connectionInfo)
+
+    override fun close() {
+        js5BootstrapFactory.use {
+            downloader.close()
+        }
+    }
 
     override fun get(
         masterIndex: Js5MasterIndex,

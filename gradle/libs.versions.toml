@@ -28,6 +28,7 @@ lombok = "1.18.30"
 runelite = "latest.release"
 swt = "3.123.0"
 tukaani-xz = "1.12"
+asm = "9.11.1"
 
 [libraries]
 netty-bom = { module = "io.netty:netty-bom", version.ref = "netty" }
@@ -74,6 +75,8 @@ junit = { module = "junit:junit", version.ref = "junit" }
 lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
 runelite-client = { module = "net.runelite:client", version.ref = "runelite" }
 tukaani-xz = { module = "org.tukaani:xz", version.ref = "tukaani-xz" }
+asm-core = { module = "org.ow2.asm:asm", version.ref = "asm" }
+asm-tree = { module = "org.ow2.asm:asm-tree", version.ref = "asm" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

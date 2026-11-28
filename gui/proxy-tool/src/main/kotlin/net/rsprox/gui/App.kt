@@ -12,6 +12,7 @@ import net.rsprox.gui.diagnostics.ApplicationConsole
 import net.rsprox.gui.diagnostics.ConsoleDialog
 import net.rsprox.gui.dialogs.AboutDialog
 import net.rsprox.gui.dialogs.SponsorshipDialog
+import net.rsprox.gui.sessions.SessionPanel
 import net.rsprox.gui.sessions.SessionsPanel
 import net.rsprox.gui.sidebar.SideBar
 import net.rsprox.proxy.ProxyService
@@ -26,6 +27,7 @@ import java.awt.event.ComponentEvent
 import java.awt.event.WindowAdapter
 import java.awt.event.WindowEvent
 import java.net.URI
+import java.nio.file.Path
 import java.util.prefs.Preferences
 import javax.swing.BorderFactory
 import javax.swing.JFrame
@@ -157,6 +159,12 @@ public class App {
             if (service.refreshProxyTargetSources()) {
                 SwingUtilities.invokeLater { launchBar.reloadProxyTargets() }
             }
+        }
+        service.startRuneLiteObservation { client, stop ->
+            var panel: SessionPanel? = null
+            SwingUtilities.invokeAndWait { panel = sessionsPanel.createObservedSession(client, stop) }
+            val session = checkNotNull(panel)
+            service.createObservedSession(session.observationMonitor(), session::observationStatus)
         }
         SwingUtilities.invokeLater {
             if (frame.isShowing && !service.hasSeenSponsorshipMessage()) {
@@ -332,12 +340,12 @@ public class App {
         sessionsPanel.showRecordingsPanel(recordingsPanel)
     }
 
-    private fun openReplayDump(path: java.nio.file.Path) {
+    private fun openReplayDump(path: Path) {
         openReplayPanel()
         replayPanel.openReplayFile(path)
     }
 
-    private fun recordRecentReplayDump(path: java.nio.file.Path) {
+    private fun recordRecentReplayDump(path: Path) {
         RecentReplayDumps.record(path)
         homePanel.refreshRecentDumps()
     }
@@ -351,7 +359,7 @@ public class App {
     }
 
     private fun openFolder(
-        path: java.nio.file.Path,
+        path: Path,
         missingMessage: String,
     ) {
         val file = path.toFile()

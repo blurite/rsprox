@@ -7,6 +7,7 @@ import com.formdev.flatlaf.icons.FlatAbstractIcon
 import net.miginfocom.swing.MigLayout
 import net.rsprox.gui.diagnostics.ApplicationErrors
 import net.rsprox.gui.diagnostics.ErrorHistoryDialog
+import net.rsprox.observer.ObservationStatus
 import java.awt.Color
 import java.awt.Component
 import java.awt.Graphics2D
@@ -18,6 +19,8 @@ import javax.swing.UIManager
 public class StatusBar(
     transcriptionManager: TranscriptionManager,
 ) : JPanel() {
+    private val observationStatus = ObservationStatusLabel()
+    private var hasUser = false
     private val userLabel = createIconLabel(AppIcons.User)
     private val worldLabel = createIconLabel(AppIcons.Web)
     private val bandInLabel =
@@ -52,12 +55,13 @@ public class StatusBar(
         layout =
             MigLayout(
                 "ins 0 n n n, hidemode 3",
-                "[fill][fill]push[fill][fill][fill][]",
+                "[fill][fill][fill]push[fill][fill][fill][]",
                 "[bottom][]",
             )
 
         add(FlatSeparator(), "spanx, growx, wrap")
 
+        add(observationStatus)
         add(userLabel)
         add(worldLabel)
         add(TranscriptionStatusBarPanel(transcriptionManager))
@@ -97,7 +101,17 @@ public class StatusBar(
     }
 
     public fun updateUser(text: String) {
+        hasUser = text.isNotBlank()
         userLabel.text = text.ifBlank { DEFAULT_USER_TEXT }
+        userLabel.isVisible = hasUser || !observationStatus.isVisible
+    }
+
+    public fun updateObservationStatus(
+        status: ObservationStatus?,
+        message: String? = null,
+    ) {
+        observationStatus.update(status, message)
+        userLabel.isVisible = hasUser || !observationStatus.isVisible
     }
 
     public fun updateWorld(text: String) {

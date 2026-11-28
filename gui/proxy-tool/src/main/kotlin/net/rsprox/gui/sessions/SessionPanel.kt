@@ -12,6 +12,7 @@ import net.rsprox.cache.api.type.ClientScriptDefinitionProvider
 import net.rsprox.gui.App
 import net.rsprox.gui.AppIcons
 import net.rsprox.gui.components.SpecialCharacterHighlighter
+import net.rsprox.observer.ObservationStatus
 import net.rsprox.proxy.binary.BinaryHeader
 import net.rsprox.proxy.downloader.JagexNativeClientDownloader
 import net.rsprox.proxy.rs3.Rs3SessionMonitor
@@ -47,13 +48,50 @@ import javax.swing.SwingUtilities
 import javax.swing.tree.TreePath
 import kotlin.time.measureTime
 
-public class SessionPanel(
+public class SessionPanel private constructor(
     public val type: SessionType,
     private val sessionsPanel: SessionsPanel,
     character: JagexCharacter?,
-    private val rs3Beta: Boolean = false,
+    private val rs3Beta: Boolean,
+    private val stopObservation: (() -> Unit)?,
     private val proxyTarget: ProxyTargetConfig = App.service.currentProxyTarget,
 ) : JPanel() {
+    public constructor(
+        type: SessionType,
+        sessionsPanel: SessionsPanel,
+        character: JagexCharacter?,
+        rs3Beta: Boolean = false,
+        proxyTarget: ProxyTargetConfig = App.service.currentProxyTarget,
+    ) : this(type, sessionsPanel, character, rs3Beta, null, proxyTarget)
+
+    internal constructor(sessionsPanel: SessionsPanel, stop: () -> Unit) : this(
+        SessionType.RuneLite,
+        sessionsPanel,
+        null,
+        false,
+        stop,
+    )
+
+    internal var observationState: ObservationStatus? =
+        if (stopObservation !=
+            null
+        ) {
+            ObservationStatus.PREPARING
+        } else {
+            null
+        }
+        private set
+    internal var observationMessage: String? =
+        if (stopObservation !=
+            null
+        ) {
+            "Connecting traffic capture to RuneLite."
+        } else {
+            null
+        }
+        private set
+
+    @Volatile private var disposed = false
     private val treeTable = JXTreeTable()
     private val tableModel = DefaultTreeTableModel()
     private val root = DefaultMutableTreeTableNode("Root")
@@ -167,7 +205,22 @@ public class SessionPanel(
 
         add(toolbar, BorderLayout.SOUTH)
 
-        launchClient(character)
+        if (stopObservation == null) launchClient(character)
+    }
+
+    internal fun observationMonitor(): SessionMonitor<BinaryHeader> = UiSessionMonitor()
+
+    internal fun observationStatus(
+        status: ObservationStatus,
+        message: String,
+    ) {
+        SwingUtilities.invokeLater {
+            if (!disposed) {
+                observationState = status
+                observationMessage = message
+                notifyMetricsChanged()
+            }
+        }
     }
 
     private fun launchClient(character: JagexCharacter?) {
@@ -421,7 +474,8 @@ public class SessionPanel(
         override fun onLogin(header: BinaryHeader) {
             // Create a new root node for the logged in session.
             SwingUtilities.invokeLater {
-                metrics.worldName = "World ${header.worldId} (${header.worldActivity})"
+                metrics.worldName = "World ${header.worldId}" +
+                    if (header.worldActivity.isBlank()) "" else " (${header.worldActivity})"
                 val streamNode = StreamTreeTableNode(header)
                 addNodeAndExpand(streamNode, root, root.childCount)
                 sessionStreamNode = streamNode
@@ -521,8 +575,13 @@ public class SessionPanel(
     }
 
     public fun kill() {
+        disposed = true
         paused = true
         transcriptUpdates.discardPending()
+        if (stopObservation != null) {
+            stopObservation.invoke()
+            return
+        }
         if (portNumber == -1) return
         App.service.killAliveProcess(portNumber)
     }

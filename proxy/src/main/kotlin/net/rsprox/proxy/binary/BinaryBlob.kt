@@ -56,6 +56,7 @@ public data class BinaryBlob(
     private val filters: PropertyFilterSetStore,
     private val settings: SettingSetStore,
     private val liveOldschoolConnection: Boolean,
+    private val recordingFileName: String = header.fileName(),
 ) {
     private var lastWrite = TimeSource.Monotonic.markNow()
     private var lastWriteSize = 0
@@ -89,6 +90,19 @@ public data class BinaryBlob(
             packet.release()
             return
         }
+        append(direction, packet)
+    }
+
+    /** Appends an already decoded packet from a transport without a relayed server channel. */
+    @Synchronized
+    public fun append(
+        direction: StreamDirection,
+        packet: ByteBuf,
+    ) {
+        if (closed) {
+            packet.release()
+            throw IllegalStateException("Binary stream is closed.")
+        }
         val bytes = packet.readableBytes()
         if (direction == StreamDirection.SERVER_TO_CLIENT) {
             lastIncomingBytes += bytes
@@ -105,7 +119,12 @@ public data class BinaryBlob(
             this.lastOutgoingBytes = 0
             this.lastBandwidthUpdate = TimeSource.Monotonic.markNow()
         }
-        liveSession?.pass(direction, packet.copy())
+        try {
+            liveSession?.pass(direction, packet.copy())
+        } catch (error: Throwable) {
+            packet.release()
+            throw error
+        }
         stream.append(
             direction,
             packet,
@@ -237,6 +256,7 @@ public data class BinaryBlob(
             header.release()
         }
         streamCopy.readBytes(array, headerBytes, streamBytes)
+        streamCopy.release()
         val parent = path.parent
         val tempFileName = ".${file.name}"
         val tempPath =
@@ -314,50 +334,76 @@ public data class BinaryBlob(
                 CacheProvider {
                     cache
                 }
-            monitor.onCacheUpdate(provider)
-            decoderLoader.load(provider, header.revision)
-            val latestPlugin = decoderLoader.getDecoderOrNull(header.revision, provider)
-            if (latestPlugin == null) {
-                logger.info { "Plugin for ${header.revision} missing, no live transcriber hooked." }
-                return
-            }
-            val transcriberProvider = TextTranscriberProvider()
-            val consumers = TextMessageConsumerContainer(emptyList())
-            val session = Session(header.localPlayerIndex, AttributeMap())
-            val decodingSession = DecodingSession(this, latestPlugin)
-            val state = SessionState(header.revision, settings)
-            val runner =
-                transcriberProvider.provide(
-                    consumers,
-                    provider,
-                    monitor,
-                    filters,
-                    settings,
-                    NopBinaryIndex,
-                    state,
-                )
-            val sessionTracker =
-                SessionTracker(
-                    state,
-                    provider.get(),
-                    monitor,
-                )
-            val liveSession =
-                LiveTranscriberSession(
-                    session,
-                    decodingSession,
-                    runner,
-                    sessionTracker,
-                    provider,
-                    unixSocketConnection,
-                )
-            this.liveSession = liveSession
-            liveSession.setRevision(header.revision)
+            initializeLiveTranscriber(provider, decoderLoader, unixSocketConnection)
         } catch (t: Throwable) {
             logger.error(t) {
                 "Unable to hook a live transcriber."
             }
         }
+    }
+
+    public fun hookLiveTranscriber(
+        cache: CacheProvider,
+        decoderLoader: DecoderLoader,
+        binaryFolder: String?,
+        maximumPendingBytes: Int = Int.MAX_VALUE,
+    ) {
+        check(liveSession == null && stream.isEmpty()) { "Live session has already started." }
+        recordingPath = binaryFolder?.let { BINARY_PATH.resolve(it).resolve(recordingFileName) }
+        initializeLiveTranscriber(cache, decoderLoader, null, maximumPendingBytes)
+    }
+
+    public fun flush(afterFlush: () -> Unit) {
+        val session = liveSession
+        if (session == null) afterFlush() else session.flush(afterFlush)
+    }
+
+    private fun initializeLiveTranscriber(
+        provider: CacheProvider,
+        decoderLoader: DecoderLoader,
+        unixSocketConnection: UnixSocketConnection?,
+        maximumPendingBytes: Int = Int.MAX_VALUE,
+    ) {
+        monitor.onCacheUpdate(provider)
+        decoderLoader.load(provider, header.revision)
+        val latestPlugin = decoderLoader.getDecoderOrNull(header.revision, provider)
+        if (latestPlugin == null) {
+            logger.info { "Plugin for ${header.revision} missing, no live transcriber hooked." }
+            return
+        }
+        val transcriberProvider = TextTranscriberProvider()
+        val consumers = TextMessageConsumerContainer(emptyList())
+        val session = Session(header.localPlayerIndex, AttributeMap())
+        val decodingSession = DecodingSession(this, latestPlugin)
+        val state = SessionState(header.revision, settings)
+        val runner =
+            transcriberProvider.provide(
+                consumers,
+                provider,
+                monitor,
+                filters,
+                settings,
+                NopBinaryIndex,
+                state,
+            )
+        val sessionTracker =
+            SessionTracker(
+                state,
+                provider.get(),
+                monitor,
+            )
+        val liveSession =
+            LiveTranscriberSession(
+                session,
+                decodingSession,
+                runner,
+                sessionTracker,
+                provider,
+                unixSocketConnection,
+                maximumPendingBytes,
+            )
+        this.liveSession = liveSession
+        liveSession.setRevision(header.revision)
     }
 
     public companion object {

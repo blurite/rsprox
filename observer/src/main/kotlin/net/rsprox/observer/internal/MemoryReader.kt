@@ -1,0 +1,208 @@
+package net.rsprox.observer.internal
+
+import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import net.rsprox.observer.IsaacSnapshot
+import net.rsprox.observer.LoginSnapshot
+import java.io.BufferedInputStream
+import java.io.BufferedOutputStream
+import java.io.ByteArrayInputStream
+import java.io.DataInputStream
+import java.io.DataOutputStream
+import java.io.IOException
+import java.nio.file.FileAlreadyExistsException
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+
+internal class MemoryReader(
+    process: ClientProcess,
+    runtime: ReaderRuntime.Environment,
+    directory: Path,
+) : AutoCloseable {
+    private val mapper = jacksonObjectMapper()
+    private val executor =
+        Executors.newSingleThreadExecutor {
+            Thread(it, "Observer memory response").apply { isDaemon = true }
+        }
+    private val helper: Process
+    private val input: DataInputStream
+    private val output: DataOutputStream
+    private val diagnostics = StringBuilder()
+    lateinit var plan: ClientPlan
+        private set
+    lateinit var networkApi: String
+        private set
+
+    init {
+        Files.createDirectories(directory)
+        val resource =
+            javaClass.getResourceAsStream("/net/rsprox/observer/memory-reader.jar")
+                ?: throw IOException(
+                    "The packaged memory reader is missing from RSProx's classpath. " +
+                        "Rebuild RSProx, or reload the Gradle project when running from an IDE.",
+                )
+        val bytes = resource.use { it.readAllBytes() }
+        val hash =
+            MessageDigest
+                .getInstance("SHA-256")
+                .digest(bytes)
+                .joinToString("") { "%02x".format(it) }
+        val jar = directory.resolve("reader-$hash.jar")
+        if (!Files.isRegularFile(jar)) {
+            val temporary = Files.createTempFile(directory, ".reader-", ".jar")
+            try {
+                Files.write(temporary, bytes)
+                try {
+                    Files.move(temporary, jar, StandardCopyOption.ATOMIC_MOVE)
+                } catch (
+                    _: FileAlreadyExistsException,
+                ) {
+                }
+            } finally {
+                Files.deleteIfExists(temporary)
+            }
+        }
+        val exports =
+            listOf(
+                "sun.jvm.hotspot",
+                "sun.jvm.hotspot.runtime",
+                "sun.jvm.hotspot.oops",
+                "sun.jvm.hotspot.classfile",
+                "sun.jvm.hotspot.debugger",
+            )
+        val identity = process.client.identity
+        val ticks = (identity.startedAt.epochSecond + 11_644_473_600L) * 10_000_000L + identity.startedAt.nano / 100
+        val command =
+            buildList {
+                addAll(listOf(runtime.home.resolve("bin/java.exe").toString(), "--add-modules=jdk.hotspot.agent"))
+                addAll(runtime.agentJar?.let { listOf("--module-path", it.toString()) } ?: emptyList())
+                exports.mapTo(this) { "--add-exports=jdk.hotspot.agent/$it=ALL-UNNAMED" }
+                addAll(
+                    listOf(
+                        "-jar",
+                        jar.toString(),
+                        identity.pid.toString(),
+                        ticks.toString(),
+                        (process.clientJar == null).toString(),
+                    ),
+                )
+            }
+        helper = ProcessBuilder(command).start()
+        input = DataInputStream(BufferedInputStream(helper.inputStream))
+        output = DataOutputStream(BufferedOutputStream(helper.outputStream))
+        Thread({
+            try {
+                helper.errorStream.reader().use { errors ->
+                    val buffer = CharArray(1024)
+                    while (true) {
+                        val length = errors.read(buffer)
+                        if (length < 0) break
+                        synchronized(diagnostics) {
+                            diagnostics.appendRange(buffer, 0, length)
+                            if (diagnostics.length > 4096) diagnostics.delete(0, diagnostics.length - 4096)
+                        }
+                    }
+                }
+            } catch (_: IOException) {
+            }
+        }, "Observer reader diagnostics").apply { isDaemon = true }.start()
+    }
+
+    fun prepare(process: ClientProcess) {
+        val inspection = mapper.readTree(response(95_000))
+        val jar =
+            process.clientJar ?: run {
+                val repository = Path.of(inspection.required("repository").asText()).toAbsolutePath().normalize()
+                val name = process.repositoryEntries.single { it.startsWith("injected-client-") }
+                val candidate = repository.resolve(name).normalize()
+                require(
+                    candidate.parent == repository && Files.isRegularFile(candidate),
+                ) { "Client archive is unavailable." }
+                candidate
+            }
+        plan = ClientJarAnalyzer.analyze(jar)
+        val bytes = mapper.writeValueAsBytes(plan)
+        output.writeInt(bytes.size)
+        output.write(bytes)
+        output.flush()
+        networkApi = mapper.readTree(response(95_000)).required("networkApi").asText()
+        require(networkApi == "classic" || networkApi == "wsa")
+    }
+
+    /** Called only while the native debugger holds a login-success receive event. */
+    fun capture(): LoginSnapshot {
+        output.writeByte(1)
+        output.flush()
+        val bytes = response(600)
+        DataInputStream(ByteArrayInputStream(bytes)).use { input ->
+            require(input.readInt() == 2) { "Missing login cipher context." }
+            val paths = ArrayList<String>(2)
+            val ciphers =
+                List(2) {
+                    paths += input.readUTF()
+                    val memory = IntArray(256) { input.readInt() }
+                    val results = IntArray(256) { input.readInt() }
+                    val a = input.readInt()
+                    val b = input.readInt()
+                    val c = input.readInt()
+                    val remaining = input.readInt()
+                    require(remaining == 256) { "Login cipher was consumed before capture." }
+                    IsaacSnapshot(memory, results, a, b, c, remaining)
+                }
+            val world = input.readInt()
+            val properties = input.readInt()
+            val host = input.readUTF()
+            val count = input.readInt()
+            require(count in 1..32)
+            val masters =
+                List(count) {
+                    val length = input.readInt()
+                    require(length in 13..4096)
+                    ByteArray(length).also(input::readFully)
+                }
+            require(input.read() == -1)
+            return LoginSnapshot(ciphers, world, host, properties, masters, paths)
+        }
+    }
+
+    private fun response(timeout: Long): ByteArray {
+        val future =
+            executor.submit<ByteArray> {
+                val length = input.readInt()
+                require(length in 1..1024 * 1024) { "Invalid memory reader response." }
+                ByteArray(length).also(input::readFully)
+            }
+        try {
+            return future.get(timeout, TimeUnit.MILLISECONDS)
+        } catch (error: Exception) {
+            helper.destroyForcibly()
+            future.cancel(true)
+            val detail = synchronized(diagnostics) { diagnostics.toString().trim() }
+            val failure = IOException("Client memory reader failed or timed out.", error)
+            if (detail.isNotEmpty()) failure.addSuppressed(IOException(detail))
+            throw failure
+        }
+    }
+
+    override fun close() {
+        // This is RSProx's helper process, never the observed client.
+        if (helper.isAlive) helper.destroyForcibly()
+        executor.shutdownNow()
+        try {
+            output.close()
+        } catch (_: IOException) {
+        }
+        try {
+            input.close()
+        } catch (_: IOException) {
+        }
+        try {
+            if (!helper.waitFor(2, TimeUnit.SECONDS)) throw IOException("Memory reader did not exit after termination.")
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+        }
+    }
+}
