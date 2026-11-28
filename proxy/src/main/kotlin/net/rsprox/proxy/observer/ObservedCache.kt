@@ -51,7 +51,13 @@ internal class ObservedCache private constructor(
                     if (context.worldHost.isNotEmpty()) {
                         val live =
                             LiveCacheResolver(
-                                LiveConnectionInfo(context.worldHost, 43594, revision, XteaKey(IntArray(4)), master),
+                                LiveConnectionInfo(
+                                    context.worldHost,
+                                    43594,
+                                    context.js5Revision ?: revision,
+                                    XteaKey(IntArray(4)),
+                                    master,
+                                ),
                             )
                         var retained = false
                         try {

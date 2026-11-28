@@ -29,6 +29,7 @@ runelite = "latest.release"
 swt = "3.123.0"
 tukaani-xz = "1.12"
 asm = "9.11.1"
+iced-x86 = "1.21.0"
 
 [libraries]
 netty-bom = { module = "io.netty:netty-bom", version.ref = "netty" }
@@ -77,6 +78,8 @@ runelite-client = { module = "net.runelite:client", version.ref = "runelite" }
 tukaani-xz = { module = "org.tukaani:xz", version.ref = "tukaani-xz" }
 asm-core = { module = "org.ow2.asm:asm", version.ref = "asm" }
 asm-tree = { module = "org.ow2.asm:asm-tree", version.ref = "asm" }
+
+iced-x86 = { module = "io.github.icedland.iced:iced-x86", version.ref = "iced-x86" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

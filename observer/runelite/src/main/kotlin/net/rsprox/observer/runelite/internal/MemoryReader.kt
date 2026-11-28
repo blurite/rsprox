@@ -1,4 +1,4 @@
-package net.rsprox.observer.internal
+package net.rsprox.observer.runelite.internal
 
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import net.rsprox.observer.IsaacSnapshot
@@ -18,10 +18,10 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 internal class MemoryReader(
-    process: ClientProcess,
+    process: RuneLiteProcess,
     runtime: ReaderRuntime.Environment,
     directory: Path,
-) : AutoCloseable {
+) : net.rsprox.observer.LoginCapture {
     private val mapper = jacksonObjectMapper()
     private val executor =
         Executors.newSingleThreadExecutor {
@@ -33,7 +33,7 @@ internal class MemoryReader(
     private val diagnostics = StringBuilder()
     lateinit var plan: ClientPlan
         private set
-    lateinit var networkApi: String
+    override lateinit var networkApi: String
         private set
 
     init {
@@ -111,7 +111,7 @@ internal class MemoryReader(
         }, "Observer reader diagnostics").apply { isDaemon = true }.start()
     }
 
-    fun prepare(process: ClientProcess) {
+    fun prepare(process: RuneLiteProcess) {
         val inspection = mapper.readTree(response(95_000))
         val jar =
             process.clientJar ?: run {
@@ -133,7 +133,7 @@ internal class MemoryReader(
     }
 
     /** Called only while the native debugger holds a login-success receive event. */
-    fun capture(): LoginSnapshot {
+    override fun capture(connection: Long): LoginSnapshot {
         output.writeByte(1)
         output.flush()
         val bytes = response(600)

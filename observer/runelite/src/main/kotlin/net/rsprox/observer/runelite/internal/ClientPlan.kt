@@ -1,4 +1,4 @@
-package net.rsprox.observer.internal
+package net.rsprox.observer.runelite.internal
 
 internal data class FieldAnchor(
     val owner: String,

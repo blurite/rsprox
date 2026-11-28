@@ -28,15 +28,47 @@ public class IsaacSnapshot(
             counter,
             remaining,
         )
+
+    override fun equals(other: Any?): Boolean =
+        other is IsaacSnapshot &&
+            remaining == other.remaining &&
+            accumulator == other.accumulator &&
+            lastResult == other.lastResult &&
+            counter == other.counter &&
+            memory.contentEquals(other.memory) &&
+            results.contentEquals(other.results)
+
+    override fun hashCode(): Int {
+        var hash = memory.contentHashCode()
+        hash = 31 * hash + results.contentHashCode()
+        hash = 31 * hash + accumulator
+        hash = 31 * hash + lastResult
+        hash = 31 * hash + counter
+        return 31 * hash + remaining
+    }
+
+    public companion object {
+        public fun seeded(seed: IntArray): IsaacSnapshot {
+            val state = IsaacState.seeded(seed)
+            return IsaacSnapshot(
+                state.memory,
+                state.results,
+                state.accumulator,
+                state.lastResult,
+                state.counter,
+                state.remaining,
+            )
+        }
+    }
 }
 
-internal class IsaacState(
-    val memory: IntArray,
-    val results: IntArray,
-    var accumulator: Int,
-    var lastResult: Int,
-    var counter: Int,
-    var remaining: Int,
+public class IsaacState(
+    public val memory: IntArray,
+    public val results: IntArray,
+    public var accumulator: Int,
+    public var lastResult: Int,
+    public var counter: Int,
+    public var remaining: Int,
 ) : StreamCipher {
     override fun nextInt(): Int {
         if (remaining == 0) {
@@ -65,8 +97,8 @@ internal class IsaacState(
         }
     }
 
-    companion object {
-        fun seeded(seed: IntArray): IsaacState {
+    public companion object {
+        public fun seeded(seed: IntArray): IsaacState {
             require(seed.size <= 256)
             val state = IsaacState(IntArray(256), IntArray(256), 0, 0, 0, 256)
             seed.copyInto(state.results)

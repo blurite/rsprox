@@ -47,7 +47,7 @@ or launch it through Gradle with `./gradlew proxy` (`.\gradlew.bat proxy` on Win
 
 ### Usage
 
-On Windows x64, RSProx also automatically observes independently launched RuneLite clients.
+On Windows x64, RSProx also automatically observes independently launched RuneLite and official native OSRS clients.
 Open RSProx and launch RuneLite normally. Its new tab shows a coloured capture
 indicator at the start of the footer. **Waiting for login** means capture is
 connected; recording begins when you log in.

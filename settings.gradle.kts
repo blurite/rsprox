@@ -26,6 +26,8 @@ include(
     "runelite",
     "observer",
     "observer:memory-reader",
+    "observer:runelite",
+    "observer:native",
 )
 
 includeSubprojects(":protocol")

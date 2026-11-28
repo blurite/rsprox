@@ -9,12 +9,15 @@ import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprox.cache.Js5MasterIndex
 import net.rsprox.cache.store.ReplayDiskCacheProvider
 import net.rsprox.cache.store.ReplayDiskCacheStore
+import net.rsprox.observer.ClientObserver
 import net.rsprox.observer.ManagedClientRegistry
 import net.rsprox.observer.ObservationListener
 import net.rsprox.observer.ObservationListenerFactory
 import net.rsprox.observer.ObservationOptions
 import net.rsprox.observer.ObservationStatus
-import net.rsprox.observer.RuneLiteObserver
+import net.rsprox.observer.ObservedClientType
+import net.rsprox.observer.nativeclient.NativeDiscovery
+import net.rsprox.observer.runelite.RuneLiteDiscovery
 import net.rsprox.patch.NativeClientType
 import net.rsprox.patch.native.Rs3LoginPorts
 import net.rsprox.patch.native.Rs3PatchOptions
@@ -81,6 +84,7 @@ import net.rsprox.proxy.futures.asCompletableFuture
 import net.rsprox.proxy.http.GamePackProvider
 import net.rsprox.proxy.http.REPLAY_WORLDLIST_ENDPOINT
 import net.rsprox.proxy.huffman.HuffmanProvider
+import net.rsprox.proxy.observer.NativeSessionContext
 import net.rsprox.proxy.observer.ObservedCacheStore
 import net.rsprox.proxy.observer.ObservedClientSession
 import net.rsprox.proxy.plugin.DecoderLoader
@@ -190,35 +194,39 @@ public class ProxyService(
 
     private val managedClients = ManagedClientRegistry()
     private val observedCaches = ObservedCacheStore()
-    private var runeLiteObserver: RuneLiteObserver? = null
+    private val nativeSessionContext = NativeSessionContext { proxyTargets.first() }
+    private var clientObserver: ClientObserver? = null
     private var observationClosed = false
 
     @Synchronized
-    public fun startRuneLiteObservation(factory: ObservationListenerFactory) {
-        if (observationClosed || runeLiteObserver != null) return
+    public fun startClientObservation(factory: ObservationListenerFactory) {
+        if (observationClosed || clientObserver != null) return
         try {
-            runeLiteObserver =
-                RuneLiteObserver.start(
+            clientObserver =
+                ClientObserver.start(
                     ObservationOptions(CONFIGURATION_PATH.resolve("observer")),
                     managedClients,
                     factory,
+                    listOf(RuneLiteDiscovery::create, NativeDiscovery::create),
                 )
         } catch (error: Exception) {
-            logger.warn(error) { "Automatic RuneLite observation is unavailable." }
+            logger.warn(error) { "Automatic client observation is unavailable." }
         }
     }
 
     @Synchronized
-    private fun stopRuneLiteObservation() {
+    private fun stopClientObservation() {
         observationClosed = true
-        val observer = runeLiteObserver
-        runeLiteObserver = null
+        val observer = clientObserver
+        clientObserver = null
         observer?.close()
+        nativeSessionContext.close()
     }
 
     public fun createObservedSession(
         monitor: SessionMonitor<BinaryHeader>,
         status: (ObservationStatus, String) -> Unit,
+        type: ObservedClientType = ObservedClientType.RUNELITE,
     ): ObservationListener =
         ObservedClientSession(
             observedCaches,
@@ -228,6 +236,8 @@ public class ProxyService(
             settingsStore,
             properties.getProperty(BINARY_WRITE_INTERVAL_SECONDS),
             status,
+            type.displayName,
+            if (type == ObservedClientType.NATIVE) nativeSessionContext::resolve else { context, _ -> context },
         )
 
     public val decoderLoader: DecoderLoader = DecoderLoader()
@@ -732,7 +742,7 @@ public class ProxyService(
     private fun setShutdownHook() {
         Runtime.getRuntime().addShutdownHook(
             Thread {
-                stopRuneLiteObservation()
+                stopClientObservation()
                 if (hasAliveProcesses()) {
                     logger.debug {
                         "Unsafe shutdown detected - attempting to shut down gracefully"
@@ -805,7 +815,7 @@ public class ProxyService(
     }
 
     public fun safeShutdown() {
-        stopRuneLiteObservation()
+        stopClientObservation()
         val flushed = ArrayList<CompletableFuture<Void>>()
         for (connection in connections.listConnections()) {
             closeActiveChannel(connection.clientChannel)

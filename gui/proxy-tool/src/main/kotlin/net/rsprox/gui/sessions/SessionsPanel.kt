@@ -107,12 +107,20 @@ public class SessionsPanel(
         stop: () -> Unit,
     ): SessionPanel {
         check(SwingUtilities.isEventDispatchThread())
-        val session = SessionPanel(this, stop)
+        val type =
+            if (client.type ==
+                net.rsprox.observer.ObservedClientType.NATIVE
+            ) {
+                SessionType.Native
+            } else {
+                SessionType.RuneLite
+            }
+        val session = SessionPanel(this, stop, type)
         installSession(
             session,
-            "RuneLite ${++counter}",
-            SessionType.RuneLite.icon,
-            "Observing RuneLite (PID ${client.identity.pid}). Closing this tab leaves RuneLite running.",
+            "${client.type.displayName} ${++counter}",
+            type.icon,
+            "Observing ${client.type.displayName} (PID ${client.identity.pid}). Closing this tab leaves the client running.",
         )
         return session
     }

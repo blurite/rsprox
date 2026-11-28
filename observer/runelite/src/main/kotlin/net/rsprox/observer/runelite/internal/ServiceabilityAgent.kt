@@ -1,4 +1,4 @@
-package net.rsprox.observer.internal
+package net.rsprox.observer.runelite.internal
 
 import java.io.ByteArrayInputStream
 import java.io.IOException

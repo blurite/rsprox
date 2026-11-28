@@ -285,7 +285,30 @@ public class LiveCacheResolver(
         }
     }
 
-    private companion object {
+    public companion object {
+        public fun fetchMasterIndex(
+            host: String,
+            port: Int,
+            revision: Int,
+        ): ByteArray {
+            val factory = Js5BootstrapFactory(ByteBufAllocator.DEFAULT)
+            val info =
+                LiveConnectionInfo(
+                    host,
+                    port,
+                    revision,
+                    net.rsprot.crypto.xtea
+                        .XteaKey(IntArray(4)),
+                    Js5MasterIndex(revision, byteArrayOf()),
+                )
+            val downloader = Js5GroupDownloader(factory, info, verifyMasterIndex = false)
+            return try {
+                downloader.discoverMasterIndex()
+            } finally {
+                factory.use { downloader.close() }
+            }
+        }
+
         private val logger = InlineLogger()
     }
 }

@@ -12,7 +12,15 @@ public data class ProcessIdentity(
 public data class ObservedClient(
     public val identity: ProcessIdentity,
     public val executable: Path,
+    public val type: ObservedClientType = ObservedClientType.RUNELITE,
 )
+
+public enum class ObservedClientType(
+    public val displayName: String,
+) {
+    RUNELITE("RuneLite"),
+    NATIVE("Native"),
+}
 
 public enum class ObservationStatus {
     PREPARING,
@@ -53,6 +61,8 @@ public class LoginSnapshot(
     public val worldProperties: Int,
     public val masterIndexes: List<ByteArray>,
     public val cipherPaths: List<String> = emptyList(),
+    public val js5Revision: Int? = null,
+    public val incomingCipherIndex: Int? = null,
 )
 
 /** Callbacks are serialized on the client worker, never the native debugger thread. */

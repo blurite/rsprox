@@ -64,8 +64,8 @@ public class SessionPanel private constructor(
         proxyTarget: ProxyTargetConfig = App.service.currentProxyTarget,
     ) : this(type, sessionsPanel, character, rs3Beta, null, proxyTarget)
 
-    internal constructor(sessionsPanel: SessionsPanel, stop: () -> Unit) : this(
-        SessionType.RuneLite,
+    internal constructor(sessionsPanel: SessionsPanel, stop: () -> Unit, type: SessionType) : this(
+        type,
         sessionsPanel,
         null,
         false,
@@ -85,7 +85,7 @@ public class SessionPanel private constructor(
         if (stopObservation !=
             null
         ) {
-            "Connecting traffic capture to RuneLite."
+            "Connecting traffic capture to ${type.displayName}."
         } else {
             null
         }

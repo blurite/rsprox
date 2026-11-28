@@ -7,12 +7,15 @@ internal class ServerLoginProbe {
     private var stage = Stage.GREETING
     private var remaining = 0
     private var high = 0
+    var rejected: Boolean = false
+        private set
 
     fun beforeDelivery(bytes: ByteArray): Boolean {
         for (byte in bytes) {
             val value = byte.toInt() and 255
             when (stage) {
                 Stage.GREETING -> {
+                    rejected = value != 0
                     stage = if (value == 0) Stage.SKIP else Stage.DONE
                     remaining = 8
                 }
@@ -28,7 +31,10 @@ internal class ServerLoginProbe {
                             remaining = 1
                             stage = Stage.SKIP
                         }
-                        else -> stage = Stage.DONE
+                        else -> {
+                            rejected = true
+                            stage = Stage.DONE
+                        }
                     }
                 Stage.LENGTH_HIGH -> {
                     high = value

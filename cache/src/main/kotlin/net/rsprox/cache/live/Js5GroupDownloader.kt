@@ -22,10 +22,12 @@ import net.rsprox.cache.util.CacheGroupRequest
 public class Js5GroupDownloader internal constructor(
     private val bootstrapFactory: Js5BootstrapFactory,
     private val info: LiveConnectionInfo,
+    private val verifyMasterIndex: Boolean = true,
 ) {
     internal val framing = info.framing
     private lateinit var bootstrap: Bootstrap
     private lateinit var channel: Channel
+    private var masterIndexSnapshot: ByteArray? = null
     private var connectionStatus: Int = CONNECTION_STATUS_UNINITIALIZED
     private val responses: MutableMap<Int, ByteBuf> = mutableMapOf()
 
@@ -40,6 +42,11 @@ public class Js5GroupDownloader internal constructor(
         val future = bootstrap.connect(info.host, info.port).sync()
         logger.info { "Successfully connected to /${info.host}:${info.port}" }
         return future.channel()
+    }
+
+    internal fun discoverMasterIndex(): ByteArray {
+        invalidateConnection()
+        return checkNotNull(masterIndexSnapshot).copyOf()
     }
 
     public fun isUpToDate(masterIndex: Js5MasterIndex): Boolean {
@@ -78,10 +85,15 @@ public class Js5GroupDownloader internal constructor(
         logger.debug { "Requesting master archive" }
         val masterIndex = get(0xFF, 0xFF)
         logger.debug { "Master archive received: $masterIndex" }
-        check(info.masterIndex.data contentEquals masterIndex.toByteArray()) {
-            "Response contains a different master index from expectations"
+        try {
+            val bytes = masterIndex.toByteArray()
+            check(!verifyMasterIndex || info.masterIndex.data.contentEquals(bytes)) {
+                "Response contains a different master index from expectations"
+            }
+            masterIndexSnapshot = bytes
+        } finally {
+            masterIndex.release()
         }
-        masterIndex.release()
     }
 
     internal fun resumeConnection(success: Boolean) {

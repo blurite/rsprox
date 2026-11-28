@@ -6,15 +6,17 @@ import com.sun.jna.NativeLibrary
 import com.sun.jna.Pointer
 import com.sun.jna.WString
 import com.sun.jna.ptr.LongByReference
+import net.rsprox.observer.LoginCapture
 import net.rsprox.observer.ObservationEvent
 import net.rsprox.observer.ObservationStatus
 import net.rsprox.observer.ProcessIdentity
 import net.rsprox.observer.TrafficDirection
 import net.rsprox.observer.internal.EventMailbox
-import net.rsprox.observer.internal.MemoryReader
 import net.rsprox.observer.internal.ServerLoginProbe
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.atomic.AtomicBoolean
@@ -24,7 +26,7 @@ import java.util.logging.Logger
 /** Thread-owned Win64 debug loop. Hardware execution breakpoints leave client code intact. */
 internal class WindowsNetworkObserver(
     private val identity: ProcessIdentity,
-    private val reader: MemoryReader,
+    private val reader: LoginCapture,
     private val mailbox: EventMailbox,
 ) : AutoCloseable {
     private val stopping = AtomicBoolean()
@@ -36,6 +38,8 @@ internal class WindowsNetworkObserver(
     private var addresses: LongArray? = null
     private var armed = false
     private var ready = false
+    private var initializationAddress = 0L
+    private val awaitingInitialization = HashSet<Long>()
 
     private class ThreadState(
         val handle: Pointer,
@@ -45,6 +49,7 @@ internal class WindowsNetworkObserver(
         val context: Pointer = storage.share((16 - (Pointer.nativeValue(storage) and 15)) and 15)
         var original: LongArray? = null
         var pending: Call? = null
+        var initialization: Initialization? = null
 
         fun load() {
             context.setInt(48, 0x100013)
@@ -61,11 +66,13 @@ internal class WindowsNetworkObserver(
     private class Connection(
         val socket: Long,
         val id: Long,
+        val endpoint: InetSocketAddress? = null,
     ) {
         var game: Boolean? = null
         val sent = ByteArrayOutputStream(16)
         val login = ServerLoginProbe()
         var captured = false
+        var loginAssociated = false
         var calls = 0
         var closed = false
         var ended = false
@@ -104,9 +111,9 @@ internal class WindowsNetworkObserver(
             if (reader.networkApi ==
                 "wsa"
             ) {
-                listOf("WSASend", "WSARecv", "closesocket")
+                listOf("WSASend", "WSARecv", "closesocket", "connect")
             } else {
-                listOf("send", "recv", "closesocket")
+                listOf("send", "recv", "closesocket", "connect")
             }
         val winsock = NativeLibrary.getInstance("ws2_32")
         val localBase = Pointer.nativeValue(kernel.GetModuleHandleW(WString("ws2_32.dll")))
@@ -134,7 +141,17 @@ internal class WindowsNetworkObserver(
                     eventStatus = CONTINUE
                     val kind = event.getInt(0)
                     if (kind == 2 || kind == 3) {
-                        if (kind == 3) debugProcessHandle = event.getPointer(24)
+                        if (kind == 3) {
+                            debugProcessHandle = event.getPointer(24)
+                            initializationAddress = reader.initializationRva?.let { event.getLong(40) + it } ?: 0L
+                            if (initializationAddress != 0L) {
+                                val expected = reader.initializationPrefix
+                                require(expected.isNotEmpty() && expected.size <= MAX_INITIALIZATION_PREFIX_BYTES)
+                                require(read(initializationAddress, expected.size).contentEquals(expected)) {
+                                    "The running executable differs from the analyzed native client."
+                                }
+                            }
+                        }
                         val thread =
                             event.getPointer(if (kind == 3) 32 else 16)
                                 ?: throw IOException("Observed thread handle is unavailable.")
@@ -187,7 +204,14 @@ internal class WindowsNetworkObserver(
                             if (hits != 0) {
                                 eventStatus = CONTINUE
                                 if (hits and 4 != 0) {
-                                    returned(state)
+                                    when {
+                                        state.initialization != null -> initialized(state)
+                                        state.pending != null -> returned(state)
+                                        event.getLong(
+                                            EXCEPTION_ADDRESS_OFFSET,
+                                        ) == initializationAddress -> initializing(state)
+                                        else -> connecting(state)
+                                    }
                                 } else if (hits and 11 != 0) {
                                     entered(state, hits)
                                 }
@@ -259,6 +283,92 @@ internal class WindowsNetworkObserver(
         connections.clear()
     }
 
+    private data class Initialization(
+        val address: Long,
+        val seed: IntArray,
+        val stack: Long,
+    )
+
+    private fun idleAddress(): Long =
+        if (initializationAddress == 0L) {
+            0L
+        } else if (awaitingInitialization.isNotEmpty()) {
+            initializationAddress
+        } else {
+            addresses?.get(CONNECT_INDEX) ?: 0L
+        }
+
+    private fun idleControl(): Long = if (initializationAddress == 0L) 0x45 else 0x55
+
+    private fun refreshIdleThreads(exclude: ThreadState) {
+        for (state in threads.values) {
+            if (state !== exclude && state.pending == null && state.initialization == null) arm(state)
+        }
+    }
+
+    private fun connecting(state: ThreadState) {
+        check(initializationAddress != 0L)
+        val context = state.context
+        val length = context.getInt(184)
+        if (length !in IPV4_ADDRESS_BYTES..MAX_SOCKET_ADDRESS_BYTES) return
+        val address = read(context.getLong(136), length)
+        val family =
+            ByteBuffer
+                .wrap(address)
+                .order(ByteOrder.LITTLE_ENDIAN)
+                .short
+                .toInt() and 65535
+        val port = ((address[2].toInt() and 255) shl 8) or (address[3].toInt() and 255)
+        val bytes =
+            when {
+                family == AF_INET -> address.copyOfRange(IPV4_ADDRESS_OFFSET, IPV4_ADDRESS_OFFSET + 4)
+                family == AF_INET6 && length >= IPV6_ADDRESS_BYTES ->
+                    address.copyOfRange(
+                        IPV6_ADDRESS_OFFSET,
+                        IPV6_ADDRESS_OFFSET + 16,
+                    )
+                else -> return
+            }
+        val socket = context.getLong(128)
+        connections.remove(socket)?.let { previous ->
+            previous.closed = true
+            if (previous.calls == 0) disconnected(previous)
+        }
+        require(connections.size < 1024) { "Too many simultaneous client sockets." }
+        connections[socket] = Connection(socket, ++sequence, InetSocketAddress(InetAddress.getByAddress(bytes), port))
+    }
+
+    private fun initializing(state: ThreadState) {
+        check(state.pending == null && state.initialization == null)
+        val context = state.context
+        val seed =
+            ByteBuffer
+                .wrap(
+                    read(context.getLong(136), ISAAC_SEED_WORDS * Int.SIZE_BYTES),
+                ).order(ByteOrder.LITTLE_ENDIAN)
+        val stack = context.getLong(152)
+        state.initialization = Initialization(context.getLong(128), IntArray(ISAAC_SEED_WORDS) { seed.int }, stack)
+        context.setLong(88, long(stack))
+        context.setLong(112, 0x55)
+    }
+
+    private fun initialized(state: ThreadState) {
+        val value = checkNotNull(state.initialization)
+        check(state.context.getLong(152) == value.stack + 8) { "Cipher return stack mismatch." }
+        reader.initialized(value.seed, read(value.address, NATIVE_ISAAC_STATE_BYTES))
+        state.initialization = null
+        state.context.setLong(88, idleAddress())
+        state.context.setLong(112, idleControl())
+    }
+
+    private fun disconnected(connection: Connection) {
+        if (connection.ended) return
+        connection.ended = true
+        awaitingInitialization.remove(connection.id)
+        reader.disconnected(connection.id)
+        if (connection.game == true) publish(ObservationEvent.Disconnected(connection.id))
+    }
+
     private fun markReady() {
         if (ready) return
         ready = true
@@ -272,6 +382,9 @@ internal class WindowsNetworkObserver(
 
     private fun arm(state: ThreadState) {
         state.load()
+        // Another thread can already have an exception queued. Preserve its
+        // status and breakpoint addresses until that event has been handled.
+        if (state.original != null && state.context.getLong(104) and 15 != 0L) return
         if (state.original == null) {
             check(state.context.getLong(112) and 0xff == 0L) { "Client already has hardware breakpoints." }
             state.original = longArrayOf(72, 80, 88, 96, 112).map { state.context.getLong(it) }.toLongArray()
@@ -280,9 +393,9 @@ internal class WindowsNetworkObserver(
         state.context.setLong(72, address[0])
         state.context.setLong(80, address[1])
         state.context.setLong(96, address[2])
-        state.context.setLong(88, 0)
+        state.context.setLong(88, idleAddress())
         state.context.setLong(104, 0)
-        state.context.setLong(112, 0x45)
+        state.context.setLong(112, idleControl())
         state.apply()
     }
 
@@ -374,7 +487,14 @@ internal class WindowsNetworkObserver(
         if (operation == SEND && connection != null && connection.game == null && length > 0) {
             val first = buffers.first { it.length > 0 }
             connection.game = read(first.address, 1)[0].toInt() and 255 == 14
-            if (connection.game == false) connection.sent.reset()
+            if (connection.game == false) {
+                connection.sent.reset()
+            } else if (initializationAddress != 0L) {
+                check(awaitingInitialization.isEmpty()) { "Overlapping native game logins are unsupported." }
+                reader.loginStarted(connection.id)
+                awaitingInitialization.add(connection.id)
+                refreshIdleThreads(state)
+            }
         }
         if (operation == SEND && connection?.game == false) return
         if (operation != CLOSE && reader.networkApi == "wsa") {
@@ -432,6 +552,15 @@ internal class WindowsNetworkObserver(
                     } else {
                         readBuffers(call.buffers, result)
                     }
+                if (!connection.loginAssociated &&
+                    call.operation == SEND &&
+                    connection.sent.size() == 1 &&
+                    payload.isNotEmpty() &&
+                    (payload[0].toInt() and 255) in listOf(16, 18)
+                ) {
+                    reader.loginSent(connection.id, connection.endpoint)
+                    connection.loginAssociated = true
+                }
                 if (!connection.captured &&
                     call.operation == SEND
                 ) {
@@ -451,9 +580,14 @@ internal class WindowsNetworkObserver(
                     require(sent.size >= 8 && sent[0].toInt() == 14 && sent[1].toInt() in listOf(16, 18)) {
                         "Unexpected pre-login connection."
                     }
-                    val snapshot = reader.capture()
+                    val snapshot = reader.capture(connection.id)
+                    awaitingInitialization.remove(connection.id)
+                    refreshIdleThreads(state)
                     connection.captured = true
                     publish(ObservationEvent.Login(connection.id, snapshot))
+                }
+                if (connection.login.rejected && awaitingInitialization.remove(connection.id)) {
+                    refreshIdleThreads(state)
                 }
                 if (connection.game ==
                     true
@@ -473,13 +607,21 @@ internal class WindowsNetworkObserver(
                     )
                 }
             }
+            if (call.operation == RECEIVE && result == 0 && connection.game == true) {
+                connection.closed = true
+                connections.remove(connection.socket, connection)
+            }
+            if (call.operation == SEND && result <= 0 && connection.sent.size() == 0) {
+                connection.game = null
+                if (awaitingInitialization.remove(connection.id)) refreshIdleThreads(state)
+            }
             if (connection.closed && connection.calls == 0 && !connection.ended) {
-                connection.ended = true
-                if (connection.game == true) publish(ObservationEvent.Disconnected(connection.id))
+                disconnected(connection)
+                refreshIdleThreads(state)
             }
         }
-        context.setLong(88, 0)
-        context.setLong(112, 0x45)
+        context.setLong(88, idleAddress())
+        context.setLong(112, idleControl())
     }
 
     private fun publish(event: ObservationEvent) = mailbox.publish(EventMailbox.Item.Event(event))
@@ -531,6 +673,18 @@ internal class WindowsNetworkObserver(
     }
 
     internal companion object {
+        private const val CONNECT_INDEX = 3
+        private const val EXCEPTION_ADDRESS_OFFSET = 32L
+        private const val MAX_INITIALIZATION_PREFIX_BYTES = 256
+        private const val MAX_SOCKET_ADDRESS_BYTES = 128
+        private const val AF_INET = 2
+        private const val AF_INET6 = 23
+        private const val IPV4_ADDRESS_BYTES = 16
+        private const val IPV6_ADDRESS_BYTES = 28
+        private const val IPV4_ADDRESS_OFFSET = 4
+        private const val IPV6_ADDRESS_OFFSET = 8
+        private const val ISAAC_SEED_WORDS = 4
+        private const val NATIVE_ISAAC_STATE_BYTES = 0x810
         private const val SEND = 0
         private const val RECEIVE = 1
         private const val CLOSE = 2

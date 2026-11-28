@@ -160,11 +160,11 @@ public class App {
                 SwingUtilities.invokeLater { launchBar.reloadProxyTargets() }
             }
         }
-        service.startRuneLiteObservation { client, stop ->
+        service.startClientObservation { client, stop ->
             var panel: SessionPanel? = null
             SwingUtilities.invokeAndWait { panel = sessionsPanel.createObservedSession(client, stop) }
             val session = checkNotNull(panel)
-            service.createObservedSession(session.observationMonitor(), session::observationStatus)
+            service.createObservedSession(session.observationMonitor(), session::observationStatus, client.type)
         }
         SwingUtilities.invokeLater {
             if (frame.isShowing && !service.hasSeenSponsorshipMessage()) {

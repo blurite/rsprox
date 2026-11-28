@@ -1,4 +1,4 @@
-package net.rsprox.observer.internal
+package net.rsprox.observer.runelite.internal
 
 import net.rsprox.observer.IsaacState
 import org.objectweb.asm.ClassReader

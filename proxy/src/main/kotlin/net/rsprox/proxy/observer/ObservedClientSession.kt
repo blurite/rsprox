@@ -26,6 +26,8 @@ public class ObservedClientSession internal constructor(
     private val settings: SettingSetStore,
     private val writeIntervalSeconds: Int,
     private val onStatus: (ObservationStatus, String) -> Unit,
+    private val clientName: String = "RuneLite",
+    private val prepareContext: (LoginSnapshot, Int) -> LoginSnapshot = { context, _ -> context },
 ) : ObservationListener {
     private val connections = HashMap<Long, Connection>()
     private val recordingId = UUID.randomUUID().toString().toByteArray(Charsets.UTF_8)
@@ -64,7 +66,7 @@ public class ObservedClientSession internal constructor(
                         it.recording
                     }
                 ) {
-                    onStatus(ObservationStatus.DISCONNECTED, "RuneLite disconnected. Waiting for the next login.")
+                    onStatus(ObservationStatus.DISCONNECTED, "$clientName disconnected. Waiting for the next login.")
                 }
             }
         }
@@ -124,7 +126,7 @@ public class ObservedClientSession internal constructor(
         }
 
         private fun startIfReady() {
-            val context = context ?: return
+            val capturedContext = context ?: return
             val tx = sent.toByteArray()
             val rx = received.toByteArray()
             if (tx.size < 18 || rx.size < 12) return
@@ -146,13 +148,14 @@ public class ObservedClientSession internal constructor(
             if (!envelope.reconnect && rx.size < incomingSkip + 2) return
             val consumed = envelope.tokenValues
             val revision = i32(tx, request + 3)
+            onStatus(ObservationStatus.STARTING, "Preparing the recording for this login.")
+            val context = prepareContext(capturedContext, revision)
             val last = previous
             if (envelope.reconnect) {
                 require(
                     last != null && last.world == context.worldId && last.incomingPath in context.cipherPaths,
                 ) { "Reconnect requires a prior observed login for this world." }
             }
-            onStatus(ObservationStatus.STARTING, "Preparing the recording for this login.")
             val lease = caches.acquire(revision, context)
             val cache = lease.cache
             var retained = false
@@ -163,7 +166,12 @@ public class ObservedClientSession internal constructor(
                     if (envelope.reconnect) {
                         listOf(context.cipherPaths.indexOf(last!!.incomingPath))
                     } else {
-                        context.ciphers.indices.filter { index ->
+                        val candidates =
+                            context.incomingCipherIndex?.let { index ->
+                                require(index in context.ciphers.indices) { "Invalid incoming cipher index." }
+                                listOf(index)
+                            } ?: context.ciphers.indices.toList()
+                        candidates.filter { index ->
                             val candidate = context.ciphers[index].cipher()
                             repeat(consumed) { candidate.nextInt() }
                             var opcode = ((rx[incomingSkip].toInt() and 255) - candidate.nextInt()) and 255
@@ -227,7 +235,7 @@ public class ObservedClientSession internal constructor(
                         "",
                         player,
                         accountHash,
-                        "RuneLite",
+                        clientName,
                         cache.wireMaster(),
                     )
                 retained = true

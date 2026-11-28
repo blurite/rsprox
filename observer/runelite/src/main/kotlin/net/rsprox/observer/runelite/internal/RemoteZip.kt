@@ -1,4 +1,4 @@
-package net.rsprox.observer.internal
+package net.rsprox.observer.runelite.internal
 
 import okhttp3.OkHttpClient
 import okhttp3.Request
