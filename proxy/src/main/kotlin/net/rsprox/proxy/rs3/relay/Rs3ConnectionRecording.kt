@@ -17,6 +17,7 @@ internal class Rs3ConnectionRecording(
     private val servers: Map<Int, ProtEntry>,
     private val clients: Map<Int, ProtEntry>,
     huffman: HuffmanCodec,
+    private val onFailure: (Exception) -> Unit = {},
 ) {
     private val sanitizer = Rs3PacketSanitizer(huffman, revision)
     private var ciphers: StreamCipherPair? = null
@@ -113,6 +114,7 @@ internal class Rs3ConnectionRecording(
         } catch (error: Exception) {
             failed = true
             recorder.fail(error)
+            onFailure(error)
         }
     }
 }

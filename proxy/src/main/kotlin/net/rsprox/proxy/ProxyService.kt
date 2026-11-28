@@ -15,8 +15,10 @@ import net.rsprox.observer.ObservationListener
 import net.rsprox.observer.ObservationListenerFactory
 import net.rsprox.observer.ObservationOptions
 import net.rsprox.observer.ObservationStatus
+import net.rsprox.observer.ObservedClient
 import net.rsprox.observer.ObservedClientType
 import net.rsprox.observer.nativeclient.NativeDiscovery
+import net.rsprox.observer.nativeclient.Rs3Discovery
 import net.rsprox.observer.runelite.RuneLiteDiscovery
 import net.rsprox.patch.NativeClientType
 import net.rsprox.patch.native.Rs3LoginPorts
@@ -102,6 +104,8 @@ import net.rsprox.proxy.rs3.Rs3ProtocolRevision
 import net.rsprox.proxy.rs3.Rs3SessionMonitor
 import net.rsprox.proxy.rs3.config.Rs3JavConfig
 import net.rsprox.proxy.rs3.launcher.Rs3OfficialLauncher
+import net.rsprox.proxy.rs3.observer.Rs3ObservedClientSession
+import net.rsprox.proxy.rs3.observer.Rs3ObservedResources
 import net.rsprox.proxy.rs3.relay.Rs3Endpoint
 import net.rsprox.proxy.rs3.relay.Rs3RelayPorts
 import net.rsprox.proxy.rs3.relay.Rs3RelayServer
@@ -194,6 +198,7 @@ public class ProxyService(
 
     private val managedClients = ManagedClientRegistry()
     private val observedCaches = ObservedCacheStore()
+    private val observedRs3Resources = Rs3ObservedResources()
     private val nativeSessionContext = NativeSessionContext { proxyTargets.first() }
     private var clientObserver: ClientObserver? = null
     private var observationClosed = false
@@ -207,7 +212,7 @@ public class ProxyService(
                     ObservationOptions(CONFIGURATION_PATH.resolve("observer")),
                     managedClients,
                     factory,
-                    listOf(RuneLiteDiscovery::create, NativeDiscovery::create),
+                    listOf(RuneLiteDiscovery::create, NativeDiscovery::create, Rs3Discovery::create),
                 )
         } catch (error: Exception) {
             logger.warn(error) { "Automatic client observation is unavailable." }
@@ -221,6 +226,7 @@ public class ProxyService(
         clientObserver = null
         observer?.close()
         nativeSessionContext.close()
+        observedRs3Resources.close()
     }
 
     public fun createObservedSession(
@@ -239,6 +245,14 @@ public class ProxyService(
             type.displayName,
             if (type == ObservedClientType.NATIVE) nativeSessionContext::resolve else { context, _ -> context },
         )
+
+    public fun createObservedRs3Session(
+        client: ObservedClient,
+        monitor: Rs3SessionMonitor,
+        status: (ObservationStatus, String) -> Unit,
+        stop: () -> Unit,
+    ): ObservationListener =
+        Rs3ObservedClientSession(client, observedRs3Resources, monitor, filterSetStore, settingsStore, status, stop)
 
     public val decoderLoader: DecoderLoader = DecoderLoader()
     private lateinit var bootstrapFactory: BootstrapFactory

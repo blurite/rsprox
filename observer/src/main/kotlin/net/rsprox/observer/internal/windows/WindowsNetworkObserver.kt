@@ -73,6 +73,7 @@ internal class WindowsNetworkObserver(
         val login = ServerLoginProbe()
         var captured = false
         var loginAssociated = false
+        var serverPrefixBytes = 0
         var calls = 0
         var closed = false
         var ended = false
@@ -157,7 +158,12 @@ internal class WindowsNetworkObserver(
                                 ?: throw IOException("Observed thread handle is unavailable.")
                         val state = ThreadState(thread)
                         check(threads.putIfAbsent(eventTid, state) == null) { "Duplicate debug thread identity." }
-                        if (armed && addresses != null) arm(state)
+                        if (armed && addresses != null) {
+                            arm(state)
+                            // Early startup can restore a thread's initial CONTEXT after attach,
+                            // clearing its debug registers. Refresh idle threads as workers appear.
+                            refreshIdleThreads(state)
+                        }
                     }
                     if (kind == 3 || kind == 6) {
                         val file = event.getPointer(16)
@@ -357,6 +363,11 @@ internal class WindowsNetworkObserver(
         check(state.context.getLong(152) == value.stack + 8) { "Cipher return stack mismatch." }
         reader.initialized(value.seed, read(value.address, NATIVE_ISAAC_STATE_BYTES))
         state.initialization = null
+        if (reader.captureOnLoginRequest) {
+            connections.values.filter { it.loginAssociated && !it.captured && !it.ended }.forEach { connection ->
+                if (reader.captureReady(connection.id)) capture(connection, state)
+            }
+        }
         state.context.setLong(88, idleAddress())
         state.context.setLong(112, idleControl())
     }
@@ -556,10 +567,11 @@ internal class WindowsNetworkObserver(
                     call.operation == SEND &&
                     connection.sent.size() == 1 &&
                     payload.isNotEmpty() &&
-                    (payload[0].toInt() and 255) in listOf(16, 18)
+                    (payload[0].toInt() and 255) in reader.loginRequestTypes
                 ) {
-                    reader.loginSent(connection.id, connection.endpoint)
+                    reader.loginSent(connection.id, connection.endpoint, connection.serverPrefixBytes)
                     connection.loginAssociated = true
+                    if (reader.captureOnLoginRequest && reader.captureReady(connection.id)) capture(connection, state)
                 }
                 if (!connection.captured &&
                     call.operation == SEND
@@ -575,19 +587,23 @@ internal class WindowsNetworkObserver(
                 }
                 // Capture at the first success byte, before JNI can deliver it to Java. Waiting
                 // for all success metadata would race token/opcode ISAAC consumption.
-                if (!connection.captured && call.operation == RECEIVE && connection.login.beforeDelivery(payload)) {
+                if (!reader.captureOnLoginRequest &&
+                    !connection.captured &&
+                    call.operation == RECEIVE &&
+                    connection.login.beforeDelivery(payload)
+                ) {
                     val sent = connection.sent.toByteArray()
                     require(sent.size >= 8 && sent[0].toInt() == 14 && sent[1].toInt() in listOf(16, 18)) {
                         "Unexpected pre-login connection."
                     }
-                    val snapshot = reader.capture(connection.id)
-                    awaitingInitialization.remove(connection.id)
-                    refreshIdleThreads(state)
-                    connection.captured = true
-                    publish(ObservationEvent.Login(connection.id, snapshot))
+                    capture(connection, state)
                 }
                 if (connection.login.rejected && awaitingInitialization.remove(connection.id)) {
                     refreshIdleThreads(state)
+                }
+                if (!connection.loginAssociated && call.operation == RECEIVE) {
+                    require(connection.serverPrefixBytes <= 4 * 1024 * 1024 - payload.size)
+                    connection.serverPrefixBytes += payload.size
                 }
                 if (connection.game ==
                     true
@@ -622,6 +638,17 @@ internal class WindowsNetworkObserver(
         }
         context.setLong(88, idleAddress())
         context.setLong(112, idleControl())
+    }
+
+    private fun capture(
+        connection: Connection,
+        state: ThreadState,
+    ) {
+        val snapshot = reader.capture(connection.id)
+        awaitingInitialization.remove(connection.id)
+        refreshIdleThreads(state)
+        connection.captured = true
+        publish(ObservationEvent.Login(connection.id, snapshot))
     }
 
     private fun publish(event: ObservationEvent) = mailbox.publish(EventMailbox.Item.Event(event))

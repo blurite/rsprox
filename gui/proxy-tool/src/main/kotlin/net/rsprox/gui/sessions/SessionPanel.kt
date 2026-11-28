@@ -208,6 +208,73 @@ public class SessionPanel private constructor(
         if (stopObservation == null) launchClient(character)
     }
 
+    internal fun rs3ObservationMonitor(): Rs3SessionMonitor {
+        val rs3SessionMonitor = Rs3SessionMonitor()
+        rs3SessionMonitor.stateListener = { state ->
+            SwingUtilities.invokeLater {
+                rs3ClientScripts = state.clientScripts
+                val gamevals = state.packetDefinitions?.gamevals ?: Rs3Gamevals.EMPTY
+                if (rs3Gamevals !== gamevals) {
+                    rs3Gamevals = gamevals
+                    rs3Formatter =
+                        Rs3PropertyFormatter.create(
+                            App.service.settingsStore,
+                            Rs3GamevalLookup(gamevals),
+                        ) { id ->
+                            rs3ClientScripts.getClientScriptDefinition(id)
+                        }
+                }
+                val status = state.status
+                val name = status?.name.orEmpty()
+                val identityChanged =
+                    metrics.username != name ||
+                        metrics.userId != state.userId ||
+                        metrics.userHash != state.userHash
+                rs3Connected = status != null
+                metrics.username = status?.name?.ifBlank { "Connected" }.orEmpty()
+                metrics.userId = state.userId
+                metrics.userHash = state.userHash
+                metrics.worldName =
+                    when {
+                        status == null -> ""
+                        status.world -> "World ${status.endpoint}"
+                        status.endpoint <= 0 -> "Lobby"
+                        else -> "Lobby ${status.endpoint}"
+                    }
+                metrics.bandInPerSec =
+                    state.incomingBytesPerSecond.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+                metrics.bandOutPerSec =
+                    state.outgoingBytesPerSecond.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+                if (identityChanged &&
+                    name.isNotBlank() &&
+                    state.userId != -1L &&
+                    state.userHash != -1L
+                ) {
+                    App.service.updateCredentials(name, state.userId, state.userHash)
+                }
+                sessionsPanel.updateTabTitle(
+                    this@SessionPanel,
+                    status?.name?.ifBlank { "RuneScape 3" } ?: "RuneScape 3",
+                )
+                notifyMetricsChanged()
+            }
+        }
+        rs3SessionMonitor.listener = { cycle, property ->
+            if (!paused) {
+                transcriptUpdates.submit(property) update@{
+                    if (paused) return@update
+                    if (this@SessionPanel.streamNode?.parent !== root) {
+                        val newStreamNode = StreamTreeTableNode("RS3 Session")
+                        addNodeAndExpand(newStreamNode, root, root.childCount)
+                        this@SessionPanel.streamNode = newStreamNode
+                    }
+                    createMessageNode(checkNotNull(streamNode), cycle, property, rs3Formatter)
+                }
+            }
+        }
+        return rs3SessionMonitor
+    }
+
     internal fun observationMonitor(): SessionMonitor<BinaryHeader> = UiSessionMonitor()
 
     internal fun observationStatus(
@@ -254,68 +321,7 @@ public class SessionPanel private constructor(
                             }
 
                             SessionType.RS3, SessionType.RS3_VULKAN -> {
-                                val rs3SessionMonitor = Rs3SessionMonitor()
-                                rs3SessionMonitor.stateListener = { state ->
-                                    SwingUtilities.invokeLater {
-                                        rs3ClientScripts = state.clientScripts
-                                        val gamevals = state.packetDefinitions?.gamevals ?: Rs3Gamevals.EMPTY
-                                        if (rs3Gamevals !== gamevals) {
-                                            rs3Gamevals = gamevals
-                                            rs3Formatter =
-                                                Rs3PropertyFormatter.create(
-                                                    App.service.settingsStore,
-                                                    Rs3GamevalLookup(gamevals),
-                                                ) { id ->
-                                                    rs3ClientScripts.getClientScriptDefinition(id)
-                                                }
-                                        }
-                                        val status = state.status
-                                        val name = status?.name.orEmpty()
-                                        val identityChanged =
-                                            metrics.username != name ||
-                                                metrics.userId != state.userId ||
-                                                metrics.userHash != state.userHash
-                                        rs3Connected = status != null
-                                        metrics.username = status?.name?.ifBlank { "Connected" }.orEmpty()
-                                        metrics.userId = state.userId
-                                        metrics.userHash = state.userHash
-                                        metrics.worldName =
-                                            when {
-                                                status == null -> ""
-                                                status.world -> "World ${status.endpoint}"
-                                                else -> "Lobby ${status.endpoint}"
-                                            }
-                                        metrics.bandInPerSec =
-                                            state.incomingBytesPerSecond.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-                                        metrics.bandOutPerSec =
-                                            state.outgoingBytesPerSecond.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-                                        if (identityChanged &&
-                                            name.isNotBlank() &&
-                                            state.userId != -1L &&
-                                            state.userHash != -1L
-                                        ) {
-                                            App.service.updateCredentials(name, state.userId, state.userHash)
-                                        }
-                                        sessionsPanel.updateTabTitle(
-                                            this@SessionPanel,
-                                            status?.name?.ifBlank { "RuneScape 3" } ?: "RuneScape 3",
-                                        )
-                                        notifyMetricsChanged()
-                                    }
-                                }
-                                rs3SessionMonitor.listener = { cycle, property ->
-                                    if (!paused) {
-                                        transcriptUpdates.submit(property) update@{
-                                            if (paused) return@update
-                                            if (this@SessionPanel.streamNode?.parent !== root) {
-                                                val newStreamNode = StreamTreeTableNode("RS3 Session")
-                                                addNodeAndExpand(newStreamNode, root, root.childCount)
-                                                this@SessionPanel.streamNode = newStreamNode
-                                            }
-                                            createMessageNode(checkNotNull(streamNode), cycle, property, rs3Formatter)
-                                        }
-                                    }
-                                }
+                                val rs3SessionMonitor = rs3ObservationMonitor()
                                 val handle =
                                     App.service.launchRs3Client(
                                         rs3SessionMonitor,

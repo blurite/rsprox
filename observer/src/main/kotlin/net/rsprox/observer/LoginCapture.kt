@@ -6,6 +6,15 @@ import java.net.InetSocketAddress
 public interface LoginCapture : AutoCloseable {
     public val networkApi: String
 
+    public val loginRequestTypes: Set<Int>
+        get() = setOf(16, 18)
+
+    public val captureOnLoginRequest: Boolean
+        get() = false
+
+    /** Some native clients flush the clear login request before constructing both ciphers. */
+    public fun captureReady(connection: Long): Boolean = true
+
     /** Native initialization entry relative to the executable base; absent for JVM heap capture. */
     public val initializationRva: Long?
         get() = null
@@ -23,6 +32,7 @@ public interface LoginCapture : AutoCloseable {
     public fun loginSent(
         connection: Long,
         endpoint: InetSocketAddress?,
+        serverPrefixBytes: Int = 0,
     ): Unit = Unit
 
     public fun capture(connection: Long): LoginSnapshot

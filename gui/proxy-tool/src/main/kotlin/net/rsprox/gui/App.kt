@@ -164,7 +164,16 @@ public class App {
             var panel: SessionPanel? = null
             SwingUtilities.invokeAndWait { panel = sessionsPanel.createObservedSession(client, stop) }
             val session = checkNotNull(panel)
-            service.createObservedSession(session.observationMonitor(), session::observationStatus, client.type)
+            if (client.type.isRs3) {
+                service.createObservedRs3Session(
+                    client,
+                    session.rs3ObservationMonitor(),
+                    session::observationStatus,
+                    stop,
+                )
+            } else {
+                service.createObservedSession(session.observationMonitor(), session::observationStatus, client.type)
+            }
         }
         SwingUtilities.invokeLater {
             if (frame.isShowing && !service.hasSeenSponsorshipMessage()) {

@@ -23,6 +23,7 @@ internal class Rs3BinaryRecorder(
     private val masterIndex: ByteArray,
     private val directory: Path = BINARY_PATH.resolve("RuneScape 3"),
     private val clientName: String = "RS3 Native",
+    private val onFailure: (Exception) -> Unit = {},
 ) {
     data class WorldMetadata(
         val flags: Int,
@@ -370,6 +371,7 @@ internal class Rs3BinaryRecorder(
                 logger.error(closeError) { "Could not finalize partial RS3 recording" }
             }
         }
+        onFailure(error)
     }
 
     private fun elapsed(

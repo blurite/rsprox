@@ -13,6 +13,7 @@ public data class ObservedClient(
     public val identity: ProcessIdentity,
     public val executable: Path,
     public val type: ObservedClientType = ObservedClientType.RUNELITE,
+    public val beta: Boolean = false,
 )
 
 public enum class ObservedClientType(
@@ -20,6 +21,12 @@ public enum class ObservedClientType(
 ) {
     RUNELITE("RuneLite"),
     NATIVE("Native"),
+    RS3_OPENGL("RS3 (OpenGL)"),
+    RS3_VULKAN("RS3 (Vulkan)"),
+    ;
+
+    public val isRs3: Boolean
+        get() = this == RS3_OPENGL || this == RS3_VULKAN
 }
 
 public enum class ObservationStatus {
@@ -63,6 +70,8 @@ public class LoginSnapshot(
     public val cipherPaths: List<String> = emptyList(),
     public val js5Revision: Int? = null,
     public val incomingCipherIndex: Int? = null,
+    public val endpointPort: Int = 43594,
+    public val serverPrefixBytes: Int = 9,
 )
 
 /** Callbacks are serialized on the client worker, never the native debugger thread. */

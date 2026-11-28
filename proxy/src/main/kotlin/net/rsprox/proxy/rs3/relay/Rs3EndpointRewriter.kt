@@ -29,20 +29,14 @@ internal class Rs3EndpointRewriter(
     )
 
     fun lobbySuccess(payload: ByteArray): CompletableFuture<ByteArray> {
-        val reader = Reader(payload)
-        if (reader.u1() == 1) reader.skip(4)
-        // Account fields before the display-name string; see FUN_002db7a0.
-        reader.skip(47)
-        reader.string(marked = true)
-        reader.skip(5)
-        val world = reader.u2()
-        val host = reader.string(marked = true)
-        val portStart = reader.position
-        val ports = listOf(reader.u2(), reader.u2())
-        reader.skip(16) // Two session values, preserved without interpretation.
-        reader.end()
-        if (world == 65535) return CompletableFuture.completedFuture(payload)
-        return replace(payload, listOf(Replacement(host, Rs3Endpoint.World(world), ports, portStart)), 255)
+        val destination = Rs3LobbyDestination.decode(payload) ?: return CompletableFuture.completedFuture(payload)
+        val host = Host(destination.hostStart, destination.hostEnd, destination.host, true)
+        val ports = listOf(destination.primaryPort, destination.alternatePort)
+        return replace(
+            payload,
+            listOf(Replacement(host, Rs3Endpoint.World(destination.world), ports, destination.portStart)),
+            255,
+        )
     }
 
     fun redirect(

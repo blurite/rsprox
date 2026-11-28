@@ -11,18 +11,29 @@ import java.util.concurrent.ConcurrentHashMap
 /** Keeps initialized values, including when the client subsequently copies its temporary objects. */
 internal class NativeLoginCapture(
     private val plan: NativeClientPlan,
+    private val rs3: Boolean = false,
 ) : LoginCapture {
     override val networkApi: String = "classic"
+    override val loginRequestTypes: Set<Int> = if (rs3) setOf(16, 19) else setOf(16, 18)
+    override val captureOnLoginRequest: Boolean = rs3
+
+    override fun captureReady(connection: Long): Boolean = pair != null
+
     override val initializationRva: Long = plan.initializationRva.toLong()
     override val initializationPrefix: ByteArray get() = plan.initializationPrefix.copyOf()
     private val recent = ArrayDeque<Initialization>()
     private var pair: Pair<Initialization, Initialization>? = null
-    private val connections = HashMap<Long, InetSocketAddress>()
+    private val connections = HashMap<Long, Connection>()
     private val verification = ConcurrentHashMap<LoginSnapshot, Pair<Initialization, Initialization>>()
 
     private class Initialization(
         val seed: IntArray,
         val snapshot: IsaacSnapshot,
+    )
+
+    private class Connection(
+        val peer: InetSocketAddress,
+        val serverPrefixBytes: Int,
     )
 
     override fun loginStarted(connection: Long) {
@@ -54,11 +65,12 @@ internal class NativeLoginCapture(
     override fun loginSent(
         connection: Long,
         endpoint: InetSocketAddress?,
+        serverPrefixBytes: Int,
     ) {
-        checkNotNull(pair) { "Native login cipher pair was not initialized after the game handshake." }
+        if (!rs3) checkNotNull(pair) { "Native login cipher pair was not initialized after the game handshake." }
         val peer = checkNotNull(endpoint) { "The native game's connection address was not captured." }
         require(connections.size < MAX_CONNECTIONS)
-        connections[connection] = peer
+        connections[connection] = Connection(peer, serverPrefixBytes)
     }
 
     override fun capture(connection: Long): LoginSnapshot {
@@ -69,11 +81,13 @@ internal class NativeLoginCapture(
             LoginSnapshot(
                 listOf(ciphers.first.snapshot, ciphers.second.snapshot),
                 0,
-                stored.address.hostAddress,
+                stored.peer.address.hostAddress,
                 0,
                 emptyList(),
                 listOf("native.outgoing", "native.incoming"),
                 incomingCipherIndex = 1,
+                endpointPort = stored.peer.port,
+                serverPrefixBytes = stored.serverPrefixBytes,
             )
         verification[snapshot] = ciphers
         recent.clear()
