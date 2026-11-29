@@ -8,6 +8,7 @@ public object LinuxObservationProtocol {
     public const val CAPTURE: Int = 4
     public const val STOPPED: Int = 5
     public const val FAILED: Int = 6
+    public const val NATIVE_CAPTURE: Int = 7
     public const val STOP: Int = 0
     public const val CAPTURED: Int = 1
     public const val MAX_FRAME_BYTES: Int = 16 * 1024 * 1024 + 32

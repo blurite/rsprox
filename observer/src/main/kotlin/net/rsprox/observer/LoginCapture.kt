@@ -6,6 +6,10 @@ import java.net.InetSocketAddress
 public interface LoginCapture : AutoCloseable {
     public val networkApi: String
 
+    /** JVM clients without world metadata need the socket endpoint for cache/world resolution. */
+    public val requiresConnectionAddress: Boolean
+        get() = false
+
     public val loginRequestTypes: Set<Int>
         get() = setOf(16, 18)
 

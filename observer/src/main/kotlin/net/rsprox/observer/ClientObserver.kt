@@ -159,7 +159,7 @@ public class ClientObserver internal constructor(
                     if (!waitForLinuxPermission()) return null
                     status(
                         ObservationStatus.PREPARING,
-                        "Access granted. Preparing capture; keep RuneLite at its login screen.",
+                        "Access granted. Preparing capture; keep the client at its login screen.",
                     )
                 }
             }
@@ -180,7 +180,13 @@ public class ClientObserver internal constructor(
                 }
                 try {
                     val pid = identity.pid.toInt()
-                    LinuxMemory.read(pid, LinuxProcesses.module(pid, "libjvm.so").base, 16)
+                    val address =
+                        if (process.client.type == ObservedClientType.RUNELITE) {
+                            LinuxProcesses.module(pid, "libjvm.so").base
+                        } else {
+                            LinuxProcesses.executableBase(pid)
+                        }
+                    LinuxMemory.read(pid, address, 16)
                     return true
                 } catch (error: LinuxPermissionException) {
                     if (error.ptraceScope !in

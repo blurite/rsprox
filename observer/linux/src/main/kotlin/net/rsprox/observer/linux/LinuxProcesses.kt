@@ -73,6 +73,25 @@ public object LinuxProcesses {
         return String(bytes, Charsets.UTF_8).split('\u0000').filter(String::isNotEmpty)
     }
 
+    /** The zero-file-offset mapping is the base used by executable-relative capture plans. */
+    public fun executableBase(pid: Int): Long {
+        val executable = Files.readSymbolicLink(Path.of("/proc/$pid/exe")).toString()
+        try {
+            Files.lines(Path.of("/proc/$pid/maps")).use { lines ->
+                val iterator = lines.iterator()
+                while (iterator.hasNext()) {
+                    val fields = iterator.next().trim().split(Regex("\\s+"), limit = 6)
+                    if (fields.size == 6 && fields[2].toLong(16) == 0L && fields[5] == executable) {
+                        return fields[0].substringBefore('-').toLong(16)
+                    }
+                }
+            }
+        } catch (error: AccessDeniedException) {
+            throw LinuxPermissionException(cause = error)
+        }
+        throw IOException("Client executable mapping is unavailable.")
+    }
+
     public fun module(
         pid: Int,
         name: String,

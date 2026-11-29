@@ -27,6 +27,8 @@ include(
     "observer",
     "observer:memory-reader",
     "observer:runelite",
+    "observer:jvm",
+    "observer:hdos",
     "observer:native",
     "observer:linux",
 )

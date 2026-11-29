@@ -1,5 +1,6 @@
 dependencies {
     implementation(projects.observer)
+    implementation(projects.observer.linux)
     implementation(libs.iced.x86)
 }
 

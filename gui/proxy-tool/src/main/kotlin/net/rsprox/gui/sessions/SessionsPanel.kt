@@ -110,6 +110,7 @@ public class SessionsPanel(
         val type =
             when (client.type) {
                 net.rsprox.observer.ObservedClientType.RUNELITE -> SessionType.RuneLite
+                net.rsprox.observer.ObservedClientType.HDOS -> SessionType.HDOS
                 net.rsprox.observer.ObservedClientType.NATIVE -> SessionType.Native
                 net.rsprox.observer.ObservedClientType.RS3_OPENGL -> SessionType.RS3
                 net.rsprox.observer.ObservedClientType.RS3_VULKAN -> SessionType.RS3_VULKAN

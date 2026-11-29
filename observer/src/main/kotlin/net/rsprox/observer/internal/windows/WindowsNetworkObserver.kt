@@ -297,7 +297,7 @@ internal class WindowsNetworkObserver(
     )
 
     private fun idleAddress(): Long =
-        if (initializationAddress == 0L) {
+        if (initializationAddress == 0L && !reader.requiresConnectionAddress) {
             0L
         } else if (awaitingInitialization.isNotEmpty()) {
             initializationAddress
@@ -305,7 +305,8 @@ internal class WindowsNetworkObserver(
             addresses?.get(CONNECT_INDEX) ?: 0L
         }
 
-    private fun idleControl(): Long = if (initializationAddress == 0L) 0x45 else 0x55
+    private fun idleControl(): Long =
+        if (initializationAddress == 0L && !reader.requiresConnectionAddress) 0x45 else 0x55
 
     private fun refreshIdleThreads(exclude: ThreadState) {
         for (state in threads.values) {
@@ -314,7 +315,7 @@ internal class WindowsNetworkObserver(
     }
 
     private fun connecting(state: ThreadState) {
-        check(initializationAddress != 0L)
+        check(initializationAddress != 0L || reader.requiresConnectionAddress)
         val context = state.context
         val length = context.getInt(184)
         if (length !in IPV4_ADDRESS_BYTES..MAX_SOCKET_ADDRESS_BYTES) return

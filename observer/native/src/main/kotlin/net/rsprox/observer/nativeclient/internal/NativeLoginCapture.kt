@@ -12,8 +12,8 @@ import java.util.concurrent.ConcurrentHashMap
 internal class NativeLoginCapture(
     private val plan: NativeClientPlan,
     private val rs3: Boolean = false,
+    override val networkApi: String = "classic",
 ) : LoginCapture {
-    override val networkApi: String = "classic"
     override val loginRequestTypes: Set<Int> = if (rs3) setOf(16, 19) else setOf(16, 18)
     override val captureOnLoginRequest: Boolean = rs3
 

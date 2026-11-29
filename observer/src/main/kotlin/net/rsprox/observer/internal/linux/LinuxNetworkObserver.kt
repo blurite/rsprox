@@ -16,6 +16,8 @@ import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.EOFException
 import java.io.IOException
+import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 import java.nio.file.Path
@@ -40,7 +42,9 @@ internal class LinuxNetworkObserver(
     override fun run() {
         val process = LinuxProcesses.inspect(identity.pid.toInt())
         require(process.startedAt == identity.startedAt) { "Client process identity changed." }
-        require(reader.networkApi in setOf("classic", "nio")) { "Unsupported Linux socket implementation." }
+        require(
+            reader.networkApi in setOf("classic", "nio", "native-rs3"),
+        ) { "Unsupported Linux socket implementation." }
         val directory = options.dataDirectory.resolve("linux")
         Files.createDirectories(directory)
         val bytes =
@@ -65,8 +69,8 @@ internal class LinuxNetworkObserver(
             }
         }
         if (stopping.get()) return
-        val child =
-            ProcessBuilder(
+        val arguments =
+            mutableListOf(
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-jar",
                 jar.toString(),
@@ -74,7 +78,12 @@ internal class LinuxNetworkObserver(
                 process.startTicks.toString(),
                 reader.networkApi,
                 options.maximumBufferedBytes.toString(),
-            ).start()
+            )
+        if (reader.networkApi == "native-rs3") {
+            arguments += checkNotNull(reader.initializationRva).toString()
+            arguments += reader.initializationPrefix.joinToString("") { "%02x".format(it) }
+        }
+        val child = ProcessBuilder(arguments).start()
         val output = DataOutputStream(BufferedOutputStream(child.outputStream))
         commands = output
         Thread({
@@ -122,8 +131,24 @@ internal class LinuxNetworkObserver(
                                 mailbox.publish(
                                     EventMailbox.Item.Status(ObservationStatus.READY, "Waiting for login."),
                                 )
-                            Protocol.CAPTURE -> {
+                            Protocol.CAPTURE, Protocol.NATIVE_CAPTURE -> {
                                 val connection = event.readLong()
+                                if (frame[0].toInt() == Protocol.NATIVE_CAPTURE) {
+                                    require(reader.networkApi == "native-rs3")
+                                    val length = event.readUnsignedByte()
+                                    require(length == 4 || length == 16)
+                                    val address = InetAddress.getByAddress(ByteArray(length).also(event::readFully))
+                                    val endpoint = InetSocketAddress(address, event.readInt())
+                                    val prefix = event.readInt()
+                                    require(prefix in 0..MAX_LOGIN_PREFIX_BYTES)
+                                    reader.loginStarted(connection)
+                                    repeat(2) {
+                                        val seed = IntArray(NATIVE_SEED_WORDS) { event.readInt() }
+                                        val state = ByteArray(NATIVE_STATE_BYTES).also(event::readFully)
+                                        reader.initialized(seed, state)
+                                    }
+                                    reader.loginSent(connection, endpoint, prefix)
+                                }
                                 val snapshot = reader.capture(connection)
                                 mailbox.publish(EventMailbox.Item.Event(ObservationEvent.Login(connection, snapshot)))
                                 synchronized(commandLock) {
@@ -153,10 +178,13 @@ internal class LinuxNetworkObserver(
                                     ),
                                 )
                             }
-                            Protocol.DISCONNECTED ->
+                            Protocol.DISCONNECTED -> {
+                                val connection = event.readLong()
+                                reader.disconnected(connection)
                                 mailbox.publish(
-                                    EventMailbox.Item.Event(ObservationEvent.Disconnected(event.readLong())),
+                                    EventMailbox.Item.Event(ObservationEvent.Disconnected(connection)),
                                 )
+                            }
                             Protocol.STOPPED -> return
                             Protocol.FAILED -> throw IOException(event.readUTF())
                             else -> throw IOException("Unknown Linux observation event.")
@@ -182,5 +210,8 @@ internal class LinuxNetworkObserver(
 
     private companion object {
         const val MAX_DIAGNOSTIC_CHARACTERS = 4096
+        const val MAX_LOGIN_PREFIX_BYTES = 4 * 1024 * 1024
+        const val NATIVE_SEED_WORDS = 4
+        const val NATIVE_STATE_BYTES = 0x810
     }
 }

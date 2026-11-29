@@ -298,6 +298,7 @@ public class SessionPanel private constructor(
                     try {
                         when (type) {
                             SessionType.Java -> TODO()
+                            SessionType.HDOS -> error("HDOS must be launched externally.")
                             SessionType.Native -> {
                                 portNumber = App.service.allocatePort()
                                 val target = App.service.initializeHttpServer(portNumber, proxyTarget)

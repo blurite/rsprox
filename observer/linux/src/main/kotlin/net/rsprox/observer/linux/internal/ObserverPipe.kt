@@ -6,6 +6,7 @@ import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.IOException
+import java.net.InetSocketAddress
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
@@ -55,15 +56,32 @@ internal class ObserverPipe(
         write(bytes)
     }
 
-    fun capture(connection: Long) {
+    fun capture(
+        connection: Long,
+        endpoint: InetSocketAddress? = null,
+        serverPrefixBytes: Int = 0,
+        initializations: List<NativeCipherContext.Initialization> = emptyList(),
+    ) {
         check(pending == null)
         val response = CompletableFuture<Unit>()
         pending = response
         acknowledgement.set(connection)
         try {
             publish {
-                writeByte(Protocol.CAPTURE)
+                writeByte(if (endpoint == null) Protocol.CAPTURE else Protocol.NATIVE_CAPTURE)
                 writeLong(connection)
+                if (endpoint != null) {
+                    require(initializations.size == 2)
+                    val address = endpoint.address.address
+                    writeByte(address.size)
+                    write(address)
+                    writeInt(endpoint.port)
+                    writeInt(serverPrefixBytes)
+                    for (value in initializations) {
+                        value.seed.forEach(::writeInt)
+                        write(value.state)
+                    }
+                }
             }
             response.get(CAPTURE_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
             checkActive()

@@ -1,14 +1,17 @@
-package net.rsprox.observer.runelite.internal
+package net.rsprox.observer.jvm
 
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import net.rsprox.observer.IsaacSnapshot
+import net.rsprox.observer.LoginCapture
 import net.rsprox.observer.LoginSnapshot
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.ByteArrayInputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
+import java.io.File
 import java.io.IOException
+import java.net.InetSocketAddress
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 import java.nio.file.Path
@@ -18,11 +21,12 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 internal class MemoryReader(
-    process: RuneLiteProcess,
+    process: JvmProcess,
     runtime: ReaderRuntime.Environment,
     directory: Path,
-) : net.rsprox.observer.LoginCapture {
+) : LoginCapture {
     private val mapper = jacksonObjectMapper()
+    private val endpoints = HashMap<Long, InetSocketAddress>()
     private val executor =
         Executors.newSingleThreadExecutor {
             Thread(it, "Observer memory response").apply { isDaemon = true }
@@ -35,6 +39,8 @@ internal class MemoryReader(
         private set
     override lateinit var networkApi: String
         private set
+
+    override val requiresConnectionAddress: Boolean get() = plan.world == null
 
     init {
         Files.createDirectories(directory)
@@ -79,16 +85,23 @@ internal class MemoryReader(
                 ?: ((identity.startedAt.epochSecond + 11_644_473_600L) * 10_000_000L + identity.startedAt.nano / 100)
         val command =
             buildList {
-                addAll(listOf(runtime.javaExecutable.toString(), "--add-modules=jdk.hotspot.agent"))
-                addAll(runtime.agentJar?.let { listOf("--module-path", it.toString()) } ?: emptyList())
-                exports.mapTo(this) { "--add-exports=jdk.hotspot.agent/$it=ALL-UNNAMED" }
+                add(runtime.javaExecutable.toString())
+                if (runtime.agentOnClasspath) {
+                    // Older AdoptOpenJDK JREs can reject the extracted optional module's hash.
+                    // SA is a Java library here; its native debugger is never used by our memory backend.
+                    addAll(listOf("-cp", "$jar${File.pathSeparator}${runtime.agentJar}"))
+                    add("net.rsprox.observer.reader.MemoryReaderMain")
+                } else {
+                    add("--add-modules=jdk.hotspot.agent")
+                    addAll(runtime.agentJar?.let { listOf("--module-path", it.toString()) } ?: emptyList())
+                    exports.mapTo(this) { "--add-exports=jdk.hotspot.agent/$it=ALL-UNNAMED" }
+                    addAll(listOf("-jar", jar.toString()))
+                }
                 addAll(
                     listOf(
-                        "-jar",
-                        jar.toString(),
                         identity.pid.toString(),
                         ticks.toString(),
-                        (process.clientJar == null).toString(),
+                        if (process.clientJar == null) process.repositoryKind else "none",
                     ),
                 )
             }
@@ -113,25 +126,49 @@ internal class MemoryReader(
         }, "Observer reader diagnostics").apply { isDaemon = true }.start()
     }
 
-    fun prepare(process: RuneLiteProcess) {
+    fun prepare(process: JvmProcess) {
         val inspection = mapper.readTree(response(95_000))
         val jar =
             process.clientJar ?: run {
                 val repository = Path.of(inspection.required("repository").asText()).toAbsolutePath().normalize()
-                val name = process.repositoryEntries.single { it.startsWith("injected-client-") }
+                val name =
+                    process.repositoryEntries.single {
+                        if (process.repositoryKind ==
+                            "hdos"
+                        ) {
+                            it == "client-main.jar"
+                        } else {
+                            it.startsWith("injected-client-")
+                        }
+                    }
                 val candidate = repository.resolve(name).normalize()
                 require(
                     candidate.parent == repository && Files.isRegularFile(candidate),
                 ) { "Client archive is unavailable." }
                 candidate
             }
-        plan = ClientJarAnalyzer.analyze(jar)
+        plan = process.analyze(jar)
         val bytes = mapper.writeValueAsBytes(plan)
         output.writeInt(bytes.size)
         output.write(bytes)
         output.flush()
         networkApi = mapper.readTree(response(95_000)).required("networkApi").asText()
         require(networkApi in setOf("classic", "wsa", "nio"))
+    }
+
+    override fun loginSent(
+        connection: Long,
+        endpoint: InetSocketAddress?,
+        serverPrefixBytes: Int,
+    ) {
+        if (endpoint != null) {
+            require(endpoints.size < 1024 || connection in endpoints) { "Too many observed connections." }
+            endpoints[connection] = endpoint
+        }
+    }
+
+    override fun disconnected(connection: Long) {
+        endpoints.remove(connection)
     }
 
     /** Called only while the native debugger holds a login-success receive event. */
@@ -158,7 +195,7 @@ internal class MemoryReader(
             val properties = input.readInt()
             val host = input.readUTF()
             val count = input.readInt()
-            require(count in 1..32)
+            require(count in 0..32 && (count > 0 || plan.world == null))
             val masters =
                 List(count) {
                     val length = input.readInt()
@@ -166,7 +203,16 @@ internal class MemoryReader(
                     ByteArray(length).also(input::readFully)
                 }
             require(input.read() == -1)
-            return LoginSnapshot(ciphers, world, host, properties, masters, paths)
+            val endpoint = endpoints[connection]
+            return LoginSnapshot(
+                ciphers,
+                world,
+                host.ifEmpty { endpoint?.address?.hostAddress.orEmpty() },
+                properties,
+                masters,
+                paths,
+                endpointPort = endpoint?.port ?: 43594,
+            )
         }
     }
 

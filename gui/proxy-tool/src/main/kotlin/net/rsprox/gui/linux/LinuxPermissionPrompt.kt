@@ -59,7 +59,7 @@ internal class LinuxPermissionPrompt(
             JPanel(MigLayout("ins 24, gapy 14, wrap 1, hidemode 3", "[fill, grow]", "[]6[][][][][][]")).apply {
                 add(
                     FlatLabel().apply {
-                        text = "Allow RuneLite capture on Linux"
+                        text = "Allow game client capture on Linux"
                         icon = FlatOptionPaneWarningIcon()
                         iconTextGap = 12
                         font = font.deriveFont(Font.BOLD, 20f)
@@ -67,7 +67,7 @@ internal class LinuxPermissionPrompt(
                 )
                 add(
                     paragraph(
-                        "Linux is blocking access to RuneLite. Allowing capture requires administrator approval.",
+                        "Linux is blocking access to the game client. Allowing capture requires administrator approval.",
                     ),
                 )
                 add(permanent)
@@ -80,7 +80,7 @@ internal class LinuxPermissionPrompt(
                 )
                 add(
                     paragraph(
-                        "Log out of RuneLite and leave it at the login screen. RSProx will retry automatically once access is allowed.",
+                        "Leave the game client at its login screen. RSProx will retry automatically once access is allowed.",
                     ),
                 )
                 add(commandBox(command, copyCommand), "growx, w 0:pref")

@@ -1,19 +1,19 @@
 # External client observation
 
-The desktop GUI starts observation automatically on Windows x64 and Linux x64. Windows supports RuneLite and the official native OSRS and RS3 clients; Linux supports RuneLite. Each independently launched client gets a tab. Clients launched by RSProx are registered separately and excluded. Closing an observed tab detaches and leaves the client running.
+The desktop GUI starts observation automatically on Windows x64 and Linux x64. Windows supports RuneLite, HDOS and the official native OSRS and RS3 clients; Linux supports RuneLite and the native RS3 OpenGL client. Each independently launched client gets a tab. Clients launched by RSProx are registered separately and excluded. Closing an observed tab detaches and leaves the client running.
 
 Enrollment must finish at the login screen. The footer shows capture status for
 the selected tab. **Waiting for login** means the capture hooks are connected;
 RuneLite's window may still be opening at that point. The memory reader runs with
-RuneLite's installed Java executable. If its Serviceability Agent (SA) module is
+the observed client's installed Java executable. If its Serviceability Agent (SA) module is
 missing, RSProx reuses a matching local SDK or retrieves only that module from the
-official Temurin JDK ZIP using HTTP byte ranges (about 2 MB for the tested Java 17
+official Temurin or AdoptOpenJDK ZIP using HTTP byte ranges (about 2 MB for the tested Java 17
 build). The classes/resources and license notices are cached in RSProx's own
-configuration directory; RuneLite's installation and Java settings are unchanged.
+configuration directory; the client's installation and Java settings are unchanged.
 The cached JAR is checked against its saved SHA-256 and exact SA build version.
 Servers that reject byte ranges fall back to a checksum-verified full archive
 download, from which only the SA module is retained. Automatic provisioning
-supports Temurin 11 and 17; another distribution needs an already available
+supports Temurin 11 and 17 and AdoptOpenJDK 11; another distribution needs an already available
 matching SDK. The helper verifies that its loaded `jvm.dll` exactly matches the
 client's JVM before reading memory.
 
@@ -21,9 +21,21 @@ client's JVM before reading memory.
 
 * `:observer` contains the shared process lifecycle, Windows debugger, Linux helper bridge, ISAAC representation, and event API.
 * `:observer:linux` contains Linux process inspection, ELF symbols, read-only memory access, and the isolated tracing helper.
-* `:observer:runelite` supplies RuneLite discovery, JAR analysis, JVM runtime provisioning, and the memory-reader launcher.
+* `:observer:jvm` supplies shared JVM runtime provisioning, capture plans, and the memory-reader launcher.
+* `:observer:runelite` supplies RuneLite discovery and JAR analysis.
+* `:observer:hdos` supplies Windows HDOS discovery and ZKM-aware cipher recognition.
 * `:observer:native` supplies native discovery, executable analysis, and initialization capture.
-* `:observer:memory-reader` builds the JVM helper embedded in the RuneLite observer JAR.
+* `:observer:memory-reader` builds the JVM helper embedded in the shared JVM observer JAR.
+
+HDOS recognition verifies an isolated, bounded ISAAC refill against reference
+states, then follows declared field types to the static packet-buffer roots.
+Obfuscated class and field names are resolved from the installed client JAR.
+The reader copies both active contexts before the login response reaches the
+client; it does not initialize HDOS code or use Java's attach mechanism. World
+and cache metadata are resolved from the observed endpoint on the consumer
+thread. Older AdoptOpenJDK runtimes load the matching SA classes on the helper's
+classpath because their optional-module hash checks can reject the extracted
+module. The helper still runs with and verifies the exact target JVM binary.
 
 Native observation uses the installed executable directly. The analyzer identifies
 ISAAC initialization from its operations and verifies the captured initial states
@@ -32,7 +44,8 @@ the connection address and associates the original seed and seed-plus-50 states
 with the login. It temporarily shares an initialization/connection breakpoint
 slot with function returns. Connection addresses are resolved against the official
 world list, and the master cache index is fetched with JS5 while capture continues.
-Native observation currently supports synchronous Windows x64 game socket calls.
+Native observation supports synchronous Windows x64 game socket calls and Linux
+x64 RS3 `send`/`recv` calls.
 
 ## Linux
 
@@ -56,6 +69,26 @@ Pipe queues and capture waits are bounded. Thread clone events install the hooks
 on new workers. Signals are forwarded, and preexisting hardware breakpoints are
 rejected without replacing them.
 
+Native RS3 discovery recognizes same-user `rs2client` and `runescape` executables,
+including launchers which replace their process image. The actual engine must
+contain one verified ISAAC initializer; the launcher alone is excluded. The ELF
+unwind table supplies function boundaries, and the analyzer recognizes the mixer,
+result count, and either the original golden-ratio constant or the constants
+produced by compiler folding. The plan is relative to the mapped executable, and
+its instruction prefix is checked before any thread is suspended.
+
+The RS3 helper captures the seed arguments and complete state at initializer
+return using the Linux x86-64 calling convention. It pairs the outgoing seed with
+the incoming seed-plus-50 state and sends immutable snapshots to the shared native
+login handler. Both states are independently verified on the consumer thread.
+One hardware slot alternates between connection discovery and initialization,
+and is borrowed for call returns on busy threads. Other threads are briefly
+stopped when rearming idle slots, with pending events retained. Both native
+ordering patterns are supported: initialization before sending the login request,
+and initialization after it is sent. Lobby and game connections retain separate
+identities, endpoints, and cipher contexts, including descriptor reuse. This path
+does not require a matching JVM or Serviceability Agent module.
+
 Both applications must run as the same user, and the kernel must permit external
 process inspection. Yama `ptrace_scope=1` normally disallows independently launched
 clients; modes 2 and 3 impose stronger restrictions. AppArmor, containers or a
@@ -71,7 +104,7 @@ RSProx refuses to overwrite a conflicting file. Uncheck it to change only the
 running kernel with `sudo sysctl -w kernel.yama.ptrace_scope=0`.
 Only clicking **Authorize…** requests the change; RSProx never handles the
 administrator password. If desktop authorization is unavailable, use the terminal
-command. Leave RuneLite at its login screen: RSProx checks access once per second
+command. Leave the game client at its login screen: RSProx checks access once per second
 and retries preparation in the same tab when it is allowed. No debugger is
 attached while waiting. The dialog provides commands to remove the persistent
 file, if selected, and restore the previous value if you want to undo the change. Other

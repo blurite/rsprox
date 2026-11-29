@@ -1,6 +1,10 @@
 package net.rsprox.observer.runelite.internal
 
 import net.rsprox.observer.IsaacState
+import net.rsprox.observer.jvm.CipherLayout
+import net.rsprox.observer.jvm.ClientPlan
+import net.rsprox.observer.jvm.FieldAnchor
+import net.rsprox.observer.jvm.ScalarField
 import org.objectweb.asm.ClassReader
 import org.objectweb.asm.ClassWriter
 import org.objectweb.asm.Opcodes.ACC_STATIC

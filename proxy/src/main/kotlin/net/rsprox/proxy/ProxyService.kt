@@ -17,6 +17,7 @@ import net.rsprox.observer.ObservationOptions
 import net.rsprox.observer.ObservationStatus
 import net.rsprox.observer.ObservedClient
 import net.rsprox.observer.ObservedClientType
+import net.rsprox.observer.hdos.HdosDiscovery
 import net.rsprox.observer.nativeclient.NativeDiscovery
 import net.rsprox.observer.nativeclient.Rs3Discovery
 import net.rsprox.observer.runelite.RuneLiteDiscovery
@@ -212,7 +213,12 @@ public class ProxyService(
                     ObservationOptions(CONFIGURATION_PATH.resolve("observer")),
                     managedClients,
                     factory,
-                    listOf(RuneLiteDiscovery::create, NativeDiscovery::create, Rs3Discovery::create),
+                    listOf(
+                        RuneLiteDiscovery::create,
+                        HdosDiscovery::create,
+                        NativeDiscovery::create,
+                        Rs3Discovery::create,
+                    ),
                 )
         } catch (error: Exception) {
             logger.warn(error) { "Automatic client observation is unavailable." }
@@ -243,7 +249,11 @@ public class ProxyService(
             properties.getProperty(BINARY_WRITE_INTERVAL_SECONDS),
             status,
             type.displayName,
-            if (type == ObservedClientType.NATIVE) nativeSessionContext::resolve else { context, _ -> context },
+            if (type in setOf(ObservedClientType.NATIVE, ObservedClientType.HDOS)) {
+                nativeSessionContext::resolve
+            } else {
+                { context, _ -> context }
+            },
         )
 
     public fun createObservedRs3Session(

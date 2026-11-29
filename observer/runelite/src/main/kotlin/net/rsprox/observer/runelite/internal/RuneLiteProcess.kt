@@ -1,35 +1,14 @@
 package net.rsprox.observer.runelite.internal
 
-import net.rsprox.observer.LoginCapture
-import net.rsprox.observer.ObservationOptions
 import net.rsprox.observer.ObservedClient
-import net.rsprox.observer.ObservedProcess
-import net.rsprox.observer.linux.LinuxMemory
-import net.rsprox.observer.linux.LinuxProcesses
+import net.rsprox.observer.jvm.JvmProcess
 import java.nio.file.Path
 
 internal class RuneLiteProcess(
     client: ObservedClient,
     parentPid: Long,
-    val jvmLibrary: Path,
-    val clientJar: Path?,
-    val repositoryEntries: List<String>,
-    val startTicks: Long? = null,
-) : ObservedProcess(client, parentPid) {
-    override fun prepare(options: ObservationOptions): LoginCapture {
-        if (startTicks != null) {
-            val pid = client.identity.pid.toInt()
-            require(LinuxProcesses.startTicks(pid) == startTicks) { "Client process identity changed." }
-            LinuxMemory.read(pid, LinuxProcesses.module(pid, "libjvm.so").base, 16)
-        }
-        val runtime = ReaderRuntime(options.dataDirectory.resolve("runtimes")).resolve(jvmLibrary)
-        val reader = MemoryReader(this, runtime, options.dataDirectory.resolve("reader"))
-        try {
-            reader.prepare(this)
-            return reader
-        } catch (error: Exception) {
-            reader.close()
-            throw error
-        }
-    }
-}
+    jvmLibrary: Path,
+    clientJar: Path?,
+    repositoryEntries: List<String>,
+    startTicks: Long? = null,
+) : JvmProcess(client, parentPid, jvmLibrary, clientJar, repositoryEntries, startTicks, ClientJarAnalyzer::analyze)

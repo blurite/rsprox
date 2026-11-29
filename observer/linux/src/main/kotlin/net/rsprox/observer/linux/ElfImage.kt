@@ -5,8 +5,80 @@ import java.nio.ByteOrder
 import java.nio.file.Files
 import java.nio.file.Path
 
-/** Reads defined ELF64 symbols without loading code from the inspected image. */
+/** Reads ELF64 symbols and unwind metadata without loading code from the inspected image. */
 public object ElfImage {
+    public data class Function(
+        public val rva: Long,
+        public val code: ByteArray,
+    )
+
+    /** Stripped clients retain the sorted function-start table used by their unwinder. */
+    public fun functions(path: Path): List<Function> {
+        require(Files.size(path) in ELF_HEADER_BYTES..MAX_IMAGE_BYTES) { "Invalid ELF image size." }
+        val bytes = Files.readAllBytes(path)
+        val data = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+        require(data.getInt(0) == ELF_SIGNATURE && bytes[4] == 2.toByte() && bytes[5] == 1.toByte())
+        require(
+            data.getShort(16).toInt() in setOf(ELF_EXECUTABLE, ELF_SHARED_OBJECT) &&
+                data.getShort(18).toInt() == ELF_X86_64,
+        )
+        val table = range(data.getLong(32), 0, bytes.size)
+        val entry = data.getShort(54).toInt() and 65535
+        val count = data.getShort(56).toInt() and 65535
+        require(entry == ELF_PROGRAM_BYTES && count in 1..MAX_PROGRAM_HEADERS)
+        range(table.toLong(), entry.toLong() * count, bytes.size)
+
+        data class Segment(
+            val type: Int,
+            val flags: Int,
+            val offset: Int,
+            val address: Long,
+            val size: Int,
+        )
+        val segments =
+            List(count) { index ->
+                val position = table + index * entry
+                val size = data.getLong(position + 32)
+                Segment(
+                    data.getInt(position),
+                    data.getInt(position + 4),
+                    range(data.getLong(position + 8), size, bytes.size),
+                    data.getLong(position + 16),
+                    size.toInt(),
+                )
+            }
+        val base = segments.filter { it.type == ELF_LOAD }.minOf { it.address }
+        val unwind = segments.single { it.type == ELF_UNWIND_HEADER }
+        require(unwind.size >= UNWIND_HEADER_BYTES)
+        // Version 1, PC-relative signed 32-bit frame pointer, unsigned 32-bit count,
+        // and table entries relative to the unwind-header base (DW_EH_PE_datarel|sdata4).
+        require(data.getInt(unwind.offset) == UNWIND_TABLE_FORMAT) { "Unsupported ELF unwind table encoding." }
+        val functions = data.getInt(unwind.offset + 8)
+        require(functions in 1..MAX_FUNCTIONS && functions.toLong() * 8 + UNWIND_HEADER_BYTES <= unwind.size)
+        val starts =
+            LongArray(functions) { index ->
+                unwind.address + data.getInt(unwind.offset + UNWIND_HEADER_BYTES + index * 8)
+            }
+        require(starts.asSequence().zipWithNext().all { (left, right) -> left < right })
+        return starts.withIndex().mapNotNull { (index, start) ->
+            val segment =
+                segments.singleOrNull {
+                    it.type == ELF_LOAD &&
+                        it.flags and ELF_EXECUTE != 0 &&
+                        start >= it.address &&
+                        start < it.address + it.size
+                } ?: return@mapNotNull null
+            val end =
+                minOf(
+                    starts.getOrElse(index + 1) { segment.address + segment.size },
+                    segment.address + segment.size,
+                )
+            if (end - start !in 1..MAX_FUNCTION_BYTES.toLong()) return@mapNotNull null
+            val offset = segment.offset + (start - segment.address).toInt()
+            Function(start - base, bytes.copyOfRange(offset, offset + (end - start).toInt()))
+        }
+    }
+
     public fun symbols(
         path: Path,
         accept: (String) -> Boolean,
@@ -64,8 +136,18 @@ public object ElfImage {
     }
 
     private const val ELF_HEADER_BYTES = 64L
+    private const val ELF_PROGRAM_BYTES = 56
+    private const val MAX_PROGRAM_HEADERS = 256
+    private const val ELF_LOAD = 1
+    private const val ELF_EXECUTE = 1
+    private const val ELF_UNWIND_HEADER = 0x6474e550
+    private const val UNWIND_HEADER_BYTES = 12
+    private const val UNWIND_TABLE_FORMAT = 0x3b031b01
+    private const val MAX_FUNCTIONS = 500_000
+    private const val MAX_FUNCTION_BYTES = 64 * 1024
     private const val MAX_IMAGE_BYTES = 256L * 1024 * 1024
     private const val ELF_SIGNATURE = 0x464c457f
+    private const val ELF_EXECUTABLE = 2
     private const val ELF_SHARED_OBJECT = 3
     private const val ELF_X86_64 = 62
     private const val ELF_SECTION_BYTES = 64

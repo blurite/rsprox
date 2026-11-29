@@ -7,6 +7,7 @@ import net.rsprox.observer.ObservedClient
 import net.rsprox.observer.ObservedClientType
 import net.rsprox.observer.ObservedProcess
 import net.rsprox.observer.ProcessDiscovery
+import net.rsprox.observer.nativeclient.internal.LinuxRs3Discovery
 import net.rsprox.observer.nativeclient.internal.NativeLoginCapture
 import net.rsprox.observer.nativeclient.internal.locateNativeClient
 import net.rsprox.observer.windows.WindowsProcessDiscovery
@@ -14,6 +15,7 @@ import java.nio.file.Files
 
 public object Rs3Discovery {
     public fun create(): ProcessDiscovery {
+        if (System.getProperty("os.name") == "Linux") return LinuxRs3Discovery()
         if (!System.getProperty("os.name").startsWith("Windows")) return EmptyProcessDiscovery
         return WindowsProcessDiscovery(setOf("rs2client.exe")) { inspection ->
             // The launcher and engine share a filename. Only enroll an executable

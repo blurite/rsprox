@@ -1,4 +1,4 @@
-package net.rsprox.observer.runelite.internal
+package net.rsprox.observer.jvm
 
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
@@ -41,6 +41,7 @@ internal class ReaderRuntime(
     data class Environment(
         val home: Path,
         val agentJar: Path? = null,
+        val agentOnClasspath: Boolean = false,
     ) {
         val javaExecutable: Path
             get() = home.resolve(if (System.getProperty("os.name") == "Linux") "bin/java" else "bin/java.exe")
@@ -79,7 +80,13 @@ internal class ReaderRuntime(
         FileChannel.open(directory.resolve(".lock"), StandardOpenOption.CREATE, StandardOpenOption.WRITE).use {
             channel ->
             lock(channel).use {
-                if (cached(destination, version)) return Environment(home, destination.resolve("jdk.hotspot.agent.jar"))
+                if (cached(destination, version)) {
+                    return Environment(
+                        home,
+                        destination.resolve("jdk.hotspot.agent.jar"),
+                        property("IMPLEMENTOR") == "AdoptOpenJDK",
+                    )
+                }
                 val homes = linkedSetOf(Path.of(System.getProperty("java.home")))
                 System.getenv("JAVA_HOME")?.takeIf { it.isNotBlank() }?.let { homes.add(Path.of(it)) }
                 children(Path.of(System.getProperty("user.home"), ".jdks")).forEach { homes.add(it) }
@@ -97,12 +104,12 @@ internal class ReaderRuntime(
                         }
                     } else {
                         require(
-                            property("IMPLEMENTOR") == "Eclipse Adoptium" &&
+                            property("IMPLEMENTOR") in setOf("Eclipse Adoptium", "AdoptOpenJDK") &&
                                 property("OS_ARCH") in setOf("x86_64", "amd64"),
                         ) {
                             "No matching Serviceability Agent is available for this Java distribution."
                         }
-                        fetchModule(version)
+                        fetchModule(version, property("IMPLEMENTOR"))
                     }
                 val staging = Files.createTempDirectory(directory, ".agent-")
                 try {
@@ -113,7 +120,11 @@ internal class ReaderRuntime(
                     Files.writeString(staging.resolve("agent.sha256"), hex(sha256(jar)) + "\n")
                     if (Files.exists(destination)) removeDirectory(destination)
                     Files.move(staging, destination, StandardCopyOption.ATOMIC_MOVE)
-                    return Environment(home, destination.resolve(jar.fileName))
+                    return Environment(
+                        home,
+                        destination.resolve(jar.fileName),
+                        property("IMPLEMENTOR") == "AdoptOpenJDK",
+                    )
                 } finally {
                     if (Files.exists(staging)) removeDirectory(staging)
                 }
@@ -189,10 +200,21 @@ internal class ReaderRuntime(
             false
         }
 
-    private fun fetchModule(version: String): ByteArray {
+    private fun fetchModule(
+        version: String,
+        implementor: String,
+    ): ByteArray {
         val major = version.substringBefore('.')
+        val repository =
+            if (implementor ==
+                "AdoptOpenJDK"
+            ) {
+                "AdoptOpenJDK/openjdk$major-binaries"
+            } else {
+                "adoptium/temurin$major-binaries"
+            }
         val url =
-            "https://api.github.com/repos/adoptium/temurin$major-binaries/releases/tags/" +
+            "https://api.github.com/repos/$repository/releases/tags/" +
                 URLEncoder.encode("jdk-$version", "UTF-8")
         val release = ObjectMapper().readTree(get(url, 4 * 1024 * 1024))
         val name = "OpenJDK${major}U-jdk_x64_windows_hotspot_${version.replace('+', '_')}.zip"

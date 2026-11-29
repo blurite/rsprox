@@ -20,6 +20,7 @@ public enum class ObservedClientType(
     public val displayName: String,
 ) {
     RUNELITE("RuneLite"),
+    HDOS("HDOS"),
     NATIVE("Native"),
     RS3_OPENGL("RS3 (OpenGL)"),
     RS3_VULKAN("RS3 (Vulkan)"),

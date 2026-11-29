@@ -58,8 +58,8 @@ public class LaunchBar(
     private val sessionTypes =
         SessionType.entries
             .filter { type ->
-                // Custom java is not yet offered
-                if (type == SessionType.Java) {
+                // HDOS is observed externally; custom Java launching is not yet offered.
+                if (type == SessionType.Java || type == SessionType.HDOS) {
                     return@filter false
                 }
                 // Mac native patcher is too fragile, so just disable the button on MacOS.

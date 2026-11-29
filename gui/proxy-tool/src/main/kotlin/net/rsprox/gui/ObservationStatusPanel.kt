@@ -15,7 +15,7 @@ internal class ObservationStatusPanel(
         FlatButton().apply {
             text = "Enable capture…"
             isFocusable = true
-            toolTipText = "Review the Linux permission needed to observe RuneLite."
+            toolTipText = "Review the Linux permission needed to observe the game client."
             putClientProperty(
                 FlatClientProperties.STYLE,
                 "foreground: #e5b257; borderColor: #a97a2d; focusedBorderColor: #e5b257; arc: 8",

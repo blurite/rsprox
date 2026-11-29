@@ -4,7 +4,10 @@ import com.sun.jna.Memory
 import net.rsprox.observer.linux.ElfImage
 import net.rsprox.observer.linux.LinuxMemory
 import net.rsprox.observer.linux.LinuxProcesses
+import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.file.Files
@@ -20,6 +23,8 @@ internal class LinuxTraceSession(
     private val startTicks: Long,
     private val networkApi: String,
     private val pipe: ObserverPipe,
+    private val initializationRva: Long = 0,
+    private val initializationPrefix: ByteArray = byteArrayOf(),
 ) : AutoCloseable {
     private class ThreadState(
         var original: LongArray? = null,
@@ -27,11 +32,19 @@ internal class LinuxTraceSession(
         var stopped = false
         var signal = 0
         var pending: Call? = null
+        var initialization: Initialization? = null
     }
+
+    private data class Initialization(
+        val address: Long,
+        val seed: IntArray,
+        val stack: Long,
+    )
 
     private class Connection(
         val fd: Int,
         val id: Long,
+        val endpoint: InetSocketAddress? = null,
     ) {
         var game: Boolean? = null
         val probe = LoginResponseProbe()
@@ -39,6 +52,9 @@ internal class LinuxTraceSession(
         var calls = 0
         var closed = false
         var ended = false
+        val sent = ByteArrayOutputStream(16)
+        var loginAssociated = false
+        var serverPrefixBytes = 0
     }
 
     private data class Call(
@@ -58,6 +74,10 @@ internal class LinuxTraceSession(
     private var sequence = 0L
     private var addresses = LongArray(BREAKPOINT_COUNT)
     private var initialOriginal: LongArray? = null
+    private val native = networkApi == "native-rs3"
+    private var initializationAddress = 0L
+    private val nativeContext = NativeCipherContext()
+    private var awaitingInitialization: Connection? = null
 
     fun run() {
         require(System.getProperty("os.name") == "Linux" && System.getProperty("os.arch") in setOf("amd64", "x86_64"))
@@ -86,14 +106,28 @@ internal class LinuxTraceSession(
             "The client is already suspended."
         }
         val names =
-            if (networkApi ==
-                "classic"
+            if (networkApi !=
+                "nio"
             ) {
                 listOf("send", "recv", "connect", "close")
             } else {
                 listOf("write", "read", "connect", "close")
             }
-        require(networkApi in setOf("classic", "nio")) { "Unsupported Linux socket implementation." }
+        require(networkApi in setOf("classic", "nio", "native-rs3")) { "Unsupported Linux socket implementation." }
+        if (native) {
+            require(initializationRva > 0 && initializationPrefix.size in 1..64)
+            initializationAddress = LinuxProcesses.executableBase(pid) + initializationRva
+            require(
+                LinuxMemory
+                    .read(
+                        pid,
+                        initializationAddress,
+                        initializationPrefix.size,
+                    ).contentEquals(initializationPrefix),
+            ) {
+                "The running executable differs from the analyzed Linux client."
+            }
+        }
         val module = LinuxProcesses.module(pid, "libc.so.6")
         val symbols = ElfImage.symbols(module.path) { it in names }
         addresses =
@@ -152,7 +186,9 @@ internal class LinuxTraceSession(
     private fun remember(event: LinuxApi.Event) {
         if (!event.stopped) {
             val state = threads.remove(event.tid)
-            if (state?.pending != null) throw IOException("A client network thread exited during a transfer.")
+            if (state?.pending != null || state?.initialization != null) {
+                throw IOException("A client thread exited during a captured call.")
+            }
             return
         }
         val state = threads.getOrPut(event.tid) { ThreadState() }
@@ -188,7 +224,9 @@ internal class LinuxTraceSession(
             state.original = ancestor.copyOf()
         }
         LinuxApi.debugRegister(tid, CONTROL_REGISTER, 0)
-        addresses.forEachIndexed { index, address -> LinuxApi.debugRegister(tid, index, address) }
+        addresses.forEachIndexed { index, address ->
+            LinuxApi.debugRegister(tid, index, if (index == RETURN_SLOT) idleAddress() else address)
+        }
         LinuxApi.debugRegister(tid, STATUS_REGISTER, 0)
         LinuxApi.debugRegister(tid, CONTROL_REGISTER, ENABLED_BREAKPOINTS)
     }
@@ -231,16 +269,51 @@ internal class LinuxTraceSession(
         LinuxApi.Registers().use { registers ->
             registers.load(tid)
             val pending = state.pending
-            if (hits and RETURN_HIT != 0 && pending != null) {
+            val initialization = state.initialization
+            if (hits and RETURN_HIT != 0 && initialization != null) {
+                require(
+                    registers[LinuxApi.RSP] == initialization.stack + Long.SIZE_BYTES,
+                ) { "Native cipher return stack mismatch." }
+                nativeContext.initialized(
+                    initialization.seed,
+                    LinuxMemory.read(pid, initialization.address, NativeCipherContext.STATE_BYTES),
+                )
+                state.initialization = null
+                awaitingInitialization?.let { maybeCaptureNative(tid, it) }
+                LinuxApi.debugRegister(tid, RETURN_SLOT, idleAddress())
+            } else if (hits and RETURN_HIT != 0 && pending != null) {
                 require(
                     registers[LinuxApi.RSP] == pending.stack + Long.SIZE_BYTES,
                 ) { "Unexpected Linux socket return stack." }
                 returned(tid, pending, registers[LinuxApi.RAX])
                 state.pending = null
-                LinuxApi.debugRegister(tid, RETURN_SLOT, addresses[RETURN_SLOT])
+                LinuxApi.debugRegister(tid, RETURN_SLOT, idleAddress())
+            } else if (native && registers[LinuxApi.RIP] == initializationAddress) {
+                if (awaitingInitialization != null) {
+                    val seed =
+                        ByteBuffer
+                            .wrap(
+                                LinuxMemory.read(
+                                    pid,
+                                    registers[LinuxApi.RSI],
+                                    NativeCipherContext.SEED_WORDS * Int.SIZE_BYTES,
+                                ),
+                            ).order(ByteOrder.LITTLE_ENDIAN)
+                    val stack = registers[LinuxApi.RSP]
+                    state.initialization =
+                        Initialization(
+                            registers[LinuxApi.RDI],
+                            IntArray(NativeCipherContext.SEED_WORDS) { seed.int },
+                            stack,
+                        )
+                    LinuxApi.debugRegister(tid, RETURN_SLOT, word(stack))
+                }
             } else {
                 require(pending == null) { "Nested Linux socket transfers are unsupported." }
-                entered(tid, state, registers, Integer.numberOfTrailingZeros(hits))
+                // Another thread may have queued this hit before a shared slot was rearmed.
+                val operation = addresses.indexOf(registers[LinuxApi.RIP])
+                require(operation >= 0) { "Unexpected Linux hardware breakpoint address." }
+                entered(tid, state, registers, operation)
             }
             LinuxApi.debugRegister(tid, STATUS_REGISTER, 0)
             registers[LinuxApi.EFLAGS] = registers[LinuxApi.EFLAGS] or LinuxApi.RESUME_FLAG
@@ -259,7 +332,11 @@ internal class LinuxTraceSession(
         val fd = registers[LinuxApi.RDI].toInt()
         val connection =
             if (operation == CONNECT) {
-                Connection(fd, ++sequence).also { connections[fd] = it }
+                connections.remove(fd)?.let { previous ->
+                    previous.closed = true
+                    finish(previous)
+                }
+                Connection(fd, ++sequence, endpoint(registers)).also { connections[fd] = it }
             } else {
                 connections[fd] ?: return
             }
@@ -269,7 +346,17 @@ internal class LinuxTraceSession(
         require(length in 0..Protocol.MAX_TRANSFER_BYTES.toLong()) { "Unsupported Linux transfer size." }
         val buffer = registers[LinuxApi.RSI]
         val outgoing = if (operation == SEND && length > 0) LinuxMemory.read(pid, buffer, length.toInt()) else null
-        val flags = if (networkApi == "classic" && transfer) registers[LinuxApi.RCX].toInt() else 0
+        if (native && outgoing != null && connection.game == null) {
+            connection.game = outgoing[0].toInt() and 255 == INIT_GAME_CONNECTION
+            if (connection.game == true) {
+                check(awaitingInitialization == null) { "Overlapping native game logins are unsupported." }
+                nativeContext.clear()
+                awaitingInitialization = connection
+                refreshIdleThreads(tid)
+            }
+        }
+        val flags = if (networkApi != "nio" && transfer) registers[LinuxApi.RCX].toInt() else 0
+        require(flags and 1 == 0) { "Out-of-band game socket traffic is unsupported." }
         val stack = registers[LinuxApi.RSP]
         state.pending = Call(operation, connection, buffer, length.toInt(), flags, outgoing, stack)
         connection.calls++
@@ -300,25 +387,119 @@ internal class LinuxTraceSession(
                     connection.game = bytes[0].toInt() == INIT_GAME_CONNECTION
                 }
                 if (connection.game == true && !(call.operation == RECEIVE && call.flags and MSG_PEEK != 0)) {
-                    if (call.operation == RECEIVE && !connection.captured && connection.probe.accepts(bytes)) {
+                    if (native) {
+                        if (call.operation == SEND) {
+                            if (!connection.loginAssociated &&
+                                connection.sent.size() == 1 &&
+                                (bytes[0].toInt() and 255) in RS3_LOGIN_TYPES
+                            ) {
+                                connection.loginAssociated = true
+                                maybeCaptureNative(tid, connection)
+                            }
+                            connection.sent.write(bytes, 0, minOf(bytes.size, 16 - connection.sent.size()))
+                        } else if (!connection.loginAssociated) {
+                            require(connection.serverPrefixBytes <= MAX_LOGIN_PREFIX_BYTES - bytes.size)
+                            connection.serverPrefixBytes += bytes.size
+                        }
+                    } else if (call.operation == RECEIVE && !connection.captured && connection.probe.accepts(bytes)) {
                         capture(tid, connection.id)
                         connection.captured = true
                     }
                     pipe.bytes(connection.id, call.operation == RECEIVE, bytes)
                 }
+            } else if (call.operation == RECEIVE && result == 0L && connection.game == true) {
+                connection.closed = true
+                connections.remove(connection.fd, connection)
+            }
+            if (native && call.operation == SEND && result <= 0 && connection.sent.size() == 0) {
+                connection.game = null
+                if (awaitingInitialization === connection) {
+                    awaitingInitialization = null
+                    nativeContext.clear()
+                    refreshIdleThreads(tid)
+                }
             }
         } finally {
             connection.calls--
-            if (connection.closed && connection.calls == 0 && !connection.ended) {
-                connection.ended = true
-                if (connection.game == true) pipe.disconnected(connection.id)
+            finish(connection)
+            if (native && connection.closed && awaitingInitialization === connection) {
+                awaitingInitialization = null
+                nativeContext.clear()
+                refreshIdleThreads(tid)
             }
         }
+    }
+
+    private fun finish(connection: Connection) {
+        if (connection.closed && connection.calls == 0 && !connection.ended) {
+            connection.ended = true
+            if (connection.game == true) pipe.disconnected(connection.id)
+        }
+    }
+
+    private fun endpoint(registers: LinuxApi.Registers): InetSocketAddress? {
+        val length = registers[LinuxApi.RDX]
+        if (length !in 16L..128L) return null
+        val address = LinuxMemory.read(pid, registers[LinuxApi.RSI], length.toInt())
+        val family =
+            ByteBuffer
+                .wrap(address)
+                .order(ByteOrder.LITTLE_ENDIAN)
+                .short
+                .toInt() and 65535
+        val bytes =
+            when {
+                family == 2 -> address.copyOfRange(4, 8)
+                family == 10 && length >= 28 -> address.copyOfRange(8, 24)
+                else -> return null
+            }
+        val port = ((address[2].toInt() and 255) shl 8) or (address[3].toInt() and 255)
+        return InetSocketAddress(InetAddress.getByAddress(bytes), port)
+    }
+
+    private fun idleAddress(): Long =
+        if (awaitingInitialization !=
+            null
+        ) {
+            initializationAddress
+        } else {
+            addresses[RETURN_SLOT]
+        }
+
+    private fun refreshIdleThreads(current: Int) =
+        withStoppedThreads(current) {
+            threads.forEach { (tid, state) ->
+                if (tid != current && state.original != null && state.pending == null && state.initialization == null) {
+                    LinuxApi.debugRegister(tid, RETURN_SLOT, idleAddress())
+                }
+            }
+        }
+
+    private fun maybeCaptureNative(
+        tid: Int,
+        connection: Connection,
+    ) {
+        if (connection.captured || !connection.loginAssociated || !nativeContext.ready) return
+        require(awaitingInitialization === connection) { "Native initialization belongs to another connection." }
+        pipe.capture(
+            connection.id,
+            checkNotNull(connection.endpoint),
+            connection.serverPrefixBytes,
+            nativeContext.take(),
+        )
+        connection.captured = true
+        awaitingInitialization = null
+        refreshIdleThreads(tid)
     }
 
     private fun capture(
         current: Int,
         connection: Long,
+    ) = withStoppedThreads(current) { pipe.capture(connection) }
+
+    private fun withStoppedThreads(
+        current: Int,
+        action: () -> Unit,
     ) {
         val held = HashSet<Int>()
         try {
@@ -339,7 +520,7 @@ internal class LinuxTraceSession(
                     deferred.add(event)
                 }
             }
-            pipe.capture(connection)
+            action()
         } finally {
             held.forEach { tid -> if (threads[tid]?.stopped == true) resume(tid) }
         }
@@ -465,6 +646,8 @@ internal class LinuxTraceSession(
         const val ALL_BREAKPOINT_ENABLE_BITS = 0xffL
         const val MSG_PEEK = 2
         const val INIT_GAME_CONNECTION = 14
+        val RS3_LOGIN_TYPES = setOf(16, 19)
+        const val MAX_LOGIN_PREFIX_BYTES = 4 * 1024 * 1024
         const val EVENT_POLL_NANOS = 1_000_000L
         const val EVENT_WAIT_MILLIS = 20L
         const val ATTACH_TIMEOUT_MILLIS = 1000L

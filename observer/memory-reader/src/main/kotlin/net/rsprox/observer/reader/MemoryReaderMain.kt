@@ -27,7 +27,7 @@ import java.util.concurrent.TimeUnit
 public class MemoryReaderMain private constructor(
     private val memory: ProcessMemory,
     private val output: DataOutputStream,
-    private val requireRepository: Boolean,
+    private val repositoryKind: String,
 ) {
     private class AlreadyConnected : IOException("Observation requires the login screen.")
 
@@ -69,13 +69,20 @@ public class MemoryReaderMain private constructor(
         while (true) {
             try {
                 memory.invalidate()
-                val type = VM.getVM().classLoaderDataGraph.find("client")
-                if (type !is InstanceKlass || !type.isInitialized) throw IOException("Client is initializing.")
-                client = type
-                val state = integer(plan.get("state"))
-                if (state >= 20) throw AlreadyConnected()
-                if (state != 10 && state != 11) throw IOException("Client has not reached the login screen.")
-                prepareMasterPaths()
+                if (plan.path("roots").isEmpty) {
+                    val type = VM.getVM().classLoaderDataGraph.find("client")
+                    if (type !is InstanceKlass || !type.isInitialized) throw IOException("Client is initializing.")
+                    client = type
+                    val state = integer(plan.get("state"))
+                    if (state >= 20) throw AlreadyConnected()
+                    if (state != 10 && state != 11) throw IOException("Client has not reached the login screen.")
+                    prepareMasterPaths()
+                } else {
+                    for (anchor in plan.required("roots")) {
+                        val root = binding(anchor)
+                        if (!root.owner.isInitialized) throw IOException("Client is initializing.")
+                    }
+                }
                 capture(requireCiphers = false)
                 break
             } catch (error: IOException) {
@@ -103,17 +110,33 @@ public class MemoryReaderMain private constructor(
         while (true) {
             try {
                 memory.invalidate()
-                val launcher = VM.getVM().classLoaderDataGraph.find("net/runelite/launcher/Launcher") as? InstanceKlass
-                val field = launcher?.findField("REPO_DIR", "Ljava/io/File;")
+                val hdos = repositoryKind == "hdos"
+                val launcher =
+                    VM.getVM().classLoaderDataGraph.find(
+                        if (hdos) "hdos/Launcher" else "net/runelite/launcher/Launcher",
+                    ) as? InstanceKlass
+                val field =
+                    if (hdos) {
+                        launcher?.staticFields?.filterIsInstance<OopField>()?.singleOrNull {
+                            it.signature.asString() == "Ljava/io/File;"
+                        }
+                    } else {
+                        launcher?.findField("REPO_DIR", "Ljava/io/File;")
+                    }
                 var repository = ""
                 if (field is OopField && field.isStatic) {
                     val file =
-                        field.getValue(launcher.javaMirror)
+                        field.getValue(checkNotNull(launcher).javaMirror)
                             ?: throw IOException("Launcher repository is initializing.")
                     val path = (file.klass as InstanceKlass).findField("path", "Ljava/lang/String;") as OopField
                     repository = OopUtilities.stringOopToString(path.getValue(file))
+                    if (hdos) repository += "/code"
                 }
-                if (requireRepository && repository.isEmpty()) throw IOException("Launcher repository is initializing.")
+                if (repositoryKind != "none" &&
+                    repository.isEmpty()
+                ) {
+                    throw IOException("Launcher repository is initializing.")
+                }
                 return repository
             } catch (error: IOException) {
                 retryMetadata(deadline, error)
@@ -193,7 +216,7 @@ public class MemoryReaderMain private constructor(
                             node.path.owner.name
                                 .asString(),
                         )
-                        for (field in node.path.fields) append('.').append(field.name.asString())
+                        for (field in node.path.fields) append('.').append(field.id.name)
                     }
                 out.writeUTF(location)
                 writeCipher(out, node.value)
@@ -223,6 +246,14 @@ public class MemoryReaderMain private constructor(
     }
 
     private fun writeContext(out: DataOutputStream) {
+        if (plan.path("world").isNull) {
+            // HDOS metadata is resolved from the observed endpoint outside the debugger thread.
+            out.writeInt(0)
+            out.writeInt(0)
+            out.writeUTF("")
+            out.writeInt(0)
+            return
+        }
         val world = integer(plan.get("world"))
         if (world !in 1..65535) throw IOException("Invalid client world.")
         out.writeInt(world)
@@ -253,6 +284,15 @@ public class MemoryReaderMain private constructor(
 
     private fun roots(): ArrayDeque<Node> {
         val queue = ArrayDeque<Node>()
+        if (!plan.path("roots").isEmpty) {
+            for (anchor in plan.required("roots")) {
+                val root = binding(anchor)
+                val field = root.field as OopField
+                val value = field.getValue(root.owner.javaMirror) ?: continue
+                queue.add(Node(value, FieldPath(root.owner, listOf(field))))
+            }
+            return queue
+        }
         for (field in client.staticFields.filterIsInstance<OopField>()) {
             val value = field.getValue(client.javaMirror) ?: continue
             queue.add(Node(value, FieldPath(client, listOf(field))))
@@ -266,7 +306,7 @@ public class MemoryReaderMain private constructor(
     ) {
         val type = node.value.klass as? InstanceKlass ?: return
         val name = type.name.asString()
-        if ('/' in name || name.startsWith('[')) return
+        if (('/' in name && !name.startsWith("hdos/")) || name.startsWith('[')) return
         for (field in type.allFields.filterIsInstance<OopField>()) {
             if (field.isStatic) continue
             val value = field.getValue(node.value) ?: continue
@@ -319,12 +359,14 @@ public class MemoryReaderMain private constructor(
             val output = DataOutputStream(BufferedOutputStream(System.out))
             // SA diagnostics must never corrupt the binary response channel.
             System.setOut(System.err)
-            require(args.size == 3) { "Reader requires a process identity." }
+            require(args.size == 3 && args[2] in setOf("none", "runelite", "hdos")) {
+                "Reader requires a process identity and repository kind."
+            }
             val memory = ProcessMemory.open(Integer.parseUnsignedInt(args[0]), args[1].toLong())
             val agent = HotSpotAgent()
             try {
                 agent.attach(memory)
-                MemoryReaderMain(memory, output, args[2].toBoolean()).run()
+                MemoryReaderMain(memory, output, args[2]).run()
             } finally {
                 try {
                     agent.detach()
