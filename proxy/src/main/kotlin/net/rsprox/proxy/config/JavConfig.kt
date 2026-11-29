@@ -58,6 +58,12 @@ public value class JavConfig(
             .build()
     }
 
+    public fun replaceRevision(revision: Int): JavConfig {
+        return toBuilder()
+            .replaceParam(REVISION_PARAM, revision)
+            .build()
+    }
+
     public fun replaceModeWhat(value: Int): JavConfig {
         return toBuilder()
             .replaceParam(MODEWHAT_PARAM, value)

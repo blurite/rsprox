@@ -195,6 +195,7 @@ public class ProxyTarget(
             val changedAuth = "https://localhost:$replayAuthPort/"
             updated =
                 updated
+                    .replaceRevision(checkNotNull(config.revision?.substringBefore('.')?.toIntOrNull()))
                     .replaceInitialWorld(REPLAY_WORLD_ID)
                     .replaceWorldProperties(replacementWorld.properties)
                     .replaceJagexAuthUrl(changedAuth)
