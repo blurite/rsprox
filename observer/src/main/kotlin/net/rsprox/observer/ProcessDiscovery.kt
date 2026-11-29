@@ -5,3 +5,10 @@ public interface ProcessDiscovery : AutoCloseable {
 
     override fun close()
 }
+
+/** Used by client families whose executable analysis is unavailable on the current platform. */
+public object EmptyProcessDiscovery : ProcessDiscovery {
+    override fun poll(): List<ObservedProcess> = emptyList()
+
+    override fun close(): Unit = Unit
+}

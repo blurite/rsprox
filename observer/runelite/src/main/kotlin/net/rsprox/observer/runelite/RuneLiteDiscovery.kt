@@ -3,14 +3,16 @@ package net.rsprox.observer.runelite
 import net.rsprox.observer.ObservedClient
 import net.rsprox.observer.ObservedClientType
 import net.rsprox.observer.ProcessDiscovery
+import net.rsprox.observer.runelite.internal.LinuxRuneLiteDiscovery
 import net.rsprox.observer.runelite.internal.RuneLiteProcess
 import net.rsprox.observer.windows.WindowsProcessDiscovery
 import java.nio.file.Files
 import java.nio.file.Path
 
 public object RuneLiteDiscovery {
-    public fun create(): ProcessDiscovery =
-        WindowsProcessDiscovery(setOf("RuneLite.exe", "java.exe", "javaw.exe")) { inspection ->
+    public fun create(): ProcessDiscovery {
+        if (System.getProperty("os.name") == "Linux") return LinuxRuneLiteDiscovery()
+        return WindowsProcessDiscovery(setOf("RuneLite.exe", "java.exe", "javaw.exe")) { inspection ->
             val arguments = inspection.commandLine()
             val repository = Classpath.forkClasspath(inspection.executable.fileName.toString(), arguments)
             val jar = Classpath.javaClientJar(arguments)
@@ -24,6 +26,7 @@ public object RuneLiteDiscovery {
                 repository,
             )
         }
+    }
 
     internal object Classpath {
         fun javaClientJar(arguments: List<String>): Path? {

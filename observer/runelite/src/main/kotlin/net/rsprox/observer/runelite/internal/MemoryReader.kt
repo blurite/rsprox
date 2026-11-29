@@ -74,10 +74,12 @@ internal class MemoryReader(
                 "sun.jvm.hotspot.debugger",
             )
         val identity = process.client.identity
-        val ticks = (identity.startedAt.epochSecond + 11_644_473_600L) * 10_000_000L + identity.startedAt.nano / 100
+        val ticks =
+            process.startTicks
+                ?: ((identity.startedAt.epochSecond + 11_644_473_600L) * 10_000_000L + identity.startedAt.nano / 100)
         val command =
             buildList {
-                addAll(listOf(runtime.home.resolve("bin/java.exe").toString(), "--add-modules=jdk.hotspot.agent"))
+                addAll(listOf(runtime.javaExecutable.toString(), "--add-modules=jdk.hotspot.agent"))
                 addAll(runtime.agentJar?.let { listOf("--module-path", it.toString()) } ?: emptyList())
                 exports.mapTo(this) { "--add-exports=jdk.hotspot.agent/$it=ALL-UNNAMED" }
                 addAll(
@@ -129,7 +131,7 @@ internal class MemoryReader(
         output.write(bytes)
         output.flush()
         networkApi = mapper.readTree(response(95_000)).required("networkApi").asText()
-        require(networkApi == "classic" || networkApi == "wsa")
+        require(networkApi in setOf("classic", "wsa", "nio"))
     }
 
     /** Called only while the native debugger holds a login-success receive event. */

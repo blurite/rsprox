@@ -5,6 +5,7 @@ plugins {
 }
 
 dependencies {
+    implementation(projects.observer.linux)
     implementation(libs.jna.platform)
     implementation(libs.bundles.jackson)
 }

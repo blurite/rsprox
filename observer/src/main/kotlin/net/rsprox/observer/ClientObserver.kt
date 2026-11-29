@@ -2,6 +2,8 @@ package net.rsprox.observer
 
 import com.sun.jna.Native
 import net.rsprox.observer.internal.EventMailbox
+import net.rsprox.observer.internal.NetworkObserver
+import net.rsprox.observer.internal.linux.LinuxNetworkObserver
 import net.rsprox.observer.internal.windows.WindowsNetworkObserver
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
@@ -53,7 +55,7 @@ public class ClientObserver internal constructor(
 
         @Volatile private var reader: LoginCapture? = null
 
-        @Volatile private var debugger: WindowsNetworkObserver? = null
+        @Volatile private var debugger: NetworkObserver? = null
         private val backend =
             Thread(::observe, "Client observer ${process.client.identity.pid}").apply {
                 isDaemon =
@@ -109,7 +111,13 @@ public class ClientObserver internal constructor(
                 process.prepare(options).use { memory ->
                     reader = memory
                     if (stopped.get()) return
-                    WindowsNetworkObserver(process.client.identity, memory, mailbox).use { capture ->
+                    val network =
+                        if (System.getProperty("os.name") == "Linux") {
+                            LinuxNetworkObserver(process.client.identity, memory, mailbox, options)
+                        } else {
+                            WindowsNetworkObserver(process.client.identity, memory, mailbox)
+                        }
+                    network.use { capture ->
                         debugger = capture
                         if (!stopped.get()) capture.run()
                     }
@@ -173,7 +181,7 @@ public class ClientObserver internal constructor(
             listeners: ObservationListenerFactory,
             discoveries: List<() -> ProcessDiscovery>,
         ): ClientObserver? {
-            if (!System.getProperty("os.name").startsWith("Windows") ||
+            if (!(System.getProperty("os.name").startsWith("Windows") || System.getProperty("os.name") == "Linux") ||
                 Native.POINTER_SIZE != 8 ||
                 System.getProperty("os.arch") !in listOf("amd64", "x86_64")
             ) {

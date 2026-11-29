@@ -138,7 +138,13 @@ public class MemoryReaderMain private constructor(
                 ?: throw IOException("Socket implementation is unavailable.")
         val field = socket.findField("USE_PLAINSOCKETIMPL", "Z")
         if (!socket.isInitialized || field !is BooleanField) throw IOException("Unsupported socket implementation.")
-        return if (field.getValue(socket.javaMirror)) "classic" else "wsa"
+        return if (field.getValue(socket.javaMirror)) {
+            "classic"
+        } else if (System.getProperty("os.name") == "Linux") {
+            "nio"
+        } else {
+            "wsa"
+        }
     }
 
     private fun binding(anchor: JsonNode): Binding {
@@ -314,7 +320,7 @@ public class MemoryReaderMain private constructor(
             // SA diagnostics must never corrupt the binary response channel.
             System.setOut(System.err)
             require(args.size == 3) { "Reader requires a process identity." }
-            val memory = ProcessMemory(Integer.parseUnsignedInt(args[0]), args[1].toLong())
+            val memory = ProcessMemory.open(Integer.parseUnsignedInt(args[0]), args[1].toLong())
             val agent = HotSpotAgent()
             try {
                 agent.attach(memory)

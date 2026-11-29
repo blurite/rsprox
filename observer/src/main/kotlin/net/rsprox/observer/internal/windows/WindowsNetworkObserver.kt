@@ -12,6 +12,7 @@ import net.rsprox.observer.ObservationStatus
 import net.rsprox.observer.ProcessIdentity
 import net.rsprox.observer.TrafficDirection
 import net.rsprox.observer.internal.EventMailbox
+import net.rsprox.observer.internal.NetworkObserver
 import net.rsprox.observer.internal.ServerLoginProbe
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -28,7 +29,7 @@ internal class WindowsNetworkObserver(
     private val identity: ProcessIdentity,
     private val reader: LoginCapture,
     private val mailbox: EventMailbox,
-) : AutoCloseable {
+) : NetworkObserver {
     private val stopping = AtomicBoolean()
     private val kernel = WindowsApi.kernel
     private var process: Pointer? = null
@@ -95,7 +96,7 @@ internal class WindowsNetworkObserver(
         val transferred: Long,
     )
 
-    fun run() {
+    override fun run() {
         val pid = identity.pid.toInt()
         val handle =
             kernel.OpenProcess(0x43a, false, pid)

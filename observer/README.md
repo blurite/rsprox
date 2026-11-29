@@ -1,6 +1,6 @@
 # External client observation
 
-The desktop GUI starts observation automatically on Windows x64. Each independently launched RuneLite or official native OSRS instance gets a tab. Clients launched by RSProx are registered separately and excluded. Closing an observed tab detaches and leaves the client running. Other platforms retain the existing proxy and replay features.
+The desktop GUI starts observation automatically on Windows x64 and Linux x64. Windows supports RuneLite and the official native OSRS and RS3 clients; Linux supports RuneLite. Each independently launched client gets a tab. Clients launched by RSProx are registered separately and excluded. Closing an observed tab detaches and leaves the client running.
 
 Enrollment must finish at the login screen. The footer shows capture status for
 the selected tab. **Waiting for login** means the capture hooks are connected;
@@ -19,7 +19,8 @@ client's JVM before reading memory.
 
 ## Modules
 
-* `:observer` contains the shared process lifecycle, Windows debugger, socket capture, ISAAC representation, and event API.
+* `:observer` contains the shared process lifecycle, Windows debugger, Linux helper bridge, ISAAC representation, and event API.
+* `:observer:linux` contains Linux process inspection, ELF symbols, read-only memory access, and the isolated tracing helper.
 * `:observer:runelite` supplies RuneLite discovery, JAR analysis, JVM runtime provisioning, and the memory-reader launcher.
 * `:observer:native` supplies native discovery, executable analysis, and initialization capture.
 * `:observer:memory-reader` builds the JVM helper embedded in the RuneLite observer JAR.
@@ -32,6 +33,42 @@ with the login. It temporarily shares an initialization/connection breakpoint
 slot with function returns. Connection addresses are resolved against the official
 world list, and the master cache index is fetched with JS5 while capture continues.
 Native observation currently supports synchronous Windows x64 game socket calls.
+
+## Linux
+
+RuneLite discovery caches process identities from `/proc`, checks the owning UID,
+and analyzes the actual loaded injected-client archive. An open `/proc/PID/fd`
+descriptor also supports replay launchers that unlink a JAR after loading it.
+The reader uses the client's installed JVM, verifies the exact `libjvm.so` hash,
+and resolves Linux C++ vtables from its ELF symbol tables. The existing SA module
+provisioning also works on Linux: the downloaded Java classes contain both OS
+adapters. The module descriptor's OS constant is normalized to Linux while
+preserving its remaining bytes, including the exact module identity checked by
+`java.base`. The native SA debugging libraries are never loaded.
+
+A separate JVM owns `PTRACE_SEIZE`, per-thread hardware execution breakpoints,
+and `process_vm_readv`. Classic Java sockets use libc `send`/`recv`; Java's newer
+NIO socket implementation uses `write`/`read`. The helper also tracks `connect`,
+`close`, successful transfer lengths, peek reads and descriptor reuse. At login
+success it briefly interrupts the remaining threads, asks the memory reader for
+the fresh cipher context, and resumes them before returning the received data.
+Pipe queues and capture waits are bounded. Thread clone events install the hooks
+on new workers. Signals are forwarded, and preexisting hardware breakpoints are
+rejected without replacing them.
+
+Both applications must run as the same user, and the kernel must permit external
+process inspection. Yama `ptrace_scope=1` normally disallows independently launched
+clients; modes 2 and 3 impose stronger restrictions. AppArmor, containers or a
+non-dumpable client can also deny access. RSProx reports permission failures and
+does not elevate privileges or change host policies automatically.
+
+Closing the GUI pipe requests cleanup in the independent tracing helper. Cleanup
+restores debug registers and detaches stopped threads immediately while waiting
+for any remaining thread to become interruptible. Do not forcibly terminate the
+actual tracing helper: Linux can deliver a pending hardware `SIGTRAP` to the client
+when its tracer disappears. The separate helper handles GUI exits, pipe failures
+and ordinary tracing exceptions; it cannot guarantee survival after its own
+unrecoverable JVM crash or `SIGKILL`.
 
 ## Components
 

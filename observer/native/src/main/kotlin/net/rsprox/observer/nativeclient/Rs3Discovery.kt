@@ -1,5 +1,6 @@
 package net.rsprox.observer.nativeclient
 
+import net.rsprox.observer.EmptyProcessDiscovery
 import net.rsprox.observer.LoginCapture
 import net.rsprox.observer.ObservationOptions
 import net.rsprox.observer.ObservedClient
@@ -12,8 +13,9 @@ import net.rsprox.observer.windows.WindowsProcessDiscovery
 import java.nio.file.Files
 
 public object Rs3Discovery {
-    public fun create(): ProcessDiscovery =
-        WindowsProcessDiscovery(setOf("rs2client.exe")) { inspection ->
+    public fun create(): ProcessDiscovery {
+        if (!System.getProperty("os.name").startsWith("Windows")) return EmptyProcessDiscovery
+        return WindowsProcessDiscovery(setOf("rs2client.exe")) { inspection ->
             // The launcher and engine share a filename. Only enroll an executable
             // containing the verified native cipher initializer.
             val plan =
@@ -50,6 +52,7 @@ public object Rs3Discovery {
                 override fun prepare(options: ObservationOptions): LoginCapture = NativeLoginCapture(plan, rs3 = true)
             }
         }
+    }
 
     private const val SCAN_BUFFER_BYTES = 64 * 1024
 }

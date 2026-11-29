@@ -41,7 +41,18 @@ internal class ReaderRuntime(
     data class Environment(
         val home: Path,
         val agentJar: Path? = null,
-    )
+    ) {
+        val javaExecutable: Path
+            get() = home.resolve(if (System.getProperty("os.name") == "Linux") "bin/java" else "bin/java.exe")
+    }
+
+    private val javaExecutable = if (System.getProperty("os.name") == "Linux") "bin/java" else "bin/java.exe"
+    private val jvmLibrary =
+        if (System.getProperty("os.name") == "Linux") {
+            "lib/server/libjvm.so"
+        } else {
+            "bin/server/jvm.dll"
+        }
 
     @Synchronized
     fun resolve(target: Path): Environment {
@@ -50,7 +61,7 @@ internal class ReaderRuntime(
                 .toAbsolutePath()
                 .normalize()
                 .parent.parent.parent
-        if (!Files.isRegularFile(home.resolve("bin/java.exe"))) {
+        if (!Files.isRegularFile(home.resolve(javaExecutable))) {
             throw IOException("The client's Java executable is unavailable.")
         }
         val release = Properties().apply { Files.newInputStream(home.resolve("release")).use(::load) }
@@ -72,6 +83,9 @@ internal class ReaderRuntime(
                 val homes = linkedSetOf(Path.of(System.getProperty("java.home")))
                 System.getenv("JAVA_HOME")?.takeIf { it.isNotBlank() }?.let { homes.add(Path.of(it)) }
                 children(Path.of(System.getProperty("user.home"), ".jdks")).forEach { homes.add(it) }
+                if (System.getProperty("os.name") == "Linux") {
+                    children(Path.of("/usr/lib/jvm")).forEach { homes.add(it) }
+                }
                 children(directory).forEach { homes.add(it) }
                 val source = homes.firstOrNull { matches(it, targetHash) }
                 val module =
@@ -112,7 +126,7 @@ internal class ReaderRuntime(
         properties: Properties,
     ) {
         val process =
-            ProcessBuilder(home.resolve("bin/java.exe").toString(), "-XshowSettings:properties", "-version")
+            ProcessBuilder(home.resolve(javaExecutable).toString(), "-XshowSettings:properties", "-version")
                 .redirectErrorStream(true)
                 .start()
         val response = FutureTask { process.inputStream.readNBytes(16385) }
@@ -182,6 +196,8 @@ internal class ReaderRuntime(
                 URLEncoder.encode("jdk-$version", "UTF-8")
         val release = ObjectMapper().readTree(get(url, 4 * 1024 * 1024))
         val name = "OpenJDK${major}U-jdk_x64_windows_hotspot_${version.replace('+', '_')}.zip"
+        // SA's Java module contains both Linux and Windows adapters. The custom memory
+        // backend never loads its native debugger, so the small ZIP range works on Linux too.
         val asset =
             release.required("assets").singleOrNull { it.path("name").asText() == name }
                 ?: throw IOException("Matching Serviceability Agent download is unavailable.")
@@ -233,9 +249,9 @@ internal class ReaderRuntime(
         expected: ByteArray,
     ): Boolean =
         try {
-            Files.isRegularFile(home.resolve("bin/java.exe")) &&
+            Files.isRegularFile(home.resolve(javaExecutable)) &&
                 Files.isRegularFile(home.resolve("jmods/jdk.hotspot.agent.jmod")) &&
-                sha256(home.resolve("bin/server/jvm.dll")).contentEquals(expected)
+                sha256(home.resolve(jvmLibrary)).contentEquals(expected)
         } catch (_: IOException) {
             false
         }

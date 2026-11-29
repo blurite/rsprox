@@ -1,5 +1,6 @@
 package net.rsprox.observer.nativeclient
 
+import net.rsprox.observer.EmptyProcessDiscovery
 import net.rsprox.observer.LoginCapture
 import net.rsprox.observer.ObservationOptions
 import net.rsprox.observer.ObservedClient
@@ -11,8 +12,9 @@ import net.rsprox.observer.nativeclient.internal.locateNativeClient
 import net.rsprox.observer.windows.WindowsProcessDiscovery
 
 public object NativeDiscovery {
-    public fun create(): ProcessDiscovery =
-        WindowsProcessDiscovery(setOf("osclient.exe")) { inspection ->
+    public fun create(): ProcessDiscovery {
+        if (!System.getProperty("os.name").startsWith("Windows")) return EmptyProcessDiscovery
+        return WindowsProcessDiscovery(setOf("osclient.exe")) { inspection ->
             object : ObservedProcess(
                 ObservedClient(inspection.identity, inspection.executable, ObservedClientType.NATIVE),
                 inspection.parentPid,
@@ -21,4 +23,5 @@ public object NativeDiscovery {
                     NativeLoginCapture(locateNativeClient(client.executable))
             }
         }
+    }
 }
