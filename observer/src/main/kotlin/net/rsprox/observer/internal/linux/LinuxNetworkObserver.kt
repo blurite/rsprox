@@ -131,8 +131,21 @@ internal class LinuxNetworkObserver(
                                 mailbox.publish(
                                     EventMailbox.Item.Status(ObservationStatus.READY, "Waiting for login."),
                                 )
-                            Protocol.CAPTURE, Protocol.NATIVE_CAPTURE -> {
+                            Protocol.CAPTURE, Protocol.NATIVE_CAPTURE, Protocol.JVM_CAPTURE -> {
                                 val connection = event.readLong()
+                                if (frame[0].toInt() == Protocol.JVM_CAPTURE) {
+                                    require(reader.networkApi != "native-rs3")
+                                    val length = event.readUnsignedByte()
+                                    require(length == 4 || length == 16)
+                                    val address = InetAddress.getByAddress(ByteArray(length).also(event::readFully))
+                                    val port = event.readInt()
+                                    require(port in 1..65535)
+                                    reader.loginSent(connection, InetSocketAddress(address, port))
+                                } else if (frame[0].toInt() == Protocol.CAPTURE) {
+                                    require(
+                                        !reader.requiresConnectionAddress,
+                                    ) { "The client connection address is unavailable." }
+                                }
                                 if (frame[0].toInt() == Protocol.NATIVE_CAPTURE) {
                                     require(reader.networkApi == "native-rs3")
                                     val length = event.readUnsignedByte()

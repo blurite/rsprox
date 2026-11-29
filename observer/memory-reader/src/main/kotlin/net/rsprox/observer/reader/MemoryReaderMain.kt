@@ -66,6 +66,7 @@ public class MemoryReaderMain private constructor(
         val repository = repository(deadline)
         frame(mapper.writeValueAsBytes(mapOf("repository" to repository)))
         plan = mapper.readTree(readFrame())
+        lateinit var socketApi: String
         while (true) {
             try {
                 memory.invalidate()
@@ -84,6 +85,7 @@ public class MemoryReaderMain private constructor(
                     }
                 }
                 capture(requireCiphers = false)
+                socketApi = networkApi()
                 break
             } catch (error: IOException) {
                 if (error is AlreadyConnected || System.nanoTime() >= deadline) throw error
@@ -93,7 +95,7 @@ public class MemoryReaderMain private constructor(
                 Thread.sleep(100)
             }
         }
-        frame(mapper.writeValueAsBytes(mapOf("networkApi" to networkApi())))
+        frame(mapper.writeValueAsBytes(mapOf("networkApi" to socketApi)))
         while (true) {
             when (input.read()) {
                 -1, 0 -> return

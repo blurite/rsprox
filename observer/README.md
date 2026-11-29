@@ -1,6 +1,6 @@
 # External client observation
 
-The desktop GUI starts observation automatically on Windows x64 and Linux x64. Windows supports RuneLite, HDOS and the official native OSRS and RS3 clients; Linux supports RuneLite and the native RS3 OpenGL client. Each independently launched client gets a tab. Clients launched by RSProx are registered separately and excluded. Closing an observed tab detaches and leaves the client running.
+The desktop GUI starts observation automatically on Windows x64 and Linux x64. Windows supports RuneLite, HDOS and the official native OSRS and RS3 clients; Linux supports RuneLite, HDOS and the native RS3 OpenGL client. Each independently launched client gets a tab. Clients launched by RSProx are registered separately and excluded. Closing an observed tab detaches and leaves the client running.
 
 Enrollment must finish at the login screen. The footer shows capture status for
 the selected tab. **Waiting for login** means the capture hooks are connected;
@@ -49,9 +49,12 @@ x64 RS3 `send`/`recv` calls.
 
 ## Linux
 
-RuneLite discovery caches process identities from `/proc`, checks the owning UID,
-and analyzes the actual loaded injected-client archive. An open `/proc/PID/fd`
-descriptor also supports replay launchers that unlink a JAR after loading it.
+JVM discovery caches process identities from `/proc`, checks the owning UID,
+and analyzes the actual open client archive. RuneLite uses its injected-client
+archive; HDOS is identified by its launcher or main class and `client-main.jar`.
+An open `/proc/PID/fd` descriptor also supports launchers that unlink an archive
+after loading it. HDOS uses the same verified cipher layout as on Windows, and
+the Linux helper supplies its connection address for world and cache resolution.
 The reader uses the client's installed JVM, verifies the exact `libjvm.so` hash,
 and resolves Linux C++ vtables from its ELF symbol tables. The existing SA module
 provisioning also works on Linux: the downloaded Java classes contain both OS

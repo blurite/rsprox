@@ -181,7 +181,7 @@ public class ClientObserver internal constructor(
                 try {
                     val pid = identity.pid.toInt()
                     val address =
-                        if (process.client.type == ObservedClientType.RUNELITE) {
+                        if (process.client.type in setOf(ObservedClientType.RUNELITE, ObservedClientType.HDOS)) {
                             LinuxProcesses.module(pid, "libjvm.so").base
                         } else {
                             LinuxProcesses.executableBase(pid)

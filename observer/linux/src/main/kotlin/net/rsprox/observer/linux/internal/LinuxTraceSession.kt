@@ -402,7 +402,7 @@ internal class LinuxTraceSession(
                             connection.serverPrefixBytes += bytes.size
                         }
                     } else if (call.operation == RECEIVE && !connection.captured && connection.probe.accepts(bytes)) {
-                        capture(tid, connection.id)
+                        capture(tid, connection)
                         connection.captured = true
                     }
                     pipe.bytes(connection.id, call.operation == RECEIVE, bytes)
@@ -494,8 +494,8 @@ internal class LinuxTraceSession(
 
     private fun capture(
         current: Int,
-        connection: Long,
-    ) = withStoppedThreads(current) { pipe.capture(connection) }
+        connection: Connection,
+    ) = withStoppedThreads(current) { pipe.capture(connection.id, connection.endpoint) }
 
     private fun withStoppedThreads(
         current: Int,

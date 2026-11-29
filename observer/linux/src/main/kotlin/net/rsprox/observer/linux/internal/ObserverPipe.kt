@@ -68,14 +68,22 @@ internal class ObserverPipe(
         acknowledgement.set(connection)
         try {
             publish {
-                writeByte(if (endpoint == null) Protocol.CAPTURE else Protocol.NATIVE_CAPTURE)
+                writeByte(
+                    when {
+                        endpoint == null -> Protocol.CAPTURE
+                        initializations.isEmpty() -> Protocol.JVM_CAPTURE
+                        else -> Protocol.NATIVE_CAPTURE
+                    },
+                )
                 writeLong(connection)
                 if (endpoint != null) {
-                    require(initializations.size == 2)
                     val address = endpoint.address.address
                     writeByte(address.size)
                     write(address)
                     writeInt(endpoint.port)
+                }
+                if (initializations.isNotEmpty()) {
+                    require(endpoint != null && initializations.size == 2)
                     writeInt(serverPrefixBytes)
                     for (value in initializations) {
                         value.seed.forEach(::writeInt)
