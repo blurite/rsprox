@@ -5,8 +5,6 @@ import com.sun.jna.Memory
 import com.sun.jna.Native
 import com.sun.jna.Pointer
 import java.io.IOException
-import java.nio.file.Files
-import java.nio.file.Path
 
 /** Read-only cross-process memory access. Short reads always fail. */
 public object LinuxMemory {
@@ -26,7 +24,7 @@ public object LinuxMemory {
                     val actual = libc.process_vm_readv(pid, local, 1, remote, 1, 0)
                     if (actual != length.toLong()) {
                         val error = Native.getLastError()
-                        if (actual < 0 && error in setOf(1, 13)) throw IOException(permissionMessage())
+                        if (actual < 0 && error in setOf(1, 13)) throw LinuxPermissionException()
                         throw IOException("Incomplete client memory read ($actual/$length, Linux error $error).")
                     }
                     return bytes.getByteArray(0, length)
@@ -37,12 +35,7 @@ public object LinuxMemory {
 
     public fun uid(): Int = libc.getuid()
 
-    public fun permissionMessage(): String {
-        val scope =
-            runCatching { Files.readString(Path.of("/proc/sys/kernel/yama/ptrace_scope")).trim() }.getOrNull()
-        return "Linux denied client access. Run both applications as the same user and check ptrace permissions" +
-            (scope?.let { " (Yama ptrace_scope=$it)." } ?: ".")
-    }
+    public fun permissionMessage(): String = LinuxPtracePolicy.message(LinuxPtracePolicy.read())
 
     @Suppress("FunctionName")
     private interface LibC : Library {

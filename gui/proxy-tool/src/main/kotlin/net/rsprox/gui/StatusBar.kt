@@ -19,7 +19,7 @@ import javax.swing.UIManager
 public class StatusBar(
     transcriptionManager: TranscriptionManager,
 ) : JPanel() {
-    private val observationStatus = ObservationStatusLabel()
+    private val observationStatus = ObservationStatusPanel()
     private var hasUser = false
     private val userLabel = createIconLabel(AppIcons.User)
     private val worldLabel = createIconLabel(AppIcons.Web)

@@ -62,6 +62,22 @@ clients; modes 2 and 3 impose stronger restrictions. AppArmor, containers or a
 non-dumpable client can also deny access. RSProx reports permission failures and
 does not elevate privileges or change host policies automatically.
 
+If a read is denied with Yama mode 1 or 2, the footer shows **Linux permissions
+required** and an **Enable capture…** button. The dialog explains the system-wide
+change and offers desktop administrator authorization through `pkexec`, or a
+copyable terminal command. **Keep enabled after reboot** is selected by default:
+this creates `/etc/sysctl.d/99-rsprox-observer.conf` and applies the setting now.
+RSProx refuses to overwrite a conflicting file. Uncheck it to change only the
+running kernel with `sudo sysctl -w kernel.yama.ptrace_scope=0`.
+Only clicking **Authorize…** requests the change; RSProx never handles the
+administrator password. If desktop authorization is unavailable, use the terminal
+command. Leave RuneLite at its login screen: RSProx checks access once per second
+and retries preparation in the same tab when it is allowed. No debugger is
+attached while waiting. The dialog provides commands to remove the persistent
+file, if selected, and restore the previous value if you want to undo the change. Other
+sysctl configuration files or system policy can override the setting. Mode 3 cannot
+be relaxed until reboot, and other access restrictions need separate resolution.
+
 Closing the GUI pipe requests cleanup in the independent tracing helper. Cleanup
 restores debug registers and detaches stopped threads immediately while waiting
 for any remaining thread to become interruptible. Do not forcibly terminate the

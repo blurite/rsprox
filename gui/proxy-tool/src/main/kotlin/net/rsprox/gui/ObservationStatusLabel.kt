@@ -24,6 +24,7 @@ internal class ObservationStatusLabel : FlatLabel() {
         text =
             when (status) {
                 ObservationStatus.PREPARING -> "Connecting…"
+                ObservationStatus.PERMISSION_REQUIRED -> "Linux permissions required"
                 ObservationStatus.READY, ObservationStatus.DISCONNECTED -> "Waiting for login"
                 ObservationStatus.STARTING -> "Starting recording…"
                 ObservationStatus.RECORDING -> "Recording"
@@ -44,7 +45,8 @@ internal class ObservationStatusLabel : FlatLabel() {
         ) {
             val (key, fallback) =
                 when (status) {
-                    ObservationStatus.PREPARING, ObservationStatus.STARTING -> "Actions.Yellow" to 0xE5A50A
+                    ObservationStatus.PREPARING, ObservationStatus.STARTING, ObservationStatus.PERMISSION_REQUIRED ->
+                        "Actions.Yellow" to 0xE5A50A
                     ObservationStatus.READY, ObservationStatus.DISCONNECTED -> "Actions.Blue" to 0x4C9AFF
                     ObservationStatus.RECORDING -> "Actions.Green" to 0x57AB5A
                     ObservationStatus.FAILED -> "Actions.Red" to 0xE5534B

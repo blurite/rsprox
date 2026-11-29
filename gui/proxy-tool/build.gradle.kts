@@ -17,6 +17,7 @@ val swtPlatforms =
 
 dependencies {
     implementation(projects.observer)
+    implementation(projects.observer.linux)
     implementation(projects.gui.splashScreen)
     implementation(libs.bundles.flatlaf)
     implementation(libs.bundles.jackson)

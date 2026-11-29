@@ -27,7 +27,7 @@ public object LinuxProcesses {
         try {
             inspectProcess(pid)
         } catch (error: AccessDeniedException) {
-            throw IOException(LinuxMemory.permissionMessage(), error)
+            throw LinuxPermissionException(cause = error)
         }
 
     private fun inspectProcess(pid: Int): Process {
@@ -85,7 +85,7 @@ public object LinuxProcesses {
         try {
             findModule(process, name)
         } catch (error: AccessDeniedException) {
-            throw IOException(LinuxMemory.permissionMessage(), error)
+            throw LinuxPermissionException(cause = error)
         }
 
     private fun findModule(

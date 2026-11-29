@@ -31,6 +31,7 @@ public enum class ObservedClientType(
 
 public enum class ObservationStatus {
     PREPARING,
+    PERMISSION_REQUIRED,
     READY,
     STARTING,
     RECORDING,

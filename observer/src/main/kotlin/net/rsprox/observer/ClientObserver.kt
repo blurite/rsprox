@@ -5,6 +5,10 @@ import net.rsprox.observer.internal.EventMailbox
 import net.rsprox.observer.internal.NetworkObserver
 import net.rsprox.observer.internal.linux.LinuxNetworkObserver
 import net.rsprox.observer.internal.windows.WindowsNetworkObserver
+import net.rsprox.observer.linux.LinuxMemory
+import net.rsprox.observer.linux.LinuxPermissionException
+import net.rsprox.observer.linux.LinuxProcesses
+import net.rsprox.observer.linux.LinuxPtracePolicy
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
@@ -108,7 +112,8 @@ public class ClientObserver internal constructor(
         private fun observe() {
             try {
                 status(ObservationStatus.PREPARING, "Connecting traffic capture to ${process.client.type.displayName}.")
-                process.prepare(options).use { memory ->
+                val prepared = prepareWhenAllowed() ?: return
+                prepared.use { memory ->
                     reader = memory
                     if (stopped.get()) return
                     val network =
@@ -138,6 +143,54 @@ public class ClientObserver internal constructor(
                 mailbox.finish()
                 clients.remove(process.client.identity, this)
             }
+        }
+
+        private fun prepareWhenAllowed(): LoginCapture? {
+            while (!stopped.get()) {
+                try {
+                    return process.prepare(options)
+                } catch (error: LinuxPermissionException) {
+                    if (error.ptraceScope !in
+                        setOf(LinuxPtracePolicy.RESTRICTED, LinuxPtracePolicy.ADMIN_ONLY)
+                    ) {
+                        throw error
+                    }
+                    status(ObservationStatus.PERMISSION_REQUIRED, error.message.orEmpty())
+                    if (!waitForLinuxPermission()) return null
+                    status(
+                        ObservationStatus.PREPARING,
+                        "Access granted. Preparing capture; keep RuneLite at its login screen.",
+                    )
+                }
+            }
+            return null
+        }
+
+        private fun waitForLinuxPermission(): Boolean {
+            while (!stopped.get()) {
+                Thread.sleep(PERMISSION_RETRY_MILLIS)
+                val identity = process.client.identity
+                val handle = ProcessHandle.of(identity.pid).orElse(null)
+                if (handle == null ||
+                    !handle.isAlive ||
+                    handle.info().startInstant().orElse(null) != identity.startedAt
+                ) {
+                    status(ObservationStatus.STOPPED, "The client has closed.")
+                    return false
+                }
+                try {
+                    val pid = identity.pid.toInt()
+                    LinuxMemory.read(pid, LinuxProcesses.module(pid, "libjvm.so").base, 16)
+                    return true
+                } catch (error: LinuxPermissionException) {
+                    if (error.ptraceScope !in
+                        setOf(LinuxPtracePolicy.RESTRICTED, LinuxPtracePolicy.ADMIN_ONLY)
+                    ) {
+                        throw error
+                    }
+                }
+            }
+            return false
         }
 
         private fun status(
@@ -173,6 +226,7 @@ public class ClientObserver internal constructor(
     }
 
     public companion object {
+        private const val PERMISSION_RETRY_MILLIS = 1000L
         private val logger: Logger = Logger.getLogger(ClientObserver::class.java.name)
 
         public fun start(
