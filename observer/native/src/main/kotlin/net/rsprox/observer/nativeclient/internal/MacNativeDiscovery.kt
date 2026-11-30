@@ -9,23 +9,26 @@ import net.rsprox.observer.ProcessDiscovery
 import net.rsprox.observer.ProcessIdentity
 import net.rsprox.observer.macos.MacProcesses
 import java.io.IOException
-import java.time.Instant
 import java.util.stream.Collectors
 
-internal class MacNativeDiscovery : ProcessDiscovery {
+internal class MacNativeDiscovery(
+    private val executableName: String,
+    private val type: ObservedClientType,
+    private val identify: (MacProcesses.Process) -> Boolean,
+) : ProcessDiscovery {
     private val uid = MacProcesses.uid()
-    private val detected = HashMap<Long, Instant>()
+    private val inspected = HashMap<Long, MacProcesses.Process>()
 
     override fun poll(): List<ObservedProcess> {
         val processes = ProcessHandle.allProcesses().use { it.collect(Collectors.toList()) }
-        detected.keys.retainAll(processes.mapTo(HashSet(), ProcessHandle::pid))
+        inspected.keys.retainAll(processes.mapTo(HashSet(), ProcessHandle::pid))
         return processes.mapNotNull(::detect)
     }
 
     private fun detect(handle: ProcessHandle): ObservedProcess? {
         val info = handle.info()
         val executable = info.command().orElse(null)
-        if (executable != null && !executable.endsWith("/osclient")) return null
+        if (executable != null && !executable.endsWith("/$executableName")) return null
 
         val process =
             try {
@@ -33,15 +36,15 @@ internal class MacNativeDiscovery : ProcessDiscovery {
             } catch (_: IOException) {
                 return null
             }
-        if (process.uid != uid || !MacProcesses.isNativeOsrs(process)) return null
-        if (detected.put(handle.pid(), process.startedAt) == process.startedAt) return null
+        if (process.uid != uid || process.executable.fileName.toString() != executableName) return null
+        if (inspected.put(handle.pid(), process)?.sameInstance(process) == true || !identify(process)) return null
 
         val identity = ProcessIdentity(handle.pid(), process.startedAt)
-        val client = ObservedClient(identity, process.executable, ObservedClientType.NATIVE)
+        val client = ObservedClient(identity, process.executable, type)
         return object : ObservedProcess(client, process.parentPid) {
             override fun prepare(options: ObservationOptions): LoginCapture? = null
         }
     }
 
-    override fun close(): Unit = detected.clear()
+    override fun close(): Unit = inspected.clear()
 }

@@ -252,10 +252,12 @@ public class SessionPanel private constructor(
                 ) {
                     App.service.updateCredentials(name, state.userId, state.userHash)
                 }
-                sessionsPanel.updateTabTitle(
-                    this@SessionPanel,
-                    status?.name?.ifBlank { "RuneScape 3" } ?: "RuneScape 3",
-                )
+                if (observationState != ObservationStatus.UNAVAILABLE) {
+                    sessionsPanel.updateTabTitle(
+                        this@SessionPanel,
+                        status?.name?.ifBlank { "RuneScape 3" } ?: "RuneScape 3",
+                    )
+                }
                 notifyMetricsChanged()
             }
         }

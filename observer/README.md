@@ -3,9 +3,10 @@
 The desktop GUI starts observation automatically on Windows x64, Linux x64 and
 macOS. Windows supports RuneLite, HDOS and the official native OSRS and RS3 clients;
 Linux supports RuneLite, HDOS and the native RS3 OpenGL client. macOS supports
-RuneLite and HDOS. Each independently launched client gets a tab. Clients launched
-by RSProx are registered separately and excluded. Closing an observed tab detaches
-and leaves the client running.
+capture for RuneLite and HDOS and detects native OSRS and RS3 OpenGL with a
+**Capture unavailable** status. Each independently launched client gets a tab.
+Clients launched by RSProx are registered separately and excluded. Closing an
+observed tab detaches and leaves the client running.
 
 Enrollment must finish at the login screen. The footer shows capture status for
 the selected tab. **Waiting for login** means the capture hooks are connected;
