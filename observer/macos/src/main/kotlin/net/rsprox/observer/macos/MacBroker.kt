@@ -30,7 +30,7 @@ public object MacBroker {
             try {
                 socket.connect(AFUNIXSocketAddress.of(MacProtocol.socket), 2000)
             } catch (error: IOException) {
-                throw MacPermissionException(true, "Enable the macOS capture service to observe RuneLite.")
+                throw MacPermissionException(true, "Enable the macOS capture service to observe this client.")
             }
             require(socket.peerCredentials.uid == 0L) { "The macOS capture service is not running as administrator." }
             socket.soTimeout = 15_000
@@ -45,7 +45,16 @@ public object MacBroker {
             when (input.readUnsignedByte()) {
                 MacProtocol.OK -> Unit
                 MacProtocol.PERMISSION -> throw MacPermissionException(false, input.readUTF())
-                else -> throw IOException(input.readUTF())
+                else -> {
+                    val message = input.readUTF()
+                    if (message == "This capture service supports RuneLite only.") {
+                        throw MacPermissionException(
+                            false,
+                            "Reinstall the macOS capture component to add HDOS support.",
+                        )
+                    }
+                    throw IOException(message)
+                }
             }
             return Connection(socket, input, output)
         } catch (error: Exception) {

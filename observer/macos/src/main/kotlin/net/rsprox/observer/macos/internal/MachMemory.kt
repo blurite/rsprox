@@ -58,7 +58,7 @@ internal class MachMemory(
         if (api.task_read_for_pid(self, process.pid, port) != 0 || port.value == 0) {
             throw MacPermissionException(
                 false,
-                "macOS is protecting RuneLite's memory. Review the one-time Recovery setup to allow capture.",
+                "macOS is protecting the client's memory. Review the one-time Recovery setup to allow capture.",
             )
         }
         task = port.value
@@ -101,7 +101,7 @@ internal class MachMemory(
                 val path = text(entries.getLong(index * DYLD_IMAGE_BYTES + 8))
                 if (path.endsWith("/libjvm.dylib")) return entries.getLong(index * DYLD_IMAGE_BYTES) to path
             }
-            throw IOException("RuneLite's JVM is still loading.")
+            throw IOException("The client's JVM is still loading.")
         }
 
     private fun text(address: Long): String {

@@ -78,10 +78,15 @@ internal class ReaderRuntime(
 
         fun property(name: String): String = release.getProperty(name, "").removeSurrounding("\"")
         val version = property("JAVA_RUNTIME_VERSION")
-        require(version.matches(Regex("(?:11|17)\\.\\d+\\.\\d+(?:\\.\\d+)?\\+\\d+(?:-LTS)?"))) {
-            "Unsupported client Java version."
+        val major = version.substringBefore('.')
+        require(
+            version.matches(Regex("(?:11|17|21)\\.\\d+\\.\\d+(?:\\.\\d+)?\\+\\d+(?:-LTS)?")) && (major != "21" || mac),
+        ) {
+            "Unsupported client Java version: $version."
         }
-        if (Files.isRegularFile(home.resolve("jmods/jdk.hotspot.agent.jmod"))) return Environment(home)
+        if (Files.isRegularFile(home.resolve("jmods/jdk.hotspot.agent.jmod"))) {
+            return Environment(home)
+        }
         val targetHash = sha256(target)
         val destination = directory.resolve("agent-${hex(targetHash)}")
         Files.createDirectories(directory)
@@ -217,7 +222,8 @@ internal class ReaderRuntime(
         version: String,
         implementor: String,
     ): ByteArray {
-        val major = version.substringBefore('.')
+        val releaseVersion = version.removeSuffix("-LTS")
+        val major = releaseVersion.substringBefore('.')
         val repository =
             if (implementor ==
                 "AdoptOpenJDK"
@@ -228,9 +234,9 @@ internal class ReaderRuntime(
             }
         val url =
             "https://api.github.com/repos/$repository/releases/tags/" +
-                URLEncoder.encode("jdk-$version", "UTF-8")
+                URLEncoder.encode("jdk-$releaseVersion", "UTF-8")
         val release = ObjectMapper().readTree(get(url, 4 * 1024 * 1024))
-        val name = "OpenJDK${major}U-jdk_x64_windows_hotspot_${version.replace('+', '_')}.zip"
+        val name = "OpenJDK${major}U-jdk_x64_windows_hotspot_${releaseVersion.replace('+', '_')}.zip"
         // SA's Java module contains both Linux and Windows adapters. The custom memory
         // backend never loads its native debugger, so the small ZIP range works on Linux too.
         val asset =

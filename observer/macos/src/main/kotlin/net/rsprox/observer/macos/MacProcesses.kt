@@ -128,4 +128,27 @@ public object MacProcesses {
                 it == "net.runelite.client.RuneLite" || it == "net.runelite.launcher.Launcher"
             }
     }
+
+    public fun isHdos(
+        process: Process,
+        arguments: List<String>,
+    ): Boolean =
+        process.executable.endsWith("HDOS.app/Contents/MacOS/HDOS") ||
+            (
+                process.executable.fileName.toString() == "java" &&
+                    arguments.any { it == "hdos.Main" || it == "hdos.Launcher" }
+            )
+
+    internal fun supportsCapture(process: Process): Boolean =
+        isRuneLite(process) ||
+            isHdos(
+                process,
+                if (process.executable.fileName.toString() ==
+                    "java"
+                ) {
+                    arguments(process.pid)
+                } else {
+                    emptyList()
+                },
+            )
 }

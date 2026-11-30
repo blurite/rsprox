@@ -81,7 +81,7 @@ public object MacObserverMain {
             require(process.uid != 0 && process.uid.toLong() == credentials.uid && process.identity == identity) {
                 "Only this user's game client can be observed."
             }
-            require(MacProcesses.isRuneLite(process)) { "This capture service supports RuneLite only." }
+            require(MacProcesses.supportsCapture(process)) { "This capture service supports RuneLite and HDOS only." }
             when (role) {
                 MacProtocol.MEMORY ->
                     MachMemory(process).use { memory ->

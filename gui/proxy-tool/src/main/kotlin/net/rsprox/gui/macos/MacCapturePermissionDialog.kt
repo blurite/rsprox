@@ -49,14 +49,14 @@ internal object MacCapturePermissionDialog {
                 isVisible = false
             }
         panel.add(
-            JLabel("Allow RuneLite capture on macOS", FlatOptionPaneWarningIcon(), JLabel.LEADING).apply {
+            JLabel("Allow game capture on macOS", FlatOptionPaneWarningIcon(), JLabel.LEADING).apply {
                 font = font.deriveFont(Font.BOLD, 20f)
                 iconTextGap = 12
             },
         )
         panel.add(
             paragraph(
-                "Capture needs a one-time macOS setup. After setup, RSProx can observe RuneLite " +
+                "Capture needs a one-time macOS setup. After setup, RSProx can observe RuneLite and HDOS " +
                     "automatically after normal restarts.",
             ),
         )
@@ -101,8 +101,8 @@ internal object MacCapturePermissionDialog {
         panel.add(paragraph("<b>2. Enable RSProx's background capture component.</b>"))
         panel.add(
             paragraph(
-                "Approve the administrator prompt once. The component reads RuneLite and captures its traffic; " +
-                    "it stays idle when RSProx is not observing a client.",
+                "Approve the administrator prompt. The component reads supported clients and captures their traffic. " +
+                    "It stays idle when RSProx is not observing a client.",
             ),
         )
         val install =

@@ -76,7 +76,7 @@ internal class MacNetworkObserver(
             if (System.nanoTime() >=
                 deadline
             ) {
-                throw IOException("A coherent RuneLite login context could not be captured.")
+                throw IOException("A coherent login context could not be captured.")
             }
             try {
                 val value = reader.capture(id)

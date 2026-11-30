@@ -24,18 +24,29 @@ internal abstract class ReadOnlyDebugger :
     init {
         machDesc = if (getCPU() == "aarch64") MachineDescriptionAArch64() else MachineDescriptionAMD64()
         utils =
-            object : DebuggerUtilities(machDesc.addressSize, machDesc.isBigEndian) {
-                override fun checkAlignment(
-                    address: Long,
-                    alignment: Long,
-                ) {
-                    // HotSpot's Windows layouts can store an eight-byte value on a four-byte boundary.
-                    if (address % alignment != 0L && (alignment != 8L || address % 4 != 0L)) {
-                        throw UnalignedAddressException(address)
-                    }
-                }
+            if (Runtime.version().feature() == 21) {
+                // The Java 21 SA adds an alignment-policy argument to this constructor.
+                DebuggerUtilities::class.java
+                    .getConstructor(JavaLong.TYPE, Boolean::class.javaPrimitiveType, Boolean::class.javaPrimitiveType)
+                    .newInstance(machDesc.addressSize, machDesc.isBigEndian, false)
+            } else {
+                LegacyDebuggerUtilities(machDesc)
             }
         initCache(4096, 4096)
+    }
+
+    private class LegacyDebuggerUtilities(
+        description: MachineDescription,
+    ) : DebuggerUtilities(description.addressSize, description.isBigEndian) {
+        override fun checkAlignment(
+            address: Long,
+            alignment: Long,
+        ) {
+            // HotSpot's Windows layouts can store an eight-byte value on a four-byte boundary.
+            if (address % alignment != 0L && (alignment != 8L || address % 4 != 0L)) {
+                throw UnalignedAddressException(address)
+            }
+        }
     }
 
     override fun getMachineDescription(): MachineDescription = machDesc

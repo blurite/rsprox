@@ -2,8 +2,8 @@
 
 The desktop GUI starts observation automatically on Windows x64, Linux x64 and
 macOS. Windows supports RuneLite, HDOS and the official native OSRS and RS3 clients;
-Linux supports RuneLite, HDOS and the native RS3 OpenGL client. macOS currently
-supports RuneLite. Each independently launched client gets a tab. Clients launched
+Linux supports RuneLite, HDOS and the native RS3 OpenGL client. macOS supports
+RuneLite and HDOS. Each independently launched client gets a tab. Clients launched
 by RSProx are registered separately and excluded. Closing an observed tab detaches
 and leaves the client running.
 
@@ -130,11 +130,12 @@ unrecoverable JVM crash or `SIGKILL`.
 
 ## macOS
 
-RuneLite discovery uses the owning user, executable, arguments and native process
-creation time. The reader runs with RuneLite's own Java 11 or 17 and resolves
-HotSpot metadata from that exact JVM's Mach-O symbols. Missing SA classes are
-provisioned using the same small-module download as on Windows and Linux; the
-macOS reader loads them on its classpath without the native SA debugger.
+Discovery uses the owning user, executable, arguments and native process creation
+time. The reader runs with the client's own Java 11, 17 or 21 and resolves HotSpot
+metadata from that exact JVM's Mach-O symbols. RSProx locates HDOS's client archive
+through its classpath or the launcher's repository. It uses the same small-module
+download as on Windows and Linux to provision missing SA classes. The macOS reader
+loads them on its classpath without the native SA debugger.
 
 Stock RuneLite's macOS protections deny external memory inspection under the
 default system policy, including to an administrator. The footer's **Enable
@@ -146,8 +147,8 @@ permissions…** also opens it without an observed client:
    reboots. It is not a permission granted only to RSProx. macOS reports a custom
    configuration. See Apple's [Recovery and SIP documentation](https://developer.apple.com/library/archive/documentation/Security/Conceptual/System_Integrity_Protection_Guide/ConfiguringSystemIntegrityProtection/ConfiguringSystemIntegrityProtection.html).
 2. Click **Enable capture…** and approve the macOS administrator prompt. RSProx
-   installs its background component once. Leave RuneLite at its login screen;
-   preparation retries automatically when access becomes available.
+   installs its background component once. Leave the client at its login screen
+   so preparation can retry automatically when access becomes available.
 
 The root-owned component lives in
 `/Library/Application Support/RSProx/Observer`, with launchd descriptor
@@ -158,11 +159,13 @@ It does not run the matching client JDK or SA reader as administrator. The
 component starts at boot and stays idle without capture subscriptions. macOS may
 identify its background item by the Java runtime's vendor rather than RSProx.
 Updating RSProx's capture component requires another administrator authorization.
+If you already enabled RuneLite capture, use **Reinstall capture component…** to
+add HDOS support. The Recovery step only needs to be done once.
 
-Only same-user RuneLite processes with matching creation identities can be
+Only supported same-user processes with matching creation identities can be
 requested over the local socket. The component obtains read-only Mach task ports
 and shares one system-libpcap PKTAP stream across subscriptions; TCP packets are
-associated with RuneLite by PKTAP process metadata. No driver installation,
+associated with each client by PKTAP process metadata. No driver installation,
 client breakpoints, thread suspension or client modifications are required.
 RSProx reconstructs each TCP flow from its SYN, handles retransmissions, and stops
 capture on missing data, conflicting overlaps, capture drops or queue overflow.
@@ -182,9 +185,11 @@ restore standard SIP protections, run `csrutil enable` from Recovery and restart
 Production capture has been validated with Intel macOS 14 and a local RuneLite
 replay, including an exact comparison of all 3,167 server packets. The unchanged
 shipping Java 17 runtime also passed preparation using on-demand SA provisioning.
-Apple silicon has implementation support but still needs real-client validation;
-its Recovery/startup-security procedure has not been verified on hardware. HDOS
-and native macOS clients are not included in this implementation.
+An Intel macOS fixture using the HDOS client archive and bundled JVM passed
+automatic discovery, login cipher recovery and exact comparison of the bytes in
+both directions. Stock HDOS crashed in LWJGL at startup in the Intel VM, so a live
+login still needs validation. Apple silicon also needs real-client validation,
+including its Recovery/startup-security procedure.
 
 ## Components
 
