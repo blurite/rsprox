@@ -267,7 +267,7 @@ public class ObservedClientSession internal constructor(
                 sent.reset()
                 received.reset()
                 size = 0
-                onStatus(ObservationStatus.RECORDING, "Recording RuneLite traffic.")
+                onStatus(ObservationStatus.RECORDING, "Recording $clientName traffic.")
             } finally {
                 if (!retained) lease.close()
             }

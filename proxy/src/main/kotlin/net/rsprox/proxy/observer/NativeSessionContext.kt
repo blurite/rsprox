@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit
 internal class NativeSessionContext(
     private val config: () -> ProxyTargetConfig,
 ) : AutoCloseable {
-    private val http = OkHttpClient.Builder().callTimeout(10, TimeUnit.SECONDS).build()
+    private val http = OkHttpClient.Builder().callTimeout(METADATA_TIMEOUT_SECONDS, TimeUnit.SECONDS).build()
     private val dns = Executors.newFixedThreadPool(12) { Thread(it, "Observed world DNS").apply { isDaemon = true } }
     private var metadata: Metadata? = null
 
@@ -62,6 +62,7 @@ internal class NativeSessionContext(
         metadata: Metadata,
         address: String,
     ): World {
+        publishedWorld(metadata, address)?.let { return it.also { metadata.addresses[address] = it } }
         val tasks =
             metadata.worlds.map { world ->
                 Callable {
@@ -72,8 +73,10 @@ internal class NativeSessionContext(
         val matches = ArrayList<World>()
         val resolved = HashMap<String, World>()
         val ambiguous = HashSet<String>()
-        for (result in dns.invokeAll(tasks, 10, TimeUnit.SECONDS)) {
+        var completed = 0
+        for (result in dns.invokeAll(tasks, WORLD_DNS_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
             if (result.isCancelled) continue
+            completed++
             val (addresses, world) = result.get()
             if (address in addresses) matches += world
             for (host in addresses) {
@@ -82,8 +85,28 @@ internal class NativeSessionContext(
             }
         }
         metadata.addresses.putAll(resolved.filterKeys { it !in ambiguous })
-        require(matches.size == 1) { "Cannot uniquely resolve the native client's world from $address." }
+        require(matches.size == 1) {
+            "Cannot uniquely resolve the native client's world from $address " +
+                "(${matches.size} matches after $completed/${tasks.size} DNS lookups)."
+        }
         return matches.single().also { metadata.addresses[address] = it }
+    }
+
+    private fun publishedWorld(
+        metadata: Metadata,
+        address: String,
+    ): World? {
+        val lookup =
+            Callable {
+                runCatching {
+                    val peer = InetAddress.getByName(address)
+                    val host = peer.canonicalHostName.trimEnd('.')
+                    val world = metadata.worlds.singleOrNull { it.host.equals(host, ignoreCase = true) }
+                    world?.takeIf { InetAddress.getAllByName(it.host).any { resolved -> resolved == peer } }
+                }.getOrNull()
+            }
+        val result = dns.invokeAll(listOf(lookup), REVERSE_DNS_TIMEOUT_SECONDS, TimeUnit.SECONDS).single()
+        return if (result.isCancelled) null else result.get()
     }
 
     private fun fetch(url: String): ByteArray =
@@ -104,6 +127,9 @@ internal class NativeSessionContext(
     private companion object {
         const val OFFICIAL_CONFIG = "https://oldschool.config.runescape.com/jav_config.ws"
         const val GAME_PORT = 43594
+        const val METADATA_TIMEOUT_SECONDS = 30L
+        const val REVERSE_DNS_TIMEOUT_SECONDS = 15L
+        const val WORLD_DNS_TIMEOUT_SECONDS = 30L
         const val MAX_METADATA_BYTES = 1024 * 1024
         const val REFRESH_NANOS = 5 * 60 * 1_000_000_000L
     }
