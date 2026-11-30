@@ -8,6 +8,7 @@ import sun.jvm.hotspot.debugger.DebuggerException
 import sun.jvm.hotspot.debugger.DebuggerUtilities
 import sun.jvm.hotspot.debugger.JVMDebugger
 import sun.jvm.hotspot.debugger.MachineDescription
+import sun.jvm.hotspot.debugger.MachineDescriptionAArch64
 import sun.jvm.hotspot.debugger.MachineDescriptionAMD64
 import sun.jvm.hotspot.debugger.OopHandle
 import sun.jvm.hotspot.debugger.ProcessInfo
@@ -21,7 +22,7 @@ internal abstract class ReadOnlyDebugger :
     DebuggerBase(),
     JVMDebugger {
     init {
-        machDesc = MachineDescriptionAMD64()
+        machDesc = if (getCPU() == "aarch64") MachineDescriptionAArch64() else MachineDescriptionAMD64()
         utils =
             object : DebuggerUtilities(machDesc.addressSize, machDesc.isBigEndian) {
                 override fun checkAlignment(
@@ -41,7 +42,14 @@ internal abstract class ReadOnlyDebugger :
 
     override fun getOS(): String = "win32"
 
-    override fun getCPU(): String = "amd64"
+    override fun getCPU(): String =
+        if (System.getProperty("os.arch") in
+            setOf("aarch64", "arm64")
+        ) {
+            "aarch64"
+        } else {
+            "amd64"
+        }
 
     override fun hasProcessList(): Boolean = false
 

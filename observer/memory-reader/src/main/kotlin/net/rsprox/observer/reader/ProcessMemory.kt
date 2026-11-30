@@ -17,6 +17,7 @@ internal abstract class ProcessMemory : ReadOnlyDebugger() {
             when {
                 System.getProperty("os.name").startsWith("Windows") -> WindowsProcessMemory(pid, identity)
                 System.getProperty("os.name") == "Linux" -> LinuxProcessMemory(pid, identity)
+                System.getProperty("os.name").startsWith("Mac") -> MacProcessMemory(pid, identity)
                 else -> throw IOException("External memory observation is unsupported on this operating system.")
             }
     }

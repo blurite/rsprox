@@ -44,12 +44,20 @@ internal class ReaderRuntime(
         val agentOnClasspath: Boolean = false,
     ) {
         val javaExecutable: Path
-            get() = home.resolve(if (System.getProperty("os.name") == "Linux") "bin/java" else "bin/java.exe")
+            get() =
+                home.resolve(
+                    if (System.getProperty("os.name").startsWith("Windows")) "bin/java.exe" else "bin/java",
+                )
     }
 
-    private val javaExecutable = if (System.getProperty("os.name") == "Linux") "bin/java" else "bin/java.exe"
+    private val mac = System.getProperty("os.name").startsWith("Mac")
+    private val architectures =
+        if (mac) setOf("x86_64", "amd64", "aarch64", "arm64") else setOf("x86_64", "amd64")
+    private val javaExecutable = if (System.getProperty("os.name").startsWith("Windows")) "bin/java.exe" else "bin/java"
     private val jvmLibrary =
-        if (System.getProperty("os.name") == "Linux") {
+        if (mac) {
+            "lib/server/libjvm.dylib"
+        } else if (System.getProperty("os.name") == "Linux") {
             "lib/server/libjvm.so"
         } else {
             "bin/server/jvm.dll"
@@ -84,7 +92,7 @@ internal class ReaderRuntime(
                     return Environment(
                         home,
                         destination.resolve("jdk.hotspot.agent.jar"),
-                        property("IMPLEMENTOR") == "AdoptOpenJDK",
+                        mac || property("IMPLEMENTOR") == "AdoptOpenJDK",
                     )
                 }
                 val homes = linkedSetOf(Path.of(System.getProperty("java.home")))
@@ -92,6 +100,11 @@ internal class ReaderRuntime(
                 children(Path.of(System.getProperty("user.home"), ".jdks")).forEach { homes.add(it) }
                 if (System.getProperty("os.name") == "Linux") {
                     children(Path.of("/usr/lib/jvm")).forEach { homes.add(it) }
+                }
+                if (mac) {
+                    children(
+                        Path.of("/Library/Java/JavaVirtualMachines"),
+                    ).forEach { homes.add(it.resolve("Contents/Home")) }
                 }
                 children(directory).forEach { homes.add(it) }
                 val source = homes.firstOrNull { matches(it, targetHash) }
@@ -105,7 +118,7 @@ internal class ReaderRuntime(
                     } else {
                         require(
                             property("IMPLEMENTOR") in setOf("Eclipse Adoptium", "AdoptOpenJDK") &&
-                                property("OS_ARCH") in setOf("x86_64", "amd64"),
+                                property("OS_ARCH") in architectures,
                         ) {
                             "No matching Serviceability Agent is available for this Java distribution."
                         }
@@ -123,7 +136,7 @@ internal class ReaderRuntime(
                     return Environment(
                         home,
                         destination.resolve(jar.fileName),
-                        property("IMPLEMENTOR") == "AdoptOpenJDK",
+                        mac || property("IMPLEMENTOR") == "AdoptOpenJDK",
                     )
                 } finally {
                     if (Files.exists(staging)) removeDirectory(staging)

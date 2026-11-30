@@ -53,7 +53,7 @@ internal class ObservedCache private constructor(
                             LiveCacheResolver(
                                 LiveConnectionInfo(
                                     context.worldHost,
-                                    43594,
+                                    context.endpointPort,
                                     context.js5Revision ?: revision,
                                     XteaKey(IntArray(4)),
                                     master,

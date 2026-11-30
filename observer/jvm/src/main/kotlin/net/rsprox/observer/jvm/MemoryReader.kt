@@ -2,6 +2,7 @@ package net.rsprox.observer.jvm
 
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import net.rsprox.observer.IsaacSnapshot
+import net.rsprox.observer.IsaacState
 import net.rsprox.observer.LoginCapture
 import net.rsprox.observer.LoginSnapshot
 import java.io.BufferedInputStream
@@ -81,8 +82,15 @@ internal class MemoryReader(
             )
         val identity = process.client.identity
         val ticks =
-            process.startTicks
-                ?: ((identity.startedAt.epochSecond + 11_644_473_600L) * 10_000_000L + identity.startedAt.nano / 100)
+            if (System.getProperty("os.name").startsWith("Mac")) {
+                identity.startedAt.epochSecond * 1_000_000 + identity.startedAt.nano / 1000
+            } else {
+                process.startTicks
+                    ?: (
+                        (identity.startedAt.epochSecond + 11_644_473_600L) * 10_000_000L +
+                            identity.startedAt.nano / 100
+                    )
+            }
         val command =
             buildList {
                 add(runtime.javaExecutable.toString())
@@ -153,7 +161,7 @@ internal class MemoryReader(
         output.write(bytes)
         output.flush()
         networkApi = mapper.readTree(response(95_000)).required("networkApi").asText()
-        require(networkApi in setOf("classic", "wsa", "nio"))
+        require(networkApi in setOf("classic", "wsa", "nio", "pktap"))
     }
 
     override fun loginSent(
@@ -171,14 +179,21 @@ internal class MemoryReader(
         endpoints.remove(connection)
     }
 
-    /** Called only while the native debugger holds a login-success receive event. */
+    /** Debugger backends pause at login success; PKTAP uses a validated snapshot of the running JVM. */
     override fun capture(connection: Long): LoginSnapshot {
         output.writeByte(1)
         output.flush()
-        val bytes = response(600)
+        val passive = networkApi == "pktap"
+        val bytes = response(if (passive) 3000 else 600)
+        if (passive &&
+            bytes.contentEquals(byteArrayOf(0))
+        ) {
+            throw IOException("Login contexts are changing; retry capture.")
+        }
         DataInputStream(ByteArrayInputStream(bytes)).use { input ->
             require(input.readInt() == 2) { "Missing login cipher context." }
             val paths = ArrayList<String>(2)
+            val seeds = ArrayList<IntArray>(2)
             val ciphers =
                 List(2) {
                     paths += input.readUTF()
@@ -188,8 +203,14 @@ internal class MemoryReader(
                     val b = input.readInt()
                     val c = input.readInt()
                     val remaining = input.readInt()
-                    require(remaining == 256) { "Login cipher was consumed before capture." }
-                    IsaacSnapshot(memory, results, a, b, c, remaining)
+                    if (passive) {
+                        val seed = IsaacState(memory, results, a, b, c, remaining).loginSeed()
+                        seeds.add(seed)
+                        IsaacSnapshot.seeded(seed)
+                    } else {
+                        require(remaining == 256) { "Login cipher was consumed before capture." }
+                        IsaacSnapshot(memory, results, a, b, c, remaining)
+                    }
                 }
             val world = input.readInt()
             val properties = input.readInt()
@@ -204,6 +225,16 @@ internal class MemoryReader(
                 }
             require(input.read() == -1)
             val endpoint = endpoints[connection]
+            val incoming =
+                if (passive) {
+                    (0..1).singleOrNull {
+                        index ->
+                        seeds[index].indices.all { seeds[index][it] == seeds[1 - index][it] + 50 }
+                    }
+                        ?: throw IOException("Login cipher contexts do not belong to the same connection yet.")
+                } else {
+                    null
+                }
             return LoginSnapshot(
                 ciphers,
                 world,
@@ -211,6 +242,7 @@ internal class MemoryReader(
                 properties,
                 masters,
                 paths,
+                incomingCipherIndex = incoming,
                 endpointPort = endpoint?.port ?: 43594,
             )
         }

@@ -1,8 +1,10 @@
 dependencies {
     implementation(projects.observer)
     implementation(projects.observer.linux)
+    implementation(projects.observer.macos)
     implementation(libs.bundles.jackson)
     implementation(libs.okhttp3)
+    implementation(libs.rsprot.crypto)
 }
 
 base {

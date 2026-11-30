@@ -70,6 +70,9 @@ public class IsaacState(
     public var counter: Int,
     public var remaining: Int,
 ) : StreamCipher {
+    /** Validated rewind for passive capture which may occur after initial opcodes were consumed. */
+    public fun loginSeed(): IntArray = IsaacRewind.seed(this)
+
     override fun nextInt(): Int {
         if (remaining == 0) {
             generate()

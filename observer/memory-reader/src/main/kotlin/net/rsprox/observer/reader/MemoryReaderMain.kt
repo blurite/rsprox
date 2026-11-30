@@ -101,7 +101,17 @@ public class MemoryReaderMain private constructor(
                 -1, 0 -> return
                 1 -> {
                     memory.invalidate()
-                    frame(capture(requireCiphers = true))
+                    if (System.getProperty("os.name").startsWith("Mac")) {
+                        try {
+                            frame(capture(requireCiphers = true))
+                        } catch (_: IOException) {
+                            frame(byteArrayOf(0))
+                        } catch (_: RuntimeException) {
+                            frame(byteArrayOf(0))
+                        }
+                    } else {
+                        frame(capture(requireCiphers = true))
+                    }
                 }
                 else -> throw IOException("Invalid memory reader command.")
             }
@@ -157,6 +167,7 @@ public class MemoryReaderMain private constructor(
     }
 
     private fun networkApi(): String {
+        if (System.getProperty("os.name").startsWith("Mac")) return "pktap"
         if (VM.getVM().getSystemProperty("java.specification.version") == "11") return "classic"
         val socket =
             VM.getVM().classLoaderDataGraph.find("java/net/SocketImpl") as? InstanceKlass

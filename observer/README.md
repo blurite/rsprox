@@ -1,6 +1,11 @@
 # External client observation
 
-The desktop GUI starts observation automatically on Windows x64 and Linux x64. Windows supports RuneLite, HDOS and the official native OSRS and RS3 clients; Linux supports RuneLite, HDOS and the native RS3 OpenGL client. Each independently launched client gets a tab. Clients launched by RSProx are registered separately and excluded. Closing an observed tab detaches and leaves the client running.
+The desktop GUI starts observation automatically on Windows x64, Linux x64 and
+macOS. Windows supports RuneLite, HDOS and the official native OSRS and RS3 clients;
+Linux supports RuneLite, HDOS and the native RS3 OpenGL client. macOS currently
+supports RuneLite. Each independently launched client gets a tab. Clients launched
+by RSProx are registered separately and excluded. Closing an observed tab detaches
+and leaves the client running.
 
 Enrollment must finish at the login screen. The footer shows capture status for
 the selected tab. **Waiting for login** means the capture hooks are connected;
@@ -14,13 +19,14 @@ The cached JAR is checked against its saved SHA-256 and exact SA build version.
 Servers that reject byte ranges fall back to a checksum-verified full archive
 download, from which only the SA module is retained. Automatic provisioning
 supports Temurin 11 and 17 and AdoptOpenJDK 11; another distribution needs an already available
-matching SDK. The helper verifies that its loaded `jvm.dll` exactly matches the
+matching SDK. The helper verifies that its loaded JVM library exactly matches the
 client's JVM before reading memory.
 
 ## Modules
 
 * `:observer` contains the shared process lifecycle, Windows debugger, Linux helper bridge, ISAAC representation, and event API.
 * `:observer:linux` contains Linux process inspection, ELF symbols, read-only memory access, and the isolated tracing helper.
+* `:observer:macos` contains macOS process inspection, Mach-O symbols, read-only Mach memory, PKTAP capture, and the installed capture service.
 * `:observer:jvm` supplies shared JVM runtime provisioning, capture plans, and the memory-reader launcher.
 * `:observer:runelite` supplies RuneLite discovery and JAR analysis.
 * `:observer:hdos` supplies Windows HDOS discovery and ZKM-aware cipher recognition.
@@ -122,6 +128,64 @@ when its tracer disappears. The separate helper handles GUI exits, pipe failures
 and ordinary tracing exceptions; it cannot guarantee survival after its own
 unrecoverable JVM crash or `SIGKILL`.
 
+## macOS
+
+RuneLite discovery uses the owning user, executable, arguments and native process
+creation time. The reader runs with RuneLite's own Java 11 or 17 and resolves
+HotSpot metadata from that exact JVM's Mach-O symbols. Missing SA classes are
+provisioned using the same small-module download as on Windows and Linux; the
+macOS reader loads them on its classpath without the native SA debugger.
+
+Stock RuneLite's macOS protections deny external memory inspection under the
+default system policy, including to an administrator. The footer's **Enable
+capture…** action explains the required one-time setup; **File → Capture
+permissions…** also opens it without an observed client:
+
+1. In macOS Recovery, run `csrutil enable --without debug`, then restart normally.
+   This relaxes SIP's debugging restriction system-wide and persists across
+   reboots. It is not a permission granted only to RSProx. macOS reports a custom
+   configuration. See Apple's [Recovery and SIP documentation](https://developer.apple.com/library/archive/documentation/Security/Conceptual/System_Integrity_Protection_Guide/ConfiguringSystemIntegrityProtection/ConfiguringSystemIntegrityProtection.html).
+2. Click **Enable capture…** and approve the macOS administrator prompt. RSProx
+   installs its background component once. Leave RuneLite at its login screen;
+   preparation retries automatically when access becomes available.
+
+The root-owned component lives in
+`/Library/Application Support/RSProx/Observer`, with launchd descriptor
+`/Library/LaunchDaemons/net.rsprox.observer.plist` and socket
+`/var/run/net.rsprox.observer.sock`. Installation copies RSProx's current Java
+runtime into this directory and verifies the staged artifacts before registration.
+It does not run the matching client JDK or SA reader as administrator. The
+component starts at boot and stays idle without capture subscriptions. macOS may
+identify its background item by the Java runtime's vendor rather than RSProx.
+Updating RSProx's capture component requires another administrator authorization.
+
+Only same-user RuneLite processes with matching creation identities can be
+requested over the local socket. The component obtains read-only Mach task ports
+and shares one system-libpcap PKTAP stream across subscriptions; TCP packets are
+associated with RuneLite by PKTAP process metadata. No driver installation,
+client breakpoints, thread suspension or client modifications are required.
+RSProx reconstructs each TCP flow from its SYN, handles retransmissions, and stops
+capture on missing data, conflicting overlaps, capture drops or queue overflow.
+
+At login success the running JVM's cipher contexts may already be consumed.
+RSProx validates a coherent snapshot, reverses ISAAC initialization, verifies the
+recovered four-word seeds by regeneration, and pairs the seed-plus-50 context with
+the incoming direction. All bytes buffered since the connection began are decoded
+from the initial states. A bounded retry handles concurrent JVM changes; failure
+stops observation without pausing the client. Login, logout and new connections
+remain independent in the same observed tab.
+
+Use **Remove component…** to stop and uninstall the background component with an
+administrator prompt. This leaves the system debugging policy unchanged. To
+restore standard SIP protections, run `csrutil enable` from Recovery and restart.
+
+Production capture has been validated with Intel macOS 14 and a local RuneLite
+replay, including an exact comparison of all 3,167 server packets. The unchanged
+shipping Java 17 runtime also passed preparation using on-demand SA provisioning.
+Apple silicon has implementation support but still needs real-client validation;
+its Recovery/startup-security procedure has not been verified on hardware. HDOS
+and native macOS clients are not included in this implementation.
+
 ## Components
 
 * `ClientObserver` owns process discovery, cancellation, and per-client workers. Discovery caches process handles and uses PID plus native creation time, including for managed-client exclusion.
@@ -131,7 +195,7 @@ unrecoverable JVM crash or `SIGKILL`.
 * `WindowsNetworkObserver` owns a dedicated Win32 debug thread. Hardware breakpoints intercept synchronous `send`/`recv` on JDK 11 or `WSASend`/`WSARecv` on the JDK 17 socket implementation, plus `closesocket`. A fourth breakpoint observes each call's return. Outgoing data is copied before the call and committed only for its successful byte count; incoming data is copied after successful completion. Peek reads are excluded. Socket lifetimes have distinct identities, including reuse while old calls finish.
 * `ObservedClientSession` in `:proxy` parses login control messages and creates normal decoder/transcriber/recording sessions. Cache resolution uses the captured world host and master index, ordinary JS5 with a zero key, and existing disk/archive fallbacks. `ProxyService` owns an `ObservedCacheStore` shared by observed clients; identical master indexes reuse cache and decoder instances across logins and world hops. Disconnects release their cache leases after transcription finishes, without evicting decoders. Cache resources close at service shutdown after pending users and relayed transcription have finished. Packet redaction is shared with relayed sessions.
 
-Capture occurs at the first login-success, reconnect, or cipher-consuming token response, before that receive reaches Java. The helper response deadline is 600 ms; timeouts abort observation. Native handlers do not perform disk, cache, decoding, or Swing work. Traffic mailboxes and observed transcription queues have byte limits; overflow aborts rather than silently losing cipher alignment. Debug-event cleanup restores the saved registers, continues pending events, and detaches with process termination disabled. This deadline is not a hard real-time guarantee against an OS or JVM stall.
+On Windows and Linux, capture occurs at the first login-success, reconnect, or cipher-consuming token response, before that receive reaches Java. The helper response deadline is 600 ms; timeouts abort observation. Native handlers do not perform disk, cache, decoding, or Swing work. Traffic mailboxes and observed transcription queues have byte limits; overflow aborts rather than silently losing cipher alignment. Debug-event cleanup restores the saved registers, continues pending events, and detaches with process termination disabled. This deadline is not a hard real-time guarantee against an OS or JVM stall.
 
 Normal logins resolve cipher direction using the initial scene opcode. Compact reconnects require a previously observed login and matching cipher field paths; their initialization is recorded using RSProx's existing reconnect record. Unsupported layouts or asynchronous game transfers stop observation. Live capture does not support enrolling midway through an existing session.
 
@@ -139,6 +203,12 @@ Normal logins resolve cipher direction using the initial scene opcode. Compact r
 
 `./gradlew :gui:proxy-tool:shadowJar` builds the application and its packaged Kotlin memory reader.
 
-The reader is generated by `:observer:runelite:prepareMemoryReaderResources` and declared as a main resource source directory. Reload the Gradle project after changing these resource declarations when using IntelliJ's own compiler. A Gradle build prepares the resource automatically.
+The reader is generated by `:observer:jvm:prepareMemoryReaderResources` and
+declared as a main resource source directory. The shared observer also embeds the
+Linux tracing helper and macOS capture service through
+`prepareLinuxObserverResources` and `prepareMacObserverResources`. These generated
+resources are included in the published module JARs and the GUI shadow JAR. Reload
+the Gradle project after changing these resource declarations when using IntelliJ's
+own compiler. A Gradle build prepares the resources automatically.
 
 The debug lifecycle follows Microsoft's [running-process debugging documentation](https://learn.microsoft.com/en-us/windows/win32/debug/debugging-a-running-process) and [debug-event continuation rules](https://learn.microsoft.com/en-us/windows/win32/api/debugapi/nf-debugapi-continuedebugevent).

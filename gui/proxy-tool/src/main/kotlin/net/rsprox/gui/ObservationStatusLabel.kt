@@ -24,7 +24,12 @@ internal class ObservationStatusLabel : FlatLabel() {
         text =
             when (status) {
                 ObservationStatus.PREPARING -> "Connecting…"
-                ObservationStatus.PERMISSION_REQUIRED -> "Linux permissions required"
+                ObservationStatus.PERMISSION_REQUIRED ->
+                    if (System.getProperty("os.name").startsWith("Mac")) {
+                        "macOS permissions required"
+                    } else {
+                        "Linux permissions required"
+                    }
                 ObservationStatus.READY, ObservationStatus.DISCONNECTED -> "Waiting for login"
                 ObservationStatus.STARTING -> "Starting recording…"
                 ObservationStatus.RECORDING -> "Recording"

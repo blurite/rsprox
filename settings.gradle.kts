@@ -31,6 +31,7 @@ include(
     "observer:hdos",
     "observer:native",
     "observer:linux",
+    "observer:macos",
 )
 
 includeSubprojects(":protocol")

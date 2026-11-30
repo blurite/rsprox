@@ -4,11 +4,13 @@ import com.sun.jna.Native
 import net.rsprox.observer.internal.EventMailbox
 import net.rsprox.observer.internal.NetworkObserver
 import net.rsprox.observer.internal.linux.LinuxNetworkObserver
+import net.rsprox.observer.internal.macos.MacNetworkObserver
 import net.rsprox.observer.internal.windows.WindowsNetworkObserver
 import net.rsprox.observer.linux.LinuxMemory
 import net.rsprox.observer.linux.LinuxPermissionException
 import net.rsprox.observer.linux.LinuxProcesses
 import net.rsprox.observer.linux.LinuxPtracePolicy
+import net.rsprox.observer.macos.MacPermissionException
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
@@ -117,7 +119,9 @@ public class ClientObserver internal constructor(
                     reader = memory
                     if (stopped.get()) return
                     val network =
-                        if (System.getProperty("os.name") == "Linux") {
+                        if (System.getProperty("os.name").startsWith("Mac")) {
+                            MacNetworkObserver(process.client.identity, memory, mailbox, options)
+                        } else if (System.getProperty("os.name") == "Linux") {
                             LinuxNetworkObserver(process.client.identity, memory, mailbox, options)
                         } else {
                             WindowsNetworkObserver(process.client.identity, memory, mailbox)
@@ -149,6 +153,18 @@ public class ClientObserver internal constructor(
             while (!stopped.get()) {
                 try {
                     return process.prepare(options)
+                } catch (error: MacPermissionException) {
+                    status(ObservationStatus.PERMISSION_REQUIRED, error.message.orEmpty())
+                    Thread.sleep(PERMISSION_RETRY_MILLIS)
+                    val identity = process.client.identity
+                    if (ProcessHandle
+                            .of(identity.pid)
+                            .map { it.isAlive }
+                            .orElse(false)
+                            .not()
+                    ) {
+                        return null
+                    }
                 } catch (error: LinuxPermissionException) {
                     if (error.ptraceScope !in
                         setOf(LinuxPtracePolicy.RESTRICTED, LinuxPtracePolicy.ADMIN_ONLY)
@@ -241,10 +257,11 @@ public class ClientObserver internal constructor(
             listeners: ObservationListenerFactory,
             discoveries: List<() -> ProcessDiscovery>,
         ): ClientObserver? {
-            if (!(System.getProperty("os.name").startsWith("Windows") || System.getProperty("os.name") == "Linux") ||
-                Native.POINTER_SIZE != 8 ||
-                System.getProperty("os.arch") !in listOf("amd64", "x86_64")
-            ) {
+            val mac = System.getProperty("os.name").startsWith("Mac")
+            val supported =
+                mac || System.getProperty("os.name").startsWith("Windows") || System.getProperty("os.name") == "Linux"
+            val architectures = if (mac) setOf("amd64", "x86_64", "aarch64", "arm64") else setOf("amd64", "x86_64")
+            if (!supported || Native.POINTER_SIZE != 8 || System.getProperty("os.arch") !in architectures) {
                 return null
             }
             return ClientObserver(options, managed, listeners, discoveries.map { it() })

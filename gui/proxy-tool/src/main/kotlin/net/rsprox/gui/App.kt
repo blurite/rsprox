@@ -12,6 +12,7 @@ import net.rsprox.gui.diagnostics.ApplicationConsole
 import net.rsprox.gui.diagnostics.ConsoleDialog
 import net.rsprox.gui.dialogs.AboutDialog
 import net.rsprox.gui.dialogs.SponsorshipDialog
+import net.rsprox.gui.macos.MacCapturePermissionDialog
 import net.rsprox.gui.sessions.SessionPanel
 import net.rsprox.gui.sessions.SessionsPanel
 import net.rsprox.gui.sidebar.SideBar
@@ -236,6 +237,16 @@ public class App {
                     this@App.openErrorLogsFolder()
                 }
                 add(openErrorLogsFolder)
+
+                if (System.getProperty("os.name").startsWith("Mac")) {
+                    add(
+                        JMenuItem("Capture permissions…").apply {
+                            addActionListener {
+                                MacCapturePermissionDialog.show(frame)
+                            }
+                        },
+                    )
+                }
 
                 addSeparator()
 

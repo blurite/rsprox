@@ -1,0 +1,282 @@
+package net.rsprox.observer.macos
+
+import com.sun.jna.Library
+import com.sun.jna.Native
+import com.sun.jna.ptr.IntByReference
+import java.io.IOException
+import java.nio.file.FileVisitOption
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.attribute.PosixFilePermissions
+import java.security.MessageDigest
+import java.util.concurrent.FutureTask
+import java.util.concurrent.TimeUnit
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+
+/** Installs a persistent root-owned broker; matching client JDKs are never installed or executed as root. */
+public object MacCaptureService {
+    private const val LABEL = "net.rsprox.observer"
+    private const val HOME = "/Library/Application Support/RSProx/Observer"
+    private const val PLIST = "/Library/LaunchDaemons/$LABEL.plist"
+    private const val DEBUG_POLICY_BIT = 4
+
+    @Suppress("ktlint:standard:function-naming")
+    private interface Policy : Library {
+        fun csr_get_active_config(value: IntByReference): Int
+    }
+
+    public fun debuggingAllowed(): Boolean? =
+        runCatching {
+            val value = IntByReference()
+            val result = Native.load("System", Policy::class.java).csr_get_active_config(value)
+            if (result == 0) value.value and DEBUG_POLICY_BIT != 0 else null
+        }.getOrNull()
+
+    public fun installed(): Boolean = Files.isRegularFile(Path.of(PLIST)) && Files.exists(MacProtocol.socket)
+
+    public fun present(): Boolean = Files.exists(Path.of(HOME)) || Files.exists(Path.of(PLIST))
+
+    /** The normal macOS administrator prompt is shown only for service installation/replacement. */
+    public fun install(): Boolean {
+        require(System.getProperty("os.name").startsWith("Mac"))
+        val runtime = Path.of(System.getProperty("java.home")).toRealPath()
+        require(Files.isRegularFile(runtime.resolve("bin/java"))) { "RSProx's bundled Java runtime is unavailable." }
+        val bytes =
+            javaClass.getResourceAsStream("/net/rsprox/observer/macos-observer.jar")?.use { it.readAllBytes() }
+                ?: throw IOException("The packaged macOS capture service is missing. Rebuild RSProx or reload Gradle.")
+        val hash = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        val staging =
+            Files.createTempDirectory(
+                "rsprox-capture-",
+                PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")),
+            )
+        try {
+            val jar = staging.resolve("observer.jar")
+            Files.write(jar, bytes)
+            val archive = staging.resolve("runtime.zip")
+            archiveRuntime(runtime, archive)
+            val archiveHash = digest(archive)
+            val version = "$hash-$archiveHash"
+            val destination = "$HOME/$version"
+            val preparing = "$HOME/.install-$version"
+            val descriptor = staging.resolve("service.plist")
+            Files.writeString(descriptor, plist(destination))
+            val descriptorHash = digest(descriptor)
+            val command =
+                buildString {
+                    appendLine("#!/bin/sh")
+                    appendLine("set -eu")
+                    appendLine("test \"${'$'}(/usr/bin/id -u)\" = 0")
+                    appendLine("test ! -L '/Library/Application Support/RSProx'")
+                    appendLine("test ! -L ${quote(HOME)}")
+                    appendLine(
+                        "/usr/bin/install -d -o root -g wheel -m 755 '/Library/Application Support/RSProx' ${quote(
+                            HOME,
+                        )}",
+                    )
+                    appendLine("test ! -L ${quote(destination)}")
+                    appendLine("if test ! -d ${quote(destination)}; then")
+                    appendLine("  test ! -L ${quote(preparing)}")
+                    appendLine("  /usr/bin/install -d -o root -g wheel -m 700 ${quote(preparing)}")
+                    appendLine(
+                        "  /usr/bin/install -o root -g wheel -m 600 ${quote(
+                            archive.toString(),
+                        )} ${quote("$preparing/runtime.zip")}",
+                    )
+                    appendLine(verify("$preparing/runtime.zip", archiveHash))
+                    appendLine("  /usr/bin/ditto -xk ${quote("$preparing/runtime.zip")} ${quote("$preparing/runtime")}")
+                    appendLine("  /bin/chmod 755 ${quote("$preparing/runtime/bin/java")}")
+                    appendLine(
+                        "  /usr/bin/install -o root -g wheel -m 600 ${quote(
+                            jar.toString(),
+                        )} ${quote("$preparing/observer.jar")}",
+                    )
+                    appendLine("  /usr/sbin/chown -R root:wheel ${quote(preparing)}")
+                    appendLine("  /bin/chmod -R go-w ${quote(preparing)}")
+                    appendLine(verify("$preparing/observer.jar", hash))
+                    appendLine("  /bin/rm ${quote("$preparing/runtime.zip")}")
+                    appendLine("  /bin/mv ${quote(preparing)} ${quote(destination)}")
+                    appendLine("fi")
+                    appendLine(
+                        "test \"${'$'}(/usr/bin/shasum -a 256 ${quote(
+                            "$destination/observer.jar",
+                        )} | /usr/bin/cut -d ' ' -f 1)\" = '$hash'",
+                    )
+                    appendLine("/usr/bin/install -d -o root -g wheel -m 700 ${quote("$HOME/tmp")}")
+                    appendLine(
+                        "/usr/bin/install -o root -g wheel -m 600 ${quote(
+                            descriptor.toString(),
+                        )} ${quote("$HOME/service.plist.new")}",
+                    )
+                    appendLine(verify("$HOME/service.plist.new", descriptorHash))
+                    appendLine(
+                        "${quote("$destination/runtime/bin/java")} -Djava.io.tmpdir=${quote("$HOME/tmp")} " +
+                            "-Djna.tmpdir=${quote(
+                                "$HOME/tmp",
+                            )} -Djna.nosys=true -jar ${quote("$destination/observer.jar")} --check",
+                    )
+                    appendLine("/bin/rm -f ${quote("$HOME/service.plist.previous")}")
+                    appendLine(
+                        "if test -f ${quote(
+                            PLIST,
+                        )}; then /usr/bin/install -m 600 ${quote(PLIST)} ${quote("$HOME/service.plist.previous")}; fi",
+                    )
+                    appendLine("/bin/launchctl bootout system/$LABEL 2>/dev/null || true")
+                    appendLine(
+                        "if test -S ${quote(
+                            MacProtocol.socket.toString(),
+                        )}; then /bin/rm -f ${quote(MacProtocol.socket.toString())}; fi",
+                    )
+                    appendLine(
+                        "/usr/bin/install -o root -g wheel -m 644 ${quote("$HOME/service.plist.new")} ${quote(PLIST)}",
+                    )
+                    appendLine("/bin/launchctl enable system/$LABEL")
+                    appendLine("if ! /bin/launchctl bootstrap system ${quote(PLIST)}; then")
+                    appendLine("  if test -f ${quote("$HOME/service.plist.previous")}; then")
+                    appendLine(
+                        "    /usr/bin/install -o root -g wheel -m 644 ${quote(
+                            "$HOME/service.plist.previous",
+                        )} ${quote(PLIST)}",
+                    )
+                    appendLine("    /bin/launchctl bootstrap system ${quote(PLIST)} || true")
+                    appendLine("  else /bin/rm -f ${quote(PLIST)}; fi")
+                    appendLine("  exit 1")
+                    appendLine("fi")
+                }
+            if (!authorize(
+                    command,
+                    "RSProx needs permission to install its background capture component.",
+                )
+            ) {
+                return false
+            }
+            repeat(150) {
+                if (installed()) return true
+                Thread.sleep(100)
+            }
+            throw IOException("The macOS capture component was registered but did not start.")
+        } finally {
+            Files.newDirectoryStream(staging).use { files -> files.forEach(Files::deleteIfExists) }
+            Files.deleteIfExists(staging)
+        }
+    }
+
+    public fun uninstall(): Boolean {
+        require(System.getProperty("os.name").startsWith("Mac"))
+        val command =
+            buildString {
+                appendLine("set -eu")
+                appendLine("test \"${'$'}(/usr/bin/id -u)\" = 0")
+                appendLine("test ! -L '/Library/Application Support/RSProx'")
+                appendLine("test ! -L ${quote(HOME)}")
+                appendLine(
+                    "if test -d ${quote(HOME)}; then test \"${'$'}(/usr/bin/stat -f %u ${quote(HOME)})\" = 0; fi",
+                )
+                appendLine("/bin/launchctl bootout system/$LABEL 2>/dev/null || true")
+                appendLine("/bin/rm -f ${quote(PLIST)}")
+                appendLine(
+                    "if test -S ${quote(
+                        MacProtocol.socket.toString(),
+                    )}; then /bin/rm -f ${quote(MacProtocol.socket.toString())}; fi",
+                )
+                appendLine("/bin/rm -rf ${quote(HOME)}")
+            }
+        return authorize(command, "RSProx needs permission to remove its background capture component.")
+    }
+
+    private fun authorize(
+        command: String,
+        prompt: String,
+    ): Boolean {
+        // These commands are immutable once handed to the Apple-signed authorization agent.
+        val escaped = command.replace("\\", "\\\\").replace("\"", "\\\"")
+        val appleScript = "do shell script \"$escaped\" with prompt \"$prompt\" with administrator privileges"
+        val process = ProcessBuilder("/usr/bin/osascript", "-e", appleScript).redirectErrorStream(true).start()
+        val response = FutureTask { process.inputStream.readNBytes(8193) }
+        Thread(response, "macOS capture setup output").apply { isDaemon = true }.start()
+        try {
+            if (!process.waitFor(120, TimeUnit.SECONDS)) throw IOException("macOS capture setup timed out.")
+            val text = String(response.get(2, TimeUnit.SECONDS), Charsets.UTF_8)
+            if (process.exitValue() != 0) {
+                if (text.contains("-128")) return false
+                throw IOException(text.take(8192).ifBlank { "macOS capture setup failed." })
+            }
+            return true
+        } finally {
+            if (process.isAlive) process.destroy()
+            process.inputStream.close()
+            response.cancel(true)
+        }
+    }
+
+    /** Flatten runtime links into ordinary ZIP entries; extraction cannot create links outside the service. */
+    private fun archiveRuntime(
+        runtime: Path,
+        archive: Path,
+    ) {
+        var total = 0L
+        ZipOutputStream(Files.newOutputStream(archive)).use { zip ->
+            Files.walk(runtime, FileVisitOption.FOLLOW_LINKS).use { paths ->
+                paths.filter { Files.isRegularFile(it) }.sorted().forEach { path ->
+                    val name = runtime.relativize(path).toString().replace('\\', '/')
+                    require(name.isNotEmpty() && name.split('/').none { it == ".." } && '\n' !in name && '\r' !in name)
+                    zip.putNextEntry(ZipEntry(name).apply { time = 0 })
+                    Files.newInputStream(path).use { input ->
+                        val buffer = ByteArray(65536)
+                        while (true) {
+                            if (Thread.currentThread().isInterrupted) throw InterruptedException()
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            require(total <= 2L * 1024 * 1024 * 1024) { "RSProx's Java runtime is too large." }
+                            zip.write(buffer, 0, count)
+                        }
+                    }
+                    zip.closeEntry()
+                }
+            }
+        }
+    }
+
+    private fun digest(path: Path): String {
+        val hash = MessageDigest.getInstance("SHA-256")
+        Files.newInputStream(path).use { input ->
+            val buffer = ByteArray(65536)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                hash.update(buffer, 0, count)
+            }
+        }
+        return hash.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    private fun verify(
+        path: String,
+        expected: String,
+    ): String = "test \"${'$'}(/usr/bin/shasum -a 256 ${quote(path)} | /usr/bin/cut -d ' ' -f 1)\" = '$expected'"
+
+    private fun plist(directory: String): String =
+        """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+        <plist version="1.0"><dict>
+          <key>Label</key><string>$LABEL</string>
+          <key>ProgramArguments</key><array>
+            <string>$directory/runtime/bin/java</string>
+            <string>-Xms16m</string><string>-Xmx256m</string>
+            <string>-Djava.io.tmpdir=$HOME/tmp</string><string>-Djna.tmpdir=$HOME/tmp</string>
+            <string>-Djna.nosys=true</string><string>-Duser.home=$HOME</string>
+            <string>-jar</string><string>$directory/observer.jar</string>
+          </array>
+          <key>RunAtLoad</key><true/>
+          <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
+          <key>ThrottleInterval</key><integer>10</integer>
+          <key>ProcessType</key><string>Background</string>
+          <key>StandardErrorPath</key><string>$HOME/service.log</string>
+        </dict></plist>
+        """.trimIndent()
+
+    private fun quote(value: String): String = "'${value.replace("'", "'\\''")}'"
+}

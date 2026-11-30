@@ -1,6 +1,7 @@
 package net.rsprox.observer
 
 import net.rsprox.observer.internal.windows.WindowsApi
+import net.rsprox.observer.macos.MacProcesses
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 
@@ -60,6 +61,14 @@ public class ManagedClientRegistry {
     }
 
     private fun identity(process: ProcessHandle): ProcessIdentity? {
+        if (System.getProperty("os.name").startsWith("Mac")) {
+            return runCatching {
+                ProcessIdentity(
+                    process.pid(),
+                    MacProcesses.inspect(process.pid().toInt()).startedAt,
+                )
+            }.getOrNull()
+        }
         if (System.getProperty("os.name").startsWith("Windows")) {
             val handle = WindowsApi.kernel.OpenProcess(0x1000, false, process.pid().toInt()) ?: return null
             return try {

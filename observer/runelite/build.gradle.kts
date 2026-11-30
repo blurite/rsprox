@@ -1,6 +1,7 @@
 dependencies {
     implementation(projects.observer)
     implementation(projects.observer.linux)
+    implementation(projects.observer.macos)
     implementation(projects.observer.jvm)
     implementation(libs.rsprot.crypto)
     implementation(libs.bundles.jackson)
