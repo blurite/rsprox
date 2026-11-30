@@ -5,5 +5,6 @@ public abstract class ObservedProcess(
     public val client: ObservedClient,
     public val parentPid: Long,
 ) {
-    public abstract fun prepare(options: ObservationOptions): LoginCapture
+    /** Returns null when this process can be identified but has no capture backend. */
+    public abstract fun prepare(options: ObservationOptions): LoginCapture?
 }

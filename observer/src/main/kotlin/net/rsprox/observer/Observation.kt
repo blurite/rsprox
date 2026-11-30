@@ -39,6 +39,7 @@ public enum class ObservationStatus {
     DISCONNECTED,
     STOPPED,
     FAILED,
+    UNAVAILABLE,
 }
 
 public enum class TrafficDirection {

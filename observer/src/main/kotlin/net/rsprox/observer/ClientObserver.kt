@@ -152,7 +152,14 @@ public class ClientObserver internal constructor(
         private fun prepareWhenAllowed(): LoginCapture? {
             while (!stopped.get()) {
                 try {
-                    return process.prepare(options)
+                    val prepared = process.prepare(options)
+                    if (prepared == null) {
+                        status(
+                            ObservationStatus.UNAVAILABLE,
+                            "RSProx detected this client. Capture is unavailable on this platform.",
+                        )
+                    }
+                    return prepared
                 } catch (error: MacPermissionException) {
                     status(ObservationStatus.PERMISSION_REQUIRED, error.message.orEmpty())
                     Thread.sleep(PERMISSION_RETRY_MILLIS)

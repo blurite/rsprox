@@ -35,6 +35,7 @@ internal class ObservationStatusLabel : FlatLabel() {
                 ObservationStatus.RECORDING -> "Recording"
                 ObservationStatus.STOPPED -> "Capture stopped"
                 ObservationStatus.FAILED -> "Capture failed"
+                ObservationStatus.UNAVAILABLE -> "Client detected · Capture unavailable"
                 null -> ""
             }
         icon = status?.let(::StatusIcon)
@@ -55,7 +56,8 @@ internal class ObservationStatusLabel : FlatLabel() {
                     ObservationStatus.READY, ObservationStatus.DISCONNECTED -> "Actions.Blue" to 0x4C9AFF
                     ObservationStatus.RECORDING -> "Actions.Green" to 0x57AB5A
                     ObservationStatus.FAILED -> "Actions.Red" to 0xE5534B
-                    ObservationStatus.STOPPED -> "Label.disabledForeground" to 0x8C8C8C
+                    ObservationStatus.STOPPED, ObservationStatus.UNAVAILABLE ->
+                        "Label.disabledForeground" to 0x8C8C8C
                 }
             val color = UIManager.getColor(key) ?: Color(fallback)
             graphics.color = Color(color.red, color.green, color.blue, 40)

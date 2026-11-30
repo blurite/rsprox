@@ -1,0 +1,47 @@
+package net.rsprox.observer.nativeclient.internal
+
+import net.rsprox.observer.LoginCapture
+import net.rsprox.observer.ObservationOptions
+import net.rsprox.observer.ObservedClient
+import net.rsprox.observer.ObservedClientType
+import net.rsprox.observer.ObservedProcess
+import net.rsprox.observer.ProcessDiscovery
+import net.rsprox.observer.ProcessIdentity
+import net.rsprox.observer.macos.MacProcesses
+import java.io.IOException
+import java.time.Instant
+import java.util.stream.Collectors
+
+internal class MacNativeDiscovery : ProcessDiscovery {
+    private val uid = MacProcesses.uid()
+    private val detected = HashMap<Long, Instant>()
+
+    override fun poll(): List<ObservedProcess> {
+        val processes = ProcessHandle.allProcesses().use { it.collect(Collectors.toList()) }
+        detected.keys.retainAll(processes.mapTo(HashSet(), ProcessHandle::pid))
+        return processes.mapNotNull(::detect)
+    }
+
+    private fun detect(handle: ProcessHandle): ObservedProcess? {
+        val info = handle.info()
+        val executable = info.command().orElse(null)
+        if (executable != null && !executable.endsWith("/osclient")) return null
+
+        val process =
+            try {
+                MacProcesses.inspect(handle.pid().toInt())
+            } catch (_: IOException) {
+                return null
+            }
+        if (process.uid != uid || !MacProcesses.isNativeOsrs(process)) return null
+        if (detected.put(handle.pid(), process.startedAt) == process.startedAt) return null
+
+        val identity = ProcessIdentity(handle.pid(), process.startedAt)
+        val client = ObservedClient(identity, process.executable, ObservedClientType.NATIVE)
+        return object : ObservedProcess(client, process.parentPid) {
+            override fun prepare(options: ObservationOptions): LoginCapture? = null
+        }
+    }
+
+    override fun close(): Unit = detected.clear()
+}

@@ -139,6 +139,9 @@ public object MacProcesses {
                     arguments.any { it == "hdos.Main" || it == "hdos.Launcher" }
             )
 
+    public fun isNativeOsrs(process: Process): Boolean =
+        process.executable.endsWith("osclient.app/Contents/MacOS/osclient")
+
     internal fun supportsCapture(process: Process): Boolean =
         isRuneLite(process) ||
             isHdos(
