@@ -108,7 +108,7 @@ public class SessionPanel private constructor(
     public val isActive: Boolean
         get() = if (type.isRs3) rs3Connected else streamNode != null
     private var portNumber: Int = -1
-    private val launchProgress = if (type.isRs3) Rs3LaunchProgressPanel() else null
+    private val launchProgress = if (type.isRs3 && stopObservation == null) Rs3LaunchProgressPanel() else null
 
     private var rs3ClientScripts = ClientScriptDefinitionProvider.EMPTY
     private var rs3Gamevals = Rs3Gamevals.EMPTY
