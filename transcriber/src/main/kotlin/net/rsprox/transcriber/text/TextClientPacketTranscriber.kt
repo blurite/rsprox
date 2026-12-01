@@ -17,9 +17,9 @@ import net.rsprox.protocol.game.incoming.model.friendchat.FriendChatKick
 import net.rsprox.protocol.game.incoming.model.friendchat.FriendChatSetRank
 import net.rsprox.protocol.game.incoming.model.locs.ExamineLoc
 import net.rsprox.protocol.game.incoming.model.locs.ExamineLocV2
+import net.rsprox.protocol.game.incoming.model.locs.OpLoc
 import net.rsprox.protocol.game.incoming.model.locs.OpLocTV1
 import net.rsprox.protocol.game.incoming.model.locs.OpLocTV2
-import net.rsprox.protocol.game.incoming.model.locs.OpLocV1
 import net.rsprox.protocol.game.incoming.model.locs.OpLocV2
 import net.rsprox.protocol.game.incoming.model.locs.OpLocV3
 import net.rsprox.protocol.game.incoming.model.messaging.MessagePrivate
@@ -416,7 +416,7 @@ public open class TextClientPacketTranscriber(
         root.int("rank", message.rank)
     }
 
-    override fun opLocV1(message: OpLocV1) {
+    override fun opLoc(message: OpLoc) {
         if (!filters[PropertyFilter.OPLOC]) return omit()
         root.scriptVarType("id", ScriptVarType.LOC, message.id)
         root.coordGrid(sessionState.level(), message.x, message.z)

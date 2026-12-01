@@ -15,7 +15,7 @@ import net.rsprox.protocol.v237.game.incoming.decoder.codec.friendchat.FriendCha
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.friendchat.FriendChatKickDecoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.friendchat.FriendChatSetRankDecoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.locs.ExamineLocDecoder
-import net.rsprox.protocol.v237.game.incoming.decoder.codec.locs.OpLoc1V1Decoder
+import net.rsprox.protocol.v237.game.incoming.decoder.codec.locs.OpLoc1Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.locs.OpLoc1V2Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.locs.OpLoc2V1Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.locs.OpLoc2V2Decoder
@@ -122,7 +122,7 @@ internal object ClientMessageDecoderRepository {
                 bind(OpNpc6Decoder())
                 bind(OpNpcTDecoder())
 
-                bind(OpLoc1V1Decoder())
+                bind(OpLoc1Decoder())
                 bind(OpLoc2V1Decoder())
                 bind(OpLoc3V1Decoder())
                 bind(OpLoc4V1Decoder())
