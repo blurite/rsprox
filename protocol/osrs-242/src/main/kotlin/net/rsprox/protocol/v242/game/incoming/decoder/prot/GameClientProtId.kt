@@ -25,7 +25,7 @@ internal object GameClientProtId {
     const val OPPLAYER1 = 22
     const val CLIENT_CHEAT = 23
     const val SOUND_JINGLEEND = 24
-    const val OPLOCT_V2 = 25
+    const val OPLOCT_V3 = 25
     const val FRIENDLIST_ADD = 26
     const val RESUME_P_LONGDIALOG = 27
     const val TELEPORT = 28
@@ -63,7 +63,7 @@ internal object GameClientProtId {
     const val REFLECTION_CHECK_REPLY = 60
     const val OPLOC1_V3 = 61
     const val OPWORLDENTITY4 = 62
-    const val OPLOCT_V1 = 63
+    const val OPLOCT_V2 = 63
     const val OPLOC4_V2 = 64
     const val MEMBERSHIP_PROMOTION_ELIGIBILITY = 65
     const val CLANSETTINGS_FULL_REQUEST = 66

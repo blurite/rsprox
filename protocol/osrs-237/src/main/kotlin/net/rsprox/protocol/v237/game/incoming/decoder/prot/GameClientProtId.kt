@@ -100,7 +100,7 @@ internal object GameClientProtId {
     const val OPLOC1_V2 = 96
     const val OPWORLDENTITY5 = 97
     const val EVENT_APPLET_FOCUS = 98
-    const val OPLOCT_V1 = 99
+    const val OPLOCT_V2 = 99
     const val OPWORLDENTITYT = 100
     const val OPOBJ4_V2 = 101
     const val IF_CRMVIEW_OP = 102

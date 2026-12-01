@@ -9,7 +9,7 @@ internal object GameClientProtId {
     const val OPWORLDENTITY6 = 5
     const val OPWORLDENTITY5 = 6
     const val EVENT_MOUSE_CLICK_V1 = 7
-    const val OPLOCT_V1 = 8
+    const val OPLOCT_V2 = 8
     const val OPOBJ5_V2 = 9
     const val RESUME_P_LONGDIALOG = 10
     const val SEND_PING_REPLY = 11

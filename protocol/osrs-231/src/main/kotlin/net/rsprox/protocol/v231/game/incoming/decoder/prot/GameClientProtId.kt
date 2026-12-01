@@ -1,7 +1,7 @@
 package net.rsprox.protocol.v231.game.incoming.decoder.prot
 
 internal object GameClientProtId {
-    const val OPLOCT_V1 = 0
+    const val OPLOCT_V2 = 0
     const val OPPLAYER6 = 1
     const val SEND_PING_REPLY = 2
     const val FRIENDLIST_DEL = 3

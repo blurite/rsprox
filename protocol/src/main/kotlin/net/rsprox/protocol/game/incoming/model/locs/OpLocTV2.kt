@@ -22,7 +22,7 @@ import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
  */
 @Suppress("DuplicatedCode", "MemberVisibilityCanBePrivate")
 public class OpLocTV2 private constructor(
-    private val _id: UInt,
+    private val _id: UShort,
     private val _x: UShort,
     private val _z: UShort,
     public val controlKey: Boolean,
@@ -39,7 +39,7 @@ public class OpLocTV2 private constructor(
         selectedSub: Int,
         selectedObj: Int,
     ) : this(
-        id.toUInt(),
+        id.toUShort(),
         x.toUShort(),
         z.toUShort(),
         controlKey,

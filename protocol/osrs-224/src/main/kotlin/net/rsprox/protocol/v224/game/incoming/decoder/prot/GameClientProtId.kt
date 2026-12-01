@@ -60,7 +60,7 @@ internal object GameClientProtId {
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 56
     const val BUG_REPORT = 57
     const val RESUME_P_NAMEDIALOG = 58
-    const val OPLOCT_V1 = 59
+    const val OPLOCT_V2 = 59
     const val IF_BUTTONT = 60
     const val OPNPCT = 61
     const val OPOBJ5 = 62

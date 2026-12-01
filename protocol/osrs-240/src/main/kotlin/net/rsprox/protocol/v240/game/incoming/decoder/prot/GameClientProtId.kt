@@ -57,7 +57,7 @@ internal object GameClientProtId {
     const val OPOBJ4_V2 = 65
     const val FRIENDCHAT_SETRANK = 66
     const val FRIENDLIST_ADD = 67
-    const val OPLOCT_V1 = 68
+    const val OPLOCT_V2 = 68
     const val OPLOC4_V2 = 69
     const val RESUME_P_NAMEDIALOG = 70
     const val EXIT_FREECAM = 71

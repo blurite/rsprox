@@ -51,7 +51,7 @@ internal object GameClientProtId {
     const val EXIT_FREECAM = 47
     const val IGNORELIST_DEL = 48
     const val OPWORLDENTITY5 = 49
-    const val OPLOCT_V1 = 50
+    const val OPLOCT_V2 = 50
     const val TELEPORT = 51
     const val OPWORLDENTITYU = 52
     const val OPNPCT = 53

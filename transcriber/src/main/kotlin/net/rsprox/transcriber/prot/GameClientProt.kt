@@ -52,8 +52,8 @@ public enum class GameClientProt : Prot {
     OPLOC5_V3,
     EXAMINE_LOC,
     EXAMINE_LOC_V2,
-    OPLOCT_V1,
     OPLOCT_V2,
+    OPLOCT_V3,
     OPLOCU_V1,
     OPLOCU_V2,
 

@@ -7,7 +7,7 @@ import net.rsprot.protocol.util.CombinedId
 import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
 
 /**
- * OpLocTV1 messages are fired whenever an interface component is targeted
+ * OpLocTV3 messages are fired whenever an interface component is targeted
  * on a loc, which, as of revision 204, includes using items from
  * the player's inventory on locs - the OpLocU message was deprecated.
  * @property id the base(non-multi-transformed) id of the loc the component was used on
@@ -21,8 +21,8 @@ import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
  * @property selectedObj the obj on the selected subcomponent, or -1 if none exists
  */
 @Suppress("DuplicatedCode", "MemberVisibilityCanBePrivate")
-public class OpLocTV1 private constructor(
-    private val _id: UShort,
+public class OpLocTV3 private constructor(
+    private val _id: UInt,
     private val _x: UShort,
     private val _z: UShort,
     public val controlKey: Boolean,
@@ -39,7 +39,7 @@ public class OpLocTV1 private constructor(
         selectedSub: Int,
         selectedObj: Int,
     ) : this(
-        id.toUShort(),
+        id.toUInt(),
         x.toUShort(),
         z.toUShort(),
         controlKey,
@@ -71,7 +71,7 @@ public class OpLocTV1 private constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as OpLocTV1
+        other as OpLocTV3
 
         if (_id != other._id) return false
         if (controlKey != other.controlKey) return false
@@ -92,7 +92,7 @@ public class OpLocTV1 private constructor(
     }
 
     override fun toString(): String =
-        "OpLocTV1(" +
+        "OpLocTV3(" +
             "id=$id, " +
             "x=$x, " +
             "z=$z, " +

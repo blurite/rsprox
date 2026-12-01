@@ -85,7 +85,7 @@ internal object GameClientProtId {
     const val RSEVEN_STATUS = 95
     const val OPWORLDENTITY4 = 96
     const val IF_SUBOP = 97
-    const val OPLOCT_V1 = 98
+    const val OPLOCT_V2 = 98
     const val OPWORLDENTITYT = 99
     const val SET_HEADING = 100
     const val SEND_SNAPSHOT = 101

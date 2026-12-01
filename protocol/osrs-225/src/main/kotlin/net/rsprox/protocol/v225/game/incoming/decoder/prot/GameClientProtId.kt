@@ -60,7 +60,7 @@ internal object GameClientProtId {
     const val OPPLAYER1 = 56
     const val BUG_REPORT = 57
     const val SOUND_JINGLEEND = 58
-    const val OPLOCT_V1 = 59
+    const val OPLOCT_V2 = 59
     const val FRIENDCHAT_KICK = 60
     const val MESSAGE_PUBLIC = 61
     const val IF_BUTTON10 = 62

@@ -17,8 +17,8 @@ import net.rsprox.protocol.game.incoming.model.friendchat.FriendChatSetRank
 import net.rsprox.protocol.game.incoming.model.locs.ExamineLoc
 import net.rsprox.protocol.game.incoming.model.locs.ExamineLocV2
 import net.rsprox.protocol.game.incoming.model.locs.OpLoc
-import net.rsprox.protocol.game.incoming.model.locs.OpLocTV1
 import net.rsprox.protocol.game.incoming.model.locs.OpLocTV2
+import net.rsprox.protocol.game.incoming.model.locs.OpLocTV3
 import net.rsprox.protocol.game.incoming.model.locs.OpLocV2
 import net.rsprox.protocol.game.incoming.model.locs.OpLocV3
 import net.rsprox.protocol.game.incoming.model.messaging.MessagePrivate
@@ -312,11 +312,11 @@ public class IndexerTranscriber(
         binaryIndex.increment(IndexedType.LOC, message.id)
     }
 
-    override fun opLocTV1(message: OpLocTV1) {
+    override fun opLocTV2(message: OpLocTV2) {
         binaryIndex.increment(IndexedType.LOC, message.id)
     }
 
-    override fun opLocTV2(message: OpLocTV2) {
+    override fun opLocTV3(message: OpLocTV3) {
         binaryIndex.increment(IndexedType.LOC, message.id)
     }
 

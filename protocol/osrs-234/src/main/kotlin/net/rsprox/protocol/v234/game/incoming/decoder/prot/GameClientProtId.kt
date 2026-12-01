@@ -59,7 +59,7 @@ internal object GameClientProtId {
     const val FRIENDCHAT_SETRANK = 55
     const val CLANCHANNEL_KICKUSER = 56
     const val FRIENDLIST_DEL = 57
-    const val OPLOCT_V1 = 58
+    const val OPLOCT_V2 = 58
     const val OPWORLDENTITY4 = 59
     const val RSEVEN_STATUS = 60
     const val OPPLAYER4 = 61

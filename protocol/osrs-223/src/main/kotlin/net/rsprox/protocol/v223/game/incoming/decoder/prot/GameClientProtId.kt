@@ -36,7 +36,7 @@ internal object GameClientProtId {
     const val OPNPC1 = 32
     const val IF_BUTTON10 = 33
     const val OPNPC3 = 34
-    const val OPLOCT_V1 = 35
+    const val OPLOCT_V2 = 35
     const val OPNPC5 = 36
     const val CLANCHANNEL_FULL_REQUEST = 37
     const val OPLOC1 = 38

@@ -53,7 +53,7 @@ internal object GameClientProtId {
     const val OPPLAYER3 = 49
     const val DETECT_MODIFIED_CLIENT = 50
     const val OPLOC4 = 51
-    const val OPLOCT_V1 = 52
+    const val OPLOCT_V2 = 52
     const val OPPLAYER5 = 53
     const val RESUME_PAUSEBUTTON = 54
     const val EVENT_MOUSE_CLICK_V1 = 55

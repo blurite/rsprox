@@ -7,7 +7,7 @@ internal object GameClientProtId {
     const val OPNPC6 = 3
     const val RESUME_P_COUNTDIALOG = 4
     const val MESSAGE_PRIVATE = 5
-    const val OPLOCT_V1 = 6
+    const val OPLOCT_V2 = 6
     const val SOUND_JINGLEEND = 7
     const val OPPLAYER1 = 8
     const val RESUME_P_STRINGDIALOG = 9

@@ -109,6 +109,6 @@ internal object GameClientProtId {
     const val OPPLAYER5 = 105
     const val OPOBJ5_V2 = 106
     const val OPNPC1_V2 = 107
-    const val OPLOCT_V2 = 108
-    const val OPLOCT_V1 = 109
+    const val OPLOCT_V3 = 108
+    const val OPLOCT_V2 = 109
 }

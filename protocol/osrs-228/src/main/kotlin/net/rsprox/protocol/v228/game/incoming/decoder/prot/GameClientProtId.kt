@@ -89,7 +89,7 @@ internal object GameClientProtId {
     const val OPPLAYER2 = 85
     const val OPOBJT = 86
     const val FRIENDLIST_DEL = 87
-    const val OPLOCT_V1 = 88
+    const val OPLOCT_V2 = 88
     const val NO_TIMEOUT = 89
     const val RESUME_P_STRINGDIALOG = 90
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 91
