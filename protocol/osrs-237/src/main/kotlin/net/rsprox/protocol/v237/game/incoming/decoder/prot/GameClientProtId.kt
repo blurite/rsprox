@@ -116,6 +116,6 @@ internal object GameClientProtId {
     const val DETECT_MODIFIED_CLIENT = 112
     const val OPOBJ1 = 113
     const val RESUME_PAUSEBUTTON = 114
-    const val OPOBJ2_V1 = 115
+    const val OPOBJ2 = 115
     const val OPPLAYERU = 116
 }
