@@ -4,8 +4,6 @@ import net.rsprot.protocol.Prot
 import net.rsprot.protocol.message.IncomingMessage
 import net.rsprox.protocol.game.outgoing.model.map.RebuildLogin
 import net.rsprox.protocol.game.outgoing.model.map.RebuildLoginV2
-import net.rsprox.transcriber.legacy.LegacyClientProt
-import net.rsprox.transcriber.legacy.LegacyServerProt
 import net.rsprox.transcriber.prot.GameClientProt
 import net.rsprox.transcriber.prot.GameServerProt
 
@@ -30,8 +28,7 @@ public class TranscriberPlugin(
         message: IncomingMessage,
         revision: Int,
     ) {
-        val toString = LegacyServerProt[prot.toString()]
-        val serverProt = GameServerProt.valueOf(toString)
+        val serverProt = GameServerProt.valueOf(prot.toString())
         // Special exception as it has its own dedicated class
         if (message is RebuildLogin) {
             pass(message, Transcriber::rebuildLogin)
@@ -260,8 +257,7 @@ public class TranscriberPlugin(
         message: IncomingMessage,
         revision: Int,
     ) {
-        val toString = LegacyClientProt[prot.toString()]
-        val clientProt = GameClientProt.valueOf(toString)
+        val clientProt = GameClientProt.valueOf(prot.toString())
         when (clientProt) {
             GameClientProt.IF_BUTTON -> pass(message, Transcriber::if1Button)
             GameClientProt.IF_BUTTONX -> pass(message, Transcriber::ifButtonX)

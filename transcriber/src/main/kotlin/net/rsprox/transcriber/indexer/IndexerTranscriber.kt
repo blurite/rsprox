@@ -554,7 +554,6 @@ public class IndexerTranscriber(
     override fun camTargetV2(message: CamTargetV2) {
     }
 
-
     override fun camTarget(message: CamTarget) {
     }
 
@@ -913,8 +912,6 @@ public class IndexerTranscriber(
             binaryIndex.increment(IndexedType.MAPSQUARE, mapsquare)
         }
     }
-
-
 
     override fun rebuildWorldEntityV2(message: RebuildWorldEntityV2) {
         val startZoneX = message.baseX - 6

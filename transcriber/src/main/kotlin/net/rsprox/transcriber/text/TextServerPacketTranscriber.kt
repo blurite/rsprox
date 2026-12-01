@@ -591,7 +591,6 @@ public class TextServerPacketTranscriber(
         }
     }
 
-
     override fun camTarget(message: CamTarget) {
         if (!filters[PropertyFilter.CAM_TARGET]) return omit()
         when (val type = message.type) {
@@ -2060,8 +2059,6 @@ public class TextServerPacketTranscriber(
             message.playerInfoInitBlock,
         )
     }
-
-
 
     override fun rebuildWorldEntityV2(message: RebuildWorldEntityV2) {
         rebuildWorldEntity(
