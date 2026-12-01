@@ -7,8 +7,8 @@ import net.rsprox.protocol.game.incoming.model.npcs.OpNpc
 import net.rsprox.protocol.session.Session
 import net.rsprox.protocol.v237.game.incoming.decoder.prot.GameClientProt
 
-public class OpNpc5V1Decoder : ProxyMessageDecoder<OpNpc> {
-    override val prot: ClientProt = GameClientProt.OPNPC5_V1
+public class OpNpc5Decoder : ProxyMessageDecoder<OpNpc> {
+    override val prot: ClientProt = GameClientProt.OPNPC5
 
     override fun decode(
         buffer: JagByteBuf,

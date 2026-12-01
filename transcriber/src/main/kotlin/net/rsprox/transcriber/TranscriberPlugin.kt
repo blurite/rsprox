@@ -286,7 +286,7 @@ public class TranscriberPlugin(
             GameClientProt.OPNPC2 -> pass(message, Transcriber::opNpc)
             GameClientProt.OPNPC3 -> pass(message, Transcriber::opNpc)
             GameClientProt.OPNPC4 -> pass(message, Transcriber::opNpc)
-            GameClientProt.OPNPC5_V1 -> pass(message, Transcriber::opNpc)
+            GameClientProt.OPNPC5 -> pass(message, Transcriber::opNpc)
             GameClientProt.OPNPC1_V2 -> pass(message, Transcriber::opNpcV2)
             GameClientProt.OPNPC2_V2 -> pass(message, Transcriber::opNpcV2)
             GameClientProt.OPNPC3_V2 -> pass(message, Transcriber::opNpcV2)

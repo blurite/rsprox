@@ -93,7 +93,7 @@ internal object GameClientProtId {
     const val OPLOC4 = 89
     const val EVENT_KEYBOARD = 90
     const val OPNPC4_V2 = 91
-    const val OPNPC5_V1 = 92
+    const val OPNPC5 = 92
     const val MOVE_MINIMAPCLICK = 93
     const val OPLOC2_V2 = 94
     const val CLANSETTINGS_FULL_REQUEST = 95
