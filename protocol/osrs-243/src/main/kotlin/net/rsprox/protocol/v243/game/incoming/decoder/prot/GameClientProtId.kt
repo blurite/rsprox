@@ -54,7 +54,7 @@ internal object GameClientProtId {
     const val OPWORLDENTITY4 = 50
     const val EVENT_CAMERA_POSITION = 51
     const val IF_SCRIPT_TRIGGER = 52
-    const val OPLOCU_V1 = 53
+    const val OPLOCU = 53
     const val EVENT_NATIVE_MOUSE_CLICK = 54
     const val EXAMINE_OBJ_V2 = 55
     const val OPWORLDENTITY5 = 56

@@ -53,7 +53,7 @@ public enum class GameClientProt(
             "all usages go through OPLOCT_V2 now.",
         replaceWith = ReplaceWith("OPLOCT_V2"),
     )
-    OPLOCU_V1(GameClientProtId.OPLOCU_V1, 15),
+    OPLOCU(GameClientProtId.OPLOCU, 15),
 
     // Op obj
     OPOBJ1(GameClientProtId.OPOBJ1, 7),

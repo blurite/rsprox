@@ -37,7 +37,7 @@ internal object GameClientProtId {
     const val OPNPC4_V2 = 34
     const val MAP_BUILD_COMPLETE = 35
     const val EVENT_MOUSE_CLICK_V1 = 36
-    const val OPLOCU_V1 = 37
+    const val OPLOCU = 37
     const val OPWORLDENTITY2 = 38
     const val RESUME_P_STRINGDIALOG = 39
     const val CLANCHANNEL_FULL_REQUEST = 40
