@@ -127,7 +127,7 @@ internal object GameServerProtId {
     const val LOC_ANIM = 123
     const val OBJ_COUNT_SPECIFIC = 124
     const val REFLECTION_CHECKER = 125
-    const val UPDATE_ZONE_FULL_FOLLOWS = 126
+    const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 126
     const val VARP_SMALL = 127
     const val CAM_ROTATETO_COORDINATE_V3 = 128
     const val UNHANDLED = 129

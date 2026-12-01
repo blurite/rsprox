@@ -20,7 +20,7 @@ internal object GameServerProtId {
     const val UPDATE_INV_PARTIAL = 16
     const val MESSAGE_GAME = 17
     const val MIDI_SWAP = 18
-    const val UPDATE_ZONE_FULL_FOLLOWS = 19
+    const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 19
     const val RESET_ANIMS = 20
     const val UPDATE_IGNORELIST = 21
     const val IF_SETNPCHEAD = 22

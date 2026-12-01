@@ -117,7 +117,7 @@ internal object GameServerProtId {
     const val MINIMAP_TOGGLE = 113
     const val LOC_MERGE = 114
     const val MESSAGE_FRIENDCHANNEL = 115
-    const val UPDATE_ZONE_FULL_FOLLOWS = 116
+    const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 116
     const val IF_SETPLAYERMODEL_SELF = 117
     const val REFLECTION_CHECKER = 118
     const val SET_NPC_UPDATE_ORIGIN = 119

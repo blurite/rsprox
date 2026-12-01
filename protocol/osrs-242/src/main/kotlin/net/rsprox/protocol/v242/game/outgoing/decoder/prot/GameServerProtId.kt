@@ -25,7 +25,7 @@ internal object GameServerProtId {
     const val UPDATE_REBOOT_TIMER_V2 = 21
     const val LOC_MERGE = 22
     const val MESSAGE_CLANCHANNEL_SYSTEM = 23
-    const val UPDATE_ZONE_FULL_FOLLOWS = 24
+    const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 24
     const val URL_OPEN = 25
     const val UNKNOWN_STRING = 26
     const val HIDELOCOPS = 27

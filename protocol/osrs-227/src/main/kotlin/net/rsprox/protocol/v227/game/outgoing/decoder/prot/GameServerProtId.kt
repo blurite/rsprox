@@ -44,7 +44,7 @@ internal object GameServerProtId {
     const val CLEAR_ENTITIES = 40
     const val UPDATE_TRADINGPOST_V1 = 41
     const val IF_MOVESUB = 42
-    const val UPDATE_ZONE_FULL_FOLLOWS = 43
+    const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 43
     const val CLANCHANNEL_FULL = 44
     const val VARP_SMALL = 45
     const val PLAYER_INFO = 46

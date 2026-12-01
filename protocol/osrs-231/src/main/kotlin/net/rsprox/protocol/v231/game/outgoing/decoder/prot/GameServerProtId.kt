@@ -11,7 +11,7 @@ internal object GameServerProtId {
     const val LOC_ANIM = 7
     const val CAM_MOVETO_CYCLES_V1 = 8
     const val TRIGGER_ONDIALOGABORT = 9
-    const val UPDATE_ZONE_FULL_FOLLOWS = 10
+    const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 10
     const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 11
     const val NPC_INFO_SMALL_V5 = 12
     const val VARP_LARGE = 13

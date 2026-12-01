@@ -36,7 +36,7 @@ import net.rsprox.protocol.game.outgoing.model.varp.VarpSmall
 import net.rsprox.protocol.game.outgoing.model.worldentity.ClearEntities
 import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV1
 import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV2
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollows
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollowsV2
 import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosedV2
 import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialFollowsV2
 import net.rsprox.shared.SessionMonitor
@@ -210,7 +210,7 @@ public class SessionTracker(
             is Reconnect -> {
                 sessionState.destroyDynamicWorlds()
             }
-            is UpdateZoneFullFollows -> {
+            is UpdateZoneFullFollowsV2 -> {
                 sessionState.getActiveWorld().setActiveZone(message.zoneX, message.zoneZ, message.level)
             }
             is UpdateZonePartialEnclosedV2 -> {

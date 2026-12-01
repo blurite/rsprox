@@ -60,7 +60,7 @@ internal object GameServerProtId {
     const val REBUILD_WORLDENTITY_V3 = 56
     const val OBJ_DEL_SPECIFIC = 57
     const val IF_CLEARINV = 58
-    const val UPDATE_ZONE_FULL_FOLLOWS = 59
+    const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 59
     const val CHAT_FILTER_SETTINGS_PRIVATECHAT = 60
     const val UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER = 61
     const val IF_SETPLAYERHEAD = 62

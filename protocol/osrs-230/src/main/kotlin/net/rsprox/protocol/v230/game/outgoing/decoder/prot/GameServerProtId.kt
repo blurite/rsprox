@@ -42,7 +42,7 @@ internal object GameServerProtId {
     const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 38
     const val LOGOUT_WITHREASON = 39
     const val LOC_ADD_CHANGE_V3 = 40
-    const val UPDATE_ZONE_FULL_FOLLOWS = 41
+    const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 41
     const val IF_MOVESUB = 42
     const val MAP_ANIM = 43
     const val CAM_MODE = 44

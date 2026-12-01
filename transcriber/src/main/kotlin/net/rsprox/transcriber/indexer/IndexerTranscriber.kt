@@ -164,7 +164,7 @@ import net.rsprox.protocol.game.outgoing.model.varp.VarpSync
 import net.rsprox.protocol.game.outgoing.model.worldentity.ClearEntities
 import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV1
 import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV2
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollows
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollowsV2
 import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosedV2
 import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialFollowsV2
 import net.rsprox.protocol.game.outgoing.model.zone.payload.*
@@ -1275,7 +1275,7 @@ public class IndexerTranscriber(
     override fun setActiveWorldV2(message: SetActiveWorldV2) {
     }
 
-    override fun updateZoneFullFollows(message: UpdateZoneFullFollows) {
+    override fun updateZoneFullFollowsV2(message: UpdateZoneFullFollowsV2) {
     }
 
     override fun updateZonePartialEnclosedV2(message: UpdateZonePartialEnclosedV2) {

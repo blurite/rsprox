@@ -95,7 +95,7 @@ internal object GameServerProtId {
     const val LOC_ANIM_SPECIFIC = 91
     const val SET_HEATMAP_ENABLED = 92
     const val UPDATE_INV_FULL = 93
-    const val UPDATE_ZONE_FULL_FOLLOWS = 94
+    const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 94
     const val CAM_SMOOTHRESET = 95
     const val CAM_SHAKE = 96
     const val PLAYER_INFO = 97

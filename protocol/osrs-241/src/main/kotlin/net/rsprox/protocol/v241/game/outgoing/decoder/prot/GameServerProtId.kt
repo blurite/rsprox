@@ -69,7 +69,7 @@ internal object GameServerProtId {
     const val IF_SETPLAYERMODEL_SELF = 65
     const val CLANSETTINGS_FULL = 66
     const val IF_SETPLAYERHEAD = 67
-    const val UPDATE_ZONE_FULL_FOLLOWS = 68
+    const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 68
     const val SYNTH_SOUND = 69
     const val UPDATE_STOCKMARKET_SLOT_V1 = 70
     const val RESET_ANIMS = 71

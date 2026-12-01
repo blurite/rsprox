@@ -113,7 +113,7 @@ internal object GameServerProtId {
     const val CAM_TARGET_V3 = 109
     const val SITE_SETTINGS = 110
     const val VARP_LONG = 111
-    const val UPDATE_ZONE_FULL_FOLLOWS = 112
+    const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 112
     const val UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER = 113
     const val IF_OPENTOP = 114
     const val IF_RESYNC_V2 = 115

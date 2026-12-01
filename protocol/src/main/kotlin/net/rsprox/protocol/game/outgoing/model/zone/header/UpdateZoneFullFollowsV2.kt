@@ -22,7 +22,7 @@ import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
  * the expected coordinates to transmit here would be 48, 40, as that would
  * point to the south-western corner of the zone in which the player is standing in.
  */
-public class UpdateZoneFullFollows private constructor(
+public class UpdateZoneFullFollowsV2 private constructor(
     private val _zoneX: UByte,
     private val _zoneZ: UByte,
     private val _level: UByte,
@@ -48,7 +48,7 @@ public class UpdateZoneFullFollows private constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as UpdateZoneFullFollows
+        other as UpdateZoneFullFollowsV2
 
         if (_zoneX != other._zoneX) return false
         if (_zoneZ != other._zoneZ) return false
@@ -65,7 +65,7 @@ public class UpdateZoneFullFollows private constructor(
     }
 
     override fun toString(): String {
-        return "UpdateZoneFullFollows(" +
+        return "UpdateZoneFullFollowsV2(" +
             "zoneX=$zoneX, " +
             "zoneZ=$zoneZ, " +
             "level=$level" +
