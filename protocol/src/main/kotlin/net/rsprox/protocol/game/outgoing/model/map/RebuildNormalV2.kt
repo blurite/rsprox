@@ -14,7 +14,7 @@ public class RebuildNormalV2 private constructor(
     private val _zoneZ: UShort,
     private val _worldArea: UShort,
     override val keys: List<XteaKey>,
-) : StaticRebuildMessageV1 {
+) : StaticRebuildMessage {
     public constructor(
         zoneX: Int,
         zoneZ: Int,

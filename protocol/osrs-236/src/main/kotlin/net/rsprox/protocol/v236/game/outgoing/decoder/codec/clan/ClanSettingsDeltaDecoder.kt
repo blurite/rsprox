@@ -35,7 +35,7 @@ internal class ClanSettingsDeltaDecoder : ProxyMessageDecoder<ClanSettingsDelta>
                                 }
                             val name = buffer.gjstrnull()
                             add(
-                                ClanSettingsDelta.ClanSettingsDeltaAddMemberV1Update(
+                                ClanSettingsDelta.ClanSettingsDeltaAddMemberUpdate(
                                     hash,
                                     name,
                                 ),

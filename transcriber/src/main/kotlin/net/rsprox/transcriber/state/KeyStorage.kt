@@ -5,7 +5,7 @@ package net.rsprox.transcriber.state
 import com.github.michaelbull.logging.InlineLogger
 import net.rsprot.crypto.xtea.XteaKey
 import net.rsprox.protocol.game.outgoing.model.map.RebuildRegion
-import net.rsprox.protocol.game.outgoing.model.map.StaticRebuildMessageV1
+import net.rsprox.protocol.game.outgoing.model.map.StaticRebuildMessage
 import net.rsprox.protocol.game.outgoing.model.map.util.BuildArea
 
 public class KeyStorage {
@@ -27,7 +27,7 @@ public class KeyStorage {
         }
     }
 
-    public fun onStaticRebuild(message: StaticRebuildMessageV1) {
+    public fun onStaticRebuild(message: StaticRebuildMessage) {
         val minMapsquareX = (message.zoneX - 6) ushr 3
         val maxMapsquareX = (message.zoneX + 6) ushr 3
         val minMapsquareZ = (message.zoneZ - 6) ushr 3

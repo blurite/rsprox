@@ -80,7 +80,7 @@ public class SessionTracker(
 
     private fun processKeys(message: IncomingMessage) {
         when (message) {
-            is StaticRebuildMessageV1 -> {
+            is StaticRebuildMessage -> {
                 keyStorage.onStaticRebuild(message)
             }
 

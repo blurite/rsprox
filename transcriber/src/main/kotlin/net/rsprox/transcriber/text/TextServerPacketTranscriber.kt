@@ -718,7 +718,7 @@ public class TextServerPacketTranscriber(
                             filteredString("name", update.name, null)
                         }
                     }
-                    is ClanSettingsDelta.ClanSettingsDeltaAddMemberV1Update -> {
+                    is ClanSettingsDelta.ClanSettingsDeltaAddMemberUpdate -> {
                         group("ADD_MEMBER_V1") {
                             filteredLong("hash", update.hash, 0)
                             filteredString("name", update.name, null)

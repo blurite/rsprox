@@ -20,7 +20,7 @@ public class RebuildLogin private constructor(
     private val _worldArea: UShort,
     override val keys: List<XteaKey>,
     public val playerInfoInitBlock: PlayerInfoInitBlock,
-) : StaticRebuildMessageV1 {
+) : StaticRebuildMessage {
     public constructor(
         zoneX: Int,
         zoneZ: Int,

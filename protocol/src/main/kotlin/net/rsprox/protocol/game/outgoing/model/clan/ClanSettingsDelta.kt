@@ -114,7 +114,7 @@ public class ClanSettingsDelta private constructor(
      * @property hash the hash of the member, or 0 if this clan does not use hashes.
      * @property name the name of the member.
      */
-    public class ClanSettingsDeltaAddMemberV1Update(
+    public class ClanSettingsDeltaAddMemberUpdate(
         public val hash: Long,
         public val name: String?,
     ) : ClanSettingsDeltaUpdate {
@@ -132,7 +132,7 @@ public class ClanSettingsDelta private constructor(
             if (this === other) return true
             if (javaClass != other?.javaClass) return false
 
-            other as ClanSettingsDeltaAddMemberV1Update
+            other as ClanSettingsDeltaAddMemberUpdate
 
             if (hash != other.hash) return false
             if (name != other.name) return false
@@ -147,7 +147,7 @@ public class ClanSettingsDelta private constructor(
         }
 
         override fun toString(): String {
-            return "ClanSettingsDeltaAddMemberV1Update(" +
+            return "ClanSettingsDeltaAddMemberUpdate(" +
                 "hash=$hash, " +
                 "name=$name" +
                 ")"
