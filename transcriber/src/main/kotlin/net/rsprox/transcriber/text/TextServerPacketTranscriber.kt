@@ -1477,7 +1477,7 @@ public class TextServerPacketTranscriber(
         }
     }
 
-    override fun ifResyncV1(message: IfResyncV1) {
+    override fun ifResync(message: IfResync) {
         if (!filters[PropertyFilter.IF_RESYNC]) return omit()
         root.inter(message.topLevelInterface)
         root.group("SUB_INTERFACES") {

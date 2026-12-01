@@ -120,7 +120,7 @@ internal object GameServerProtId {
     const val PLAYER_SPOTANIM_SPECIFIC_V2 = 116
     const val IF_SETPOSITION = 117
     const val SEND_PING = 118
-    const val IF_RESYNC_V1 = 119
+    const val IF_RESYNC = 119
     const val MIDI_SONG_WITHSECONDARY = 120
     const val CAM_RESET = 121
     const val UPDATE_FRIENDLIST = 122

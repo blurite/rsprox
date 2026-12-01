@@ -11,7 +11,7 @@ internal object GameServerProtId {
     const val IF_SETCOLOUR = 7
     const val IF_SETHIDE = 8
     const val CAM_RESET = 9
-    const val IF_RESYNC_V1 = 10
+    const val IF_RESYNC = 10
     const val IF_SETMODEL = 11
     const val RUNCLIENTSCRIPT = 12
     const val IF_SETTEXT = 13

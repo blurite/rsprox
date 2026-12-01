@@ -197,7 +197,7 @@ public interface ServerPacketTranscriber {
 
     public fun ifOpenTop(message: IfOpenTop)
 
-    public fun ifResyncV1(message: IfResyncV1)
+    public fun ifResync(message: IfResync)
 
     public fun ifResyncV2(message: IfResyncV2)
 

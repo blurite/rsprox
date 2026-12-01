@@ -49,7 +49,7 @@ internal object GameServerProtId {
     const val PLAYER_INFO_V2 = 45
     const val LOC_ANIM_SPECIFIC = 46
     const val CAM_ROTATETO = 47
-    const val IF_RESYNC_V1 = 48
+    const val IF_RESYNC = 48
     const val IF_SETNPCHEAD_ACTIVE = 49
     const val IF_SETROTATESPEED = 50
     const val IF_SETANGLE = 51

@@ -43,7 +43,7 @@ internal object GameServerProtId {
     const val CAM_ROTATETO_COORDINATE_V1 = 39
     const val SERVER_TICK_END = 40
     const val IF_SETNPCHEAD = 41
-    const val IF_RESYNC_V1 = 42
+    const val IF_RESYNC = 42
     const val IF_SETTEXT = 43
     const val NPC_SPOTANIM_SPECIFIC_V2 = 44
     const val NPC_ANIM_SPECIFIC = 45

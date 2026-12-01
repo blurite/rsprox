@@ -54,7 +54,7 @@ internal object GameServerProtId {
     const val ANIM_SPECIFIC = 50
     const val NPC_HEADICON_SPECIFIC = 51
     const val SEND_PING = 52
-    const val IF_RESYNC_V1 = 53
+    const val IF_RESYNC = 53
     const val UPDATE_STOCKMARKET_SLOT_V1 = 54
     const val SET_ACTIVE_WORLD = 55
     const val UPDATE_FRIENDLIST = 56

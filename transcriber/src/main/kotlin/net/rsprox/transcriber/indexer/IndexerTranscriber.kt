@@ -666,7 +666,7 @@ public class IndexerTranscriber(
         incrementInterfaceId(message.interfaceId)
     }
 
-    override fun ifResyncV1(message: IfResyncV1) {
+    override fun ifResync(message: IfResync) {
     }
 
     override fun ifResyncV2(message: IfResyncV2) {

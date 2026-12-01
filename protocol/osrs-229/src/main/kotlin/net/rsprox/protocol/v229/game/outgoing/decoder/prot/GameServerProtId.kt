@@ -117,7 +117,7 @@ internal object GameServerProtId {
     const val IF_SETANGLE = 113
     const val LOC_ANIM_SPECIFIC = 114
     const val IF_MOVESUB = 115
-    const val IF_RESYNC_V1 = 116
+    const val IF_RESYNC = 116
     const val IF_SETPLAYERMODEL_OBJ = 117
     const val HINT_ARROW = 118
     const val IF_SETROTATESPEED = 119

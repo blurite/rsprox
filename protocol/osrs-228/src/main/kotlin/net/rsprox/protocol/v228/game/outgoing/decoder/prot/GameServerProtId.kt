@@ -25,7 +25,7 @@ internal object GameServerProtId {
     const val REBUILD_WORLDENTITY_V2 = 21
     const val LOGOUT_WITHREASON = 22
     const val OCULUS_SYNC = 23
-    const val IF_RESYNC_V1 = 24
+    const val IF_RESYNC = 24
     const val MIDI_SWAP = 25
     const val NPC_SPOTANIM_SPECIFIC_V2 = 26
     const val VARP_SMALL = 27
