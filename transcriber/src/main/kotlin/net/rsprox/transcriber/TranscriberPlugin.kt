@@ -254,7 +254,7 @@ public class TranscriberPlugin(
             GameServerProt.WORLDENTITY_INFO_V7 -> pass(message, Transcriber::worldEntityInfoV7)
             GameServerProt.ACCOUNT_FLAGS -> pass(message, Transcriber::accountFlags)
             GameServerProt.ZBUF -> pass(message, Transcriber::zbuf)
-            GameServerProt.UNHANDLED -> error("Unhandled message in use")
+            GameServerProt.UNKNOWN -> error("Unhandled message in use")
         }
     }
 

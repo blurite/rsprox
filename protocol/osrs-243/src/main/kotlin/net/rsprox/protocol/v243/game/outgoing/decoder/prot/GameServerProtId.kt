@@ -137,7 +137,7 @@ internal object GameServerProtId {
     const val CAM_MOVETO_V3 = 133
     const val CAM_UNLOCK = 134
     const val AMBIENTSOUND_STOP = 135
-    const val UNHANDLED = 136
+    const val UNKNOWN = 136
     const val SET_MAP_FLAG_V2 = 137
     const val CAM_MOVETO_ARC_V3 = 138
     const val GROUP_VAR = 139

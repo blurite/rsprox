@@ -143,7 +143,7 @@ internal object GameServerProtId {
     const val SET_MAP_FLAG_V2 = 139
     const val CAM_LOOKAT_CYCLES = 140
     const val WORLDENTITY_INFO_V7 = 141
-    const val UNHANDLED = 142
+    const val UNKNOWN = 142
     const val CAM_MOVETO_V3 = 143
     const val AMBIENTSOUND_STOP = 144
     const val CAM_MOVETO_ARC_V3 = 145

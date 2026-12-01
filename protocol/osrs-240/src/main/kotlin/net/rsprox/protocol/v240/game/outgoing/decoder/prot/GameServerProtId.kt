@@ -130,7 +130,7 @@ internal object GameServerProtId {
     const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 126
     const val VARP_SMALL = 127
     const val CAM_ROTATETO_COORDINATE_V3 = 128
-    const val UNHANDLED = 129
+    const val UNKNOWN = 129
     const val CAM_MOVETO_CYCLES_V3 = 130
     const val CAM_MOVETO_ARC_V3 = 131
     const val IF_SETMODEL_V2 = 132

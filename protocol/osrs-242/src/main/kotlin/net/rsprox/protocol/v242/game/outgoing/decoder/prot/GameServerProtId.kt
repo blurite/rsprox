@@ -138,7 +138,7 @@ internal object GameServerProtId {
     const val GROUP_VAR = 134
     const val GROUP_VAR_INT = 135
     const val GROUP_FULL = 136
-    const val UNHANDLED = 137
+    const val UNKNOWN = 137
     const val CAM_ROTATETO_COORDINATE_V3 = 138
     const val OBJ_CUSTOMISE_SPECIFIC_V2 = 139
     const val AMBIENTSOUND_START = 140

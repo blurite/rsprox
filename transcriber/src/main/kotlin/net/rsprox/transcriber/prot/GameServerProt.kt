@@ -242,7 +242,7 @@ public enum class GameServerProt : Prot {
 
     // Unknown packets
     UNKNOWN_STRING,
-    UNHANDLED,
+    UNKNOWN,
 
     VARP_LONG,
     UPDATE_TRADINGPOST_V2,
