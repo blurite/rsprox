@@ -18,7 +18,7 @@ import net.rsprox.protocol.game.outgoing.model.zone.payload.util.CoordInZone
  * @property zInZone the z coordinate of the obj within the zone it is in,
  * a value in range of 0 to 7 (inclusive) is expected. Any bits outside that are ignored.
  */
-public class ObjCount private constructor(
+public class ObjCountV2 private constructor(
     private val _id: UShort,
     public val oldQuantity: Int,
     public val newQuantity: Int,
@@ -58,13 +58,13 @@ public class ObjCount private constructor(
 
     public val coordInZonePacked: Int
         get() = coordInZone.packed.toInt()
-    override val protId: Int = OldSchoolZoneProt.OBJ_COUNT
+    override val protId: Int = OldSchoolZoneProt.OBJ_COUNT_V2
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as ObjCount
+        other as ObjCountV2
 
         if (_id != other._id) return false
         if (oldQuantity != other.oldQuantity) return false
@@ -83,7 +83,7 @@ public class ObjCount private constructor(
     }
 
     override fun toString(): String {
-        return "ObjCount(" +
+        return "ObjCountV2(" +
             "id=$id, " +
             "oldQuantity=$oldQuantity, " +
             "newQuantity=$newQuantity, " +

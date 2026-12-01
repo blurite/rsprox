@@ -9,7 +9,7 @@ internal object GameServerProtId {
     const val IF_SETPLAYERMODEL_BASECOLOUR = 5
     const val SYNTH_SOUND = 6
     const val IF_SETPLAYERMODEL_SELF = 7
-    const val OBJ_COUNT = 8
+    const val OBJ_COUNT_V2 = 8
     const val IF_SETEVENTS_V1 = 9
     const val UPDATE_INV_STOPTRANSMIT = 10
     const val UPDATE_ZONE_PARTIAL_FOLLOWS = 11

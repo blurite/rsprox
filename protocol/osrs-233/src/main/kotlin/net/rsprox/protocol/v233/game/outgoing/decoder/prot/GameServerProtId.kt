@@ -66,7 +66,7 @@ internal object GameServerProtId {
     const val SET_HEATMAP_ENABLED = 62
     const val SEND_PING = 63
     const val UPDATE_UID192 = 64
-    const val OBJ_COUNT = 65
+    const val OBJ_COUNT_V2 = 65
     const val CAM_SHAKE = 66
     const val UPDATE_RUNWEIGHT = 67
     const val IF_CLEARINV = 68

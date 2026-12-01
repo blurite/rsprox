@@ -27,7 +27,7 @@ internal object GameServerProtId {
     const val SET_NPC_UPDATE_ORIGIN = 23
     const val UPDATE_UID192 = 24
     const val UPDATE_INV_FULL = 25
-    const val OBJ_COUNT = 26
+    const val OBJ_COUNT_V2 = 26
     const val MESSAGE_CLANCHANNEL_SYSTEM = 27
     const val SEND_PING = 28
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 29

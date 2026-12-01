@@ -19,7 +19,7 @@ internal object GameServerProtId {
     const val SET_MAP_FLAG_V1 = 15
     const val MESSAGE_FRIENDCHANNEL = 16
     const val SOUND_AREA = 17
-    const val OBJ_COUNT = 18
+    const val OBJ_COUNT_V2 = 18
     const val IF_SETCOLOUR = 19
     const val MESSAGE_PRIVATE = 20
     const val PROJANIM_SPECIFIC_V2 = 21

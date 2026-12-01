@@ -127,7 +127,7 @@ internal object GameServerProtId {
     const val IF_SETTEXT = 123
     const val HIDELOCOPS = 124
     const val HIDEOBJOPS = 125
-    const val OBJ_COUNT = 126
+    const val OBJ_COUNT_V2 = 126
     const val NPC_ANIM_SPECIFIC = 127
     const val WORLDENTITY_INFO_V4 = 128
     const val NPC_INFO_LARGE_V5 = 129

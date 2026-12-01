@@ -448,7 +448,7 @@ public interface ServerPacketTranscriber {
 
     public fun objAddV3(message: ObjAddV3)
 
-    public fun objCount(message: ObjCount)
+    public fun objCountV2(message: ObjCountV2)
 
     public fun objDel(message: ObjDel)
 

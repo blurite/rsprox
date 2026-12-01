@@ -3313,10 +3313,10 @@ public class TextServerPacketTranscriber(
                     val root = sessionState.createFakeServerRoot("OBJ_ADD_V3")
                     root.buildObjAddV3(event)
                 }
-                is ObjCount -> {
+                is ObjCountV2 -> {
                     if (!filters[PropertyFilter.OBJ_COUNT]) continue
-                    val root = sessionState.createFakeServerRoot("OBJ_COUNT")
-                    root.buildObjCount(event)
+                    val root = sessionState.createFakeServerRoot("OBJ_COUNT_V2")
+                    root.buildObjCountV2(event)
                 }
                 is ObjDel -> {
                     if (!filters[PropertyFilter.OBJ_DEL]) continue
@@ -3426,10 +3426,10 @@ public class TextServerPacketTranscriber(
                             buildObjAddV3(event)
                         }
                     }
-                    is ObjCount -> {
+                    is ObjCountV2 -> {
                         if (!filters[PropertyFilter.OBJ_COUNT]) continue
-                        group("OBJ_COUNT") {
-                            buildObjCount(event)
+                        group("OBJ_COUNT_V2") {
+                            buildObjCountV2(event)
                         }
                     }
                     is ObjDel -> {
@@ -3532,9 +3532,9 @@ public class TextServerPacketTranscriber(
         root.buildObjAddV3(message)
     }
 
-    override fun objCount(message: ObjCount) {
+    override fun objCountV2(message: ObjCountV2) {
         if (!filters[PropertyFilter.OBJ_COUNT]) return omit()
-        root.buildObjCount(message)
+        root.buildObjCountV2(message)
     }
 
     override fun objDel(message: ObjDel) {
@@ -3780,7 +3780,7 @@ public class TextServerPacketTranscriber(
         coordGrid(coordInZone(message.xInZone, message.zInZone))
     }
 
-    private fun Property.buildObjCount(message: ObjCount) {
+    private fun Property.buildObjCountV2(message: ObjCountV2) {
         scriptVarType("id", ScriptVarType.OBJ, message.id)
         formattedInt("oldcount", message.oldQuantity)
         formattedInt("newcount", message.newQuantity)

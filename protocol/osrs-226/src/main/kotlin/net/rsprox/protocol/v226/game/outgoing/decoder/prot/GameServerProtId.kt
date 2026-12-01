@@ -101,7 +101,7 @@ internal object GameServerProtId {
     const val RUNCLIENTSCRIPT = 97
     const val MESSAGE_CLANCHANNEL = 98
     const val URL_OPEN = 99
-    const val OBJ_COUNT = 100
+    const val OBJ_COUNT_V2 = 100
     const val VARP_SMALL = 101
     const val SERVER_TICK_END = 102
     const val LOGOUT_TRANSFER = 103

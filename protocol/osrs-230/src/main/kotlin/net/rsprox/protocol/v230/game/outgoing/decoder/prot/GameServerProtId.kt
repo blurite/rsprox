@@ -114,7 +114,7 @@ internal object GameServerProtId {
     const val PLAYER_SPOTANIM_SPECIFIC = 110
     const val CAM_SMOOTHRESET = 111
     const val CAM_ROTATEBY = 112
-    const val OBJ_COUNT = 113
+    const val OBJ_COUNT_V2 = 113
     const val UPDATE_STAT_V2 = 114
     const val SITE_SETTINGS = 115
     const val MESSAGE_PRIVATE_ECHO = 116
