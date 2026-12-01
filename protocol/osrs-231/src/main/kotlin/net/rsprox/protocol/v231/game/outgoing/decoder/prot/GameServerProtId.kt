@@ -26,7 +26,7 @@ internal object GameServerProtId {
     const val OBJ_COUNT_V2 = 22
     const val REBUILD_NORMAL_V2 = 23
     const val IF_MOVESUB = 24
-    const val UPDATE_REBOOT_TIMER_V1 = 25
+    const val UPDATE_REBOOT_TIMER = 25
     const val LOC_MERGE = 26
     const val UPDATE_FRIENDLIST = 27
     const val REBUILD_REGION = 28

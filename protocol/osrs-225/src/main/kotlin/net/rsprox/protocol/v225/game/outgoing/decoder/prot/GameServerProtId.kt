@@ -48,7 +48,7 @@ internal object GameServerProtId {
     const val MAP_ANIM = 44
     const val SERVER_TICK_END = 45
     const val TRIGGER_ONDIALOGABORT = 46
-    const val UPDATE_REBOOT_TIMER_V1 = 47
+    const val UPDATE_REBOOT_TIMER = 47
     const val VARCLAN = 48
     const val MESSAGE_PRIVATE_ECHO = 49
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL = 50

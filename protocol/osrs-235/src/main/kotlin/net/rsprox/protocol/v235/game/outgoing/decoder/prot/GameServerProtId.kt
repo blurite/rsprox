@@ -4,7 +4,7 @@ internal object GameServerProtId {
     const val SERVER_TICK_END = 0
     const val SET_PLAYER_OP = 1
     const val HISCORE_REPLY = 2
-    const val UPDATE_REBOOT_TIMER_V1 = 3
+    const val UPDATE_REBOOT_TIMER = 3
     const val HIDENPCOPS = 4
     const val REFLECTION_CHECKER = 5
     const val URL_OPEN = 6

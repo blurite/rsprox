@@ -217,7 +217,7 @@ public enum class GameServerProt : Prot {
     // Misc. client state packets
     HINT_ARROW,
     RESET_ANIMS,
-    UPDATE_REBOOT_TIMER_V1,
+    UPDATE_REBOOT_TIMER,
     UPDATE_REBOOT_TIMER_V2,
     SET_HEATMAP_ENABLED,
     MINIMAP_TOGGLE,

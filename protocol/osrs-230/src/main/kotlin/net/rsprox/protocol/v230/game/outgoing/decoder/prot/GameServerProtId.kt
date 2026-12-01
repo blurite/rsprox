@@ -104,7 +104,7 @@ internal object GameServerProtId {
     const val MIDI_SONG_WITHSECONDARY = 100
     const val UNKNOWN_STRING = 101
     const val SYNTH_SOUND = 102
-    const val UPDATE_REBOOT_TIMER_V1 = 103
+    const val UPDATE_REBOOT_TIMER = 103
     const val NPC_INFO_SMALL_V5 = 104
     const val OBJ_DEL_V3 = 105
     const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 106

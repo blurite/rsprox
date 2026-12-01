@@ -84,7 +84,7 @@ internal object GameServerProtId {
     const val RESET_INTERACTION_MODE = 80
     const val URL_OPEN = 81
     const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 82
-    const val UPDATE_REBOOT_TIMER_V1 = 83
+    const val UPDATE_REBOOT_TIMER = 83
     const val VARP_RESET = 84
     const val SOUND_AREA_V2 = 85
     const val IF_SETPLAYERMODEL_SELF = 86

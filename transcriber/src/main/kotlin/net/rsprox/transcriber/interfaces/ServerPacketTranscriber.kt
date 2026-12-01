@@ -301,7 +301,7 @@ public interface ServerPacketTranscriber {
 
     public fun setWebsiteToken(message: SetWebsiteToken)
 
-    public fun updateRebootTimerV1(message: UpdateRebootTimerV1)
+    public fun updateRebootTimer(message: UpdateRebootTimer)
 
     public fun updateRebootTimerV2(message: UpdateRebootTimerV2)
 

@@ -64,7 +64,7 @@ import net.rsprox.protocol.game.outgoing.model.misc.client.SetHeatmapEnabled
 import net.rsprox.protocol.game.outgoing.model.misc.client.SetInteractionMode
 import net.rsprox.protocol.game.outgoing.model.misc.client.SetWebsiteToken
 import net.rsprox.protocol.game.outgoing.model.misc.client.SiteSettings
-import net.rsprox.protocol.game.outgoing.model.misc.client.UpdateRebootTimerV1
+import net.rsprox.protocol.game.outgoing.model.misc.client.UpdateRebootTimer
 import net.rsprox.protocol.game.outgoing.model.misc.client.UpdateRebootTimerV2
 import net.rsprox.protocol.game.outgoing.model.misc.client.UpdateUid192
 import net.rsprox.protocol.game.outgoing.model.misc.client.UrlOpen
@@ -2280,7 +2280,7 @@ public class TextServerPacketTranscriber(
         root.string("token", message.token)
     }
 
-    override fun updateRebootTimerV1(message: UpdateRebootTimerV1) {
+    override fun updateRebootTimer(message: UpdateRebootTimer) {
         if (!filters[PropertyFilter.UPDATE_REBOOT_TIMER]) return omit()
         root.formattedInt("gamecycles", message.gameCycles)
     }

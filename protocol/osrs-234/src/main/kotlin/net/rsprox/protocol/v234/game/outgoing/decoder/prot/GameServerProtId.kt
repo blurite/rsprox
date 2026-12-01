@@ -30,7 +30,7 @@ internal object GameServerProtId {
     const val UPDATE_INV_PARTIAL = 26
     const val RESET_ANIMS = 27
     const val LOGOUT_WITHREASON = 28
-    const val UPDATE_REBOOT_TIMER_V1 = 29
+    const val UPDATE_REBOOT_TIMER = 29
     const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 30
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 31
     const val RUNCLIENTSCRIPT = 32

@@ -4,7 +4,7 @@ internal object GameServerProtId {
     const val REFLECTION_CHECKER = 0
     const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 1
     const val LOGOUT = 2
-    const val UPDATE_REBOOT_TIMER_V1 = 3
+    const val UPDATE_REBOOT_TIMER = 3
     const val CLANSETTINGS_DELTA = 4
     const val IF_SETPLAYERMODEL_BASECOLOUR = 5
     const val SYNTH_SOUND = 6

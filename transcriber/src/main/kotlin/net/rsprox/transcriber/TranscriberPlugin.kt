@@ -225,7 +225,7 @@ public class TranscriberPlugin(
             GameServerProt.UPDATE_STOCKMARKET_SLOT_V1 -> pass(message, Transcriber::updateStockMarketSlotV1)
             GameServerProt.HINT_ARROW -> pass(message, Transcriber::hintArrow)
             GameServerProt.RESET_ANIMS -> pass(message, Transcriber::resetAnims)
-            GameServerProt.UPDATE_REBOOT_TIMER_V1 -> pass(message, Transcriber::updateRebootTimerV1)
+            GameServerProt.UPDATE_REBOOT_TIMER -> pass(message, Transcriber::updateRebootTimer)
             GameServerProt.UPDATE_REBOOT_TIMER_V2 -> pass(message, Transcriber::updateRebootTimerV2)
             GameServerProt.SET_HEATMAP_ENABLED -> pass(message, Transcriber::setHeatmapEnabled)
             GameServerProt.MINIMAP_TOGGLE -> pass(message, Transcriber::minimapToggle)

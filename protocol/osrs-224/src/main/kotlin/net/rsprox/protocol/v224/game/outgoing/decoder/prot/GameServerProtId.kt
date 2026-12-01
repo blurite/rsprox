@@ -31,7 +31,7 @@ internal object GameServerProtId {
     const val MESSAGE_CLANCHANNEL_SYSTEM = 27
     const val SEND_PING = 28
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 29
-    const val UPDATE_REBOOT_TIMER_V1 = 30
+    const val UPDATE_REBOOT_TIMER = 30
     const val LOGOUT_WITHREASON = 31
     const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 32
     const val IF_CLOSESUB = 33

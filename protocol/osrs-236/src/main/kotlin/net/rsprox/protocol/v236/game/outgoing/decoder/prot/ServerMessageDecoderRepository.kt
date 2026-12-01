@@ -91,7 +91,7 @@ import net.rsprox.protocol.v236.game.outgoing.decoder.codec.misc.client.ServerTi
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.misc.client.SetHeatmapEnabledDecoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.misc.client.SetInteractionModeDecoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.misc.client.SiteSettingsDecoder
-import net.rsprox.protocol.v236.game.outgoing.decoder.codec.misc.client.UpdateRebootTimerV1Decoder
+import net.rsprox.protocol.v236.game.outgoing.decoder.codec.misc.client.UpdateRebootTimerDecoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.misc.client.UpdateRebootTimerV2Decoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.misc.client.UpdateUid192Decoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.misc.client.UrlOpenDecoder
@@ -249,7 +249,7 @@ internal object ServerMessageDecoderRepository {
                 bind(ResetAnimsDecoder())
                 bind(SendPingDecoder())
                 bind(ServerTickEndDecoder())
-                bind(UpdateRebootTimerV1Decoder())
+                bind(UpdateRebootTimerDecoder())
                 bind(UpdateRebootTimerV2Decoder())
                 bind(SiteSettingsDecoder())
                 bind(UpdateUid192Decoder())

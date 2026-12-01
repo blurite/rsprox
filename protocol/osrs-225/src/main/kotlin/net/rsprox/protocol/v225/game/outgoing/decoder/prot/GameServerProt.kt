@@ -183,7 +183,7 @@ public enum class GameServerProt(
     // Misc. client state packets
     HINT_ARROW(GameServerProtId.HINT_ARROW, 6),
     RESET_ANIMS(GameServerProtId.RESET_ANIMS, 0),
-    UPDATE_REBOOT_TIMER_V1(GameServerProtId.UPDATE_REBOOT_TIMER_V1, 2),
+    UPDATE_REBOOT_TIMER(GameServerProtId.UPDATE_REBOOT_TIMER, 2),
     SET_HEATMAP_ENABLED(GameServerProtId.SET_HEATMAP_ENABLED, 1),
     MINIMAP_TOGGLE(GameServerProtId.MINIMAP_TOGGLE, 1),
     SERVER_TICK_END(GameServerProtId.SERVER_TICK_END, 0),

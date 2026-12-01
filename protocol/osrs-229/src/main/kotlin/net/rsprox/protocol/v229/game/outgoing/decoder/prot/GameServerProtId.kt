@@ -66,7 +66,7 @@ internal object GameServerProtId {
     const val IF_OPENSUB = 62
     const val SET_PLAYER_OP = 63
     const val VARCLAN_ENABLE = 64
-    const val UPDATE_REBOOT_TIMER_V1 = 65
+    const val UPDATE_REBOOT_TIMER = 65
     const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 66
     const val UPDATE_IGNORELIST = 67
     const val VARCLAN = 68

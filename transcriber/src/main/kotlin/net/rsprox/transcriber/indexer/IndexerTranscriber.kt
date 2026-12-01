@@ -1012,7 +1012,7 @@ public class IndexerTranscriber(
     override fun setWebsiteToken(message: SetWebsiteToken) {
     }
 
-    override fun updateRebootTimerV1(message: UpdateRebootTimerV1) {
+    override fun updateRebootTimer(message: UpdateRebootTimer) {
     }
 
     override fun updateRebootTimerV2(message: UpdateRebootTimerV2) {

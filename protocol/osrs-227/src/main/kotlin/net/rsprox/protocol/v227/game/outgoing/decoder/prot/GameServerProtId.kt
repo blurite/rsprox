@@ -112,7 +112,7 @@ internal object GameServerProtId {
     const val PROJANIM_SPECIFIC_V4 = 108
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 109
     const val UNKNOWN_STRING = 110
-    const val UPDATE_REBOOT_TIMER_V1 = 111
+    const val UPDATE_REBOOT_TIMER = 111
     const val IF_SETROTATESPEED = 112
     const val SYNTH_SOUND = 113
     const val VARCLAN = 114

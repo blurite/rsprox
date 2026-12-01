@@ -45,7 +45,7 @@ internal object GameServerProtId {
     const val VARCLAN_DISABLE = 41
     const val IF_SETPOSITION = 42
     const val CAM_ROTATETO = 43
-    const val UPDATE_REBOOT_TIMER_V1 = 44
+    const val UPDATE_REBOOT_TIMER = 44
     const val MESSAGE_PRIVATE_ECHO = 45
     const val LOC_DEL = 46
     const val MESSAGE_GAME = 47
