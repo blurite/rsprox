@@ -63,7 +63,7 @@ internal fun Prot.isReplayIncomingZoneUpdate(): Boolean {
         name.startsWith("MAP_ANIM", ignoreCase = true) ||
         name.startsWith("MAP_PROJANIM", ignoreCase = true) ||
         name.startsWith("SCRIPTEDPROJ_", ignoreCase = true) ||
-        name.equals("SOUND_AREA", ignoreCase = true)
+        name.equals("SOUND_AREA_V2", ignoreCase = true)
 }
 
 internal fun ReplayFrame.replayWireSize(): Int {

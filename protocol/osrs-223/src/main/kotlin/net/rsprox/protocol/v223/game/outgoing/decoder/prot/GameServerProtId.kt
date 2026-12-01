@@ -92,7 +92,7 @@ internal object GameServerProtId {
     const val MESSAGE_CLANCHANNEL_SYSTEM = 88
     const val IF_SETPLAYERMODEL_OBJ = 89
     const val CAM_RESET = 90
-    const val SOUND_AREA = 91
+    const val SOUND_AREA_V2 = 91
     const val MIDI_JINGLE = 92
     const val CLANCHANNEL_DELTA = 93
     const val CAM_SMOOTH_RESET = 94

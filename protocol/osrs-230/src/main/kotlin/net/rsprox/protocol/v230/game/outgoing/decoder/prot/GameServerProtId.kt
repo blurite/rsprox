@@ -99,7 +99,7 @@ internal object GameServerProtId {
     const val CAM_ROTATETO_COORDINATE_V1 = 95
     const val IF_SETPLAYERMODEL_BODYTYPE = 96
     const val PROJANIM_SPECIFIC_V3 = 97
-    const val SOUND_AREA = 98
+    const val SOUND_AREA_V2 = 98
     const val NPC_ANIM_SPECIFIC = 99
     const val MIDI_SONG_WITHSECONDARY = 100
     const val UNKNOWN_STRING = 101

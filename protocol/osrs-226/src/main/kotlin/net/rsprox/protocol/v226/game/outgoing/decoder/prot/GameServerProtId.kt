@@ -93,7 +93,7 @@ internal object GameServerProtId {
     const val MAP_ANIM = 89
     const val CLANSETTINGS_FULL = 90
     const val IF_SETSCROLLPOS = 91
-    const val SOUND_AREA = 92
+    const val SOUND_AREA_V2 = 92
     const val IF_SETTEXT = 93
     const val MIDI_SWAP = 94
     const val HINT_ARROW = 95

@@ -64,7 +64,7 @@ internal object GameServerProtId {
     const val IF_SETANGLE = 60
     const val LOGOUT = 61
     const val SET_HEATMAP_ENABLED = 62
-    const val SOUND_AREA = 63
+    const val SOUND_AREA_V2 = 63
     const val UPDATE_FRIENDLIST = 64
     const val UPDATE_UID192 = 65
     const val VARP_LARGE = 66

@@ -13,7 +13,7 @@ internal object GameServerProtId {
     const val UPDATE_ZONE_PARTIAL_ENCLOSED = 9
     const val UPDATE_ZONE_FULL_FOLLOWS = 10
     const val CAM_MODE = 11
-    const val SOUND_AREA = 12
+    const val SOUND_AREA_V2 = 12
     const val VARP_SYNC = 13
     const val LOGOUT_TRANSFER = 14
     const val CLANSETTINGS_DELTA = 15

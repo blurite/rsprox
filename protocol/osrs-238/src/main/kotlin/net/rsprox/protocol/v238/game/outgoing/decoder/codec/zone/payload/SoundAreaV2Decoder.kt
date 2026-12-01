@@ -1,27 +1,27 @@
-package net.rsprox.protocol.v229.game.outgoing.decoder.codec.zone.payload
+package net.rsprox.protocol.v238.game.outgoing.decoder.codec.zone.payload
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
-import net.rsprox.protocol.game.outgoing.model.zone.payload.SoundArea
+import net.rsprox.protocol.game.outgoing.model.zone.payload.SoundAreaV2
 import net.rsprox.protocol.game.outgoing.model.zone.payload.util.CoordInZone
 import net.rsprox.protocol.session.Session
-import net.rsprox.protocol.v229.game.outgoing.decoder.prot.GameServerProt
+import net.rsprox.protocol.v238.game.outgoing.decoder.prot.GameServerProt
 
-internal class SoundAreaDecoder : ProxyMessageDecoder<SoundArea> {
-    override val prot: ClientProt = GameServerProt.SOUND_AREA
+internal class SoundAreaV2Decoder : ProxyMessageDecoder<SoundAreaV2> {
+    override val prot: ClientProt = GameServerProt.SOUND_AREA_V2
 
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): SoundArea {
-        val loops = buffer.g1()
+    ): SoundAreaV2 {
         val coordInZone = CoordInZone(buffer.g1Alt3())
-        val delay = buffer.g1Alt2()
-        val size = buffer.g1Alt2()
-        val id = buffer.g2Alt1()
+        val id = buffer.g2Alt2()
+        val loops = buffer.g1Alt2()
         val radius = buffer.g1Alt1()
-        return SoundArea(
+        val delay = buffer.g1Alt1()
+        val size = buffer.g1Alt2()
+        return SoundAreaV2(
             id,
             delay,
             loops,

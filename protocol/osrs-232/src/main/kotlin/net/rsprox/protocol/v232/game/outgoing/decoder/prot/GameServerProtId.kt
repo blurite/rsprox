@@ -86,7 +86,7 @@ internal object GameServerProtId {
     const val UPDATE_ZONE_PARTIAL_FOLLOWS = 82
     const val UPDATE_REBOOT_TIMER_V1 = 83
     const val VARP_RESET = 84
-    const val SOUND_AREA = 85
+    const val SOUND_AREA_V2 = 85
     const val IF_SETPLAYERMODEL_SELF = 86
     const val VARCLAN_DISABLE = 87
     const val MAP_ANIM = 88

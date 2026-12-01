@@ -61,7 +61,7 @@ public enum class GameServerProt(
     OBJ_UNCUSTOMISE(GameServerProtId.OBJ_UNCUSTOMISE, 7),
     MAP_ANIM(GameServerProtId.MAP_ANIM, 6),
     MAP_PROJANIM_V4(GameServerProtId.MAP_PROJANIM_V4, 20),
-    SOUND_AREA(GameServerProtId.SOUND_AREA, 7),
+    SOUND_AREA_V2(GameServerProtId.SOUND_AREA_V2, 7),
 
     // Specific packets
     PROJANIM_SPECIFIC_V3(GameServerProtId.PROJANIM_SPECIFIC_V3, 22),

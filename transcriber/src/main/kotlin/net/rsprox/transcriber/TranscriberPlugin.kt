@@ -96,7 +96,7 @@ public class TranscriberPlugin(
             GameServerProt.MAP_PROJANIM_V5 -> pass(message, Transcriber::mapProjAnimV5)
             GameServerProt.SCRIPTEDPROJ_ADD -> pass(message, Transcriber::scriptedProjAdd)
             GameServerProt.SCRIPTEDPROJ_CHANGE -> pass(message, Transcriber::scriptedProjChange)
-            GameServerProt.SOUND_AREA -> pass(message, Transcriber::soundArea)
+            GameServerProt.SOUND_AREA_V2 -> pass(message, Transcriber::soundAreaV2)
             GameServerProt.PROJANIM_SPECIFIC_V4 -> pass(message, Transcriber::projAnimSpecificV4)
             GameServerProt.PROJANIM_SPECIFIC_V3 -> pass(message, Transcriber::projAnimSpecificV3)
             GameServerProt.PROJANIM_SPECIFIC_V2 -> pass(message, Transcriber::projAnimSpecificV2)

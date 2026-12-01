@@ -17,7 +17,7 @@ internal object GameServerProtId {
     const val MAP_ANIM = 13
     const val UPDATE_INV_STOPTRANSMIT = 14
     const val SET_HEATMAP_ENABLED = 15
-    const val SOUND_AREA = 16
+    const val SOUND_AREA_V2 = 16
     const val CAM_RESET = 17
     const val CHAT_FILTER_SETTINGS = 18
     const val UPDATE_RUNWEIGHT = 19

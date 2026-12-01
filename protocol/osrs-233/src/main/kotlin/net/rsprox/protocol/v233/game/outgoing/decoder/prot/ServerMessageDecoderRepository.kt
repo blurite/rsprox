@@ -143,7 +143,7 @@ import net.rsprox.protocol.v233.game.outgoing.decoder.codec.zone.payload.ObjCust
 import net.rsprox.protocol.v233.game.outgoing.decoder.codec.zone.payload.ObjDelV3Decoder
 import net.rsprox.protocol.v233.game.outgoing.decoder.codec.zone.payload.ObjEnabledOpsDecoder
 import net.rsprox.protocol.v233.game.outgoing.decoder.codec.zone.payload.ObjUncustomiseDecoder
-import net.rsprox.protocol.v233.game.outgoing.decoder.codec.zone.payload.SoundAreaDecoder
+import net.rsprox.protocol.v233.game.outgoing.decoder.codec.zone.payload.SoundAreaV2Decoder
 
 internal object ServerMessageDecoderRepository {
     @ExperimentalStdlibApi
@@ -311,7 +311,7 @@ internal object ServerMessageDecoderRepository {
                 bind(ObjCountV2Decoder())
                 bind(ObjDelV3Decoder())
                 bind(ObjEnabledOpsDecoder())
-                bind(SoundAreaDecoder())
+                bind(SoundAreaV2Decoder())
                 bind(ObjCustomiseDecoder())
                 bind(ObjUncustomiseDecoder())
 

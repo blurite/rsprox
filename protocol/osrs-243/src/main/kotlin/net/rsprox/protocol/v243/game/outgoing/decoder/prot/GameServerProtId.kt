@@ -48,7 +48,7 @@ internal object GameServerProtId {
     const val MIDI_SONG_WITHSECONDARY = 44
     const val NPC_HEADICON_SPECIFIC = 45
     const val IF_SETEVENTS_V2 = 46
-    const val SOUND_AREA = 47
+    const val SOUND_AREA_V2 = 47
     const val URL_OPEN = 48
     const val SET_PLAYER_OP = 49
     const val IF_SETPOSITION = 50

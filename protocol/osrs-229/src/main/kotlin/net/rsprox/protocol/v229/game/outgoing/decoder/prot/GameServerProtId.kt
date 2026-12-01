@@ -40,7 +40,7 @@ internal object GameServerProtId {
     const val UPDATE_RUNENERGY = 36
     const val UNKNOWN_STRING = 37
     const val CAM_SMOOTHRESET = 38
-    const val SOUND_AREA = 39
+    const val SOUND_AREA_V2 = 39
     const val UPDATE_UID192 = 40
     const val LOC_MERGE = 41
     const val IF_SETPLAYERHEAD = 42

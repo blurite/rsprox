@@ -3338,10 +3338,10 @@ public class TextServerPacketTranscriber(
                     val root = sessionState.createFakeServerRoot("OBJ_ENABLED_OPS")
                     root.buildObjUncustomise(event)
                 }
-                is SoundArea -> {
+                is SoundAreaV2 -> {
                     if (!filters[PropertyFilter.SOUND_AREA]) continue
-                    val root = sessionState.createFakeServerRoot("SOUND_AREA")
-                    root.buildSoundArea(event)
+                    val root = sessionState.createFakeServerRoot("SOUND_AREA_V2")
+                    root.buildSoundAreaV2(event)
                 }
             }
         }
@@ -3456,10 +3456,10 @@ public class TextServerPacketTranscriber(
                             buildObjUncustomise(event)
                         }
                     }
-                    is SoundArea -> {
+                    is SoundAreaV2 -> {
                         if (!filters[PropertyFilter.SOUND_AREA]) continue
-                        group("SOUND_AREA") {
-                            buildSoundArea(event)
+                        group("SOUND_AREA_V2") {
+                            buildSoundAreaV2(event)
                         }
                     }
                 }
@@ -3547,9 +3547,9 @@ public class TextServerPacketTranscriber(
         root.buildObjEnabledOps(message)
     }
 
-    override fun soundArea(message: SoundArea) {
+    override fun soundAreaV2(message: SoundAreaV2) {
         if (!filters[PropertyFilter.SOUND_AREA]) return omit()
-        root.buildSoundArea(message)
+        root.buildSoundAreaV2(message)
     }
 
     private fun coordInZone(
@@ -3815,7 +3815,7 @@ public class TextServerPacketTranscriber(
         coordGrid(coordInZone(message.xInZone, message.zInZone))
     }
 
-    private fun Property.buildSoundArea(message: SoundArea) {
+    private fun Property.buildSoundAreaV2(message: SoundAreaV2) {
         scriptVarType("id", ScriptVarType.SYNTH, message.id.maxUShortToMinusOne())
         filteredInt("loops", message.loops, 0)
         filteredInt("delay", message.delay, 0)

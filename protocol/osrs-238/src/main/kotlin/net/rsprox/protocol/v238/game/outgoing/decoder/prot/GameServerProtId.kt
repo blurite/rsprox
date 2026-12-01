@@ -10,7 +10,7 @@ internal object GameServerProtId {
     const val IF_RESYNC_V2 = 6
     const val IF_SETPLAYERMODEL_BASECOLOUR = 7
     const val UPDATE_ZONE_FULL_FOLLOWS = 8
-    const val SOUND_AREA = 9
+    const val SOUND_AREA_V2 = 9
     const val SET_NPC_UPDATE_ORIGIN = 10
     const val IF_SETTEXT = 11
     const val UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER = 12

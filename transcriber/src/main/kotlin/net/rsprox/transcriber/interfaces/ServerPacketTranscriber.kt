@@ -454,7 +454,7 @@ public interface ServerPacketTranscriber {
 
     public fun objEnabledOps(message: ObjEnabledOps)
 
-    public fun soundArea(message: SoundArea)
+    public fun soundAreaV2(message: SoundAreaV2)
 
     public fun unknownString(message: UnknownString)
 

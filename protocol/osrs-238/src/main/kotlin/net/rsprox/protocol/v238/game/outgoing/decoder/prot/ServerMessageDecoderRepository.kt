@@ -140,7 +140,7 @@ import net.rsprox.protocol.v238.game.outgoing.decoder.codec.zone.payload.LocAnim
 import net.rsprox.protocol.v238.game.outgoing.decoder.codec.zone.payload.LocDelDecoder
 import net.rsprox.protocol.v238.game.outgoing.decoder.codec.zone.payload.LocMergeDecoder
 import net.rsprox.protocol.v238.game.outgoing.decoder.codec.zone.payload.MapAnimDecoder
-import net.rsprox.protocol.v238.game.outgoing.decoder.codec.zone.payload.SoundAreaDecoder
+import net.rsprox.protocol.v238.game.outgoing.decoder.codec.zone.payload.SoundAreaV2Decoder
 
 internal object ServerMessageDecoderRepository {
     @ExperimentalStdlibApi
@@ -308,7 +308,7 @@ internal object ServerMessageDecoderRepository {
                 bind(LocDelDecoder())
                 bind(LocMergeDecoder())
                 bind(MapAnimDecoder())
-                bind(SoundAreaDecoder())
+                bind(SoundAreaV2Decoder())
 
                 bind(UnknownStringDecoder())
             }

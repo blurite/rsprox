@@ -18,7 +18,7 @@ import net.rsprox.protocol.v229.game.outgoing.decoder.codec.zone.payload.ObjCust
 import net.rsprox.protocol.v229.game.outgoing.decoder.codec.zone.payload.ObjDelV3Decoder
 import net.rsprox.protocol.v229.game.outgoing.decoder.codec.zone.payload.ObjEnabledOpsDecoder
 import net.rsprox.protocol.v229.game.outgoing.decoder.codec.zone.payload.ObjUncustomiseDecoder
-import net.rsprox.protocol.v229.game.outgoing.decoder.codec.zone.payload.SoundAreaDecoder
+import net.rsprox.protocol.v229.game.outgoing.decoder.codec.zone.payload.SoundAreaV2Decoder
 import net.rsprox.protocol.v229.game.outgoing.decoder.prot.GameServerProt
 
 internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZonePartialEnclosed> {
@@ -50,7 +50,7 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
     private enum class IndexedZoneProtDecoder(
         val decoder: ProxyMessageDecoder<*>,
     ) {
-        SOUND_AREA(SoundAreaDecoder()),
+        SOUND_AREA_V2(SoundAreaV2Decoder()),
         LOC_ADD_CHANGE_V3(LocAddChangeV3Decoder()),
         LOC_DEL(LocDelDecoder()),
         OBJ_ADD_V3(ObjAddV3Decoder()),

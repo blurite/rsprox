@@ -20,7 +20,7 @@ import net.rsprox.protocol.v241.game.outgoing.decoder.codec.zone.payload.ObjEnab
 import net.rsprox.protocol.v241.game.outgoing.decoder.codec.zone.payload.ObjUncustomiseDecoder
 import net.rsprox.protocol.v241.game.outgoing.decoder.codec.zone.payload.ScriptedProjAddDecoder
 import net.rsprox.protocol.v241.game.outgoing.decoder.codec.zone.payload.ScriptedProjChangeDecoder
-import net.rsprox.protocol.v241.game.outgoing.decoder.codec.zone.payload.SoundAreaDecoder
+import net.rsprox.protocol.v241.game.outgoing.decoder.codec.zone.payload.SoundAreaV2Decoder
 import net.rsprox.protocol.v241.game.outgoing.decoder.prot.GameServerProt
 
 internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZonePartialEnclosed> {
@@ -66,6 +66,6 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
         LOC_ADD_CHANGE_V3(LocAddChangeV3Decoder()),
         LOC_MERGE(LocMergeDecoder()),
         SCRIPTEDPROJ_ADD(ScriptedProjAddDecoder()),
-        SOUND_AREA(SoundAreaDecoder()),
+        SOUND_AREA_V2(SoundAreaV2Decoder()),
     }
 }

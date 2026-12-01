@@ -3,7 +3,7 @@ package net.rsprox.protocol.v231.game.outgoing.decoder.prot
 internal object GameServerProtId {
     const val VARP_SMALL = 0
     const val CLANCHANNEL_FULL = 1
-    const val SOUND_AREA = 2
+    const val SOUND_AREA_V2 = 2
     const val VARCLAN_ENABLE = 3
     const val UPDATE_RUNWEIGHT = 4
     const val REFLECTION_CHECKER = 5

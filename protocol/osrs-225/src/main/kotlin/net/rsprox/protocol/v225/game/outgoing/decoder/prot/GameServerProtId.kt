@@ -18,7 +18,7 @@ internal object GameServerProtId {
     const val IF_SETROTATESPEED = 14
     const val SET_MAP_FLAG_V1 = 15
     const val MESSAGE_FRIENDCHANNEL = 16
-    const val SOUND_AREA = 17
+    const val SOUND_AREA_V2 = 17
     const val OBJ_COUNT_V2 = 18
     const val IF_SETCOLOUR = 19
     const val MESSAGE_PRIVATE = 20

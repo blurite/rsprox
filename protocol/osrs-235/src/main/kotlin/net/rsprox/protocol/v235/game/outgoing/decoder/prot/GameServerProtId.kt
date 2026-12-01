@@ -15,7 +15,7 @@ internal object GameServerProtId {
     const val IF_OPENSUB = 11
     const val MESSAGE_PRIVATE = 12
     const val HIDELOCOPS = 13
-    const val SOUND_AREA = 14
+    const val SOUND_AREA_V2 = 14
     const val CAM_ROTATETO = 15
     const val CAM_TARGET_V3 = 16
     const val CAM_LOOKAT_V1 = 17

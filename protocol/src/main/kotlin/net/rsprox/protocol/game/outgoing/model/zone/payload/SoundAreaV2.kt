@@ -37,7 +37,7 @@ import net.rsprox.protocol.game.outgoing.model.zone.payload.util.CoordInZone
  * a value in range of 0 to 7 (inclusive) is expected. Any bits outside that are ignored.
  */
 @Suppress("DuplicatedCode")
-public class SoundArea private constructor(
+public class SoundAreaV2 private constructor(
     private val _id: UShort,
     private val _delay: UByte,
     private val _loops: UByte,
@@ -95,13 +95,13 @@ public class SoundArea private constructor(
 
     public val coordInZonePacked: Int
         get() = coordInZone.packed.toInt()
-    override val protId: Int = OldSchoolZoneProt.SOUND_AREA
+    override val protId: Int = OldSchoolZoneProt.SOUND_AREA_V2
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as SoundArea
+        other as SoundAreaV2
 
         if (_id != other._id) return false
         if (_delay != other._delay) return false
@@ -124,7 +124,7 @@ public class SoundArea private constructor(
     }
 
     override fun toString(): String {
-        return "SoundArea(" +
+        return "SoundAreaV2(" +
             "id=$id, " +
             "delay=$delay, " +
             "loops=$loops, " +

@@ -62,7 +62,7 @@ public enum class GameServerProt : Prot {
     MAP_PROJANIM_V5,
     SCRIPTEDPROJ_ADD,
     SCRIPTEDPROJ_CHANGE,
-    SOUND_AREA,
+    SOUND_AREA_V2,
     AMBIENTSOUND_START,
     AMBIENTSOUND_STOP,
 

@@ -65,7 +65,7 @@ public enum class GameServerProt(
 
     // MAP_PROJANIM_V5 has no packet of its own. It can only be transmitted via the partial enclosed packet.
     MAP_PROJANIM_V5(-1, 24),
-    SOUND_AREA(GameServerProtId.SOUND_AREA, 7),
+    SOUND_AREA_V2(GameServerProtId.SOUND_AREA_V2, 7),
 
     // Specific packets
     PROJANIM_SPECIFIC_V4(GameServerProtId.PROJANIM_SPECIFIC_V4, 27),

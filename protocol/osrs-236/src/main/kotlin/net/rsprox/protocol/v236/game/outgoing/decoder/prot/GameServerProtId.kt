@@ -116,7 +116,7 @@ internal object GameServerProtId {
     const val HISCORE_REPLY = 112
     const val MINIMAP_TOGGLE = 113
     const val URL_OPEN = 114
-    const val SOUND_AREA = 115
+    const val SOUND_AREA_V2 = 115
     const val UPDATE_UID192 = 116
     const val LOGOUT_WITHREASON = 117
     const val RUNCLIENTSCRIPT = 118

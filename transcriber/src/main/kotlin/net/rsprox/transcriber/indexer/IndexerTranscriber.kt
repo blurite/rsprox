@@ -1321,7 +1321,7 @@ public class IndexerTranscriber(
                 is ObjEnabledOps -> {
                     binaryIndex.increment(IndexedType.OBJ, update.id)
                 }
-                is SoundArea -> {
+                is SoundAreaV2 -> {
                     binaryIndex.increment(IndexedType.SYNTH, update.id)
                 }
             }
@@ -1424,7 +1424,7 @@ public class IndexerTranscriber(
         binaryIndex.increment(IndexedType.OBJ, message.id)
     }
 
-    override fun soundArea(message: SoundArea) {
+    override fun soundAreaV2(message: SoundAreaV2) {
         binaryIndex.increment(IndexedType.SYNTH, message.id)
     }
 
