@@ -4,7 +4,7 @@ internal object GameServerProtId {
     const val SET_PLAYER_OP = 0
     const val CAM_ROTATETO = 1
     const val IF_SETNPCHEAD = 2
-    const val IF_SETEVENTS_V1 = 3
+    const val IF_SETEVENTS = 3
     const val MAP_ANIM_SPECIFIC = 4
     const val LOC_ANIM_SPECIFIC = 5
     const val MIDI_JINGLE = 6

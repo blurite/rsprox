@@ -207,7 +207,7 @@ public interface ServerPacketTranscriber {
 
     public fun ifSetColour(message: IfSetColour)
 
-    public fun ifSetEventsV1(message: IfSetEventsV1)
+    public fun ifSetEvents(message: IfSetEvents)
 
     public fun ifSetEventsV2(message: IfSetEventsV2)
 

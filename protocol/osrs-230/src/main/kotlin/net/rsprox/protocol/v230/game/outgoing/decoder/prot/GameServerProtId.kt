@@ -48,7 +48,7 @@ internal object GameServerProtId {
     const val CAM_MODE = 44
     const val IF_SETOBJECT = 45
     const val VARCLAN_ENABLE = 46
-    const val IF_SETEVENTS_V1 = 47
+    const val IF_SETEVENTS = 47
     const val IF_SETPLAYERMODEL_OBJ = 48
     const val IF_SETANGLE = 49
     const val ANIM_SPECIFIC = 50

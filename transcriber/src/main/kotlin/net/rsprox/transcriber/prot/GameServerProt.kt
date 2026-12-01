@@ -9,7 +9,7 @@ public enum class GameServerProt : Prot {
     IF_CLOSESUB,
     IF_MOVESUB,
     IF_CLEARINV,
-    IF_SETEVENTS_V1,
+    IF_SETEVENTS,
     IF_SETEVENTS_V2,
     IF_SETPOSITION,
     IF_SETSCROLLPOS,

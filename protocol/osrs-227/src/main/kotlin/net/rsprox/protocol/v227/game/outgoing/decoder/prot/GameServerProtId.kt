@@ -88,7 +88,7 @@ internal object GameServerProtId {
     const val URL_OPEN = 84
     const val CAM_MOVETO_ARC_V1 = 85
     const val MESSAGE_GAME = 86
-    const val IF_SETEVENTS_V1 = 87
+    const val IF_SETEVENTS = 87
     const val CLANSETTINGS_DELTA = 88
     const val UPDATE_STAT_V2 = 89
     const val CLANCHANNEL_DELTA = 90

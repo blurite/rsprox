@@ -121,7 +121,7 @@ internal object GameServerProtId {
     const val IF_SETPLAYERMODEL_OBJ = 117
     const val HINT_ARROW = 118
     const val IF_SETROTATESPEED = 119
-    const val IF_SETEVENTS_V1 = 120
+    const val IF_SETEVENTS = 120
     const val CHAT_FILTER_SETTINGS = 121
     const val VARP_RESET = 122
     const val MESSAGE_PRIVATE = 123

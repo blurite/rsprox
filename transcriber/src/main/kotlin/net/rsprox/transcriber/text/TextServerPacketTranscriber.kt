@@ -1547,7 +1547,7 @@ public class TextServerPacketTranscriber(
         root.scriptVarType("colour", ScriptVarType.COLOUR, message.colour15BitPacked)
     }
 
-    override fun ifSetEventsV1(message: IfSetEventsV1) {
+    override fun ifSetEvents(message: IfSetEvents) {
         if (!filters[PropertyFilter.IF_SETEVENTS]) return omit()
         root.com(message.interfaceId, message.componentId)
         root.int("start", message.start.maxUShortToMinusOne())

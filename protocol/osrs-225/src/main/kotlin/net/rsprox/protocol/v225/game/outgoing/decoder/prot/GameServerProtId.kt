@@ -103,7 +103,7 @@ internal object GameServerProtId {
     const val IF_SETTEXT = 99
     const val HISCORE_REPLY = 100
     const val MINIMAP_TOGGLE = 101
-    const val IF_SETEVENTS_V1 = 102
+    const val IF_SETEVENTS = 102
     const val HINT_ARROW = 103
     const val OCULUS_SYNC = 104
     const val NPC_INFO_SMALL_V4 = 105

@@ -67,7 +67,7 @@ internal object GameServerProtId {
     const val PLAYER_INFO_V2 = 63
     const val OBJ_UNCUSTOMISE = 64
     const val NPC_INFO_LARGE_V4 = 65
-    const val IF_SETEVENTS_V1 = 66
+    const val IF_SETEVENTS = 66
     const val IF_SETPLAYERMODEL_OBJ = 67
     const val LOGOUT = 68
     const val VARCLAN_DISABLE = 69

@@ -49,7 +49,7 @@ public class TranscriberPlugin(
             GameServerProt.IF_CLOSESUB -> pass(message, Transcriber::ifCloseSub)
             GameServerProt.IF_MOVESUB -> pass(message, Transcriber::ifMoveSub)
             GameServerProt.IF_CLEARINV -> pass(message, Transcriber::ifClearInv)
-            GameServerProt.IF_SETEVENTS_V1 -> pass(message, Transcriber::ifSetEventsV1)
+            GameServerProt.IF_SETEVENTS -> pass(message, Transcriber::ifSetEvents)
             GameServerProt.IF_SETEVENTS_V2 -> pass(message, Transcriber::ifSetEventsV2)
             GameServerProt.IF_SETPOSITION -> pass(message, Transcriber::ifSetPosition)
             GameServerProt.IF_SETSCROLLPOS -> pass(message, Transcriber::ifSetScrollPos)
