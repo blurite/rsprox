@@ -106,7 +106,7 @@ internal object GameClientProtId {
     const val CLOSE_MODAL = 103
     const val OPPLAYER8 = 104
     const val OPLOC3_V3 = 105
-    const val OPPLAYERT = 106
+    const val OPPLAYERT_V2 = 106
     const val OPLOC5_V3 = 107
     const val OPLOCU_V2 = 108
     const val OPOBJU = 109

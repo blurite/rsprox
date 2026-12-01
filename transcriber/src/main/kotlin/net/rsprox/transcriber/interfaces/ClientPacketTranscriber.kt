@@ -43,7 +43,7 @@ import net.rsprox.protocol.game.incoming.model.objs.OpObjT
 import net.rsprox.protocol.game.incoming.model.objs.OpObjV1
 import net.rsprox.protocol.game.incoming.model.objs.OpObjV2
 import net.rsprox.protocol.game.incoming.model.players.OpPlayer
-import net.rsprox.protocol.game.incoming.model.players.OpPlayerT
+import net.rsprox.protocol.game.incoming.model.players.OpPlayerTV2
 import net.rsprox.protocol.game.incoming.model.resumed.ResumePCountDialog
 import net.rsprox.protocol.game.incoming.model.resumed.ResumePLongDialog
 import net.rsprox.protocol.game.incoming.model.resumed.ResumePNameDialog
@@ -186,7 +186,7 @@ public interface ClientPacketTranscriber {
 
     public fun opPlayer(message: OpPlayer)
 
-    public fun opPlayerT(message: OpPlayerT)
+    public fun opPlayerTV2(message: OpPlayerTV2)
 
     public fun opWorldEntity(message: OpWorldEntity)
 

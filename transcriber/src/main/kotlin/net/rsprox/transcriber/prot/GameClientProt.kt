@@ -81,7 +81,7 @@ public enum class GameClientProt : Prot {
     OPPLAYER6,
     OPPLAYER7,
     OPPLAYER8,
-    OPPLAYERT,
+    OPPLAYERT_V2,
     OPPLAYERU,
 
     OPWORLDENTITY1,

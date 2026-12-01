@@ -73,7 +73,7 @@ internal object GameClientProtId {
     const val OPWORLDENTITY2 = 69
     const val EXAMINE_LOC = 70
     const val EXIT_FREECAM = 71
-    const val OPPLAYERT = 72
+    const val OPPLAYERT_V2 = 72
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 73
     const val OPPLAYER6 = 74
     const val IF_BUTTON = 75

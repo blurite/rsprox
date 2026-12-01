@@ -65,7 +65,7 @@ internal object GameClientProtId {
     const val RESUME_P_OBJDIALOG = 61
     const val REFLECTION_CHECK_REPLY = 62
     const val IF_BUTTON4 = 63
-    const val OPPLAYERT = 64
+    const val OPPLAYERT_V2 = 64
     const val IGNORELIST_DEL = 65
     const val RESUME_PAUSEBUTTON = 66
     const val IF_BUTTON7 = 67

@@ -69,7 +69,7 @@ internal object GameClientProtId {
     const val OPOBJT = 76
     const val UPDATE_PLAYER_MODEL_V2 = 77
     const val EXAMINE_LOC = 78
-    const val OPPLAYERT = 79
+    const val OPPLAYERT_V2 = 79
     const val OPWORLDENTITY2 = 80
     const val IGNORELIST_ADD = 82
     const val OPWORLDENTITY4 = 83

@@ -47,7 +47,7 @@ internal object GameClientProtId {
     const val MOVE_MINIMAPCLICK = 43
     const val OPPLAYER3 = 44
     const val EVENT_CAMERA_POSITION = 45
-    const val OPPLAYERT = 46
+    const val OPPLAYERT_V2 = 46
     const val MEMBERSHIP_PROMOTION_ELIGIBILITY = 47
     const val RESUME_P_STRINGDIALOG = 48
     const val OPPLAYER6 = 49

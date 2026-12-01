@@ -24,7 +24,7 @@ internal object GameClientProtId {
     const val MESSAGE_PUBLIC = 20
     const val EVENT_KEYBOARD = 21
     const val RSEVEN_STATUS = 22
-    const val OPPLAYERT = 23
+    const val OPPLAYERT_V2 = 23
     const val FRIENDCHAT_KICK = 24
     const val OPPLAYER1 = 25
     const val FRIENDCHAT_SETRANK = 26

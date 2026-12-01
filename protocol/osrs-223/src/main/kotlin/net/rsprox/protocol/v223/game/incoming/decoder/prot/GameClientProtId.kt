@@ -77,7 +77,7 @@ internal object GameClientProtId {
     const val IF_BUTTON = 73
     const val MESSAGE_PRIVATE = 74
     const val EVENT_APPLET_FOCUS = 75
-    const val OPPLAYERT = 76
+    const val OPPLAYERT_V2 = 76
     const val IF_BUTTON9 = 77
     const val IGNORELIST_DEL = 78
     const val EVENT_MOUSE_SCROLL = 79

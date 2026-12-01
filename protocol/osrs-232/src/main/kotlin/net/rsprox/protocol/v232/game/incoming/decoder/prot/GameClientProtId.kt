@@ -83,7 +83,7 @@ internal object GameClientProtId {
     const val REFLECTION_CHECK_REPLY = 79
     const val IF_CRMVIEW_OP = 80
     const val IF_BUTTOND = 81
-    const val OPPLAYERT = 82
+    const val OPPLAYERT_V2 = 82
     const val OPLOC4 = 83
     const val SEND_PING_REPLY = 84
     const val EVENT_APPLET_FOCUS = 85

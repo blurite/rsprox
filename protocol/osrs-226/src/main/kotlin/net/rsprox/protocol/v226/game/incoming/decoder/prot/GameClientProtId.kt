@@ -9,7 +9,7 @@ internal object GameClientProtId {
     const val IF_BUTTON2 = 5
     const val EVENT_NATIVE_MOUSE_MOVE = 6
     const val OPPLAYERU = 7
-    const val OPPLAYERT = 8
+    const val OPPLAYERT_V2 = 8
     const val OPOBJ2 = 9
     const val OPLOC1 = 10
     const val OPHELD6 = 11

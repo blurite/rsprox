@@ -35,7 +35,7 @@ internal object GameClientProtId {
     const val OPPLAYERU = 42
     const val OPNPC3_V2 = 43
     const val WINDOW_STATUS = 44
-    const val OPPLAYERT = 45
+    const val OPPLAYERT_V2 = 45
     const val SOUND_JINGLEEND = 46
     const val EVENT_KEYBOARD = 47
     const val OPWORLDENTITY2 = 48

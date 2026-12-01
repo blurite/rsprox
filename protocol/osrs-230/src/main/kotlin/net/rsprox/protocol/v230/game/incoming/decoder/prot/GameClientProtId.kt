@@ -19,7 +19,7 @@ internal object GameClientProtId {
     const val FRIENDCHAT_SETRANK = 15
     const val OPPLAYER7 = 16
     const val SEND_PING_REPLY = 17
-    const val OPPLAYERT = 18
+    const val OPPLAYERT_V2 = 18
     const val OPLOCU = 19
     const val REFLECTION_CHECK_REPLY = 20
     const val EVENT_NATIVE_MOUSE_CLICK = 21

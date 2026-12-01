@@ -61,7 +61,7 @@ internal object GameClientProtId {
     const val OPNPC6 = 57
     const val MESSAGE_PUBLIC = 58
     const val OPNPC4 = 59
-    const val OPPLAYERT = 60
+    const val OPPLAYERT_V2 = 60
     const val OPLOCT_V2 = 61
     const val IGNORELIST_DEL = 62
     const val OPWORLDENTITYT = 63

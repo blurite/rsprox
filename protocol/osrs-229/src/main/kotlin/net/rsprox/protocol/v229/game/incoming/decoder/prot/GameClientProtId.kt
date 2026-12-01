@@ -3,7 +3,7 @@ package net.rsprox.protocol.v229.game.incoming.decoder.prot
 internal object GameClientProtId {
     const val OPNPCU = 0
     const val OPOBJU = 1
-    const val OPPLAYERT = 2
+    const val OPPLAYERT_V2 = 2
     const val RESUME_P_OBJDIALOG = 3
     const val OPLOC1 = 4
     const val IF_BUTTON1 = 5

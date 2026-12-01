@@ -16,7 +16,7 @@ internal object GameClientProtId {
     const val OPWORLDENTITYU = 15
     const val OPOBJ1_V2 = 16
     const val FRIENDCHAT_KICK = 17
-    const val OPPLAYERT = 18
+    const val OPPLAYERT_V2 = 18
     const val OPNPCU = 19
     const val EXAMINE_OBJ_V2 = 20
     const val OPOBJ3_V2 = 21

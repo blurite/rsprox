@@ -31,7 +31,7 @@ internal object GameClientProtId {
     const val OPWORLDENTITY1 = 27
     const val WINDOW_STATUS = 28
     const val OPNPC5 = 29
-    const val OPPLAYERT = 30
+    const val OPPLAYERT_V2 = 30
     const val OPWORLDENTITYT = 31
     const val OPOBJ2 = 32
     const val OPWORLDENTITY5 = 33

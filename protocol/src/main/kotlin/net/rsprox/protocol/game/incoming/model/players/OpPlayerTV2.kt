@@ -7,7 +7,7 @@ import net.rsprot.protocol.util.CombinedId
 import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
 
 /**
- * OpPlayerT messages are fired whenever an interface component is targeted
+ * OpPlayerTV2 messages are fired whenever an interface component is targeted
  * on another player, which, as of revision 204, includes using items from
  * the player's inventory on players - the OpPlayerU message was deprecated.
  * @property index the index of the player clicked on
@@ -19,7 +19,7 @@ import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
  * @property selectedObj the obj on the selected subcomponent, or -1 if none exists
  */
 @Suppress("MemberVisibilityCanBePrivate", "DuplicatedCode")
-public class OpPlayerT private constructor(
+public class OpPlayerTV2 private constructor(
     private val _index: UShort,
     public val controlKey: Boolean,
     private val _selectedCombinedId: CombinedId,
@@ -59,7 +59,7 @@ public class OpPlayerT private constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as OpPlayerT
+        other as OpPlayerTV2
 
         if (_index != other._index) return false
         if (controlKey != other.controlKey) return false
@@ -80,7 +80,7 @@ public class OpPlayerT private constructor(
     }
 
     override fun toString(): String =
-        "OpPlayerT(" +
+        "OpPlayerTV2(" +
             "index=$index, " +
             "controlKey=$controlKey, " +
             "selectedInterfaceId=$selectedInterfaceId, " +

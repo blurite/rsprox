@@ -82,12 +82,12 @@ public enum class GameClientProt(
     OPPLAYER6(GameClientProtId.OPPLAYER6, 3),
     OPPLAYER7(GameClientProtId.OPPLAYER7, 3),
     OPPLAYER8(GameClientProtId.OPPLAYER8, 3),
-    OPPLAYERT(GameClientProtId.OPPLAYERT, 11),
+    OPPLAYERT_V2(GameClientProtId.OPPLAYERT_V2, 11),
 
     @Deprecated(
         "Deprecated since inventory rework in revision 204, " +
-            "use all usages go through OPPLAYERT now.",
-        replaceWith = ReplaceWith("OPPLAYERT"),
+            "use all usages go through OPPLAYERT_V2 now.",
+        replaceWith = ReplaceWith("OPPLAYERT_V2"),
     )
     OPPLAYERU(GameClientProtId.OPPLAYERU, 11),
 

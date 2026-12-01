@@ -67,7 +67,7 @@ internal object GameClientProtId {
     const val MOVE_GAMECLICK = 63
     const val OPNPC5 = 64
     const val OPNPCU = 65
-    const val OPPLAYERT = 66
+    const val OPPLAYERT_V2 = 66
     const val EVENT_CAMERA_POSITION = 67
     const val CLANCHANNEL_FULL_REQUEST = 68
     const val OPOBJT = 69
