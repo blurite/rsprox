@@ -90,7 +90,7 @@ internal object GameClientProtId {
     const val OPLOC3 = 86
     const val NO_TIMEOUT = 87
     const val OPNPC4_V1 = 88
-    const val OPLOC4_V1 = 89
+    const val OPLOC4 = 89
     const val EVENT_KEYBOARD = 90
     const val OPNPC4_V2 = 91
     const val OPNPC5_V1 = 92
