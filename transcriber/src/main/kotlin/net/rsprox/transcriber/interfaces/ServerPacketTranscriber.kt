@@ -173,7 +173,7 @@ public interface ServerPacketTranscriber {
 
     public fun setNpcUpdateOrigin(message: SetNpcUpdateOrigin)
 
-    public fun worldEntityInfoV1(message: WorldEntityInfoV1)
+    public fun worldEntityInfo(message: WorldEntityInfo)
 
     public fun worldEntityInfoV2(message: WorldEntityInfoV2)
 

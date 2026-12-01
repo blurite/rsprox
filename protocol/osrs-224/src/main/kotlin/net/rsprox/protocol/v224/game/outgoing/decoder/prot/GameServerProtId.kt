@@ -128,7 +128,7 @@ internal object GameServerProtId {
     const val CAM_SMOOTHRESET = 124
     const val SYNTH_SOUND = 125
     const val LOGOUT = 126
-    const val WORLDENTITY_INFO_V1 = 127
+    const val WORLDENTITY_INFO = 127
     const val REBUILD_WORLDENTITY_V1 = 128
     const val HIDEOBJOPS = 129
     const val UNKNOWN_STRING = 130

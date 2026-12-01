@@ -36,7 +36,7 @@ import net.rsprox.protocol.v224.game.outgoing.decoder.codec.info.NpcInfoLargeV4D
 import net.rsprox.protocol.v224.game.outgoing.decoder.codec.info.NpcInfoSmallV4Decoder
 import net.rsprox.protocol.v224.game.outgoing.decoder.codec.info.PlayerInfoV2Decoder
 import net.rsprox.protocol.v224.game.outgoing.decoder.codec.info.SetNpcUpdateOriginDecoder
-import net.rsprox.protocol.v224.game.outgoing.decoder.codec.info.WorldEntityInfoV1Decoder
+import net.rsprox.protocol.v224.game.outgoing.decoder.codec.info.WorldEntityInfoDecoder
 import net.rsprox.protocol.v224.game.outgoing.decoder.codec.interfaces.IfClearInvDecoder
 import net.rsprox.protocol.v224.game.outgoing.decoder.codec.interfaces.IfCloseSubDecoder
 import net.rsprox.protocol.v224.game.outgoing.decoder.codec.interfaces.IfMoveSubDecoder
@@ -186,7 +186,7 @@ internal object ServerMessageDecoderRepository {
                 bind(NpcInfoSmallV4Decoder())
                 bind(NpcInfoLargeV4Decoder())
                 bind(SetNpcUpdateOriginDecoder())
-                bind(WorldEntityInfoV1Decoder())
+                bind(WorldEntityInfoDecoder())
 
                 bind(IfClearInvDecoder())
                 bind(IfCloseSubDecoder())

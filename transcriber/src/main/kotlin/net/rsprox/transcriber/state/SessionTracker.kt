@@ -14,7 +14,7 @@ import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.Move
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.TemporaryMoveSpeedExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.ExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfo
-import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfoV1
+import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfoMessage
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfoV2
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfoV3
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfoV4
@@ -219,10 +219,10 @@ public class SessionTracker(
             is UpdateZonePartialFollowsV2 -> {
                 sessionState.getActiveWorld().setActiveZone(message.zoneX, message.zoneZ, message.level)
             }
-            is WorldEntityInfo -> {
+            is WorldEntityInfoMessage -> {
                 val earlyRemovals =
                     when (message) {
-                        is WorldEntityInfoV1 -> emptyList()
+                        is WorldEntityInfo -> emptyList()
                         is WorldEntityInfoV2 -> emptyList()
                         is WorldEntityInfoV3 -> emptyList()
                         is WorldEntityInfoV4 -> emptyList()
@@ -406,7 +406,7 @@ public class SessionTracker(
 
     public fun afterTranscribe(message: IncomingMessage) {
         when (message) {
-            is WorldEntityInfo -> {
+            is WorldEntityInfoMessage -> {
                 for ((index, update) in message.updates) {
                     when (update) {
                         is WorldEntityUpdateType.ActiveV2 -> {

@@ -623,7 +623,7 @@ public class IndexerTranscriber(
     override fun setNpcUpdateOrigin(message: SetNpcUpdateOrigin) {
     }
 
-    override fun worldEntityInfoV1(message: WorldEntityInfoV1) {
+    override fun worldEntityInfo(message: WorldEntityInfo) {
     }
 
     override fun worldEntityInfoV2(message: WorldEntityInfoV2) {

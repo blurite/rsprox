@@ -120,7 +120,7 @@ public enum class GameServerProt(
         "Deprecated as a new variant that supports fine height was introduced.",
         replaceWith = ReplaceWith("WORLDENTITY_INFO_V2"),
     )
-    WORLDENTITY_INFO_V1(GameServerProtId.WORLDENTITY_INFO_V1, Prot.VAR_SHORT),
+    WORLDENTITY_INFO(GameServerProtId.WORLDENTITY_INFO, Prot.VAR_SHORT),
 
     // Map packets
     REBUILD_NORMAL_V2(GameServerProtId.REBUILD_NORMAL_V2, Prot.VAR_SHORT),

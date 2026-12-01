@@ -111,7 +111,7 @@ internal object GameServerProtId {
     const val UPDATE_RUNENERGY_V2 = 107
     const val IF_OPENSUB = 108
     const val CHAT_FILTER_SETTINGS = 109
-    const val WORLDENTITY_INFO_V1 = 110
+    const val WORLDENTITY_INFO = 110
     const val VARP_RESET = 111
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 112
     const val LOGOUT_TRANSFER = 113

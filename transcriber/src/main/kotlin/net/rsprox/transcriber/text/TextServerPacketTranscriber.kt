@@ -1092,32 +1092,32 @@ public class TextServerPacketTranscriber(
         root.coordGrid(buildAreaCoordGrid(message.originX, message.originZ))
     }
 
-    override fun worldEntityInfoV1(message: WorldEntityInfoV1) {
-        worldEntityInfo(message)
+    override fun worldEntityInfo(message: WorldEntityInfo) {
+        transcribeWorldEntityInfo(message)
     }
 
     override fun worldEntityInfoV2(message: WorldEntityInfoV2) {
-        worldEntityInfo(message)
+        transcribeWorldEntityInfo(message)
     }
 
     override fun worldEntityInfoV3(message: WorldEntityInfoV3) {
-        worldEntityInfo(message)
+        transcribeWorldEntityInfo(message)
     }
 
     override fun worldEntityInfoV4(message: WorldEntityInfoV4) {
-        worldEntityInfo(message)
+        transcribeWorldEntityInfo(message)
     }
 
     override fun worldEntityInfoV5(message: WorldEntityInfoV5) {
-        worldEntityInfo(message)
+        transcribeWorldEntityInfo(message)
     }
 
     override fun worldEntityInfoV6(message: WorldEntityInfoV6) {
-        worldEntityInfo(message)
+        transcribeWorldEntityInfo(message)
     }
 
     override fun worldEntityInfoV7(message: WorldEntityInfoV7) {
-        worldEntityInfo(message)
+        transcribeWorldEntityInfo(message)
     }
 
     private fun useDecimalWorldEntityCoords(): Boolean {
@@ -1125,7 +1125,7 @@ public class TextServerPacketTranscriber(
             !settings[Setting.CONVERT_COORD_TO_JAGCOORD]
     }
 
-    private fun worldEntityInfo(message: WorldEntityInfo) {
+    private fun transcribeWorldEntityInfo(message: WorldEntityInfoMessage) {
         if (!filters[PropertyFilter.WORLDENTITY_INFO]) return omit()
         if (settings[Setting.WORLDENTITY_INFO_HIDE_EMPTY]) {
             if (message.updates.all { it.value == WorldEntityUpdateType.Idle }) {

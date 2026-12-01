@@ -128,7 +128,7 @@ public class TranscriberPlugin(
             GameServerProt.WORLDENTITY_INFO_V4 -> pass(message, Transcriber::worldEntityInfoV4)
             GameServerProt.WORLDENTITY_INFO_V3 -> pass(message, Transcriber::worldEntityInfoV3)
             GameServerProt.WORLDENTITY_INFO_V2 -> pass(message, Transcriber::worldEntityInfoV2)
-            GameServerProt.WORLDENTITY_INFO_V1 -> pass(message, Transcriber::worldEntityInfoV1)
+            GameServerProt.WORLDENTITY_INFO -> pass(message, Transcriber::worldEntityInfo)
             GameServerProt.REBUILD_NORMAL_V2 -> pass(message, Transcriber::rebuildNormalV2)
             GameServerProt.REBUILD_NORMAL_V3 -> pass(message, Transcriber::rebuildNormalV3)
             GameServerProt.REBUILD_REGION -> pass(message, Transcriber::rebuildRegion)

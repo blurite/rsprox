@@ -76,7 +76,7 @@ internal object GameServerProtId {
     const val LOC_ADD_CHANGE_V2 = 72
     const val CAM_ROTATETO = 73
     const val UPDATE_INV_STOPTRANSMIT = 74
-    const val WORLDENTITY_INFO_V1 = 75
+    const val WORLDENTITY_INFO = 75
     const val MIDI_SONG_WITHSECONDARY = 76
     const val UPDATE_STOCKMARKET_SLOT = 77
     const val RUNCLIENTSCRIPT = 78

@@ -106,7 +106,7 @@ public enum class GameServerProt : Prot {
     WORLDENTITY_INFO_V4,
     WORLDENTITY_INFO_V3,
     WORLDENTITY_INFO_V2,
-    WORLDENTITY_INFO_V1,
+    WORLDENTITY_INFO,
 
     // Map packets
     REBUILD_NORMAL_V2,

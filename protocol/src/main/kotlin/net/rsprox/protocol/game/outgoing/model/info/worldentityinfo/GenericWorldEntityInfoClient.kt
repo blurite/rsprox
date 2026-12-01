@@ -15,7 +15,7 @@ public class GenericWorldEntityInfoClient : WorldEntityInfoDecoder {
         buffer: JagByteBuf,
         baseCoord: CoordGrid,
         version: Int,
-    ): WorldEntityInfo {
+    ): WorldEntityInfoMessage {
         updates.clear()
         earlyRemovals.clear()
         if (version >= 5) {
@@ -29,7 +29,7 @@ public class GenericWorldEntityInfoClient : WorldEntityInfoDecoder {
             decodeLowResolutionV1(buffer, baseCoord)
         }
         return when (version) {
-            1 -> WorldEntityInfoV1(updates.toMap())
+            1 -> WorldEntityInfo(updates.toMap())
             2 -> WorldEntityInfoV2(updates.toMap())
             3 -> WorldEntityInfoV3(updates.toMap())
             4 -> WorldEntityInfoV4(updates.toMap())

@@ -135,7 +135,7 @@ internal object GameServerProtId {
     const val SET_ACTIVE_WORLD = 131
     const val CLEAR_ENTITIES = 132
     const val HIDEOBJOPS = 133
-    const val WORLDENTITY_INFO_V1 = 134
+    const val WORLDENTITY_INFO = 134
     const val PROJANIM_SPECIFIC_V4 = 135
     const val UNKNOWN_STRING = 136
     const val SET_INTERACTION_MODE = 137
