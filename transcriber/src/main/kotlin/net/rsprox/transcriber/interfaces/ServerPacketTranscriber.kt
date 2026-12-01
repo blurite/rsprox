@@ -213,7 +213,7 @@ public interface ServerPacketTranscriber {
 
     public fun ifSetHide(message: IfSetHide)
 
-    public fun ifSetModelV1(message: IfSetModelV1)
+    public fun ifSetModel(message: IfSetModel)
 
     public fun ifSetModelV2(message: IfSetModelV2)
 

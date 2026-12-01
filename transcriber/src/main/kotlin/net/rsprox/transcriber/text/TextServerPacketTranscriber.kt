@@ -1569,7 +1569,7 @@ public class TextServerPacketTranscriber(
         root.boolean("hide", message.hidden)
     }
 
-    override fun ifSetModelV1(message: IfSetModelV1) {
+    override fun ifSetModel(message: IfSetModel) {
         if (!filters[PropertyFilter.IF_SETMODEL]) return omit()
         root.com(message.interfaceId, message.componentId)
         root.scriptVarType("id", ScriptVarType.MODEL, message.model)

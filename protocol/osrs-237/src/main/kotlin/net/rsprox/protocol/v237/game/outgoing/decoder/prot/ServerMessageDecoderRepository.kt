@@ -46,7 +46,7 @@ import net.rsprox.protocol.v237.game.outgoing.decoder.codec.interfaces.IfSetAngl
 import net.rsprox.protocol.v237.game.outgoing.decoder.codec.interfaces.IfSetAnimDecoder
 import net.rsprox.protocol.v237.game.outgoing.decoder.codec.interfaces.IfSetColourDecoder
 import net.rsprox.protocol.v237.game.outgoing.decoder.codec.interfaces.IfSetHideDecoder
-import net.rsprox.protocol.v237.game.outgoing.decoder.codec.interfaces.IfSetModelV1Decoder
+import net.rsprox.protocol.v237.game.outgoing.decoder.codec.interfaces.IfSetModelDecoder
 import net.rsprox.protocol.v237.game.outgoing.decoder.codec.interfaces.IfSetNpcHeadActiveDecoder
 import net.rsprox.protocol.v237.game.outgoing.decoder.codec.interfaces.IfSetNpcHeadDecoder
 import net.rsprox.protocol.v237.game.outgoing.decoder.codec.interfaces.IfSetObjectDecoder
@@ -198,7 +198,7 @@ internal object ServerMessageDecoderRepository {
                 bind(IfSetColourDecoder())
                 bind(IfSetEventsV2Decoder())
                 bind(IfSetHideDecoder())
-                bind(IfSetModelV1Decoder())
+                bind(IfSetModelDecoder())
                 bind(IfSetModelV2Decoder())
                 bind(IfSetNpcHeadActiveDecoder())
                 bind(IfSetNpcHeadDecoder())

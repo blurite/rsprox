@@ -63,7 +63,7 @@ public class TranscriberPlugin(
             GameServerProt.IF_SETNPCHEAD -> pass(message, Transcriber::ifSetNpcHead)
             GameServerProt.IF_SETNPCHEAD_ACTIVE -> pass(message, Transcriber::ifSetNpcHeadActive)
             GameServerProt.IF_SETPLAYERHEAD -> pass(message, Transcriber::ifSetPlayerHead)
-            GameServerProt.IF_SETMODEL_V1 -> pass(message, Transcriber::ifSetModelV1)
+            GameServerProt.IF_SETMODEL -> pass(message, Transcriber::ifSetModel)
             GameServerProt.IF_SETMODEL_V2 -> pass(message, Transcriber::ifSetModelV2)
             GameServerProt.IF_SETPLAYERMODEL_BASECOLOUR -> pass(message, Transcriber::ifSetPlayerModelBaseColour)
             GameServerProt.IF_SETPLAYERMODEL_BODYTYPE -> pass(message, Transcriber::ifSetPlayerModelBodyType)

@@ -102,7 +102,7 @@ internal object GameServerProtId {
     const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 98
     const val IF_SETROTATESPEED = 99
     const val REBUILD_NORMAL_V3 = 100
-    const val IF_SETMODEL_V1 = 101
+    const val IF_SETMODEL = 101
     const val OBJ_ENABLED_OPS_SPECIFIC = 102
     const val CAM_SMOOTHRESET = 103
     const val CHAT_FILTER_SETTINGS = 104

@@ -697,7 +697,7 @@ public class IndexerTranscriber(
         incrementComponent(message.combinedId)
     }
 
-    override fun ifSetModelV1(message: IfSetModelV1) {
+    override fun ifSetModel(message: IfSetModel) {
         incrementComponent(message.combinedId)
     }
 
