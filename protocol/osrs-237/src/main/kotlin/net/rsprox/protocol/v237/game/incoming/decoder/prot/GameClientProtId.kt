@@ -111,7 +111,7 @@ internal object GameClientProtId {
     const val OPOBJ3_V1 = 107
     const val HISCORE_REQUEST = 108
     const val OPNPC3_V2 = 109
-    const val OPNPC1_V1 = 110
+    const val OPNPC1 = 110
     const val OPNPC5_V2 = 111
     const val DETECT_MODIFIED_CLIENT = 112
     const val OPOBJ1_V1 = 113

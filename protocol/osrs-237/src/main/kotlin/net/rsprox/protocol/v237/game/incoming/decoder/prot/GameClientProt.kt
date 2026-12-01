@@ -16,7 +16,7 @@ public enum class GameClientProt(
     IF_SCRIPT_TRIGGER(GameClientProtId.IF_SCRIPT_TRIGGER, Prot.VAR_SHORT),
 
     // Op npc
-    OPNPC1_V1(GameClientProtId.OPNPC1_V1, 3),
+    OPNPC1(GameClientProtId.OPNPC1, 3),
     OPNPC2_V1(GameClientProtId.OPNPC2_V1, 3),
     OPNPC3_V1(GameClientProtId.OPNPC3_V1, 3),
     OPNPC4_V1(GameClientProtId.OPNPC4_V1, 3),

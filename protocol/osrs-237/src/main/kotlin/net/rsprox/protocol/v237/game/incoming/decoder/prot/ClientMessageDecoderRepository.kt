@@ -43,7 +43,7 @@ import net.rsprox.protocol.v237.game.incoming.decoder.codec.misc.user.SendSnapsh
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.misc.user.SetChatFilterSettingsDecoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.misc.user.SetHeadingDecoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.misc.user.TeleportDecoder
-import net.rsprox.protocol.v237.game.incoming.decoder.codec.npcs.OpNpc1V1Decoder
+import net.rsprox.protocol.v237.game.incoming.decoder.codec.npcs.OpNpc1Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.npcs.OpNpc1V2Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.npcs.OpNpc2V1Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.npcs.OpNpc2V2Decoder
@@ -109,7 +109,7 @@ internal object ClientMessageDecoderRepository {
                 bind(IfButtonTDecoder())
                 bind(IfScriptTriggerDecoder())
 
-                bind(OpNpc1V1Decoder())
+                bind(OpNpc1Decoder())
                 bind(OpNpc2V1Decoder())
                 bind(OpNpc3V1Decoder())
                 bind(OpNpc4V1Decoder())

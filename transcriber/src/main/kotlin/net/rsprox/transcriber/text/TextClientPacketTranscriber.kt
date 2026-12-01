@@ -39,9 +39,9 @@ import net.rsprox.protocol.game.incoming.model.misc.user.SetChatFilterSettings
 import net.rsprox.protocol.game.incoming.model.misc.user.SetHeading
 import net.rsprox.protocol.game.incoming.model.misc.user.Teleport
 import net.rsprox.protocol.game.incoming.model.misc.user.UpdatePlayerModelV1
+import net.rsprox.protocol.game.incoming.model.npcs.OpNpc
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpc6
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcTV2
-import net.rsprox.protocol.game.incoming.model.npcs.OpNpcV1
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcV2
 import net.rsprox.protocol.game.incoming.model.objs.ExamineObjV2
 import net.rsprox.protocol.game.incoming.model.objs.OpObjTV2
@@ -818,7 +818,7 @@ public open class TextClientPacketTranscriber(
         root.string("colours", message.getColoursByteArray().contentToString())
     }
 
-    override fun opNpcV1(message: OpNpcV1) {
+    override fun opNpc(message: OpNpc) {
         if (!filters[PropertyFilter.OPNPC]) return omit()
         root.npc(message.index)
         root.filteredBoolean("ctrl", message.controlKey)

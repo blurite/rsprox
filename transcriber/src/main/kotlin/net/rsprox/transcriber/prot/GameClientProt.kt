@@ -20,7 +20,7 @@ public enum class GameClientProt : Prot {
     IF_SCRIPT_TRIGGER,
 
     // Op npc
-    OPNPC1_V1,
+    OPNPC1,
     OPNPC2_V1,
     OPNPC3_V1,
     OPNPC4_V1,
