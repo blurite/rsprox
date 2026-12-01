@@ -11,7 +11,7 @@ import net.rsprox.protocol.game.outgoing.model.clan.VarClan
 import net.rsprox.protocol.game.outgoing.model.clan.VarClanDisable
 import net.rsprox.protocol.game.outgoing.model.clan.VarClanEnable
 import net.rsprox.protocol.game.outgoing.model.friendchat.MessageFriendChannel
-import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelFullV1
+import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelFull
 import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelFullV2
 import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelSingleUser
 import net.rsprox.protocol.game.outgoing.model.group.GroupFull
@@ -165,7 +165,7 @@ public interface ServerPacketTranscriber {
 
     public fun messageFriendChannel(message: MessageFriendChannel)
 
-    public fun updateFriendChatChannelFullV1(message: UpdateFriendChatChannelFullV1)
+    public fun updateFriendChatChannelFull(message: UpdateFriendChatChannelFull)
 
     public fun updateFriendChatChannelFullV2(message: UpdateFriendChatChannelFullV2)
 

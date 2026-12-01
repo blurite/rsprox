@@ -72,7 +72,7 @@ import net.rsprox.protocol.game.outgoing.model.clan.VarClan
 import net.rsprox.protocol.game.outgoing.model.clan.VarClanDisable
 import net.rsprox.protocol.game.outgoing.model.clan.VarClanEnable
 import net.rsprox.protocol.game.outgoing.model.friendchat.MessageFriendChannel
-import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelFullV1
+import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelFull
 import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelFullV2
 import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelSingleUser
 import net.rsprox.protocol.game.outgoing.model.group.GroupFull
@@ -611,7 +611,7 @@ public class IndexerTranscriber(
     override fun messageFriendChannel(message: MessageFriendChannel) {
     }
 
-    override fun updateFriendChatChannelFullV1(message: UpdateFriendChatChannelFullV1) {
+    override fun updateFriendChatChannelFull(message: UpdateFriendChatChannelFull) {
     }
 
     override fun updateFriendChatChannelFullV2(message: UpdateFriendChatChannelFullV2) {

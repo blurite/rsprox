@@ -21,7 +21,7 @@ import net.rsprox.protocol.game.outgoing.model.clan.VarClan
 import net.rsprox.protocol.game.outgoing.model.clan.VarClanDisable
 import net.rsprox.protocol.game.outgoing.model.clan.VarClanEnable
 import net.rsprox.protocol.game.outgoing.model.friendchat.MessageFriendChannel
-import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelFullV1
+import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelFull
 import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelFullV2
 import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelSingleUser
 import net.rsprox.protocol.game.outgoing.model.group.GroupFull
@@ -1022,10 +1022,10 @@ public class TextServerPacketTranscriber(
         root.string("message", message.message)
     }
 
-    override fun updateFriendChatChannelFullV1(message: UpdateFriendChatChannelFullV1) {
+    override fun updateFriendChatChannelFull(message: UpdateFriendChatChannelFull) {
         if (!filters[PropertyFilter.UPDATE_FRIENDCHAT_CHANNEL_FULL]) return omit()
         when (val update = message.updateType) {
-            is UpdateFriendChatChannelFullV1.JoinUpdate -> {
+            is UpdateFriendChatChannelFull.JoinUpdate -> {
                 root.string("owner", update.channelOwner)
                 root.string("channelname", update.channelName)
                 root.int("kickrank", update.kickRank)
@@ -1040,7 +1040,7 @@ public class TextServerPacketTranscriber(
                     }
                 }
             }
-            UpdateFriendChatChannelFullV1.LeaveUpdate -> {
+            UpdateFriendChatChannelFull.LeaveUpdate -> {
             }
         }
     }

@@ -32,7 +32,7 @@ public class UpdateFriendChatChannelFullV2(
         public override val channelName: String,
         private val _kickRank: Byte,
         override val entries: List<FriendChatEntry>,
-    ) : UpdateFriendChatChannelFull(),
+    ) : FriendChatChannelFullJoinUpdate(),
         UpdateType {
         public constructor(
             channelOwner: String,

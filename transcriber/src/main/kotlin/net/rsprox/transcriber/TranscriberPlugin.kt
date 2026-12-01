@@ -183,8 +183,8 @@ public class TranscriberPlugin(
             GameServerProt.FRIENDLIST_LOADED -> pass(message, Transcriber::friendListLoaded)
             GameServerProt.UPDATE_FRIENDLIST -> pass(message, Transcriber::updateFriendList)
             GameServerProt.UPDATE_IGNORELIST -> pass(message, Transcriber::updateIgnoreList)
-            GameServerProt.UPDATE_FRIENDCHAT_CHANNEL_FULL_V1 -> {
-                pass(message, Transcriber::updateFriendChatChannelFullV1)
+            GameServerProt.UPDATE_FRIENDCHAT_CHANNEL_FULL -> {
+                pass(message, Transcriber::updateFriendChatChannelFull)
             }
             GameServerProt.UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 -> {
                 pass(message, Transcriber::updateFriendChatChannelFullV2)

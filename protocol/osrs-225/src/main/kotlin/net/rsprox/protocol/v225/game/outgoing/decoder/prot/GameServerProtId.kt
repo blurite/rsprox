@@ -51,7 +51,7 @@ internal object GameServerProtId {
     const val UPDATE_REBOOT_TIMER_V1 = 47
     const val VARCLAN = 48
     const val MESSAGE_PRIVATE_ECHO = 49
-    const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V1 = 50
+    const val UPDATE_FRIENDCHAT_CHANNEL_FULL = 50
     const val OBJ_ADD_V3 = 51
     const val SYNTH_SOUND = 52
     const val VARP_LARGE = 53

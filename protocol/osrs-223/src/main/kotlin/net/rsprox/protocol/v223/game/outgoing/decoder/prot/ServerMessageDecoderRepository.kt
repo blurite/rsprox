@@ -29,7 +29,7 @@ import net.rsprox.protocol.v223.game.outgoing.decoder.codec.clan.VarClanDecoder
 import net.rsprox.protocol.v223.game.outgoing.decoder.codec.clan.VarClanDisableDecoder
 import net.rsprox.protocol.v223.game.outgoing.decoder.codec.clan.VarClanEnableDecoder
 import net.rsprox.protocol.v223.game.outgoing.decoder.codec.friendchat.MessageFriendChannelDecoder
-import net.rsprox.protocol.v223.game.outgoing.decoder.codec.friendchat.UpdateFriendChatChannelFullV1Decoder
+import net.rsprox.protocol.v223.game.outgoing.decoder.codec.friendchat.UpdateFriendChatChannelFullDecoder
 import net.rsprox.protocol.v223.game.outgoing.decoder.codec.friendchat.UpdateFriendChatChannelFullV2Decoder
 import net.rsprox.protocol.v223.game.outgoing.decoder.codec.friendchat.UpdateFriendChatChannelSingleUserDecoder
 import net.rsprox.protocol.v223.game.outgoing.decoder.codec.info.NpcInfoLargeDecoder
@@ -177,7 +177,7 @@ internal object ServerMessageDecoderRepository {
                 bind(VarClanDecoder())
 
                 bind(MessageFriendChannelDecoder(huffmanCodec))
-                bind(UpdateFriendChatChannelFullV1Decoder())
+                bind(UpdateFriendChatChannelFullDecoder())
                 bind(UpdateFriendChatChannelFullV2Decoder())
                 bind(UpdateFriendChatChannelSingleUserDecoder())
 

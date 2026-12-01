@@ -1,70 +1,92 @@
 package net.rsprox.protocol.game.outgoing.model.friendchat
 
-public sealed class UpdateFriendChatChannelFull {
-    public abstract val channelOwner: String
-    public abstract val channelName: String
-    public abstract val kickRank: Int
-    public abstract val entries: List<FriendChatEntry>
+import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
+
+/**
+ * Update friendchat channel full V1 is used to send full channel updates
+ * where the list of entries has a size of 255 or less, as that is
+ * the maximum theoretical limitation.
+ */
+public class UpdateFriendChatChannelFull(
+    public val updateType: UpdateType,
+) : IncomingServerGameMessage {
+    override fun toString(): String {
+        return "UpdateFriendChatChannelFull(updateType=$updateType)"
+    }
+
+    public sealed interface UpdateType
 
     /**
-     * A class to contain all the properties of a player in a friend chat.
-     * @property name the name of the player that is in the friend chat
-     * @property worldId the id of the world in which the given user is
-     * @property rank the rank of the given used in this friend chat
-     * @property worldName world name, unused in OldSchool RuneScape.
+     * Join updates are used to enter a friendchat channel.
+     * @property channelOwner the name of the player who owns this channel
+     * @property channelName the name of the friend chat channel.
+     * This name must be compatible with base-37 encoding, meaning
+     * it cannot have special symbols, and it must be 12 characters of less.
+     * @property kickRank the minimum rank id to kick another player from
+     * the friend chat.
+     * @property entries the list of friend chat entries to be added.
      */
-    public class FriendChatEntry private constructor(
-        public val name: String,
-        private val _worldId: UShort,
-        private val _rank: Byte,
-        public val worldName: String,
-    ) {
+    public class JoinUpdate(
+        override val channelOwner: String,
+        public override val channelName: String,
+        private val _kickRank: Byte,
+        override val entries: List<FriendChatEntry>,
+    ) : FriendChatChannelFullJoinUpdate(),
+        UpdateType {
         public constructor(
-            name: String,
-            worldId: Int,
-            rank: Int,
-            worldName: String,
+            channelOwner: String,
+            channelName: String,
+            kickRank: Int,
+            entries: List<FriendChatEntry>,
         ) : this(
-            name,
-            worldId.toUShort(),
-            rank.toByte(),
-            worldName,
-        )
+            channelOwner,
+            channelName,
+            kickRank.toByte(),
+            entries,
+        ) {
+            require(entries.size <= 255) {
+                "Cannot send more than 255 entries in a channel full V1 update."
+            }
+        }
 
-        public val worldId: Int
-            get() = _worldId.toInt()
-        public val rank: Int
-            get() = _rank.toInt()
+        override val kickRank: Int
+            get() = _kickRank.toInt()
 
         override fun equals(other: Any?): Boolean {
             if (this === other) return true
             if (javaClass != other?.javaClass) return false
 
-            other as FriendChatEntry
+            other as JoinUpdate
 
-            if (name != other.name) return false
-            if (_worldId != other._worldId) return false
-            if (_rank != other._rank) return false
-            if (worldName != other.worldName) return false
+            if (channelOwner != other.channelOwner) return false
+            if (channelName != other.channelName) return false
+            if (_kickRank != other._kickRank) return false
+            if (entries != other.entries) return false
 
             return true
         }
 
         override fun hashCode(): Int {
-            var result = name.hashCode()
-            result = 31 * result + _worldId.hashCode()
-            result = 31 * result + _rank.hashCode()
-            result = 31 * result + worldName.hashCode()
+            var result = channelOwner.hashCode()
+            result = 31 * result + channelName.hashCode()
+            result = 31 * result + _kickRank.hashCode()
+            result = 31 * result + entries.hashCode()
             return result
         }
 
-        override fun toString(): String {
-            return "FriendChatEntry(" +
-                "name='$name', " +
-                "worldId=$worldId, " +
-                "rank=$rank, " +
-                "worldName='$worldName'" +
+        override fun toString(): String =
+            "UpdateFriendChatChannelFull.JoinUpdate(" +
+                "channelOwner='$channelOwner', " +
+                "channelName='$channelName', " +
+                "kickRank=$kickRank, " +
+                "entries=$entries" +
                 ")"
-        }
+    }
+
+    /**
+     * Leave updates are used to leave a friendchat channel.
+     */
+    public data object LeaveUpdate : UpdateType {
+        override fun toString(): String = "UpdateFriendChatChannelFull.LeaveUpdate()"
     }
 }

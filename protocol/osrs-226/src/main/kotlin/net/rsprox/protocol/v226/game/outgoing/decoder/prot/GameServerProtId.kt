@@ -50,7 +50,7 @@ internal object GameServerProtId {
     const val OBJ_ADD_V3 = 46
     const val MESSAGE_GAME = 47
     const val PROJANIM_SPECIFIC_V3 = 48
-    const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V1 = 49
+    const val UPDATE_FRIENDCHAT_CHANNEL_FULL = 49
     const val VARP_LARGE = 50
     const val VARP_SYNC = 51
     const val PROJANIM_SPECIFIC_V2 = 52
