@@ -1,8 +1,10 @@
 package net.rsprox.gui.auth
 
+import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import io.netty.handler.codec.http.QueryStringDecoder
 import java.awt.Desktop
+import java.io.IOException
 import java.net.URI
 import java.security.SecureRandom
 import java.util.Base64
@@ -17,14 +19,22 @@ public class JagexAuthenticator {
         val state = state++
         val url = authorizationUri("%08d".format(state), "00000000")
         val future = httpServer.waitForResponse(state)
-        if (Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
-            SwingUtilities.invokeLater {
-                Desktop.getDesktop().browse(url)
+        SwingUtilities.invokeLater {
+            if (future.isDone) return@invokeLater
+            try {
+                val desktop = if (Desktop.isDesktopSupported()) Desktop.getDesktop() else null
+                if (desktop != null && desktop.isSupported(Desktop.Action.BROWSE)) {
+                    desktop.browse(url)
+                } else if (System.getProperty("os.name").contains("Linux")) {
+                    val user = System.getenv("SUDO_USER")
+                    val command = if (user.isNullOrBlank()) listOf("xdg-open") else listOf("sudo", "--user", user, "xdg-open")
+                    ProcessBuilder(command + url.toASCIIString()).start()
+                } else {
+                    error("Unsupported OS for opening browser")
+                }
+            } catch (e: Exception) {
+                future.completeExceptionally(e)
             }
-        } else if (System.getProperty("os.name").contains("Linux")) {
-            Runtime.getRuntime().exec("sudo --user ${System.getenv("SUDO_USER")} xdg-open $url")
-        } else {
-            error("Unsupported OS for opening browser")
         }
         return future
     }
@@ -35,6 +45,15 @@ public class JagexAuthenticator {
         val callback = EmbeddedJagexSignIn.requestCallback(authorizationUri(state, nonce), state) ?: return null
         return parseEmbeddedCallback(callback, state, nonce)
     }
+
+    internal fun accountNickname(idToken: String): String? =
+        try {
+            decodeTokenClaims(idToken)?.get("nickname")?.textValue()?.trim()?.takeIf(String::isNotEmpty)
+        } catch (_: IllegalArgumentException) {
+            null
+        } catch (_: IOException) {
+            null
+        }
 
     internal fun parseEmbeddedCallback(
         callback: URI,
@@ -57,9 +76,7 @@ public class JagexAuthenticator {
             checkNotNull(parameters["code"]?.singleOrNull()?.takeIf(String::isNotBlank)) { "Missing Jagex authorization code" }
         val idToken =
             checkNotNull(parameters["id_token"]?.singleOrNull()?.takeIf(String::isNotBlank)) { "Missing Jagex ID token" }
-        val parts = idToken.split('.')
-        check(parts.size == 3) { "Invalid Jagex ID token" }
-        val claims = json.readTree(Base64.getUrlDecoder().decode(parts[1]))
+        val claims = decodeTokenClaims(idToken)
         check(claims?.path("nonce")?.asText() == nonce) { "Invalid Jagex sign-in nonce" }
         return AuthHttpServer.OAuth2Response(code, idToken)
     }
@@ -69,6 +86,12 @@ public class JagexAuthenticator {
         const val CLIENT_ID = "1fddee4e-b100-4f4e-b2b0-097f9088f9d2"
         val random = SecureRandom()
         val json = ObjectMapper()
+
+        fun decodeTokenClaims(idToken: String): JsonNode? {
+            val parts = idToken.split('.', limit = 4)
+            require(parts.size == 3) { "Invalid Jagex ID token" }
+            return json.readTree(Base64.getUrlDecoder().decode(parts[1]))
+        }
 
         fun randomParameter(): String = Base64.getUrlEncoder().withoutPadding().encodeToString(ByteArray(32).also(random::nextBytes))
 

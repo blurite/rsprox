@@ -54,7 +54,7 @@ public final class JagexSignInWindow {
 
     private String open(Display display, String authorizationUrl, String state) throws IOException {
         var shell = new Shell(display);
-        shell.setText("Link Jagex Account");
+        shell.setText("Add Jagex Account");
         shell.setLayout(new GridLayout());
         var origin = new Label(shell, SWT.NONE);
         origin.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));

@@ -176,7 +176,7 @@ public class LaunchBar(
                             child.addSeparator()
                         }
                         child.add(
-                            JMenuItem("Manage Linked Accounts").apply {
+                            JMenuItem("Manage Jagex Accounts…").apply {
                                 addActionListener { showManageLinkedAccounts() }
                             },
                         )

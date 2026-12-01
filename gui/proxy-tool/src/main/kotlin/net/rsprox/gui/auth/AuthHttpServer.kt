@@ -23,19 +23,18 @@ import io.netty.handler.codec.http.QueryStringDecoder
 import io.netty.handler.logging.LogLevel
 import io.netty.handler.logging.LoggingHandler
 import io.netty.util.CharsetUtil
-import net.rsprox.gui.dialogs.ErrorDialog
-import java.net.BindException
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 
 public class AuthHttpServer {
-    private var listener: Channel? = null
+    private var listener: Listener? = null
     private val futures = mutableMapOf<Int, CompletableFuture<OAuth2Response>>()
 
     private fun group(numThreads: Int): EventLoopGroup {
         return MultiThreadIoEventLoopGroup(numThreads, NioIoHandler.newFactory())
     }
 
-    private fun start(): Channel {
+    private fun start(): Listener {
         val bossGroup = group(1)
         val workerGroup = group(0)
         val bootstrap =
@@ -57,18 +56,7 @@ public class AuthHttpServer {
         try {
             val channel = bootstrap.bind(80).syncUninterruptibly().channel()
             bound = true
-            return channel
-        } catch (e: BindException) {
-            val notif =
-                when (e.message) {
-                    null -> "Unknown"
-                    "Permission denied" -> "Must have root access to bind port 80"
-                    "Address already in use" -> "Port 80 already in use"
-                    "Address already in use: bind" -> "Port 80 already in use"
-                    else -> e.message
-                }
-            ErrorDialog.show("Jagex Account", "Unable to start Jagex Account HTTP Server:\n$notif")
-            throw e
+            return Listener(channel, bossGroup, workerGroup)
         } finally {
             if (!bound) {
                 bossGroup.shutdownGracefully()
@@ -80,11 +68,28 @@ public class AuthHttpServer {
     @Synchronized
     public fun waitForResponse(state: Int): CompletableFuture<OAuth2Response> {
         if (futures.isEmpty()) {
-            // The last callback closes the listener asynchronously. Wait for the port before rebinding.
-            listener?.closeFuture()?.syncUninterruptibly()
+            // Windows can keep the port bound until the closed socket is deregistered from the selector.
+            listener?.boss?.terminationFuture()?.syncUninterruptibly()
             listener = start()
         }
-        return CompletableFuture<OAuth2Response>().also { futures[state] = it }
+        val future = CompletableFuture<OAuth2Response>()
+        futures[state] = future
+        future.whenComplete { _, failure ->
+            if (failure != null) removeFailedRequest(state, future)
+        }
+        return future
+    }
+
+    @Synchronized
+    private fun removeFailedRequest(
+        state: Int,
+        future: CompletableFuture<OAuth2Response>,
+    ) {
+        if (futures.remove(state, future) && futures.isEmpty()) {
+            val listener = checkNotNull(listener)
+            listener.stopAccepting()
+            listener.workers.shutdownGracefully()
+        }
     }
 
     @Synchronized
@@ -95,14 +100,24 @@ public class AuthHttpServer {
         val future = futures.remove(state) ?: return null
         if (futures.isEmpty()) {
             val listener = checkNotNull(listener)
-            listener.close()
+            listener.stopAccepting()
             // Keep the accepted connection alive until its browser response has been sent.
             connection.closeFuture().addListener {
-                listener.eventLoop().parent().shutdownGracefully()
-                connection.eventLoop().parent().shutdownGracefully()
+                listener.workers.shutdownGracefully()
             }
         }
         return future
+    }
+
+    private data class Listener(
+        val channel: Channel,
+        val boss: EventLoopGroup,
+        val workers: EventLoopGroup,
+    ) {
+        fun stopAccepting() {
+            channel.close()
+            boss.shutdownGracefully(0, 0, TimeUnit.MILLISECONDS)
+        }
     }
 
     private inner class AuthHttpServerHandler : SimpleChannelInboundHandler<FullHttpRequest>() {
@@ -157,9 +172,8 @@ public class AuthHttpServer {
                         body =
                             """
                             <div class="container">
-                                <h1>✅ Account Linked Successfully</h1>
-                                <p>Your Jagex account has been successfully linked with RSProx.</p>
-                                <p>You may now close this window.</p>
+                                <h1>Jagex sign-in complete</h1>
+                                <p>You can close this window and return to RSProx.</p>
                             </div>
                             """.trimIndent(),
                     ),
@@ -213,7 +227,7 @@ public class AuthHttpServer {
                 <html lang="en">
                 <head>
                     <meta charset="UTF-8" />
-                    <title>Account Linked</title>
+                    <title>Jagex sign-in complete</title>
                     <style>
                         body {
                             background-color: #f9fafb;
