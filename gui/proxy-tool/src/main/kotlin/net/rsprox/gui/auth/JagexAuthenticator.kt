@@ -1,6 +1,5 @@
 package net.rsprox.gui.auth
 
-import com.github.michaelbull.logging.InlineLogger
 import java.awt.Desktop
 import java.net.URI
 import java.util.concurrent.CompletableFuture
@@ -32,14 +31,8 @@ public class JagexAuthenticator {
         return future
     }
 
-    public fun ensureAuthServerOnline() {
-        if (httpServer.isOnline) return
-        httpServer.start()
-    }
-
     private companion object {
         const val AUTH_ENDPOINT = "https://account.jagex.com/oauth2/auth"
         const val CLIENT_ID = "1fddee4e-b100-4f4e-b2b0-097f9088f9d2"
-        private val logger = InlineLogger()
     }
 }

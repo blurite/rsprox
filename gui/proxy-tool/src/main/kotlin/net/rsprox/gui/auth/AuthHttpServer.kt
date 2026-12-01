@@ -2,6 +2,7 @@ package net.rsprox.gui.auth
 
 import com.github.michaelbull.logging.InlineLogger
 import io.netty.bootstrap.ServerBootstrap
+import io.netty.channel.Channel
 import io.netty.channel.ChannelHandlerContext
 import io.netty.channel.ChannelInitializer
 import io.netty.channel.EventLoopGroup
@@ -27,20 +28,19 @@ import java.net.BindException
 import java.util.concurrent.CompletableFuture
 
 public class AuthHttpServer {
-    private var bootstrap: ServerBootstrap? = null
-    public val isOnline: Boolean
-        get() = bootstrap != null
-    private var futures: MutableMap<Int, CompletableFuture<OAuth2Response>> = hashMapOf()
+    private var listener: Channel? = null
+    private val futures = mutableMapOf<Int, CompletableFuture<OAuth2Response>>()
 
     private fun group(numThreads: Int): EventLoopGroup {
         return MultiThreadIoEventLoopGroup(numThreads, NioIoHandler.newFactory())
     }
 
-    public fun start() {
-        check(bootstrap == null) { "Server is already running" }
+    private fun start(): Channel {
+        val bossGroup = group(1)
+        val workerGroup = group(0)
         val bootstrap =
             ServerBootstrap().apply {
-                group(group(1), group(0))
+                group(bossGroup, workerGroup)
                 channel(NioServerSocketChannel::class.java)
                 childHandler(
                     object : ChannelInitializer<NioSocketChannel>() {
@@ -53,9 +53,11 @@ public class AuthHttpServer {
                     },
                 )
             }
-        this.bootstrap = bootstrap
+        var bound = false
         try {
-            bootstrap.bind(80).sync()
+            val channel = bootstrap.bind(80).syncUninterruptibly().channel()
+            bound = true
+            return channel
         } catch (e: BindException) {
             val notif =
                 when (e.message) {
@@ -67,38 +69,39 @@ public class AuthHttpServer {
                 }
             ErrorDialog.show("Jagex Account", "Unable to start Jagex Account HTTP Server:\n$notif")
             throw e
+        } finally {
+            if (!bound) {
+                bossGroup.shutdownGracefully()
+                workerGroup.shutdownGracefully()
+            }
         }
     }
 
-    public fun stop() {
-        val bootstrap = bootstrap ?: return
-        logger.debug {
-            "Shutting down Jagex Account HTTP server."
-        }
-        bootstrap.config().group().shutdownGracefully()
-        bootstrap.config().childGroup().shutdownGracefully()
-
-        bootstrap
-            .config()
-            .group()
-            .terminationFuture()
-            .sync()
-        bootstrap
-            .config()
-            .childGroup()
-            .terminationFuture()
-            .sync()
-
-        this.bootstrap = null
-
-        futures.values.forEach { it.completeExceptionally(IllegalStateException("Server stopped")) }
-        futures.clear()
-    }
-
+    @Synchronized
     public fun waitForResponse(state: Int): CompletableFuture<OAuth2Response> {
-        val future = CompletableFuture<OAuth2Response>()
-        future.whenComplete { _, _ -> futures.remove(state) }
-        futures[state] = future
+        if (futures.isEmpty()) {
+            // The last callback closes the listener asynchronously. Wait for the port before rebinding.
+            listener?.closeFuture()?.syncUninterruptibly()
+            listener = start()
+        }
+        return CompletableFuture<OAuth2Response>().also { futures[state] = it }
+    }
+
+    @Synchronized
+    private fun takeResponse(
+        state: Int,
+        connection: Channel,
+    ): CompletableFuture<OAuth2Response>? {
+        val future = futures.remove(state) ?: return null
+        if (futures.isEmpty()) {
+            val listener = checkNotNull(listener)
+            listener.close()
+            // Keep the accepted connection alive until its browser response has been sent.
+            connection.closeFuture().addListener {
+                listener.eventLoop().parent().shutdownGracefully()
+                connection.eventLoop().parent().shutdownGracefully()
+            }
+        }
         return future
     }
 
@@ -109,7 +112,6 @@ public class AuthHttpServer {
         ) {
             if (request.method() != HttpMethod.GET) {
                 sendErrorResponse(ctx, HttpResponseStatus.METHOD_NOT_ALLOWED)
-                shutDownHttpServer()
                 return
             }
             val query = QueryStringDecoder(request.uri(), CharsetUtil.UTF_8)
@@ -119,7 +121,7 @@ public class AuthHttpServer {
             val path = query.path()
             if (error != null) {
                 logger.error { "Received error from OAuth2 server: $error: $description" }
-                ctx.writeAndFlush(HttpResponseStatus.OK)
+                sendErrorResponse(ctx, HttpResponseStatus.BAD_REQUEST)
             } else if (path == "/") {
                 val content =
                     createBasicHtmlPage(
@@ -137,14 +139,17 @@ public class AuthHttpServer {
             } else if (path == "/capture") {
                 val code = params["code"]?.firstOrNull()
                 val idToken = params["id_token"]?.firstOrNull()
-                val state = params["state"]?.firstOrNull()
+                val state = params["state"]?.firstOrNull()?.toIntOrNull()
                 if (code == null || idToken == null || state == null) {
                     sendErrorResponse(ctx, HttpResponseStatus.BAD_REQUEST)
                     return
                 }
-                val response = OAuth2Response(code, idToken)
-                val future = futures[state.toInt()]
-                future?.complete(response)
+                val future = takeResponse(state, ctx.channel())
+                if (future == null) {
+                    sendErrorResponse(ctx, HttpResponseStatus.BAD_REQUEST)
+                    return
+                }
+                future.complete(OAuth2Response(code, idToken))
                 sendHtmlResponse(
                     ctx,
                     createSuccessHtmlPage(
@@ -159,10 +164,8 @@ public class AuthHttpServer {
                             """.trimIndent(),
                     ),
                 )
-                shutDownHttpServer()
             } else {
                 sendErrorResponse(ctx, HttpResponseStatus.NOT_FOUND)
-                shutDownHttpServer()
             }
         }
 
@@ -170,11 +173,8 @@ public class AuthHttpServer {
             ctx: ChannelHandlerContext,
             status: HttpResponseStatus,
         ) {
-            ctx.writeAndFlush(status)
-        }
-
-        private fun shutDownHttpServer() {
-            stop()
+            val response = DefaultFullHttpResponse(HttpVersion.HTTP_1_1, status)
+            ctx.writeAndFlush(response).addListener { ctx.close() }
         }
     }
 

@@ -113,7 +113,6 @@ public class ManageLinkedAccountsDialog(
     }
 
     private fun addNewAccount() {
-        jagexAuthenticator.ensureAuthServerOnline()
         val future = jagexAuthenticator.requestOAuth2()
         future.thenAccept { response ->
             val account = JagexAccount(response.code, response.idToken)
