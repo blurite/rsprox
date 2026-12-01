@@ -21,7 +21,7 @@ internal object GameServerProtId {
     const val CAM_SMOOTHRESET = 17
     const val CLANCHANNEL_DELTA = 18
     const val CHAT_FILTER_SETTINGS = 19
-    const val LOC_ADD_CHANGE_V2 = 20
+    const val LOC_ADD_CHANGE_V3 = 20
     const val HIDENPCOPS = 21
     const val OBJ_COUNT_V2 = 22
     const val REBUILD_NORMAL = 23

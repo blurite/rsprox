@@ -1281,7 +1281,7 @@ public class IndexerTranscriber(
     override fun updateZonePartialEnclosed(message: UpdateZonePartialEnclosed) {
         for (update in message.packets) {
             when (update) {
-                is LocAddChangeV1 -> {
+                is LocAddChangeV2 -> {
                     binaryIndex.increment(IndexedType.LOC, update.id)
                 }
                 is LocAnim -> {
@@ -1331,15 +1331,15 @@ public class IndexerTranscriber(
     override fun updateZonePartialFollows(message: UpdateZonePartialFollows) {
     }
 
-    override fun locAddChangeV1(message: LocAddChangeV1) {
-        binaryIndex.increment(IndexedType.LOC, message.id)
-    }
-
     override fun locAddChangeV2(message: LocAddChangeV2) {
         binaryIndex.increment(IndexedType.LOC, message.id)
     }
 
     override fun locAddChangeV3(message: LocAddChangeV3) {
+        binaryIndex.increment(IndexedType.LOC, message.id)
+    }
+
+    override fun locAddChangeV4(message: LocAddChangeV4) {
         binaryIndex.increment(IndexedType.LOC, message.id)
     }
 

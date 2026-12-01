@@ -292,7 +292,7 @@ internal object ServerMessageDecoderRepository {
                 bind(UpdateZoneFullFollowsDecoder())
                 bind(UpdateZonePartialFollowsDecoder())
 
-                bind(LocAddChangeV2Decoder())
+                bind(LocAddChangeV3Decoder())
                 bind(LocAnimDecoder())
                 bind(LocDelDecoder())
                 bind(LocMergeDecoder())

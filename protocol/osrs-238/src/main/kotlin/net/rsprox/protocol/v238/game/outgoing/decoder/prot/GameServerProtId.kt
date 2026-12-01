@@ -110,7 +110,7 @@ internal object GameServerProtId {
     const val MIDI_SONG_WITHSECONDARY = 106
     const val UPDATE_FRIENDLIST = 107
     const val MIDI_JINGLE = 108
-    const val LOC_ADD_CHANGE_V2 = 109
+    const val LOC_ADD_CHANGE_V3 = 109
     const val IF_SETEVENTS_V2 = 110
     const val IF_SETPLAYERMODEL_SELF = 111
     const val MAP_ANIM = 112

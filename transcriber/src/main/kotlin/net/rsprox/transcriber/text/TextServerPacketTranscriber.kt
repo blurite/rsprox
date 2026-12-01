@@ -3253,11 +3253,6 @@ public class TextServerPacketTranscriber(
     private fun createFakeZoneProts(packets: List<IncomingZoneProt>) {
         for (event in packets) {
             when (event) {
-                is LocAddChangeV1 -> {
-                    if (!filters[PropertyFilter.LOC_ADD_CHANGE]) continue
-                    val root = sessionState.createFakeServerRoot("LOC_ADD_CHANGE_V1")
-                    root.buildLocAddChangeV1(event)
-                }
                 is LocAddChangeV2 -> {
                     if (!filters[PropertyFilter.LOC_ADD_CHANGE]) continue
                     val root = sessionState.createFakeServerRoot("LOC_ADD_CHANGE_V2")
@@ -3265,8 +3260,13 @@ public class TextServerPacketTranscriber(
                 }
                 is LocAddChangeV3 -> {
                     if (!filters[PropertyFilter.LOC_ADD_CHANGE]) continue
-                    val root = sessionState.createFakeServerRoot("LOC_ADD_CHANGE_V2")
+                    val root = sessionState.createFakeServerRoot("LOC_ADD_CHANGE_V3")
                     root.buildLocAddChangeV3(event)
+                }
+                is LocAddChangeV4 -> {
+                    if (!filters[PropertyFilter.LOC_ADD_CHANGE]) continue
+                    val root = sessionState.createFakeServerRoot("LOC_ADD_CHANGE_V3")
+                    root.buildLocAddChangeV4(event)
                 }
                 is LocAnim -> {
                     if (!filters[PropertyFilter.LOC_ANIM]) continue
@@ -3354,12 +3354,6 @@ public class TextServerPacketTranscriber(
         root.apply {
             for (event in packets) {
                 when (event) {
-                    is LocAddChangeV1 -> {
-                        if (!filters[PropertyFilter.LOC_ADD_CHANGE]) continue
-                        group("LOC_ADD_CHANGE_V1") {
-                            buildLocAddChangeV1(event)
-                        }
-                    }
                     is LocAddChangeV2 -> {
                         if (!filters[PropertyFilter.LOC_ADD_CHANGE]) continue
                         group("LOC_ADD_CHANGE_V2") {
@@ -3368,8 +3362,14 @@ public class TextServerPacketTranscriber(
                     }
                     is LocAddChangeV3 -> {
                         if (!filters[PropertyFilter.LOC_ADD_CHANGE]) continue
-                        group("LOC_ADD_CHANGE_V2") {
+                        group("LOC_ADD_CHANGE_V3") {
                             buildLocAddChangeV3(event)
+                        }
+                    }
+                    is LocAddChangeV4 -> {
+                        if (!filters[PropertyFilter.LOC_ADD_CHANGE]) continue
+                        group("LOC_ADD_CHANGE_V3") {
+                            buildLocAddChangeV4(event)
                         }
                     }
                     is LocAnim -> {
@@ -3472,11 +3472,6 @@ public class TextServerPacketTranscriber(
         root.coordGrid(buildAreaCoordGrid(message.zoneX, message.zoneZ, message.level))
     }
 
-    override fun locAddChangeV1(message: LocAddChangeV1) {
-        if (!filters[PropertyFilter.LOC_ADD_CHANGE]) return omit()
-        root.buildLocAddChangeV1(message)
-    }
-
     override fun locAddChangeV2(message: LocAddChangeV2) {
         if (!filters[PropertyFilter.LOC_ADD_CHANGE]) return omit()
         root.buildLocAddChangeV2(message)
@@ -3485,6 +3480,11 @@ public class TextServerPacketTranscriber(
     override fun locAddChangeV3(message: LocAddChangeV3) {
         if (!filters[PropertyFilter.LOC_ADD_CHANGE]) return omit()
         root.buildLocAddChangeV3(message)
+    }
+
+    override fun locAddChangeV4(message: LocAddChangeV4) {
+        if (!filters[PropertyFilter.LOC_ADD_CHANGE]) return omit()
+        root.buildLocAddChangeV4(message)
     }
 
     override fun locAnim(message: LocAnim) {
@@ -3559,7 +3559,7 @@ public class TextServerPacketTranscriber(
         return sessionState.getActiveWorld().relativizeZoneCoord(xInZone, zInZone)
     }
 
-    private fun Property.buildLocAddChangeV1(message: LocAddChangeV1) {
+    private fun Property.buildLocAddChangeV2(message: LocAddChangeV2) {
         scriptVarType("id", ScriptVarType.LOC, message.id)
         coordGrid(coordInZone(message.xInZone, message.zInZone))
         scriptVarType("shape", ScriptVarType.LOC_SHAPE, message.shape)
@@ -3567,7 +3567,7 @@ public class TextServerPacketTranscriber(
         filteredAny("opflags", "0b" + message.opFlags.value.toString(2), "0b11111")
     }
 
-    private fun Property.buildLocAddChangeV2(message: LocAddChangeV2) {
+    private fun Property.buildLocAddChangeV3(message: LocAddChangeV3) {
         scriptVarType("id", ScriptVarType.LOC, message.id)
         coordGrid(coordInZone(message.xInZone, message.zInZone))
         scriptVarType("shape", ScriptVarType.LOC_SHAPE, message.shape)
@@ -3581,7 +3581,7 @@ public class TextServerPacketTranscriber(
         }
     }
 
-    private fun Property.buildLocAddChangeV3(message: LocAddChangeV3) {
+    private fun Property.buildLocAddChangeV4(message: LocAddChangeV4) {
         scriptVarType("id", ScriptVarType.LOC, message.id)
         coordGrid(coordInZone(message.xInZone, message.zInZone))
         scriptVarType("shape", ScriptVarType.LOC_SHAPE, message.shape)

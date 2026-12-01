@@ -40,7 +40,7 @@ internal object GameServerProtId {
     const val CAM_TARGET_V4 = 36
     const val UPDATE_STOCKMARKET_SLOT_V1 = 37
     const val HIDEOBJOPS = 38
-    const val LOC_ADD_CHANGE_V2 = 39
+    const val LOC_ADD_CHANGE_V3 = 39
     const val SITE_SETTINGS = 40
     const val IF_SETANIM = 41
     const val OBJ_ENABLED_OPS_SPECIFIC = 42
@@ -53,7 +53,7 @@ internal object GameServerProtId {
     const val IF_SETROTATESPEED = 49
     const val UPDATE_TRADINGPOST_V2 = 50
     const val MIDI_SONG_V2 = 51
-    const val LOC_ADD_CHANGE_V3 = 52
+    const val LOC_ADD_CHANGE_V4 = 52
     const val PLAYER_SPOTANIM_SPECIFIC = 53
     const val VARP_SMALL = 54
     const val SERVER_TICK_END = 55

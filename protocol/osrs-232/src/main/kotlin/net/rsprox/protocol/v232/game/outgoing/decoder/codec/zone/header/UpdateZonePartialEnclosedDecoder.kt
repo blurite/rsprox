@@ -52,7 +52,7 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
     ) {
         LOC_MERGE(LocMergeDecoder()),
         OBJ_CUSTOMISE(ObjCustomiseDecoder()),
-        LOC_ADD_CHANGE_V2(LocAddChangeV2Decoder()),
+        LOC_ADD_CHANGE_V3(LocAddChangeV3Decoder()),
         LOC_DEL(LocDelDecoder()),
         OBJ_UNCUSTOMISE(ObjUncustomiseDecoder()),
         SOUND_AREA(SoundAreaDecoder()),

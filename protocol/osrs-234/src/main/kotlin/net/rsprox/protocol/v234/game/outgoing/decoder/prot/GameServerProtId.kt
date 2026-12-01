@@ -80,7 +80,7 @@ internal object GameServerProtId {
     const val SYNTH_SOUND = 76
     const val CHAT_FILTER_SETTINGS = 77
     const val CLANCHANNEL_FULL = 78
-    const val LOC_ADD_CHANGE_V2 = 79
+    const val LOC_ADD_CHANGE_V3 = 79
     const val VARCLAN = 80
     const val MESSAGE_CLANCHANNEL_SYSTEM = 81
     const val REBUILD_NORMAL = 82

@@ -18,7 +18,7 @@ internal object GameServerProtId {
     const val CLANCHANNEL_DELTA = 14
     const val IF_SETPLAYERMODEL_OBJ = 15
     const val MESSAGE_PRIVATE_ECHO = 16
-    const val LOC_ADD_CHANGE_V2 = 17
+    const val LOC_ADD_CHANGE_V3 = 17
     const val RESET_ANIMS = 18
     const val NPC_INFO_SMALL_V5 = 19
     const val CAM_ROTATEBY = 20

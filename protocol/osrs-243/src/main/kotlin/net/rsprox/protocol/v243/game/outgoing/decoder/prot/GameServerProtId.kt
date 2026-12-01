@@ -5,7 +5,7 @@ internal object GameServerProtId {
     const val IF_OPENSUB = 1
     const val SEND_PING = 2
     const val REFLECTION_CHECKER = 3
-    const val LOC_ADD_CHANGE_V2 = 4
+    const val LOC_ADD_CHANGE_V3 = 4
     const val IF_SETHIDE = 5
     const val MESSAGE_PRIVATE_ECHO = 6
     const val HIDENPCOPS = 7
@@ -44,7 +44,7 @@ internal object GameServerProtId {
     const val UPDATE_ZONE_PARTIAL_ENCLOSED = 40
     const val MESSAGE_CLANCHANNEL_SYSTEM = 41
     const val UPDATE_ZONE_PARTIAL_FOLLOWS = 42
-    const val LOC_ADD_CHANGE_V3 = 43
+    const val LOC_ADD_CHANGE_V4 = 43
     const val MIDI_SONG_WITHSECONDARY = 44
     const val NPC_HEADICON_SPECIFIC = 45
     const val IF_SETEVENTS_V2 = 46

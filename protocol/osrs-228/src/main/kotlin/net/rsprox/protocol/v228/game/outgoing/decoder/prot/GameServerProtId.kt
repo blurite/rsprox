@@ -45,7 +45,7 @@ internal object GameServerProtId {
     const val SET_HEATMAP_ENABLED = 41
     const val VARCLAN = 42
     const val IF_MOVESUB = 43
-    const val LOC_ADD_CHANGE_V1 = 44
+    const val LOC_ADD_CHANGE_V2 = 44
     const val CAM_RESET = 45
     const val OBJ_ENABLED_OPS = 46
     const val LOGOUT = 47
@@ -84,7 +84,7 @@ internal object GameServerProtId {
     const val CAM_MOVETO_V1 = 80
     const val NPC_HEADICON_SPECIFIC = 81
     const val MAP_ANIM = 82
-    const val LOC_ADD_CHANGE_V2 = 83
+    const val LOC_ADD_CHANGE_V3 = 83
     const val CAM_SMOOTHRESET = 84
     const val CLANSETTINGS_DELTA = 85
     const val SERVER_TICK_END = 86

@@ -4,24 +4,24 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.game.outgoing.model.util.OpFlags
-import net.rsprox.protocol.game.outgoing.model.zone.payload.LocAddChangeV1
+import net.rsprox.protocol.game.outgoing.model.zone.payload.LocAddChangeV2
 import net.rsprox.protocol.game.outgoing.model.zone.payload.util.CoordInZone
 import net.rsprox.protocol.game.outgoing.model.zone.payload.util.LocProperties
 import net.rsprox.protocol.session.Session
 import net.rsprox.protocol.v223.game.outgoing.decoder.prot.GameServerProt
 
-internal class LocAddChangeDecoder : ProxyMessageDecoder<LocAddChangeV1> {
-    override val prot: ClientProt = GameServerProt.LOC_ADD_CHANGE_V1
+internal class LocAddChangeV2Decoder : ProxyMessageDecoder<LocAddChangeV2> {
+    override val prot: ClientProt = GameServerProt.LOC_ADD_CHANGE_V2
 
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): LocAddChangeV1 {
+    ): LocAddChangeV2 {
         val locProperties = LocProperties(buffer.g1Alt2())
         val opFlags = OpFlags(buffer.g1Alt3())
         val coordInZone = CoordInZone(buffer.g1Alt3())
         val id = buffer.g2Alt2()
-        return LocAddChangeV1(
+        return LocAddChangeV2(
             id,
             coordInZone,
             locProperties,

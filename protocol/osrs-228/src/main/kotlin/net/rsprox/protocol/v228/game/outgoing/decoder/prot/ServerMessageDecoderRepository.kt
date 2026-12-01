@@ -130,7 +130,7 @@ import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.header.UpdateZo
 import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.header.UpdateZonePartialEnclosedDecoder
 import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.header.UpdateZonePartialFollowsDecoder
 import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.payload.*
-import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.payload.LocAddChangeV1Decoder
+import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.payload.LocAddChangeV2Decoder
 import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.payload.LocAnimDecoder
 import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.payload.LocDelDecoder
 import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.payload.LocMergeDecoder
@@ -295,8 +295,8 @@ internal object ServerMessageDecoderRepository {
                 bind(UpdateZoneFullFollowsDecoder())
                 bind(UpdateZonePartialFollowsDecoder())
 
-                bind(LocAddChangeV1Decoder())
                 bind(LocAddChangeV2Decoder())
+                bind(LocAddChangeV3Decoder())
                 bind(LocAnimDecoder())
                 bind(LocDelDecoder())
                 bind(LocMergeDecoder())

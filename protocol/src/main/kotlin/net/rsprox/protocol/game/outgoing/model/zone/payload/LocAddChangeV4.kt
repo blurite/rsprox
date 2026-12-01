@@ -7,7 +7,7 @@ import net.rsprox.protocol.game.outgoing.model.zone.payload.util.CoordInZone
 import net.rsprox.protocol.game.outgoing.model.zone.payload.util.LocProperties
 
 /**
- * Loc add-change v1 packe1 is used to either add or change a loc in the world.
+ * Loc add-change v3 packet is used to either add or change a loc in the world.
  * The client will add a new loc if none exists by this description,
  * or overwrites an old one with the same layer (layer is obtained through the [shape]
  * property of the loc).
@@ -19,12 +19,19 @@ import net.rsprox.protocol.game.outgoing.model.zone.payload.util.LocProperties
  * @property shape the shape of the loc, a value of 0 to 22 (inclusive) is expected.
  * @property rotation the rotation of the loc, a value of 0 to 3 (inclusive) is expected.
  * @property opFlags the right-click options enabled on this loc.
+ * @property ops a map of mini menu ops to override the defaults with.
+ * If the map is null or empty, the ops will not be overridden and the ones provided in the
+ * respective cache config will be used. If the map has entries, **all** the cache ops are
+ * ignored and the provided map is used. Note that only ops 1-5 will actually be used, any
+ * other values get ignored by the client. As such, if a map is provided that has no keys
+ * of value 1-5, all the ops will simply be hidden.
  */
-public class LocAddChangeV1 private constructor(
-    private val _id: UShort,
+public class LocAddChangeV4(
+    public val id: Int,
     private val coordInZone: CoordInZone,
     private val locProperties: LocProperties,
     public val opFlags: OpFlags,
+    public val ops: Map<Byte, String>?,
 ) : IncomingZoneProt {
     public constructor(
         id: Int,
@@ -33,27 +40,15 @@ public class LocAddChangeV1 private constructor(
         shape: Int,
         rotation: Int,
         opFlags: OpFlags,
+        ops: Map<Byte, String>?,
     ) : this(
-        id.toUShort(),
+        id,
         CoordInZone(xInZone, zInZone),
         LocProperties(shape, rotation),
         opFlags,
+        ops,
     )
 
-    public constructor(
-        id: Int,
-        coordInZone: CoordInZone,
-        locProperties: LocProperties,
-        opFlags: OpFlags,
-    ) : this(
-        id.toUShort(),
-        coordInZone,
-        locProperties,
-        opFlags,
-    )
-
-    public val id: Int
-        get() = _id.toInt()
     public val xInZone: Int
         get() = coordInZone.xInZone
     public val zInZone: Int
@@ -68,38 +63,43 @@ public class LocAddChangeV1 private constructor(
     public val locPropertiesPacked: Int
         get() = locProperties.packed.toInt()
 
-    override val protId: Int = OldSchoolZoneProt.LOC_ADD_CHANGE_V1
+    override val protId: Int = OldSchoolZoneProt.LOC_ADD_CHANGE_V4
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as LocAddChangeV1
+        other as LocAddChangeV4
 
-        if (_id != other._id) return false
+        if (id != other.id) return false
         if (coordInZone != other.coordInZone) return false
         if (locProperties != other.locProperties) return false
         if (opFlags != other.opFlags) return false
+        if (ops != other.ops) return false
+        if (protId != other.protId) return false
 
         return true
     }
 
     override fun hashCode(): Int {
-        var result = _id.hashCode()
+        var result = id.hashCode()
         result = 31 * result + coordInZone.hashCode()
         result = 31 * result + locProperties.hashCode()
         result = 31 * result + opFlags.hashCode()
+        result = 31 * result + (ops?.hashCode() ?: 0)
+        result = 31 * result + protId
         return result
     }
 
     override fun toString(): String {
-        return "LocAddChangeV1(" +
+        return "LocAddChangeV4(" +
             "id=$id, " +
             "xInZone=$xInZone, " +
             "zInZone=$zInZone, " +
             "shape=$shape, " +
             "rotation=$rotation, " +
-            "opFlags=$opFlags" +
+            "opFlags=$opFlags, " +
+            "ops=$ops" +
             ")"
     }
 }

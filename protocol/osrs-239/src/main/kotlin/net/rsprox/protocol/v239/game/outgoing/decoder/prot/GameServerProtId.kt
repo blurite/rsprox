@@ -34,7 +34,7 @@ internal object GameServerProtId {
     const val LOC_ANIM_SPECIFIC = 30
     const val UPDATE_RUNWEIGHT = 31
     const val SOUND_AREA = 32
-    const val LOC_ADD_CHANGE_V2 = 33
+    const val LOC_ADD_CHANGE_V3 = 33
     const val LOC_MERGE = 34
     const val MIDI_SONG_V2 = 35
     const val FRIENDLIST_LOADED = 36

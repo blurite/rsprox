@@ -74,7 +74,7 @@ internal object GameServerProtId {
     const val OCULUS_SYNC = 70
     const val CAM_MOVETO_ARC_V1 = 71
     const val VARCLAN_DISABLE = 72
-    const val LOC_ADD_CHANGE_V2 = 73
+    const val LOC_ADD_CHANGE_V3 = 73
     const val CHAT_FILTER_SETTINGS_PRIVATECHAT = 74
     const val LOGOUT = 75
     const val VARCLAN_ENABLE = 76

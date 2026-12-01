@@ -6,8 +6,8 @@ import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.game.outgoing.model.IncomingZoneProt
 import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosed
 import net.rsprox.protocol.session.Session
-import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.payload.LocAddChangeV1Decoder
 import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.payload.LocAddChangeV2Decoder
+import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.payload.LocAddChangeV3Decoder
 import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.payload.LocAnimDecoder
 import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.payload.LocDelDecoder
 import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.payload.LocMergeDecoder
@@ -55,9 +55,9 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
         OBJ_ENABLED_OPS(ObjEnabledOpsDecoder()),
         OBJ_ADD_V3(ObjAddV3Decoder()),
         LOC_DEL(LocDelDecoder()),
-        LOC_ADD_CHANGE_V1(LocAddChangeV1Decoder()),
-        OBJ_UNCUSTOMISE(ObjUncustomiseDecoder()),
         LOC_ADD_CHANGE_V2(LocAddChangeV2Decoder()),
+        OBJ_UNCUSTOMISE(ObjUncustomiseDecoder()),
+        LOC_ADD_CHANGE_V3(LocAddChangeV3Decoder()),
         LOC_MERGE(LocMergeDecoder()),
         SOUND_AREA(SoundAreaDecoder()),
         MAP_PROJANIM(MapProjAnimV1Decoder()),

@@ -425,10 +425,10 @@ public interface ServerPacketTranscriber {
 
     public fun updateZonePartialFollows(message: UpdateZonePartialFollows)
 
-    public fun locAddChangeV1(message: LocAddChangeV1)
-
     public fun locAddChangeV2(message: LocAddChangeV2)
+
     public fun locAddChangeV3(message: LocAddChangeV3)
+    public fun locAddChangeV4(message: LocAddChangeV4)
 
     public fun locAnim(message: LocAnim)
 

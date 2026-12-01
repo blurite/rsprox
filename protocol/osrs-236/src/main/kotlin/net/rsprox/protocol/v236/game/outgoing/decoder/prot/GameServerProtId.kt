@@ -2,7 +2,7 @@ package net.rsprox.protocol.v236.game.outgoing.decoder.prot
 
 internal object GameServerProtId {
     const val UPDATE_INV_STOPTRANSMIT = 0
-    const val LOC_ADD_CHANGE_V2 = 1
+    const val LOC_ADD_CHANGE_V3 = 1
     const val OCULUS_SYNC = 2
     const val NPC_HEADICON_SPECIFIC = 3
     const val CAM_SHAKE = 4

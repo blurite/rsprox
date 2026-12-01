@@ -59,7 +59,7 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
         LOC_MERGE(LocMergeDecoder()),
         LOC_ANIM(LocAnimDecoder()),
         MAP_PROJANIM_V2(MapProjAnimV2Decoder()),
-        LOC_ADD_CHANGE_V2(LocAddChangeV2Decoder()),
+        LOC_ADD_CHANGE_V3(LocAddChangeV3Decoder()),
         OBJ_CUSTOMISE(ObjCustomiseDecoder()),
         MAP_ANIM(MapAnimDecoder()),
     }

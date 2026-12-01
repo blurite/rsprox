@@ -49,7 +49,7 @@ internal object GameServerProtId {
     const val IF_CLOSESUB = 45
     const val HIDELOCOPS = 46
     const val IF_SETPLAYERMODEL_BODYTYPE = 47
-    const val LOC_ADD_CHANGE_V2 = 48
+    const val LOC_ADD_CHANGE_V3 = 48
     const val IF_SETANGLE = 49
     const val MIDI_SONG_STOP = 50
     const val CHAT_FILTER_SETTINGS = 51

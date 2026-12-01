@@ -7,7 +7,7 @@ import net.rsprox.protocol.game.outgoing.model.zone.payload.util.CoordInZone
 import net.rsprox.protocol.game.outgoing.model.zone.payload.util.LocProperties
 
 /**
- * Loc add-change v3 packet is used to either add or change a loc in the world.
+ * Loc add-change v2 packet is used to either add or change a loc in the world.
  * The client will add a new loc if none exists by this description,
  * or overwrites an old one with the same layer (layer is obtained through the [shape]
  * property of the loc).
@@ -26,8 +26,8 @@ import net.rsprox.protocol.game.outgoing.model.zone.payload.util.LocProperties
  * other values get ignored by the client. As such, if a map is provided that has no keys
  * of value 1-5, all the ops will simply be hidden.
  */
-public class LocAddChangeV3(
-    public val id: Int,
+public class LocAddChangeV3 private constructor(
+    private val _id: UShort,
     private val coordInZone: CoordInZone,
     private val locProperties: LocProperties,
     public val opFlags: OpFlags,
@@ -42,13 +42,29 @@ public class LocAddChangeV3(
         opFlags: OpFlags,
         ops: Map<Byte, String>?,
     ) : this(
-        id,
+        id.toUShort(),
         CoordInZone(xInZone, zInZone),
         LocProperties(shape, rotation),
         opFlags,
         ops,
     )
 
+    public constructor(
+        id: Int,
+        coordInZone: CoordInZone,
+        locProperties: LocProperties,
+        opFlags: OpFlags,
+        ops: Map<Byte, String>?,
+    ) : this(
+        id.toUShort(),
+        coordInZone,
+        locProperties,
+        opFlags,
+        ops,
+    )
+
+    public val id: Int
+        get() = _id.toInt()
     public val xInZone: Int
         get() = coordInZone.xInZone
     public val zInZone: Int
@@ -71,7 +87,7 @@ public class LocAddChangeV3(
 
         other as LocAddChangeV3
 
-        if (id != other.id) return false
+        if (_id != other._id) return false
         if (coordInZone != other.coordInZone) return false
         if (locProperties != other.locProperties) return false
         if (opFlags != other.opFlags) return false
@@ -82,7 +98,7 @@ public class LocAddChangeV3(
     }
 
     override fun hashCode(): Int {
-        var result = id.hashCode()
+        var result = _id.hashCode()
         result = 31 * result + coordInZone.hashCode()
         result = 31 * result + locProperties.hashCode()
         result = 31 * result + opFlags.hashCode()
