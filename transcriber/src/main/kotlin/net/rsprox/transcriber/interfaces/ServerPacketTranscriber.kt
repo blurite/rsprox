@@ -385,7 +385,7 @@ public interface ServerPacketTranscriber {
 
     public fun animSpecific(message: AnimSpecific)
 
-    public fun playerSpotAnimSpecific(message: PlayerSpotAnimSpecific)
+    public fun playerSpotAnimSpecificV2(message: PlayerSpotAnimSpecificV2)
 
     public fun objAddSpecific(message: ObjAddSpecific)
 

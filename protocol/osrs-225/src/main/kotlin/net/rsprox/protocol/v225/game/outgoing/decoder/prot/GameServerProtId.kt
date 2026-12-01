@@ -117,7 +117,7 @@ internal object GameServerProtId {
     const val UPDATE_STAT_V1 = 113
     const val NPC_HEADICON_SPECIFIC = 114
     const val CLANSETTINGS_DELTA = 115
-    const val PLAYER_SPOTANIM_SPECIFIC = 116
+    const val PLAYER_SPOTANIM_SPECIFIC_V2 = 116
     const val IF_MOVESUB = 117
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 118
     const val NPC_SPOTANIM_SPECIFIC_V2 = 119

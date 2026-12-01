@@ -117,7 +117,7 @@ internal object GameServerProtId {
     const val IF_SETROTATESPEED = 113
     const val IF_SETOBJECT = 114
     const val IF_SETNPCHEAD = 115
-    const val PLAYER_SPOTANIM_SPECIFIC = 116
+    const val PLAYER_SPOTANIM_SPECIFIC_V2 = 116
     const val IF_SETPOSITION = 117
     const val SEND_PING = 118
     const val IF_RESYNC_V1 = 119

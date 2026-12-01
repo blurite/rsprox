@@ -107,7 +107,7 @@ public class TranscriberPlugin(
             GameServerProt.NPC_SPOTANIM_SPECIFIC_V2 -> pass(message, Transcriber::npcSpotAnimSpecificV2)
             GameServerProt.NPC_ANIM_SPECIFIC -> pass(message, Transcriber::npcAnimSpecific)
             GameServerProt.ANIM_SPECIFIC -> pass(message, Transcriber::animSpecific)
-            GameServerProt.PLAYER_SPOTANIM_SPECIFIC -> pass(message, Transcriber::playerSpotAnimSpecific)
+            GameServerProt.PLAYER_SPOTANIM_SPECIFIC_V2 -> pass(message, Transcriber::playerSpotAnimSpecificV2)
             GameServerProt.OBJ_ADD_SPECIFIC -> pass(message, Transcriber::objAddSpecific)
             GameServerProt.OBJ_DEL_SPECIFIC -> pass(message, Transcriber::objDelSpecific)
             GameServerProt.OBJ_ENABLED_OPS_SPECIFIC -> pass(message, Transcriber::objEnabledOpsSpecific)

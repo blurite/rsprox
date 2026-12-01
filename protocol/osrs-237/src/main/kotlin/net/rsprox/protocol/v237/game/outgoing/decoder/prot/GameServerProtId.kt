@@ -32,7 +32,7 @@ internal object GameServerProtId {
     const val MESSAGE_CLANCHANNEL = 28
     const val MESSAGE_FRIENDCHANNEL = 29
     const val TRIGGER_ONDIALOGABORT = 30
-    const val PLAYER_SPOTANIM_SPECIFIC = 31
+    const val PLAYER_SPOTANIM_SPECIFIC_V2 = 31
     const val IF_OPENTOP = 32
     const val MIDI_SONG_V2 = 33
     const val SOUND_AREA_V2 = 34

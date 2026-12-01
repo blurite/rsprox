@@ -111,7 +111,7 @@ internal object GameServerProtId {
     const val CAM_SHAKE = 107
     const val SERVER_TICK_END = 108
     const val LOC_DEL = 109
-    const val PLAYER_SPOTANIM_SPECIFIC = 110
+    const val PLAYER_SPOTANIM_SPECIFIC_V2 = 110
     const val CAM_SMOOTHRESET = 111
     const val CAM_ROTATEBY = 112
     const val OBJ_COUNT_V2 = 113

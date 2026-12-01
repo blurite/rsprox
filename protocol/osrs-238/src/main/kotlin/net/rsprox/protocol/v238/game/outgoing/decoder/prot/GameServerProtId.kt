@@ -83,7 +83,7 @@ internal object GameServerProtId {
     const val IF_SETPLAYERHEAD = 79
     const val OBJ_COUNT_SPECIFIC = 80
     const val REFLECTION_CHECKER = 81
-    const val PLAYER_SPOTANIM_SPECIFIC = 82
+    const val PLAYER_SPOTANIM_SPECIFIC_V2 = 82
     const val OBJ_DEL_SPECIFIC = 83
     const val IF_SETANGLE = 84
     const val MINIMAP_TOGGLE = 85

@@ -5,7 +5,7 @@ internal object GameServerProtId {
     const val REBUILD_REGION = 1
     const val IF_SETHIDE = 2
     const val CAM_MODE = 3
-    const val PLAYER_SPOTANIM_SPECIFIC = 4
+    const val PLAYER_SPOTANIM_SPECIFIC_V2 = 4
     const val LOC_ANIM = 5
     const val OBJ_ENABLED_OPS = 6
     const val REBUILD_NORMAL_V2 = 7

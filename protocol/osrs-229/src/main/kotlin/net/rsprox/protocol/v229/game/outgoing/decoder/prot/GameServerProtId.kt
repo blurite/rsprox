@@ -76,7 +76,7 @@ internal object GameServerProtId {
     const val HIDENPCOPS = 72
     const val MINIMAP_TOGGLE = 73
     const val IF_SETSCROLLPOS = 74
-    const val PLAYER_SPOTANIM_SPECIFIC = 75
+    const val PLAYER_SPOTANIM_SPECIFIC_V2 = 75
     const val UPDATE_INV_STOPTRANSMIT = 76
     const val VARP_SYNC = 77
     const val SITE_SETTINGS = 78

@@ -54,7 +54,7 @@ internal object GameServerProtId {
     const val UPDATE_TRADINGPOST_V2 = 50
     const val MIDI_SONG_V2 = 51
     const val LOC_ADD_CHANGE_V4 = 52
-    const val PLAYER_SPOTANIM_SPECIFIC = 53
+    const val PLAYER_SPOTANIM_SPECIFIC_V2 = 53
     const val VARP_SMALL = 54
     const val SERVER_TICK_END = 55
     const val OBJ_COUNT_SPECIFIC = 56

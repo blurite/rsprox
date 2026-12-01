@@ -84,7 +84,7 @@ internal object GameServerProtId {
     const val WORLDENTITY_INFO_V7 = 80
     const val MIDI_SONG_V2 = 81
     const val ACCOUNT_FLAGS = 82
-    const val PLAYER_SPOTANIM_SPECIFIC = 83
+    const val PLAYER_SPOTANIM_SPECIFIC_V2 = 83
     const val LOC_ANIM_SPECIFIC = 84
     const val SET_PLAYER_OP = 85
     const val OBJ_DEL_SPECIFIC = 86

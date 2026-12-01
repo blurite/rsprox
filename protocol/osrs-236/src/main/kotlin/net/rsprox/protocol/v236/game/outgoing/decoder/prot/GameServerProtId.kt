@@ -109,7 +109,7 @@ internal object GameServerProtId {
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 105
     const val IF_SETPLAYERMODEL_BODYTYPE = 106
     const val MESSAGE_CLANCHANNEL = 107
-    const val PLAYER_SPOTANIM_SPECIFIC = 108
+    const val PLAYER_SPOTANIM_SPECIFIC_V2 = 108
     const val ANIM_SPECIFIC = 109
     const val MIDI_SONG_V2 = 110
     const val UPDATE_RUNENERGY = 111

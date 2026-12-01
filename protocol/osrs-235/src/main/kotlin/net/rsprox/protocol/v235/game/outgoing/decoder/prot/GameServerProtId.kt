@@ -34,7 +34,7 @@ internal object GameServerProtId {
     const val MINIMAP_TOGGLE = 30
     const val UPDATE_INV_STOPTRANSMIT = 31
     const val MIDI_JINGLE = 32
-    const val PLAYER_SPOTANIM_SPECIFIC = 33
+    const val PLAYER_SPOTANIM_SPECIFIC_V2 = 33
     const val IF_SETPLAYERMODEL_BASECOLOUR = 34
     const val UPDATE_STAT_V2 = 35
     const val IF_SETANIM = 36

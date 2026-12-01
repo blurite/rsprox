@@ -1198,7 +1198,7 @@ public class IndexerTranscriber(
         binaryIndex.increment(IndexedType.SEQ, message.id)
     }
 
-    override fun playerSpotAnimSpecific(message: PlayerSpotAnimSpecific) {
+    override fun playerSpotAnimSpecificV2(message: PlayerSpotAnimSpecificV2) {
         appendCheckedSpotanim(message.id)
     }
 

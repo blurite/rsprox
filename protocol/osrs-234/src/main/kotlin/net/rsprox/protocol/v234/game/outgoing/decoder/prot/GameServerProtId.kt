@@ -23,7 +23,7 @@ internal object GameServerProtId {
     const val PROJANIM_SPECIFIC_V5 = 19
     const val NPC_ANIM_SPECIFIC = 20
     const val UPDATE_RUNWEIGHT = 21
-    const val PLAYER_SPOTANIM_SPECIFIC = 22
+    const val PLAYER_SPOTANIM_SPECIFIC_V2 = 22
     const val IF_SETCOLOUR = 23
     const val HINT_ARROW = 24
     const val URL_OPEN = 25

@@ -83,7 +83,7 @@ internal object GameServerProtId {
     const val MIDI_SONG_WITHSECONDARY = 79
     const val IF_CLEARINV = 80
     const val SET_PLAYER_OP = 81
-    const val PLAYER_SPOTANIM_SPECIFIC = 82
+    const val PLAYER_SPOTANIM_SPECIFIC_V2 = 82
     const val IF_SETPLAYERMODEL_OBJ = 83
     const val MIDI_JINGLE = 84
     const val OBJ_COUNT_SPECIFIC = 85

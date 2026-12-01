@@ -2960,7 +2960,7 @@ public class TextServerPacketTranscriber(
         root.filteredInt("delay", message.delay, 0)
     }
 
-    override fun playerSpotAnimSpecific(message: PlayerSpotAnimSpecific) {
+    override fun playerSpotAnimSpecificV2(message: PlayerSpotAnimSpecificV2) {
         if (!filters[PropertyFilter.PLAYER_SPOTANIM_SPECIFIC]) return omit()
         root.player(message.index)
         root.int("slot", message.slot)

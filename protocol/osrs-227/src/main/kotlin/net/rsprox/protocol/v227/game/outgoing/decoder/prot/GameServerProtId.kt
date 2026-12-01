@@ -34,7 +34,7 @@ internal object GameServerProtId {
     const val UPDATE_UID192 = 30
     const val FRIENDLIST_LOADED = 31
     const val OBJ_COUNT_V2 = 32
-    const val PLAYER_SPOTANIM_SPECIFIC = 33
+    const val PLAYER_SPOTANIM_SPECIFIC_V2 = 33
     const val HISCORE_REPLY = 34
     const val OBJ_DEL_V3 = 35
     const val MESSAGE_PRIVATE = 36

@@ -12,7 +12,7 @@ internal object GameServerProtId {
     const val NPC_INFO_SMALL_V5 = 8
     const val MIDI_JINGLE = 9
     const val HIDELOCOPS = 10
-    const val PLAYER_SPOTANIM_SPECIFIC = 11
+    const val PLAYER_SPOTANIM_SPECIFIC_V2 = 11
     const val CAM_SMOOTHRESET = 12
     const val LOGOUT_TRANSFER = 13
     const val IF_SETNPCHEAD_ACTIVE = 14

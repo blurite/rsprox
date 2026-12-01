@@ -73,7 +73,7 @@ internal object GameServerProtId {
     const val CLANCHANNEL_FULL = 69
     const val OBJ_ENABLED_OPS_SPECIFIC = 70
     const val CLANSETTINGS_DELTA = 71
-    const val PLAYER_SPOTANIM_SPECIFIC = 72
+    const val PLAYER_SPOTANIM_SPECIFIC_V2 = 72
     const val HIDEOBJOPS = 73
     const val MESSAGE_GAME = 74
     const val HIDENPCOPS = 75
