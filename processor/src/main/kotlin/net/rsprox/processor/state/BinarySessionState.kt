@@ -8,7 +8,7 @@ import net.rsprox.protocol.game.outgoing.model.map.RebuildRegion
 import net.rsprox.protocol.game.outgoing.model.map.util.BuildArea
 import net.rsprox.protocol.game.outgoing.model.misc.client.ServerTickEnd
 import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollows
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosed
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosedV2
 import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialFollows
 
 public data class BinarySessionState(
@@ -77,7 +77,7 @@ public data class BinarySessionState(
                 val updateZone = CoordGrid(message.level, message.zoneX, message.zoneZ)
                 return copy(updateZone = updateZone)
             }
-            is UpdateZonePartialEnclosed -> {
+            is UpdateZonePartialEnclosedV2 -> {
                 val updateZone = CoordGrid(message.level, message.zoneX, message.zoneZ)
                 return copy(updateZone = updateZone)
             }

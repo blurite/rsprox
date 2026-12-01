@@ -57,7 +57,7 @@ internal fun Prot.isReplayIncomingZoneUpdate(): Boolean {
     val name = toString()
     return name.equals("UPDATE_ZONE_FULL_FOLLOWS", ignoreCase = true) ||
         name.equals("UPDATE_ZONE_PARTIAL_FOLLOWS", ignoreCase = true) ||
-        name.equals("UPDATE_ZONE_PARTIAL_ENCLOSED", ignoreCase = true) ||
+        name.equals("UPDATE_ZONE_PARTIAL_ENCLOSED_V2", ignoreCase = true) ||
         name.startsWith("LOC_", ignoreCase = true) ||
         name.startsWith("OBJ_", ignoreCase = true) ||
         name.startsWith("MAP_ANIM", ignoreCase = true) ||

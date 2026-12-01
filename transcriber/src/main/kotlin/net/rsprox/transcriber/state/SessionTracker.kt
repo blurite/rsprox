@@ -37,7 +37,7 @@ import net.rsprox.protocol.game.outgoing.model.worldentity.ClearEntities
 import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV1
 import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV2
 import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollows
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosed
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosedV2
 import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialFollows
 import net.rsprox.shared.SessionMonitor
 import net.rsprox.transcriber.firstOfInstanceOfNull
@@ -213,7 +213,7 @@ public class SessionTracker(
             is UpdateZoneFullFollows -> {
                 sessionState.getActiveWorld().setActiveZone(message.zoneX, message.zoneZ, message.level)
             }
-            is UpdateZonePartialEnclosed -> {
+            is UpdateZonePartialEnclosedV2 -> {
                 sessionState.getActiveWorld().setActiveZone(message.zoneX, message.zoneZ, message.level)
             }
             is UpdateZonePartialFollows -> {

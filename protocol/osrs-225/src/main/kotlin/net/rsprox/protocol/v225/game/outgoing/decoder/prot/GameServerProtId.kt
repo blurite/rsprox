@@ -6,7 +6,7 @@ internal object GameServerProtId {
     const val PLAYER_INFO = 2
     const val MIDI_SONG_STOP = 3
     const val IF_CLEARINV = 4
-    const val UPDATE_ZONE_PARTIAL_ENCLOSED = 5
+    const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 5
     const val IF_SETNPCHEAD_ACTIVE = 6
     const val LOC_ANIM = 7
     const val UPDATE_STAT_V2 = 8

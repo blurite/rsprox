@@ -70,7 +70,7 @@ internal object GameServerProtId {
     const val NPC_ANIM_SPECIFIC = 66
     const val IF_SETPLAYERMODEL_BASECOLOUR = 67
     const val CAM_MODE = 68
-    const val UPDATE_ZONE_PARTIAL_ENCLOSED = 69
+    const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 69
     const val TRIGGER_ONDIALOGABORT = 70
     const val VARP_SYNC = 71
     const val MIDI_SONG_STOP = 72

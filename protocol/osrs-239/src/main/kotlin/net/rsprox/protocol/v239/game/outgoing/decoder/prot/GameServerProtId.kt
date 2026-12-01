@@ -106,7 +106,7 @@ internal object GameServerProtId {
     const val IF_SETPOSITION = 102
     const val CAM_SHAKE = 103
     const val OBJ_UNCUSTOMISE_SPECIFIC = 104
-    const val UPDATE_ZONE_PARTIAL_ENCLOSED = 105
+    const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 105
     const val IF_SETOBJECT = 106
     const val MIDI_SWAP = 107
     const val IF_SETEVENTS_V2 = 108

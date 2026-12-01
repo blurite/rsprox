@@ -50,7 +50,7 @@ internal object GameServerProtId {
     const val CLANCHANNEL_DELTA = 46
     const val MIDI_SONG_WITHSECONDARY = 47
     const val LOC_MERGE = 48
-    const val UPDATE_ZONE_PARTIAL_ENCLOSED = 49
+    const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 49
     const val IF_SETPLAYERMODEL_OBJ = 50
     const val IF_MOVESUB = 51
     const val OBJ_CUSTOMISE_SPECIFIC_V1 = 52

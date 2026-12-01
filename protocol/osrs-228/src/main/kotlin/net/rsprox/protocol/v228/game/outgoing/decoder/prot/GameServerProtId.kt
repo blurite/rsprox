@@ -18,7 +18,7 @@ internal object GameServerProtId {
     const val CAM_ROTATEBY = 14
     const val UPDATE_FRIENDLIST = 15
     const val VARCLAN_DISABLE = 16
-    const val UPDATE_ZONE_PARTIAL_ENCLOSED = 17
+    const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 17
     const val IF_OPENTOP = 18
     const val OBJ_ADD_V3 = 19
     const val OBJ_DEL_V3 = 20

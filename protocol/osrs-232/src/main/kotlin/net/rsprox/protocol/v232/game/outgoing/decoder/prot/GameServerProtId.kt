@@ -97,7 +97,7 @@ internal object GameServerProtId {
     const val UPDATE_TRADINGPOST_V1 = 93
     const val LOC_ANIM_SPECIFIC = 94
     const val OBJ_ENABLED_OPS = 95
-    const val UPDATE_ZONE_PARTIAL_ENCLOSED = 96
+    const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 96
     const val CAM_SHAKE = 97
     const val IF_SETMODEL = 98
     const val IF_SETANIM = 99

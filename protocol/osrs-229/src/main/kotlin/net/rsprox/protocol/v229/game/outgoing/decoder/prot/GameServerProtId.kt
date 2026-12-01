@@ -61,7 +61,7 @@ internal object GameServerProtId {
     const val NPC_ANIM_SPECIFIC = 57
     const val MIDI_SONG_STOP = 58
     const val PLAYER_INFO = 59
-    const val UPDATE_ZONE_PARTIAL_ENCLOSED = 60
+    const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 60
     const val MIDI_SWAP = 61
     const val IF_OPENSUB = 62
     const val SET_PLAYER_OP = 63

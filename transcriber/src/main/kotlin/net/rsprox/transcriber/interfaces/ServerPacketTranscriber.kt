@@ -74,7 +74,7 @@ import net.rsprox.protocol.game.outgoing.model.worldentity.ClearEntities
 import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV1
 import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV2
 import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollows
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosed
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosedV2
 import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialFollows
 import net.rsprox.protocol.game.outgoing.model.zone.payload.*
 
@@ -421,7 +421,7 @@ public interface ServerPacketTranscriber {
 
     public fun updateZoneFullFollows(message: UpdateZoneFullFollows)
 
-    public fun updateZonePartialEnclosed(message: UpdateZonePartialEnclosed)
+    public fun updateZonePartialEnclosedV2(message: UpdateZonePartialEnclosedV2)
 
     public fun updateZonePartialFollows(message: UpdateZonePartialFollows)
 

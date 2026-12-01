@@ -102,7 +102,7 @@ internal object GameServerProtId {
     const val HIDELOCOPS = 98
     const val CAM_ROTATETO_COORDINATE_V1 = 99
     const val UPDATE_ZONE_FULL_FOLLOWS = 100
-    const val UPDATE_ZONE_PARTIAL_ENCLOSED = 101
+    const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 101
     const val CLANCHANNEL_DELTA = 102
     const val UPDATE_STOCKMARKET_SLOT_V1 = 103
     const val CAM_LOOKAT_V1 = 104

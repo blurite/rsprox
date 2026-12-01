@@ -112,7 +112,7 @@ import net.rsprox.protocol.game.outgoing.model.worldentity.ClearEntities
 import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV1
 import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV2
 import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollows
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosed
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosedV2
 import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialFollows
 import net.rsprox.protocol.game.outgoing.model.zone.payload.*
 import net.rsprox.protocol.game.outgoing.model.zone.payload.util.CoordInBuildArea
@@ -3234,7 +3234,7 @@ public class TextServerPacketTranscriber(
         root.coordGrid(buildAreaCoordGrid(message.zoneX, message.zoneZ, message.level))
     }
 
-    override fun updateZonePartialEnclosed(message: UpdateZonePartialEnclosed) {
+    override fun updateZonePartialEnclosedV2(message: UpdateZonePartialEnclosedV2) {
         root.coordGrid(buildAreaCoordGrid(message.zoneX, message.zoneZ, message.level))
         val includeZoneHeader = filters[PropertyFilter.ZONE_HEADER]
         if (!includeZoneHeader) {

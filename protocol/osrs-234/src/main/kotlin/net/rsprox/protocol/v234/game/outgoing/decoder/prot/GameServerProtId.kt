@@ -10,7 +10,7 @@ internal object GameServerProtId {
     const val NPC_HEADICON_SPECIFIC = 6
     const val IF_OPENTOP = 7
     const val LOC_DEL = 8
-    const val UPDATE_ZONE_PARTIAL_ENCLOSED = 9
+    const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 9
     const val UPDATE_ZONE_FULL_FOLLOWS = 10
     const val CAM_MODE = 11
     const val SOUND_AREA_V2 = 12

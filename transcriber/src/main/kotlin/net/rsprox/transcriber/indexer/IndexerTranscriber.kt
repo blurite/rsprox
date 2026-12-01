@@ -165,7 +165,7 @@ import net.rsprox.protocol.game.outgoing.model.worldentity.ClearEntities
 import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV1
 import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV2
 import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollows
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosed
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosedV2
 import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialFollows
 import net.rsprox.protocol.game.outgoing.model.zone.payload.*
 import net.rsprox.shared.BaseVarType
@@ -1278,7 +1278,7 @@ public class IndexerTranscriber(
     override fun updateZoneFullFollows(message: UpdateZoneFullFollows) {
     }
 
-    override fun updateZonePartialEnclosed(message: UpdateZonePartialEnclosed) {
+    override fun updateZonePartialEnclosedV2(message: UpdateZonePartialEnclosedV2) {
         for (update in message.packets) {
             when (update) {
                 is LocAddChangeV2 -> {

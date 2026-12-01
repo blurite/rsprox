@@ -42,7 +42,7 @@ public enum class GameServerProt : Prot {
     // Zone header packets
     UPDATE_ZONE_FULL_FOLLOWS,
     UPDATE_ZONE_PARTIAL_FOLLOWS,
-    UPDATE_ZONE_PARTIAL_ENCLOSED,
+    UPDATE_ZONE_PARTIAL_ENCLOSED_V2,
 
     // Zone payload packets
     LOC_ADD_CHANGE_V2,

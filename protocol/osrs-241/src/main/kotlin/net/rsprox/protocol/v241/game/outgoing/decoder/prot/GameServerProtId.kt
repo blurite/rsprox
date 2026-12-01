@@ -108,7 +108,7 @@ internal object GameServerProtId {
     const val NPC_SPOTANIM_SPECIFIC = 104
     const val MAP_ANIM = 105
     const val SOUND_AREA_V2 = 106
-    const val UPDATE_ZONE_PARTIAL_ENCLOSED = 107
+    const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 107
     const val UNKNOWN_STRING = 108
     const val MAP_ANIM_SPECIFIC = 109
     const val UPDATE_STAT_V2 = 110

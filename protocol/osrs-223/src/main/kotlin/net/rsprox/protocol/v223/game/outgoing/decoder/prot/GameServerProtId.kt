@@ -18,7 +18,7 @@ internal object GameServerProtId {
     const val IF_OPENTOP = 14
     const val VARCLAN_DISABLE = 15
     const val MESSAGE_FRIENDCHANNEL = 16
-    const val UPDATE_ZONE_PARTIAL_ENCLOSED = 17
+    const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 17
     const val MESSAGE_PRIVATE_ECHO = 18
     const val SET_MAP_FLAG_V1 = 19
     const val NPC_INFO_SMALL_V4 = 20

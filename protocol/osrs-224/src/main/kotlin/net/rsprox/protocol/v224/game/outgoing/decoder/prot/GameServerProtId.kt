@@ -36,7 +36,7 @@ internal object GameServerProtId {
     const val UPDATE_ZONE_FULL_FOLLOWS = 32
     const val IF_CLOSESUB = 33
     const val SET_HEATMAP_ENABLED = 34
-    const val UPDATE_ZONE_PARTIAL_ENCLOSED = 35
+    const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 35
     const val MIDI_SONG_STOP = 36
     const val UPDATE_STOCKMARKET_SLOT_V1 = 37
     const val IF_RESYNC_V1 = 38

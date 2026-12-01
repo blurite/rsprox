@@ -4,7 +4,7 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.game.outgoing.model.IncomingZoneProt
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosed
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosedV2
 import net.rsprox.protocol.session.Session
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.zone.payload.LocAddChangeV3Decoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.zone.payload.LocAddChangeV4Decoder
@@ -24,13 +24,13 @@ import net.rsprox.protocol.v243.game.outgoing.decoder.codec.zone.payload.Scripte
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.zone.payload.SoundAreaV2Decoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.prot.GameServerProt
 
-internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZonePartialEnclosed> {
-    override val prot: ClientProt = GameServerProt.UPDATE_ZONE_PARTIAL_ENCLOSED
+internal class UpdateZonePartialEnclosedV2Decoder : ProxyMessageDecoder<UpdateZonePartialEnclosedV2> {
+    override val prot: ClientProt = GameServerProt.UPDATE_ZONE_PARTIAL_ENCLOSED_V2
 
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): UpdateZonePartialEnclosed {
+    ): UpdateZonePartialEnclosedV2 {
         val zoneZ = buffer.g1Alt2()
         val zoneX = buffer.g1Alt2()
         val level = buffer.g1()
@@ -42,7 +42,7 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
                     add(decoder.decoder.decode(buffer, session) as IncomingZoneProt)
                 }
             }
-        return UpdateZonePartialEnclosed(
+        return UpdateZonePartialEnclosedV2(
             zoneX,
             zoneZ,
             level,

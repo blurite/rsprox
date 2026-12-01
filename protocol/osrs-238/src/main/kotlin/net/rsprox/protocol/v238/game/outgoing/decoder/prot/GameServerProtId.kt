@@ -73,7 +73,7 @@ internal object GameServerProtId {
     const val SITE_SETTINGS = 69
     const val FRIENDLIST_LOADED = 70
     const val CLANCHANNEL_DELTA = 71
-    const val UPDATE_ZONE_PARTIAL_ENCLOSED = 72
+    const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 72
     const val CLANCHANNEL_FULL = 73
     const val NPC_SPOTANIM_SPECIFIC = 74
     const val HISCORE_REPLY = 75

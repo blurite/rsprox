@@ -99,7 +99,7 @@ internal object GameServerProtId {
     const val CLANSETTINGS_FULL = 95
     const val SET_PLAYER_OP = 96
     const val IF_SETCOLOUR = 97
-    const val UPDATE_ZONE_PARTIAL_ENCLOSED = 98
+    const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 98
     const val IF_SETROTATESPEED = 99
     const val REBUILD_NORMAL_V3 = 100
     const val IF_SETMODEL_V1 = 101

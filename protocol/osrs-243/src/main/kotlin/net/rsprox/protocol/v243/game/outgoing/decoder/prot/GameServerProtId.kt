@@ -41,7 +41,7 @@ internal object GameServerProtId {
     const val OBJ_ADD_SPECIFIC = 37
     const val MESSAGE_FRIENDCHANNEL = 38
     const val IF_SETPLAYERHEAD = 39
-    const val UPDATE_ZONE_PARTIAL_ENCLOSED = 40
+    const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 40
     const val MESSAGE_CLANCHANNEL_SYSTEM = 41
     const val UPDATE_ZONE_PARTIAL_FOLLOWS = 42
     const val LOC_ADD_CHANGE_V4 = 43

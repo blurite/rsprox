@@ -32,7 +32,7 @@ internal object GameServerProtId {
     const val OCULUS_SYNC = 28
     const val IF_OPENSUB = 29
     const val CLANCHANNEL_DELTA = 30
-    const val UPDATE_ZONE_PARTIAL_ENCLOSED = 31
+    const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 31
     const val UPDATE_RUNENERGY = 32
     const val CAM_TARGET_V2 = 33
     const val IF_SETPLAYERMODEL_BODYTYPE = 34

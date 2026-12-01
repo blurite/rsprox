@@ -56,7 +56,7 @@ internal object GameServerProtId {
     const val CAM_SHAKE = 52
     const val IF_SETNPCHEAD_ACTIVE = 53
     const val IF_SETSCROLLPOS = 54
-    const val UPDATE_ZONE_PARTIAL_ENCLOSED = 55
+    const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 55
     const val SYNTH_SOUND = 56
     const val SET_INTERACTION_MODE = 57
     const val IF_SETPLAYERHEAD = 58
