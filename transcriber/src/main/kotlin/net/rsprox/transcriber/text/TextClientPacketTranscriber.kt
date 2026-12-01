@@ -339,7 +339,7 @@ public open class TextClientPacketTranscriber(
         root.boolean("rightclick", message.rightClick)
     }
 
-    override fun eventMouseClickV2(message: EventMouseClickV2) {
+    override fun eventNativeMouseClickV2(message: EventNativeMouseClickV2) {
         if (!filters[PropertyFilter.EVENT_MOUSE_CLICK]) return omit()
         root.formattedInt("lasttransmitted", message.lastTransmittedMouseClick, MS_NUMBER_FORMAT)
         root.int("x", message.x)

@@ -19,7 +19,7 @@ import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
  * @property y the y coordinate clicked, always a positive integer, capped to the
  * client frame height.
  */
-public class EventMouseClickV2 private constructor(
+public class EventNativeMouseClickV2 private constructor(
     private val _lastTransmittedMouseClick: UShort,
     private val _code: UByte,
     public val rightClick: Boolean,
@@ -55,7 +55,7 @@ public class EventMouseClickV2 private constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as EventMouseClickV2
+        other as EventNativeMouseClickV2
 
         if (_lastTransmittedMouseClick != other._lastTransmittedMouseClick) return false
         if (_code != other._code) return false

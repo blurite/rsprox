@@ -31,7 +31,7 @@ internal object GameClientProtId {
     const val RESUME_P_OBJDIALOG = 32
     const val DETECT_MODIFIED_CLIENT = 33
     const val CLIENT_CHEAT = 34
-    const val EVENT_MOUSE_CLICK_V2 = 35
+    const val EVENT_NATIVE_MOUSE_CLICK_V2 = 35
     const val OPPLAYER4 = 37
     const val CLANCHANNEL_KICKUSER = 38
     const val SOUND_JINGLEEND = 39

@@ -98,7 +98,7 @@ internal object GameClientProtId {
     const val MESSAGE_PUBLIC = 94
     const val IF_SUBOP = 95
     const val OPWORLDENTITY4 = 96
-    const val EVENT_NATIVE_MOUSE_CLICK_V1 = 97
+    const val EVENT_NATIVE_MOUSE_CLICK = 97
     const val SET_CHATFILTERSETTINGS = 98
     const val NO_TIMEOUT = 99
     const val FRIENDCHAT_JOIN_LEAVE = 100

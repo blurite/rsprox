@@ -41,7 +41,7 @@ internal object GameClientProtId {
     const val TELEPORT = 37
     const val EXAMINE_OBJ_V2 = 38
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 39
-    const val EVENT_MOUSE_CLICK_V2 = 40
+    const val EVENT_NATIVE_MOUSE_CLICK_V2 = 40
     const val OPOBJU = 41
     const val OPWORLDENTITY5 = 42
     const val RESUME_P_COUNTDIALOG = 43

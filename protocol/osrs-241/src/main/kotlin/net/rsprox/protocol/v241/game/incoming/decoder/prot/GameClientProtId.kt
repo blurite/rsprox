@@ -28,7 +28,7 @@ internal object GameClientProtId {
     const val OPLOC5_V2 = 24
     const val FRIENDCHAT_JOIN_LEAVE = 25
     const val OPPLAYER4 = 26
-    const val EVENT_MOUSE_CLICK_V2 = 27
+    const val EVENT_NATIVE_MOUSE_CLICK_V2 = 27
     const val CLICKWORLDMAP = 28
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 29
     const val OPPLAYER3 = 30

@@ -91,7 +91,7 @@ public interface ClientPacketTranscriber {
 
     public fun eventMouseClickV1(message: EventMouseClickV1)
 
-    public fun eventMouseClickV2(message: EventMouseClickV2)
+    public fun eventNativeMouseClickV2(message: EventNativeMouseClickV2)
 
     public fun eventMouseMove(message: EventMouseMove)
 

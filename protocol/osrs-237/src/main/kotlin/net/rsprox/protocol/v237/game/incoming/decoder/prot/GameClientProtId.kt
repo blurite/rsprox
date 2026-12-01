@@ -6,7 +6,7 @@ internal object GameClientProtId {
     const val UPDATE_PLAYER_MODEL_V2 = 2
     const val OPLOC2 = 3
     const val RSEVEN_STATUS = 4
-    const val EVENT_NATIVE_MOUSE_CLICK_V1 = 5
+    const val EVENT_NATIVE_MOUSE_CLICK = 5
     const val MOVE_GAMECLICK = 6
     const val RESUME_P_NAMEDIALOG = 7
     const val OPOBJ4 = 8

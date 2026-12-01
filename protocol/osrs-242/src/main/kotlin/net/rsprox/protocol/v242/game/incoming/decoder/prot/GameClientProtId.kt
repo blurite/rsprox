@@ -77,7 +77,7 @@ internal object GameClientProtId {
     const val RESUME_P_OBJDIALOG = 74
     const val IF_CRMVIEW_OP = 75
     const val OPOBJ3_V2 = 76
-    const val EVENT_MOUSE_CLICK_V2 = 77
+    const val EVENT_NATIVE_MOUSE_CLICK_V2 = 77
     const val EVENT_MOUSE_MOVE = 78
     const val WINDOW_STATUS = 79
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 80

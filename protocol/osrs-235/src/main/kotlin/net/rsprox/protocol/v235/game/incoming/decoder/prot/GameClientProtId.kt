@@ -95,7 +95,7 @@ internal object GameClientProtId {
     const val OPOBJ5 = 91
     const val MEMBERSHIP_PROMOTION_ELIGIBILITY = 92
     const val WINDOW_STATUS = 93
-    const val EVENT_NATIVE_MOUSE_CLICK_V1 = 94
+    const val EVENT_NATIVE_MOUSE_CLICK = 94
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 95
     const val OPLOC1 = 96
     const val FRIENDCHAT_KICK = 97

@@ -18,7 +18,7 @@ internal object GameClientProtId {
     const val IF_BUTTOND = 14
     const val IF_CRMVIEW_OP = 15
     const val OPWORLDENTITYU = 16
-    const val EVENT_MOUSE_CLICK_V2 = 17
+    const val EVENT_NATIVE_MOUSE_CLICK_V2 = 17
     const val OPLOC5_V3 = 18
     const val EVENT_MOUSE_MOVE = 19
     const val MESSAGE_PUBLIC = 20

@@ -79,7 +79,7 @@ internal object GameClientProtId {
     const val MOVE_MINIMAPCLICK = 88
     const val OPPLAYERU = 89
     const val IF_BUTTONX = 91
-    const val EVENT_MOUSE_CLICK_V2 = 92
+    const val EVENT_NATIVE_MOUSE_CLICK_V2 = 92
     const val MEMBERSHIP_PROMOTION_ELIGIBILITY = 93
     const val OPPLAYER6 = 94
     const val RSEVEN_STATUS = 95
