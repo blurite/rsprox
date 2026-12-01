@@ -18,7 +18,7 @@ import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
  * client frame height.
  */
 @Suppress("MemberVisibilityCanBePrivate")
-public class EventMouseClickV1 private constructor(
+public class EventMouseClick private constructor(
     private val _lastTransmittedMouseClick: UShort,
     public val rightClick: Boolean,
     private val _x: UShort,
@@ -49,7 +49,7 @@ public class EventMouseClickV1 private constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as EventMouseClickV1
+        other as EventMouseClick
 
         if (_lastTransmittedMouseClick != other._lastTransmittedMouseClick) return false
         if (rightClick != other.rightClick) return false
@@ -68,7 +68,7 @@ public class EventMouseClickV1 private constructor(
     }
 
     override fun toString(): String =
-        "EventMouseClickV1(" +
+        "EventMouseClick(" +
             "lastTransmittedMouseClick=$lastTransmittedMouseClick, " +
             "rightClick=$rightClick, " +
             "x=$x, " +

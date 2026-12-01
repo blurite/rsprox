@@ -58,7 +58,7 @@ internal object GameClientProtId {
     const val RESUME_P_LONGDIALOG = 63
     const val RESUME_P_STRINGDIALOG = 64
     const val FRIENDLIST_DEL = 65
-    const val EVENT_MOUSE_CLICK_V1 = 66
+    const val EVENT_MOUSE_CLICK = 66
     const val MOVE_MINIMAPCLICK = 67
     const val MESSAGE_PUBLIC = 69
     const val OPPLAYER6 = 70

@@ -66,7 +66,7 @@ internal object GameClientProtId {
     const val IF_BUTTONT = 62
     const val EVENT_NATIVE_MOUSE_CLICK_V2 = 63
     const val OPNPCU = 64
-    const val EVENT_MOUSE_CLICK_V1 = 65
+    const val EVENT_MOUSE_CLICK = 65
     const val OPPLAYER3 = 66
     const val TELEPORT = 67
     const val OPNPC2 = 68

@@ -65,7 +65,7 @@ internal object GameClientProtId {
     const val NO_TIMEOUT = 73
     const val OPOBJT_V2 = 74
     const val SOUND_JINGLEEND = 76
-    const val EVENT_MOUSE_CLICK_V1 = 77
+    const val EVENT_MOUSE_CLICK = 77
     const val OPOBJU = 78
     const val FRIENDLIST_ADD = 79
     const val OPNPC6 = 80

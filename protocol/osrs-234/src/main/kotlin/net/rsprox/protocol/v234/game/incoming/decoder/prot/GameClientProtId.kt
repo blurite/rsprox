@@ -70,7 +70,7 @@ internal object GameClientProtId {
     const val EVENT_MOUSE_MOVE = 66
     const val OPLOC5 = 67
     const val OPLOC2 = 68
-    const val EVENT_MOUSE_CLICK_V1 = 69
+    const val EVENT_MOUSE_CLICK = 69
     const val EVENT_MOUSE_SCROLL = 70
     const val OPPLAYER8 = 71
     const val MEMBERSHIP_PROMOTION_ELIGIBILITY = 72

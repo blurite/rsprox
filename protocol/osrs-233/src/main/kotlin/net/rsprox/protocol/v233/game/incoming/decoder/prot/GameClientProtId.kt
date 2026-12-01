@@ -12,7 +12,7 @@ internal object GameClientProtId {
     const val CLICKWORLDMAP = 8
     const val IF_BUTTONX = 9
     const val MOVE_MINIMAPCLICK = 10
-    const val EVENT_MOUSE_CLICK_V1 = 11
+    const val EVENT_MOUSE_CLICK = 11
     const val CLOSE_MODAL = 12
     const val CONNECTION_TELEMETRY = 13
     const val CLANSETTINGS_FULL_REQUEST = 14

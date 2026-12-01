@@ -126,7 +126,7 @@ internal object ClientMessageDecoderRepository {
                 bind(EventMouseScrollDecoder())
                 bind(EventMouseMoveDecoder())
                 bind(EventNativeMouseMoveDecoder())
-                bind(EventMouseClickV1Decoder())
+                bind(EventMouseClickDecoder())
                 bind(EventNativeMouseClickV2Decoder())
 
                 bind(ResumePauseButtonDecoder())

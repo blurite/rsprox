@@ -265,7 +265,7 @@ public class IndexerTranscriber(
     override fun eventKeyboard(message: EventKeyboard) {
     }
 
-    override fun eventMouseClickV1(message: EventMouseClickV1) {
+    override fun eventMouseClick(message: EventMouseClick) {
     }
 
     override fun eventNativeMouseClickV2(message: EventNativeMouseClickV2) {

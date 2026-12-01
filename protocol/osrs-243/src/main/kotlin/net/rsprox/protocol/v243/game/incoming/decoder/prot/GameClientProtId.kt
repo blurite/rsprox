@@ -44,7 +44,7 @@ internal object GameClientProtId {
     const val OPWORLDENTITY6 = 40
     const val EXAMINE_LOC = 41
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 42
-    const val EVENT_MOUSE_CLICK_V1 = 43
+    const val EVENT_MOUSE_CLICK = 43
     const val EVENT_APPLET_FOCUS = 44
     const val OPPLAYER7 = 45
     const val OPPLAYER6 = 46

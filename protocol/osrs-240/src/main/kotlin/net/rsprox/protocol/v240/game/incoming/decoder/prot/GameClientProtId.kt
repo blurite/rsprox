@@ -1,7 +1,7 @@
 package net.rsprox.protocol.v240.game.incoming.decoder.prot
 
 internal object GameClientProtId {
-    const val EVENT_MOUSE_CLICK_V1 = 0
+    const val EVENT_MOUSE_CLICK = 0
     const val IF_BUTTONX = 1
     const val OPWORLDENTITY4 = 2
     const val RESUME_P_OBJDIALOG = 3

@@ -19,7 +19,7 @@ internal object GameClientProtId {
     const val OPWORLDENTITY2 = 15
     const val OPWORLDENTITYU = 16
     const val OPLOC3 = 17
-    const val EVENT_MOUSE_CLICK_V1 = 18
+    const val EVENT_MOUSE_CLICK = 18
     const val OPWORLDENTITY5 = 19
     const val DETECT_MODIFIED_CLIENT = 20
     const val RESUME_P_NAMEDIALOG = 21
