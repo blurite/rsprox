@@ -11,7 +11,7 @@ import net.rsprox.protocol.game.outgoing.model.zone.payload.util.CoordInBuildAre
  * @property zInBuildArea the z coordinate within the build area
  * to render the map flag at.
  */
-public class SetMapFlagV1 private constructor(
+public class SetMapFlag private constructor(
     private val coordInBuildArea: CoordInBuildArea,
 ) : IncomingServerGameMessage {
     public constructor(
@@ -30,7 +30,7 @@ public class SetMapFlagV1 private constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as SetMapFlagV1
+        other as SetMapFlag
 
         return coordInBuildArea == other.coordInBuildArea
     }

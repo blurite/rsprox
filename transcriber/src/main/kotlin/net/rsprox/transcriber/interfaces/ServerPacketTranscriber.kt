@@ -36,7 +36,7 @@ import net.rsprox.protocol.game.outgoing.model.misc.player.ChatFilterSettings
 import net.rsprox.protocol.game.outgoing.model.misc.player.ChatFilterSettingsPrivateChat
 import net.rsprox.protocol.game.outgoing.model.misc.player.MessageGame
 import net.rsprox.protocol.game.outgoing.model.misc.player.RunClientScript
-import net.rsprox.protocol.game.outgoing.model.misc.player.SetMapFlagV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.SetMapFlag
 import net.rsprox.protocol.game.outgoing.model.misc.player.SetMapFlagV2
 import net.rsprox.protocol.game.outgoing.model.misc.player.SetPlayerOp
 import net.rsprox.protocol.game.outgoing.model.misc.player.TriggerOnDialogAbort
@@ -323,7 +323,7 @@ public interface ServerPacketTranscriber {
 
     public fun runClientScript(message: RunClientScript)
 
-    public fun setMapFlagV1(message: SetMapFlagV1)
+    public fun setMapFlag(message: SetMapFlag)
 
     public fun setMapFlagV2(message: SetMapFlagV2)
 

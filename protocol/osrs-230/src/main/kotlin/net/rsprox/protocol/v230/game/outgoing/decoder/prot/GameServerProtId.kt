@@ -3,7 +3,7 @@ package net.rsprox.protocol.v230.game.outgoing.decoder.prot
 internal object GameServerProtId {
     const val SET_NPC_UPDATE_ORIGIN = 0
     const val LOGOUT_TRANSFER = 1
-    const val SET_MAP_FLAG_V1 = 2
+    const val SET_MAP_FLAG = 2
     const val VARCLAN_DISABLE = 3
     const val HIDEOBJOPS = 4
     const val IF_CLEARINV = 5

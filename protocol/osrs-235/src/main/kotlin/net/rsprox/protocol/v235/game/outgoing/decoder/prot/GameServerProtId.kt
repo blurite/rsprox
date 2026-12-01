@@ -71,7 +71,7 @@ internal object GameServerProtId {
     const val PROJANIM_SPECIFIC_V5 = 67
     const val CLANCHANNEL_FULL = 68
     const val SITE_SETTINGS = 69
-    const val SET_MAP_FLAG_V1 = 70
+    const val SET_MAP_FLAG = 70
     const val MESSAGE_CLANCHANNEL = 71
     const val VARCLAN_ENABLE = 72
     const val CLANSETTINGS_FULL = 73

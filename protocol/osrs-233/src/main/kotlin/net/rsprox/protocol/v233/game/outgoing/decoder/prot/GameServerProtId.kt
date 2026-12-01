@@ -52,7 +52,7 @@ internal object GameServerProtId {
     const val CAM_RESET = 48
     const val HIDENPCOPS = 49
     const val MESSAGE_PRIVATE = 50
-    const val SET_MAP_FLAG_V1 = 51
+    const val SET_MAP_FLAG = 51
     const val CAM_MODE = 52
     const val PLAYER_SPOTANIM_SPECIFIC_V2 = 53
     const val CLANCHANNEL_DELTA = 54

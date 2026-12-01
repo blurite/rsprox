@@ -63,7 +63,7 @@ internal object GameServerProtId {
     const val IF_SETPLAYERHEAD = 59
     const val CLANCHANNEL_FULL = 60
     const val IF_SETHIDE = 61
-    const val SET_MAP_FLAG_V1 = 62
+    const val SET_MAP_FLAG = 62
     const val HISCORE_REPLY = 63
     const val UPDATE_STOCKMARKET_SLOT_V1 = 64
     const val VARP_LARGE = 65

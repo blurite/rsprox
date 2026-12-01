@@ -43,7 +43,7 @@ internal object GameServerProtId {
     const val UNKNOWN_STRING = 39
     const val LOC_ADD_CHANGE_V3 = 40
     const val IF_SETNPCHEAD = 41
-    const val SET_MAP_FLAG_V1 = 42
+    const val SET_MAP_FLAG = 42
     const val OBJ_ADD_SPECIFIC = 43
     const val IF_SETHIDE = 44
     const val IF_SETOBJECT = 45

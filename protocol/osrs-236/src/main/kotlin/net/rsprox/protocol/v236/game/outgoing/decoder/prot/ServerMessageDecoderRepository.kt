@@ -101,7 +101,7 @@ import net.rsprox.protocol.v236.game.outgoing.decoder.codec.misc.player.ChatFilt
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.misc.player.ChatFilterSettingsPrivateChatDecoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.misc.player.MessageGameDecoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.misc.player.RunClientScriptDecoder
-import net.rsprox.protocol.v236.game.outgoing.decoder.codec.misc.player.SetMapFlagV1Decoder
+import net.rsprox.protocol.v236.game.outgoing.decoder.codec.misc.player.SetMapFlagDecoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.misc.player.SetMapFlagV2Decoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.misc.player.SetPlayerOpDecoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.misc.player.TriggerOnDialogAbortDecoder
@@ -262,7 +262,7 @@ internal object ServerMessageDecoderRepository {
                 bind(ChatFilterSettingsPrivateChatDecoder())
                 bind(MessageGameDecoder())
                 bind(RunClientScriptDecoder())
-                bind(SetMapFlagV1Decoder())
+                bind(SetMapFlagDecoder())
                 bind(SetMapFlagV2Decoder())
                 bind(SetPlayerOpDecoder())
                 bind(TriggerOnDialogAbortDecoder())

@@ -211,7 +211,7 @@ public class TranscriberPlugin(
             GameServerProt.LOGOUT_TRANSFER -> pass(message, Transcriber::logoutTransfer)
             GameServerProt.UPDATE_RUNWEIGHT -> pass(message, Transcriber::updateRunWeight)
             GameServerProt.UPDATE_RUNENERGY_V2 -> pass(message, Transcriber::updateRunEnergyV2)
-            GameServerProt.SET_MAP_FLAG_V1 -> pass(message, Transcriber::setMapFlagV1)
+            GameServerProt.SET_MAP_FLAG -> pass(message, Transcriber::setMapFlag)
             GameServerProt.SET_MAP_FLAG_V2 -> pass(message, Transcriber::setMapFlagV2)
             GameServerProt.SET_PLAYER_OP -> pass(message, Transcriber::setPlayerOp)
             GameServerProt.UPDATE_STAT_V2 -> pass(message, Transcriber::updateStatV2)

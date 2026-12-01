@@ -19,7 +19,7 @@ internal object GameServerProtId {
     const val MESSAGE_FRIENDCHANNEL = 15
     const val CAM_ROTATETO_COORDINATE = 16
     const val UPDATE_FRIENDLIST = 17
-    const val SET_MAP_FLAG_V1 = 18
+    const val SET_MAP_FLAG = 18
     const val ANIM_SPECIFIC = 19
     const val RESET_ANIMS = 20
     const val CLANCHANNEL_DELTA = 21

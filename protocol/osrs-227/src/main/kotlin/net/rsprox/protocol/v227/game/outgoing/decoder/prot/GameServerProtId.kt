@@ -96,7 +96,7 @@ internal object GameServerProtId {
     const val IF_SETPLAYERMODEL_BODYTYPE = 92
     const val LOC_ANIM_SPECIFIC = 93
     const val CAM_ROTATEBY = 94
-    const val SET_MAP_FLAG_V1 = 95
+    const val SET_MAP_FLAG = 95
     const val CHAT_FILTER_SETTINGS = 96
     const val NPC_SPOTANIM_SPECIFIC_V2 = 97
     const val IF_SETPLAYERHEAD = 98

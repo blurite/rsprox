@@ -113,7 +113,7 @@ internal object GameServerProtId {
     const val REBUILD_NORMAL_V2 = 109
     const val IF_OPENTOP = 110
     const val NPC_HEADICON_SPECIFIC = 111
-    const val SET_MAP_FLAG_V1 = 112
+    const val SET_MAP_FLAG = 112
     const val IF_SETROTATESPEED = 113
     const val IF_SETOBJECT = 114
     const val IF_SETNPCHEAD = 115

@@ -59,7 +59,7 @@ internal object GameServerProtId {
     const val MIDI_SONG_STOP = 55
     const val IF_SETPLAYERHEAD = 56
     const val IF_MOVESUB = 57
-    const val SET_MAP_FLAG_V1 = 58
+    const val SET_MAP_FLAG = 58
     const val MIDI_JINGLE = 59
     const val PACKET_GROUP_START = 60
     const val UPDATE_UID192 = 61

@@ -121,7 +121,7 @@ internal object GameServerProtId {
     const val LOGOUT_WITHREASON = 117
     const val RUNCLIENTSCRIPT = 118
     const val IF_SETANIM = 119
-    const val SET_MAP_FLAG_V1 = 120
+    const val SET_MAP_FLAG = 120
     const val CLANSETTINGS_FULL = 121
     const val OBJ_ADD_SPECIFIC = 122
     const val UPDATE_INV_FULL = 123

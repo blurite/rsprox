@@ -16,7 +16,7 @@ internal object GameServerProtId {
     const val VARCLAN_ENABLE = 12
     const val PROJANIM_SPECIFIC_V2 = 13
     const val IF_SETROTATESPEED = 14
-    const val SET_MAP_FLAG_V1 = 15
+    const val SET_MAP_FLAG = 15
     const val MESSAGE_FRIENDCHANNEL = 16
     const val SOUND_AREA_V2 = 17
     const val OBJ_COUNT_V2 = 18

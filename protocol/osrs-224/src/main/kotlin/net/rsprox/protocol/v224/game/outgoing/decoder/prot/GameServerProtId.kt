@@ -92,7 +92,7 @@ internal object GameServerProtId {
     const val MAP_ANIM = 88
     const val VARCLAN_DISABLE = 89
     const val UPDATE_IGNORELIST = 90
-    const val SET_MAP_FLAG_V1 = 91
+    const val SET_MAP_FLAG = 91
     const val IF_SETPLAYERMODEL_BASECOLOUR = 92
     const val CLANCHANNEL_FULL = 93
     const val NPC_INFO_SMALL_V4 = 94

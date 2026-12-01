@@ -95,7 +95,7 @@ internal object GameServerProtId {
     const val CAM_TARGET_V3 = 91
     const val ANIM_SPECIFIC = 92
     const val UPDATE_INV_FULL = 93
-    const val SET_MAP_FLAG_V1 = 94
+    const val SET_MAP_FLAG = 94
     const val MESSAGE_GAME = 95
     const val LOGOUT = 96
     const val OCULUS_SYNC = 97
