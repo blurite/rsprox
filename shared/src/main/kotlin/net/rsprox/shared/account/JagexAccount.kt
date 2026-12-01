@@ -1,7 +1,7 @@
 package net.rsprox.shared.account
 
 public data class JagexAccount(
-    public val code: String,
+    public val code: String? = null,
     public val idToken: String,
     public var sessionId: String? = null,
 ) {

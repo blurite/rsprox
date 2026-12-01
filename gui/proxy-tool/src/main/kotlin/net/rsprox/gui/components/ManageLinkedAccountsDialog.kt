@@ -4,22 +4,28 @@ import com.formdev.flatlaf.extras.components.FlatButton
 import com.formdev.flatlaf.extras.components.FlatLabel
 import net.rsprox.gui.App
 import net.rsprox.gui.AppIcons
+import net.rsprox.gui.auth.EmbeddedJagexSignIn
 import net.rsprox.gui.auth.JagexAuthenticator
 import net.rsprox.gui.sessions.SessionsPanel
 import net.rsprox.shared.account.JagexAccount
 import java.awt.BorderLayout
 import java.awt.Component
 import java.awt.Dimension
+import java.net.BindException
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CompletionException
 import javax.swing.BorderFactory
 import javax.swing.DefaultListCellRenderer
 import javax.swing.DefaultListModel
 import javax.swing.JDialog
 import javax.swing.JLabel
 import javax.swing.JList
+import javax.swing.JOptionPane
 import javax.swing.JPanel
 import javax.swing.JScrollPane
 import javax.swing.JToolBar
 import javax.swing.ListSelectionModel
+import javax.swing.SwingUtilities
 import javax.swing.UIManager
 
 public class ManageLinkedAccountsDialog(
@@ -28,6 +34,12 @@ public class ManageLinkedAccountsDialog(
     sessionsPanel: SessionsPanel,
 ) : JDialog() {
     private val accountsModel = DefaultListModel<JagexAccount>()
+    private val addButton =
+        FlatButton().apply {
+            icon = AppIcons.Add
+            text = "Link new account"
+            addActionListener { addNewAccount(useBrowser = false) }
+        }
 
     init {
         title = "Manage Linked Accounts"
@@ -74,11 +86,10 @@ public class ManageLinkedAccountsDialog(
 
                 border = BorderFactory.createMatteBorder(0, 0, 1, 0, UIManager.getColor("Separator.foreground"))
 
-                val addButton =
+                val browserButton =
                     FlatButton().apply {
-                        icon = AppIcons.Add
-                        toolTipText = "Link new account"
-                        addActionListener { addNewAccount() }
+                        text = "Link in browser (port 80)"
+                        addActionListener { addNewAccount(useBrowser = true) }
                     }
 
                 val removeButton =
@@ -95,6 +106,7 @@ public class ManageLinkedAccountsDialog(
                     }
 
                 add(addButton)
+                add(browserButton)
                 add(removeButton)
             }
 
@@ -112,13 +124,62 @@ public class ManageLinkedAccountsDialog(
         refreshAccounts()
     }
 
-    private fun addNewAccount() {
-        val future = jagexAuthenticator.requestOAuth2()
-        future.thenAccept { response ->
-            val account = JagexAccount(response.code, response.idToken)
-            App.service.jagexAccountStore.add(account)
-            refreshAccounts()
+    private fun addNewAccount(useBrowser: Boolean) {
+        val account =
+            if (useBrowser) {
+                try {
+                    jagexAuthenticator.requestOAuth2().thenApply { JagexAccount(it.code, it.idToken) }
+                } catch (_: BindException) {
+                    return // The HTTP server already reported the bind error.
+                } catch (_: Exception) {
+                    showLinkFailure(useBrowser = true)
+                    return
+                }
+            } else {
+                addButton.isEnabled = false
+                CompletableFuture.supplyAsync {
+                    jagexAuthenticator.requestEmbeddedOAuth2()?.let { JagexAccount(it.code, it.idToken) }
+                }
+            }
+        account
+            .thenApplyAsync { linked ->
+                if (linked != null) App.service.jagexAccountStore.add(linked)
+                linked
+            }.whenComplete { linked, failure ->
+                SwingUtilities.invokeLater {
+                    if (!useBrowser) addButton.isEnabled = true
+                    if (linked != null) {
+                        refreshAccounts()
+                    } else if (failure != null && isDisplayable) {
+                        showLinkFailure(useBrowser, failure)
+                    }
+                }
+            }
+    }
+
+    private fun showLinkFailure(
+        useBrowser: Boolean,
+        failure: Throwable? = null,
+    ) {
+        if (useBrowser) {
+            JOptionPane.showMessageDialog(this, "Unable to link the Jagex account in your browser.", "Jagex Account", JOptionPane.ERROR_MESSAGE)
+            return
         }
+        val cause = (failure as? CompletionException)?.cause ?: failure
+        val message = (cause as? EmbeddedJagexSignIn.StartupFailure)?.message ?: "Unable to link the Jagex account in the sign-in window."
+        val options = arrayOf("Link in browser (port 80)", "Close")
+        val choice =
+            JOptionPane.showOptionDialog(
+                this,
+                message,
+                "Jagex Account",
+                JOptionPane.DEFAULT_OPTION,
+                JOptionPane.ERROR_MESSAGE,
+                null,
+                options,
+                options[1],
+            )
+        if (choice == 0) addNewAccount(useBrowser = true)
     }
 
     private fun refreshAccounts() {

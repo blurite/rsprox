@@ -4,6 +4,16 @@ plugins {
     alias(libs.plugins.shadowjar)
 }
 
+val jagexSignInHelper by configurations.creating {
+    isCanBeConsumed = false
+    isTransitive = false
+}
+val jagexBrowsers by configurations.creating {
+    isTransitive = false
+}
+val swtVersion = libs.versions.swt.get()
+val swtPlatforms = listOf("win32.win32.x86_64", "gtk.linux.x86_64", "gtk.linux.aarch64", "cocoa.macosx.x86_64", "cocoa.macosx.aarch64")
+
 dependencies {
     implementation(projects.gui.splashScreen)
     implementation(libs.bundles.flatlaf)
@@ -23,6 +33,10 @@ dependencies {
     implementation(rootProject.libs.netty.codec.http)
     implementation(projects.cache)
     implementation(projects.cache.cacheApi)
+    jagexSignInHelper(projects.gui.jagexSignIn)
+    for (platform in swtPlatforms) {
+        jagexBrowsers("org.eclipse.platform:org.eclipse.swt.$platform:$swtVersion")
+    }
 }
 
 tasks.processResources {
@@ -30,6 +44,15 @@ tasks.processResources {
         expand(
             "version" to project.version,
         )
+    }
+    from(jagexSignInHelper) {
+        into("net/rsprox/gui/auth/browser")
+        // Keep these as resources when Shadow assembles the application JAR.
+        rename { "sign-in.jar.resource" }
+    }
+    from(jagexBrowsers) {
+        into("net/rsprox/gui/auth/browser")
+        rename { it.removePrefix("org.eclipse.swt.").removeSuffix("-$swtVersion.jar") + ".jar.resource" }
     }
 }
 

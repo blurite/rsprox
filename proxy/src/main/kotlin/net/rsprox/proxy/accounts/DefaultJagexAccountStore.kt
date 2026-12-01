@@ -13,6 +13,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.nio.file.Path
 import java.util.concurrent.Callable
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.ForkJoinPool
 import kotlin.io.path.exists
 import kotlin.io.path.readText
@@ -20,10 +21,12 @@ import kotlin.io.path.readText
 public class DefaultJagexAccountStore(
     private val path: Path,
 ) : JagexAccountStore {
-    override val accounts: MutableList<JagexAccount> = arrayListOf<JagexAccount>()
+    override val accounts: MutableList<JagexAccount> = CopyOnWriteArrayList()
+    @Volatile
     private var backingSelectedCharacterId: Int? = null
     override var selectedCharacterId: Int?
         get() = backingSelectedCharacterId
+        @Synchronized
         set(value) {
             backingSelectedCharacterId = value
             write()
@@ -46,19 +49,25 @@ public class DefaultJagexAccountStore(
     }
 
     override fun add(account: JagexAccount) {
-        check(!accounts.contains(account)) { "Account already exists" }
-        accounts.add(account)
-        write()
-
+        if (account.sessionId == null) {
+            account.sessionId = checkNotNull(requestSessionId(account.idToken)) { "Jagex did not return a game session." }
+        }
         refreshCharacters(account)
+        synchronized(this) {
+            check(accounts.none { it.idToken == account.idToken }) { "Account already exists" }
+            accounts.add(account)
+            write()
+        }
     }
 
+    @Synchronized
     override fun delete(account: JagexAccount) {
         check(accounts.contains(account)) { "Account not found" }
         accounts.remove(account)
         write()
     }
 
+    @Synchronized
     override fun populate(
         accounts: List<JagexAccount>,
         selectedCharacterId: Int?,
@@ -69,29 +78,31 @@ public class DefaultJagexAccountStore(
         this.backingSelectedCharacterId = selectedCharacterId
     }
 
+    @Synchronized
     private fun write() {
         path.atomicWrite(buildString(this))
     }
 
     public fun refreshSessionId(jagexAccount: JagexAccount) {
+        val sessionId = requestSessionId(jagexAccount.idToken) ?: return
+        jagexAccount.sessionId = sessionId
+        write()
+    }
+
+    private fun requestSessionId(idToken: String): String? {
         val request =
             Request
                 .Builder()
                 .url("$AUTH_GAME_SESSION_BASE/sessions")
-                .post(gson.toJson(CreateSessionRequest(jagexAccount.idToken)).toRequestBody(jsonMediaType))
+                .post(gson.toJson(CreateSessionRequest(idToken)).toRequestBody(jsonMediaType))
                 .build()
-        val response =
-            httpClient.newCall(request).execute().use { response ->
-                val body = response.body?.string() ?: error("Session create request was null")
-                if (!response.isSuccessful) {
-                    logger.error { "Failed to retrieve session id: $body" }
-                    return@use null
-                }
-                gson.fromJson(body, CreateSessionResponse::class.java)
+        return httpClient.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) {
+                logger.error { "Failed to retrieve session id (HTTP ${response.code})" }
+                return@use null
             }
-        if (response != null) {
-            jagexAccount.sessionId = response.sessionId
-            write()
+            val body = response.body?.string() ?: return@use null
+            gson.fromJson(body, CreateSessionResponse::class.java)?.sessionId?.takeIf(String::isNotBlank)
         }
     }
 
@@ -149,7 +160,7 @@ public class DefaultJagexAccountStore(
                 for (line in text.lineSequence()) {
                     if (line.startsWith("account=")) {
                         val parts = line.substringAfter("account=").split(",", limit = 3)
-                        val code = parts[0]
+                        val code = parts[0].ifEmpty { null }
                         val idToken = parts[1]
                         val sessionId = parts.getOrNull(2)
                         val account = JagexAccount(code, idToken, sessionId)
@@ -168,7 +179,7 @@ public class DefaultJagexAccountStore(
         private fun buildString(store: DefaultJagexAccountStore): String {
             return buildString {
                 for (account in store.accounts) {
-                    append("account=${account.code},${account.idToken}")
+                    append("account=${account.code.orEmpty()},${account.idToken}")
                     if (account.sessionId != null) {
                         append(",${account.sessionId}")
                     }
@@ -188,6 +199,6 @@ public class DefaultJagexAccountStore(
     )
 
     private data class CreateSessionResponse(
-        val sessionId: String,
+        val sessionId: String?,
     )
 }
