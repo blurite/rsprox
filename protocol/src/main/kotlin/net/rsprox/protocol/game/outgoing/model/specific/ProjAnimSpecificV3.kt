@@ -230,7 +230,7 @@ public class ProjAnimSpecificV3 private constructor(
     }
 
     override fun toString(): String {
-        return "ProjAnimSpecificV4(" +
+        return "ProjAnimSpecificV3(" +
             "id=$id, " +
             "startHeight=$startHeight, " +
             "endHeight=$endHeight, " +

@@ -7,7 +7,7 @@ import net.rsprox.protocol.game.outgoing.model.zone.payload.util.CoordInZone
 import net.rsprox.protocol.game.outgoing.model.zone.payload.util.LocProperties
 
 /**
- * Loc add-change v1 packe1 is used to either add or change a loc in the world.
+ * Loc add-change v2 packet is used to either add or change a loc in the world.
  * The client will add a new loc if none exists by this description,
  * or overwrites an old one with the same layer (layer is obtained through the [shape]
  * property of the loc).

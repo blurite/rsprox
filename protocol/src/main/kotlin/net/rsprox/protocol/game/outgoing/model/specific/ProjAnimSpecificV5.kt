@@ -135,7 +135,7 @@ public class ProjAnimSpecificV5 private constructor(
     }
 
     override fun toString(): String {
-        return "ProjAnimSpecificV4(" +
+        return "ProjAnimSpecificV5(" +
             "id=$id, " +
             "startHeight=$startHeight, " +
             "endHeight=$endHeight, " +

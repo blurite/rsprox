@@ -3,7 +3,7 @@ package net.rsprox.protocol.game.outgoing.model.friendchat
 import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
 
 /**
- * Update friendchat channel full V1 is used to send full channel updates
+ * Update friendchat channel full is used to send full channel updates
  * where the list of entries has a size of 255 or less, as that is
  * the maximum theoretical limitation.
  */
@@ -45,7 +45,7 @@ public class UpdateFriendChatChannelFull(
             entries,
         ) {
             require(entries.size <= 255) {
-                "Cannot send more than 255 entries in a channel full V1 update."
+                "Cannot send more than 255 entries in a channel full update."
             }
         }
 
