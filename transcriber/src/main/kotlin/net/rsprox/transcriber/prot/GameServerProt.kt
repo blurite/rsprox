@@ -99,7 +99,7 @@ public enum class GameServerProt : Prot {
     // World entity packets
     CLEAR_ENTITIES,
     SET_ACTIVE_WORLD_V2,
-    SET_ACTIVE_WORLD_V1,
+    SET_ACTIVE_WORLD,
     WORLDENTITY_INFO_V7,
     WORLDENTITY_INFO_V6,
     WORLDENTITY_INFO_V5,

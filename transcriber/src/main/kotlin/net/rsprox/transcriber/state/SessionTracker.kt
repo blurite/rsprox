@@ -34,7 +34,7 @@ import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStatV2
 import net.rsprox.protocol.game.outgoing.model.varp.VarpLarge
 import net.rsprox.protocol.game.outgoing.model.varp.VarpSmall
 import net.rsprox.protocol.game.outgoing.model.worldentity.ClearEntities
-import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV1
+import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorld
 import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV2
 import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollowsV2
 import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosedV2
@@ -358,12 +358,12 @@ public class SessionTracker(
                     }
                 }
             }
-            is SetActiveWorldV1 -> {
+            is SetActiveWorld -> {
                 when (val type = message.worldType) {
-                    is SetActiveWorldV1.DynamicWorldType -> {
+                    is SetActiveWorld.DynamicWorldType -> {
                         sessionState.setActiveWorld(type.index, type.activeLevel)
                     }
-                    is SetActiveWorldV1.RootWorldType -> {
+                    is SetActiveWorld.RootWorldType -> {
                         sessionState.setActiveWorld(-1, type.activeLevel)
                     }
                 }

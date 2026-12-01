@@ -71,7 +71,7 @@ internal object GameServerProtId {
     const val UPDATE_IGNORELIST = 67
     const val VARCLAN = 68
     const val SET_HEATMAP_ENABLED = 69
-    const val SET_ACTIVE_WORLD_V1 = 70
+    const val SET_ACTIVE_WORLD = 70
     const val IF_SETNPCHEAD_ACTIVE = 71
     const val HIDENPCOPS = 72
     const val MINIMAP_TOGGLE = 73

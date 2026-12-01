@@ -109,7 +109,7 @@ import net.rsprox.protocol.game.outgoing.model.varp.VarpReset
 import net.rsprox.protocol.game.outgoing.model.varp.VarpSmall
 import net.rsprox.protocol.game.outgoing.model.varp.VarpSync
 import net.rsprox.protocol.game.outgoing.model.worldentity.ClearEntities
-import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV1
+import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorld
 import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV2
 import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollowsV2
 import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosedV2
@@ -3201,14 +3201,14 @@ public class TextServerPacketTranscriber(
         if (!filters[PropertyFilter.CLEAR_ENTITIES]) return omit()
     }
 
-    override fun setActiveWorldV1(message: SetActiveWorldV1) {
+    override fun setActiveWorld(message: SetActiveWorld) {
         if (!filters[PropertyFilter.SET_ACTIVE_WORLD]) return omit()
         when (val type = message.worldType) {
-            is SetActiveWorldV1.DynamicWorldType -> {
+            is SetActiveWorld.DynamicWorldType -> {
                 root.worldentity(type.index)
                 root.int("level", type.activeLevel)
             }
-            is SetActiveWorldV1.RootWorldType -> {
+            is SetActiveWorld.RootWorldType -> {
                 root.worldentity(-1)
                 root.int("level", type.activeLevel)
             }

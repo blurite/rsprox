@@ -122,7 +122,7 @@ public class TranscriberPlugin(
             GameServerProt.NPC_INFO_LARGE_V5 -> pass(message, Transcriber::npcInfoV6)
             GameServerProt.SET_NPC_UPDATE_ORIGIN -> pass(message, Transcriber::setNpcUpdateOrigin)
             GameServerProt.CLEAR_ENTITIES -> pass(message, Transcriber::clearEntities)
-            GameServerProt.SET_ACTIVE_WORLD_V1 -> pass(message, Transcriber::setActiveWorldV1)
+            GameServerProt.SET_ACTIVE_WORLD -> pass(message, Transcriber::setActiveWorld)
             GameServerProt.SET_ACTIVE_WORLD_V2 -> pass(message, Transcriber::setActiveWorldV2)
             GameServerProt.WORLDENTITY_INFO_V5 -> pass(message, Transcriber::worldEntityInfoV5)
             GameServerProt.WORLDENTITY_INFO_V4 -> pass(message, Transcriber::worldEntityInfoV4)

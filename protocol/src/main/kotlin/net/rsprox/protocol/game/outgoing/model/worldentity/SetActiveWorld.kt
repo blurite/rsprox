@@ -9,14 +9,14 @@ import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
  * Packets such as zone updates, player info, NPC info are a few examples of what may be sent afterwards.
  * @property worldType the world type to update next.
  */
-public class SetActiveWorldV1(
+public class SetActiveWorld(
     public val worldType: WorldType,
 ) : IncomingServerGameMessage {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as SetActiveWorldV1
+        other as SetActiveWorld
 
         return worldType == other.worldType
     }
@@ -26,7 +26,7 @@ public class SetActiveWorldV1(
     }
 
     override fun toString(): String {
-        return "SetActiveWorldV1(worldType=$worldType)"
+        return "SetActiveWorld(worldType=$worldType)"
     }
 
     /**

@@ -124,7 +124,7 @@ import net.rsprox.protocol.v229.game.outgoing.decoder.codec.varp.VarpResetDecode
 import net.rsprox.protocol.v229.game.outgoing.decoder.codec.varp.VarpSmallDecoder
 import net.rsprox.protocol.v229.game.outgoing.decoder.codec.varp.VarpSyncDecoder
 import net.rsprox.protocol.v229.game.outgoing.decoder.codec.worldentity.ClearEntitiesDecoder
-import net.rsprox.protocol.v229.game.outgoing.decoder.codec.worldentity.SetActiveWorldV1Decoder
+import net.rsprox.protocol.v229.game.outgoing.decoder.codec.worldentity.SetActiveWorldDecoder
 import net.rsprox.protocol.v229.game.outgoing.decoder.codec.worldentity.SetActiveWorldV2Decoder
 import net.rsprox.protocol.v229.game.outgoing.decoder.codec.zone.header.UpdateZoneFullFollowsV2Decoder
 import net.rsprox.protocol.v229.game.outgoing.decoder.codec.zone.header.UpdateZonePartialEnclosedV2Decoder
@@ -288,7 +288,7 @@ internal object ServerMessageDecoderRepository {
                 bind(VarpSyncDecoder())
 
                 bind(ClearEntitiesDecoder())
-                bind(SetActiveWorldV1Decoder())
+                bind(SetActiveWorldDecoder())
                 bind(SetActiveWorldV2Decoder())
 
                 bind(UpdateZonePartialEnclosedV2Decoder())

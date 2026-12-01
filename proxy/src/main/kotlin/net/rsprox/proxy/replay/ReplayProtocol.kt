@@ -26,7 +26,7 @@ internal fun Prot.isReplayMapRebuild(): Boolean {
 }
 
 internal fun Prot.isActiveWorldV1(): Boolean {
-    return hasReplayName("SET_ACTIVE_WORLD_V1")
+    return hasReplayName("SET_ACTIVE_WORLD")
 }
 
 internal fun Prot.isActiveWorldV2(): Boolean {
