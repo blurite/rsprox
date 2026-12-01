@@ -68,7 +68,7 @@ internal object GameClientProtId {
     const val OPPLAYER1 = 64
     const val OPNPC5 = 65
     const val OPNPC2 = 66
-    const val OPNPC6 = 67
+    const val EXAMINE_NPC = 67
     const val BUG_REPORT = 68
     const val SET_HEADING = 69
     const val SEND_SNAPSHOT = 70

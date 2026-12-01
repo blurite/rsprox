@@ -88,7 +88,7 @@ internal object GameClientProtId {
     const val CLOSE_MODAL = 98
     const val NO_TIMEOUT = 99
     const val CLANSETTINGS_FULL_REQUEST = 100
-    const val OPNPC6 = 101
+    const val EXAMINE_NPC = 101
     const val MOVE_GAMECLICK = 102
     const val DETECT_MODIFIED_CLIENT = 103
     const val EXAMINE_LOC = 105

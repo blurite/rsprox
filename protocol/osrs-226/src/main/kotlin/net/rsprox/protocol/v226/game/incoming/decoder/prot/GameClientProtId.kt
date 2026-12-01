@@ -46,7 +46,7 @@ internal object GameClientProtId {
     const val SOUND_JINGLEEND = 42
     const val OPPLAYER6 = 43
     const val OPPLAYER8 = 44
-    const val OPNPC6 = 45
+    const val EXAMINE_NPC = 45
     const val IF_BUTTON7 = 46
     const val OPLOC5 = 47
     const val CLICKWORLDMAP = 48

@@ -5,10 +5,10 @@ import net.rsprot.protocol.message.IncomingGameMessage
 import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
 
 /**
- * OpNpc6 message is fired when a player clicks the 'Examine' option on a npc.
+ * ExamineNpc message is fired when a player clicks the 'Examine' option on a npc.
  * @property id the config id of the npc clicked
  */
-public class OpNpc6(
+public class ExamineNpc(
     public val id: Int,
 ) : IncomingGameMessage {
     override val category: ClientProtCategory
@@ -18,12 +18,12 @@ public class OpNpc6(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as OpNpc6
+        other as ExamineNpc
 
         return id == other.id
     }
 
     override fun hashCode(): Int = id
 
-    override fun toString(): String = "OpNpc6(id=$id)"
+    override fun toString(): String = "ExamineNpc(id=$id)"
 }

@@ -38,7 +38,7 @@ internal object GameClientProtId {
     const val EXAMINE_LOC_V2 = 34
     const val TELEPORT = 35
     const val IF_BUTTONX = 36
-    const val OPNPC6 = 37
+    const val EXAMINE_NPC = 37
     const val OPNPC2_V2 = 38
     const val EXIT_FREECAM = 39
     const val OPWORLDENTITY6 = 40

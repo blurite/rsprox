@@ -79,7 +79,7 @@ internal object GameClientProtId {
     const val IF_BUTTON = 75
     const val SEND_PING_REPLY = 76
     const val IGNORELIST_ADD = 77
-    const val OPNPC6 = 78
+    const val EXAMINE_NPC = 78
     const val REFLECTION_CHECK_REPLY = 79
     const val IF_CRMVIEW_OP = 80
     const val TELEPORT = 81

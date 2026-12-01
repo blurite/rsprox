@@ -39,8 +39,8 @@ import net.rsprox.protocol.game.incoming.model.misc.user.SetChatFilterSettings
 import net.rsprox.protocol.game.incoming.model.misc.user.SetHeading
 import net.rsprox.protocol.game.incoming.model.misc.user.Teleport
 import net.rsprox.protocol.game.incoming.model.misc.user.UpdatePlayerModel
+import net.rsprox.protocol.game.incoming.model.npcs.ExamineNpc
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpc
-import net.rsprox.protocol.game.incoming.model.npcs.OpNpc6
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcTV2
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcV2
 import net.rsprox.protocol.game.incoming.model.objs.ExamineObjV2
@@ -831,7 +831,7 @@ public open class TextClientPacketTranscriber(
         root.filteredInt("subop", message.subop, 0)
     }
 
-    override fun opNpc6(message: OpNpc6) {
+    override fun examineNpc(message: ExamineNpc) {
         if (!filters[PropertyFilter.OPNPC]) return omit()
         root.scriptVarType("id", ScriptVarType.NPC, message.id)
     }

@@ -68,7 +68,7 @@ internal object GameClientProtId {
     const val EVENT_MOUSE_CLICK = 77
     const val OPOBJU = 78
     const val FRIENDLIST_ADD = 79
-    const val OPNPC6 = 80
+    const val EXAMINE_NPC = 80
     const val CLICKWORLDMAP = 81
     const val DETECT_MODIFIED_CLIENT = 82
     const val EVENT_MOUSE_SCROLL = 83

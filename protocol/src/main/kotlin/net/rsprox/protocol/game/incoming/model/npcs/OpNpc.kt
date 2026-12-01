@@ -6,7 +6,7 @@ import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
 
 /**
  * OpNpc messages are sent when a player clicks one of the five primary options on a NPC.
- * It should be noted that this message will not handle 'OPNPC6', as that message requires
+ * It should be noted that this message will not handle 'EXAMINE_NPC', as that message requires
  * different arguments.
  * @property index the index of the npc that was clicked
  * @property controlKey whether the control key was held down, used to invert movement speed

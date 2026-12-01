@@ -53,7 +53,7 @@ internal object GameClientProtId {
     const val MESSAGE_PUBLIC = 49
     const val MESSAGE_PRIVATE = 50
     const val FRIENDLIST_DEL = 51
-    const val OPNPC6 = 53
+    const val EXAMINE_NPC = 53
     const val OPPLAYER5 = 54
     const val MOVE_GAMECLICK = 55
     const val REFLECTION_CHECK_REPLY = 56

@@ -38,12 +38,12 @@ import net.rsprox.protocol.v235.game.incoming.decoder.codec.misc.user.SendSnapsh
 import net.rsprox.protocol.v235.game.incoming.decoder.codec.misc.user.SetChatFilterSettingsDecoder
 import net.rsprox.protocol.v235.game.incoming.decoder.codec.misc.user.SetHeadingDecoder
 import net.rsprox.protocol.v235.game.incoming.decoder.codec.misc.user.TeleportDecoder
+import net.rsprox.protocol.v235.game.incoming.decoder.codec.npcs.ExamineNpcDecoder
 import net.rsprox.protocol.v235.game.incoming.decoder.codec.npcs.OpNpc1Decoder
 import net.rsprox.protocol.v235.game.incoming.decoder.codec.npcs.OpNpc2Decoder
 import net.rsprox.protocol.v235.game.incoming.decoder.codec.npcs.OpNpc3Decoder
 import net.rsprox.protocol.v235.game.incoming.decoder.codec.npcs.OpNpc4Decoder
 import net.rsprox.protocol.v235.game.incoming.decoder.codec.npcs.OpNpc5Decoder
-import net.rsprox.protocol.v235.game.incoming.decoder.codec.npcs.OpNpc6Decoder
 import net.rsprox.protocol.v235.game.incoming.decoder.codec.npcs.OpNpcTV2Decoder
 import net.rsprox.protocol.v235.game.incoming.decoder.codec.objs.ExamineObjV2Decoder
 import net.rsprox.protocol.v235.game.incoming.decoder.codec.objs.OpObj1Decoder
@@ -98,7 +98,7 @@ internal object ClientMessageDecoderRepository {
                 bind(OpNpc3Decoder())
                 bind(OpNpc4Decoder())
                 bind(OpNpc5Decoder())
-                bind(OpNpc6Decoder())
+                bind(ExamineNpcDecoder())
                 bind(OpNpcTV2Decoder())
 
                 bind(OpLoc1Decoder())

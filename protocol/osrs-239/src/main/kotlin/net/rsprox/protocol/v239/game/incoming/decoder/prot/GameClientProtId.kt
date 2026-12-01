@@ -1,7 +1,7 @@
 package net.rsprox.protocol.v239.game.incoming.decoder.prot
 
 internal object GameClientProtId {
-    const val OPNPC6 = 0
+    const val EXAMINE_NPC = 0
     const val SEND_PING_REPLY = 1
     const val CLANSETTINGS_FULL_REQUEST = 2
     const val OPPLAYER2 = 3

@@ -94,7 +94,7 @@ internal object GameClientProtId {
     const val EXAMINE_OBJ_V2 = 90
     const val IF_BUTTONX = 91
     const val OPWORLDENTITY2 = 92
-    const val OPNPC6 = 93
+    const val EXAMINE_NPC = 93
     const val MESSAGE_PUBLIC = 94
     const val IF_SUBOP = 95
     const val OPWORLDENTITY4 = 96

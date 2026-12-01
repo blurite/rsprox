@@ -30,7 +30,7 @@ public enum class GameClientProt : Prot {
     OPNPC3_V2,
     OPNPC4_V2,
     OPNPC5_V2,
-    OPNPC6,
+    EXAMINE_NPC,
     OPNPCT_V2,
     OPNPCU,
 

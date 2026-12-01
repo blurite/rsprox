@@ -34,8 +34,8 @@ import net.rsprox.protocol.game.incoming.model.misc.user.SetChatFilterSettings
 import net.rsprox.protocol.game.incoming.model.misc.user.SetHeading
 import net.rsprox.protocol.game.incoming.model.misc.user.Teleport
 import net.rsprox.protocol.game.incoming.model.misc.user.UpdatePlayerModel
+import net.rsprox.protocol.game.incoming.model.npcs.ExamineNpc
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpc
-import net.rsprox.protocol.game.incoming.model.npcs.OpNpc6
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcTV2
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcV2
 import net.rsprox.protocol.game.incoming.model.objs.ExamineObjV2
@@ -172,7 +172,7 @@ public interface ClientPacketTranscriber {
 
     public fun opNpcV2(message: OpNpcV2)
 
-    public fun opNpc6(message: OpNpc6)
+    public fun examineNpc(message: ExamineNpc)
 
     public fun opNpcTV2(message: OpNpcTV2)
 

@@ -4,7 +4,7 @@ internal object GameClientProtId {
     const val EXAMINE_OBJ_V2 = 0
     const val FRIENDCHAT_SETRANK = 1
     const val RESUME_P_COUNTDIALOG = 2
-    const val OPNPC6 = 3
+    const val EXAMINE_NPC = 3
     const val EXAMINE_LOC = 4
     const val CLANCHANNEL_KICKUSER = 5
     const val EVENT_NATIVE_MOUSE_MOVE = 6

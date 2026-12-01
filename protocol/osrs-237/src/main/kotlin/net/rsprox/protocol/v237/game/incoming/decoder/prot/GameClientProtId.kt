@@ -34,7 +34,7 @@ internal object GameClientProtId {
     const val CLOSE_MODAL = 30
     const val SEND_PING_REPLY = 31
     const val OPLOC5 = 32
-    const val OPNPC6 = 33
+    const val EXAMINE_NPC = 33
     const val FRIENDCHAT_JOIN_LEAVE = 34
     const val OPPLAYER8 = 35
     const val OPOBJ1_V2 = 36

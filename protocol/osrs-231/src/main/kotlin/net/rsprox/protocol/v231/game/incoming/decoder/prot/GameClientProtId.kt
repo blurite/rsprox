@@ -88,7 +88,7 @@ internal object GameClientProtId {
     const val EVENT_MOUSE_MOVE = 84
     const val IF_BUTTON6 = 85
     const val IF_BUTTON9 = 86
-    const val OPNPC6 = 87
+    const val EXAMINE_NPC = 87
     const val OPOBJ4 = 88
     const val OPLOC1 = 89
     const val IF_BUTTON5 = 90

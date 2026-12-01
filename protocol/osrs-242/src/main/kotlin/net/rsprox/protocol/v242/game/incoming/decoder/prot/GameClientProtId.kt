@@ -88,7 +88,7 @@ internal object GameClientProtId {
     const val RSEVEN_STATUS = 85
     const val EVENT_APPLET_FOCUS = 86
     const val OPLOC2_V2 = 87
-    const val OPNPC6 = 88
+    const val EXAMINE_NPC = 88
     const val EVENT_NATIVE_MOUSE_MOVE = 89
     const val SET_HEADING = 90
     const val OPOBJT_V2 = 91

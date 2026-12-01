@@ -26,7 +26,7 @@ public enum class GameClientProt(
     OPNPC3_V2(GameClientProtId.OPNPC3_V2, 4),
     OPNPC4_V2(GameClientProtId.OPNPC4_V2, 4),
     OPNPC5_V2(GameClientProtId.OPNPC5_V2, 4),
-    OPNPC6(GameClientProtId.OPNPC6, 2),
+    EXAMINE_NPC(GameClientProtId.EXAMINE_NPC, 2),
     OPNPCT_V2(GameClientProtId.OPNPCT_V2, 11),
 
     @Deprecated(

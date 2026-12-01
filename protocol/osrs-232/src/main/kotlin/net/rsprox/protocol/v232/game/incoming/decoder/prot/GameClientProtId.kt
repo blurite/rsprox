@@ -4,7 +4,7 @@ internal object GameClientProtId {
     const val IF_BUTTONX = 0
     const val OPNPC5 = 1
     const val OPNPC1 = 2
-    const val OPNPC6 = 3
+    const val EXAMINE_NPC = 3
     const val RESUME_P_COUNTDIALOG = 4
     const val MESSAGE_PRIVATE = 5
     const val OPLOCT_V2 = 6

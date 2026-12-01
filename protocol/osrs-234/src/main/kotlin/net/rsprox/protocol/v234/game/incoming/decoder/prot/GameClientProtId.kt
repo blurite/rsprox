@@ -51,7 +51,7 @@ internal object GameClientProtId {
     const val OPPLAYER2 = 47
     const val RESUME_P_NAMEDIALOG = 48
     const val OPWORLDENTITY3 = 49
-    const val OPNPC6 = 50
+    const val EXAMINE_NPC = 50
     const val OPOBJ2 = 51
     const val OPWORLDENTITYU = 52
     const val FRIENDCHAT_KICK = 53

@@ -6,7 +6,7 @@ internal object GameClientProtId {
     const val HISCORE_REQUEST = 2
     const val RESUME_P_STRINGDIALOG = 3
     const val SOUND_JINGLEEND = 4
-    const val OPNPC6 = 5
+    const val EXAMINE_NPC = 5
     const val OPHELD6 = 6
     const val CLIENT_CHEAT = 7
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 8
