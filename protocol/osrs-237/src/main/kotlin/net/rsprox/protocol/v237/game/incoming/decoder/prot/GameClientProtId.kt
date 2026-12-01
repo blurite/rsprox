@@ -56,7 +56,7 @@ internal object GameClientProtId {
     const val RESUME_P_OBJDIALOG = 52
     const val EVENT_MOUSE_MOVE = 53
     const val OPPLAYER3 = 54
-    const val OPOBJ5_V1 = 55
+    const val OPOBJ5 = 55
     const val OPNPCU = 56
     const val EVENT_NATIVE_MOUSE_MOVE = 57
     const val RESUME_P_STRINGDIALOG = 58
