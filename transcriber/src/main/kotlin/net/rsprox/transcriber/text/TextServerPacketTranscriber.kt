@@ -3318,10 +3318,10 @@ public class TextServerPacketTranscriber(
                     val root = sessionState.createFakeServerRoot("OBJ_COUNT_V2")
                     root.buildObjCountV2(event)
                 }
-                is ObjDel -> {
+                is ObjDelV3 -> {
                     if (!filters[PropertyFilter.OBJ_DEL]) continue
-                    val root = sessionState.createFakeServerRoot("OBJ_DEL")
-                    root.buildObjDel(event)
+                    val root = sessionState.createFakeServerRoot("OBJ_DEL_V3")
+                    root.buildObjDelV3(event)
                 }
                 is ObjEnabledOps -> {
                     if (!filters[PropertyFilter.OBJ_ENABLED_OPS]) continue
@@ -3432,10 +3432,10 @@ public class TextServerPacketTranscriber(
                             buildObjCountV2(event)
                         }
                     }
-                    is ObjDel -> {
+                    is ObjDelV3 -> {
                         if (!filters[PropertyFilter.OBJ_DEL]) continue
-                        group("OBJ_DEL") {
-                            buildObjDel(event)
+                        group("OBJ_DEL_V3") {
+                            buildObjDelV3(event)
                         }
                     }
                     is ObjEnabledOps -> {
@@ -3537,9 +3537,9 @@ public class TextServerPacketTranscriber(
         root.buildObjCountV2(message)
     }
 
-    override fun objDel(message: ObjDel) {
+    override fun objDelV3(message: ObjDelV3) {
         if (!filters[PropertyFilter.OBJ_DEL]) return omit()
-        root.buildObjDel(message)
+        root.buildObjDelV3(message)
     }
 
     override fun objEnabledOps(message: ObjEnabledOps) {
@@ -3787,7 +3787,7 @@ public class TextServerPacketTranscriber(
         coordGrid(coordInZone(message.xInZone, message.zInZone))
     }
 
-    private fun Property.buildObjDel(message: ObjDel) {
+    private fun Property.buildObjDelV3(message: ObjDelV3) {
         scriptVarType("id", ScriptVarType.OBJ, message.id)
         formattedInt("count", message.quantity)
         coordGrid(coordInZone(message.xInZone, message.zInZone))

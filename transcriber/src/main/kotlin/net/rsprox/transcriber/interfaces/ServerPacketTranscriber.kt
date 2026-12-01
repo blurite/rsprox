@@ -450,7 +450,7 @@ public interface ServerPacketTranscriber {
 
     public fun objCountV2(message: ObjCountV2)
 
-    public fun objDel(message: ObjDel)
+    public fun objDelV3(message: ObjDelV3)
 
     public fun objEnabledOps(message: ObjEnabledOps)
 

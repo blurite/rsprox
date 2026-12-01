@@ -36,7 +36,7 @@ internal object GameServerProtId {
     const val OBJ_COUNT_V2 = 32
     const val PLAYER_SPOTANIM_SPECIFIC = 33
     const val HISCORE_REPLY = 34
-    const val OBJ_DEL = 35
+    const val OBJ_DEL_V3 = 35
     const val MESSAGE_PRIVATE = 36
     const val HINT_ARROW = 37
     const val VARP_RESET = 38

@@ -56,7 +56,7 @@ internal object GameServerProtId {
     const val SYNTH_SOUND = 52
     const val VARP_LARGE = 53
     const val RESET_ANIMS = 54
-    const val OBJ_DEL = 55
+    const val OBJ_DEL_V3 = 55
     const val IF_SETPLAYERMODEL_OBJ = 56
     const val IF_SETHIDE = 57
     const val UPDATE_TRADINGPOST_V1 = 58

@@ -108,7 +108,7 @@ internal object GameServerProtId {
     const val LOC_MERGE = 104
     const val MAP_ANIM_SPECIFIC = 105
     const val LOC_DEL = 106
-    const val OBJ_DEL = 107
+    const val OBJ_DEL_V3 = 107
     const val MESSAGE_FRIENDCHANNEL = 108
     const val MESSAGE_GAME = 109
     const val IF_SETCOLOUR = 110

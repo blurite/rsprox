@@ -140,7 +140,7 @@ import net.rsprox.protocol.v233.game.outgoing.decoder.codec.zone.payload.MapAnim
 import net.rsprox.protocol.v233.game.outgoing.decoder.codec.zone.payload.ObjAddV3Decoder
 import net.rsprox.protocol.v233.game.outgoing.decoder.codec.zone.payload.ObjCountV2Decoder
 import net.rsprox.protocol.v233.game.outgoing.decoder.codec.zone.payload.ObjCustomiseDecoder
-import net.rsprox.protocol.v233.game.outgoing.decoder.codec.zone.payload.ObjDelDecoder
+import net.rsprox.protocol.v233.game.outgoing.decoder.codec.zone.payload.ObjDelV3Decoder
 import net.rsprox.protocol.v233.game.outgoing.decoder.codec.zone.payload.ObjEnabledOpsDecoder
 import net.rsprox.protocol.v233.game.outgoing.decoder.codec.zone.payload.ObjUncustomiseDecoder
 import net.rsprox.protocol.v233.game.outgoing.decoder.codec.zone.payload.SoundAreaDecoder
@@ -309,7 +309,7 @@ internal object ServerMessageDecoderRepository {
                 bind(MapAnimDecoder())
                 bind(ObjAddV3Decoder())
                 bind(ObjCountV2Decoder())
-                bind(ObjDelDecoder())
+                bind(ObjDelV3Decoder())
                 bind(ObjEnabledOpsDecoder())
                 bind(SoundAreaDecoder())
                 bind(ObjCustomiseDecoder())

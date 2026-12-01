@@ -88,7 +88,7 @@ public class TranscriberPlugin(
             GameServerProt.LOC_ANIM -> pass(message, Transcriber::locAnim)
             GameServerProt.LOC_MERGE -> pass(message, Transcriber::locMerge)
             GameServerProt.OBJ_ADD_V3 -> pass(message, Transcriber::objAddV3)
-            GameServerProt.OBJ_DEL -> pass(message, Transcriber::objDel)
+            GameServerProt.OBJ_DEL_V3 -> pass(message, Transcriber::objDelV3)
             GameServerProt.OBJ_COUNT_V2 -> pass(message, Transcriber::objCountV2)
             GameServerProt.OBJ_ENABLED_OPS -> pass(message, Transcriber::objEnabledOps)
             GameServerProt.MAP_ANIM -> pass(message, Transcriber::mapAnim)

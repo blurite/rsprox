@@ -1315,7 +1315,7 @@ public class IndexerTranscriber(
                 is ObjCountV2 -> {
                     binaryIndex.increment(IndexedType.OBJ, update.id)
                 }
-                is ObjDel -> {
+                is ObjDelV3 -> {
                     binaryIndex.increment(IndexedType.OBJ, update.id)
                 }
                 is ObjEnabledOps -> {
@@ -1384,7 +1384,7 @@ public class IndexerTranscriber(
         binaryIndex.increment(IndexedType.OBJ, message.id)
     }
 
-    override fun objDel(message: ObjDel) {
+    override fun objDelV3(message: ObjDelV3) {
         binaryIndex.increment(IndexedType.OBJ, message.id)
     }
 

@@ -110,7 +110,7 @@ internal object GameServerProtId {
     const val MIDI_SONG_V2 = 106
     const val RESET_ANIMS = 107
     const val IF_SETPOSITION = 108
-    const val OBJ_DEL = 109
+    const val OBJ_DEL_V3 = 109
     const val PLAYER_SPOTANIM_SPECIFIC = 110
     const val LOGOUT_WITHREASON = 111
     const val NPC_HEADICON_SPECIFIC = 112

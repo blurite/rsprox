@@ -55,7 +55,7 @@ public enum class GameServerProt(
     LOC_ANIM(GameServerProtId.LOC_ANIM, 4),
     LOC_MERGE(GameServerProtId.LOC_MERGE, 14),
     OBJ_ADD_V3(-1, 14),
-    OBJ_DEL(-1, 7),
+    OBJ_DEL_V3(-1, 7),
     OBJ_COUNT_V2(-1, 11),
     OBJ_ENABLED_OPS(-1, 4),
     OBJ_CUSTOMISE(-1, 17),

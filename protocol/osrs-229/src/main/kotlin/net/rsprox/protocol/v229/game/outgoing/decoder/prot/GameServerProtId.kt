@@ -102,7 +102,7 @@ internal object GameServerProtId {
     const val CAM_MOVETO_V1 = 98
     const val OBJ_COUNT_V2 = 99
     const val MAP_ANIM_SPECIFIC = 100
-    const val OBJ_DEL = 101
+    const val OBJ_DEL_V3 = 101
     const val LOGOUT_WITHREASON = 102
     const val REBUILD_NORMAL = 103
     const val IF_SETCOLOUR = 104

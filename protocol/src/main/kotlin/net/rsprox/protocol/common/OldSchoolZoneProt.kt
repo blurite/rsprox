@@ -6,7 +6,7 @@ public object OldSchoolZoneProt {
     public const val LOC_ANIM: Int = 2
     public const val LOC_MERGE: Int = 3
     public const val OBJ_ADD_V3: Int = 4
-    public const val OBJ_DEL: Int = 5
+    public const val OBJ_DEL_V3: Int = 5
     public const val OBJ_COUNT_V2: Int = 6
     public const val OBJ_ENABLED_OPS: Int = 7
     public const val MAP_ANIM: Int = 8

@@ -44,7 +44,7 @@ internal object GameServerProtId {
     const val CAM_MOVETO_CYCLES_V1 = 40
     const val VARCLAN_ENABLE = 41
     const val IF_SETNPCHEAD_ACTIVE = 42
-    const val OBJ_DEL = 43
+    const val OBJ_DEL_V3 = 43
     const val IF_SETPLAYERMODEL_SELF = 44
     const val MIDI_SONG_STOP = 45
     const val OBJ_ADD_V3 = 46

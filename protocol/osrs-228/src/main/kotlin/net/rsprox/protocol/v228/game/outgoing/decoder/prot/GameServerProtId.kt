@@ -21,7 +21,7 @@ internal object GameServerProtId {
     const val UPDATE_ZONE_PARTIAL_ENCLOSED = 17
     const val IF_OPENTOP = 18
     const val OBJ_ADD_V3 = 19
-    const val OBJ_DEL = 20
+    const val OBJ_DEL_V3 = 20
     const val REBUILD_WORLDENTITY_V2 = 21
     const val LOGOUT_WITHREASON = 22
     const val OCULUS_SYNC = 23

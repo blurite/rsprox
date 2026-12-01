@@ -103,7 +103,7 @@ internal object GameServerProtId {
     const val MIDI_JINGLE = 99
     const val FRIENDLIST_LOADED = 100
     const val VARP_RESET = 101
-    const val OBJ_DEL = 102
+    const val OBJ_DEL_V3 = 102
     const val UPDATE_RUNWEIGHT = 103
     const val REFLECTION_CHECKER = 104
     const val RUNCLIENTSCRIPT = 105

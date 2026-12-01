@@ -17,7 +17,7 @@ import net.rsprox.protocol.game.outgoing.model.zone.payload.util.CoordInZone
  * @property zInZone the z coordinate of the obj within the zone it is in,
  * a value in range of 0 to 7 (inclusive) is expected. Any bits outside that are ignored.
  */
-public class ObjDel private constructor(
+public class ObjDelV3 private constructor(
     private val _id: UShort,
     public val quantity: Int,
     private val coordInZone: CoordInZone,
@@ -52,13 +52,13 @@ public class ObjDel private constructor(
 
     public val coordInZonePacked: Int
         get() = coordInZone.packed.toInt()
-    override val protId: Int = OldSchoolZoneProt.OBJ_DEL
+    override val protId: Int = OldSchoolZoneProt.OBJ_DEL_V3
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as ObjDel
+        other as ObjDelV3
 
         if (_id != other._id) return false
         if (quantity != other.quantity) return false
@@ -75,7 +75,7 @@ public class ObjDel private constructor(
     }
 
     override fun toString(): String {
-        return "ObjDel(" +
+        return "ObjDelV3(" +
             "id=$id, " +
             "quantity=$quantity, " +
             "xInZone=$xInZone, " +

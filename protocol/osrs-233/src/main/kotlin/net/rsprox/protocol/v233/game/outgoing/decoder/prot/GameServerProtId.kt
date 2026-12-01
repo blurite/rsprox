@@ -123,7 +123,7 @@ internal object GameServerProtId {
     const val UPDATE_INV_FULL = 119
     const val LOC_MERGE = 120
     const val PLAYER_INFO = 121
-    const val OBJ_DEL = 122
+    const val OBJ_DEL_V3 = 122
     const val LOC_ANIM_SPECIFIC = 123
     const val SITE_SETTINGS = 124
     const val MIDI_JINGLE = 125
