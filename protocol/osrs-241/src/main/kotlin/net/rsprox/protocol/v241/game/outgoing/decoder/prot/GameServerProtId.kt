@@ -118,7 +118,7 @@ internal object GameServerProtId {
     const val UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER = 114
     const val NPC_HEADICON_SPECIFIC = 115
     const val IF_RESYNC_V2 = 116
-    const val REBUILD_WORLDENTITY_V4 = 117
+    const val REBUILD_WORLDENTITY_V2 = 117
     const val CHAT_FILTER_SETTINGS_PRIVATECHAT = 118
     const val UPDATE_REBOOT_TIMER_V2 = 119
     const val IF_OPENTOP = 120

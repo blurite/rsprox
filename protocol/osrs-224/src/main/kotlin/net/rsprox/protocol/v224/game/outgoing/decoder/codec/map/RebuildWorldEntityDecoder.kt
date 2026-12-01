@@ -8,7 +8,7 @@ import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.common.CoordGrid
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.util.PlayerInfoInitBlock
-import net.rsprox.protocol.game.outgoing.model.map.RebuildWorldEntityV1
+import net.rsprox.protocol.game.outgoing.model.map.RebuildWorldEntity
 import net.rsprox.protocol.game.outgoing.model.map.util.BuildArea
 import net.rsprox.protocol.game.outgoing.model.map.util.RebuildRegionZone
 import net.rsprox.protocol.session.Session
@@ -16,13 +16,13 @@ import net.rsprox.protocol.session.getWorld
 import net.rsprox.protocol.v224.game.outgoing.decoder.prot.GameServerProt
 
 @Consistent
-internal class RebuildWorldEntityV1Decoder : ProxyMessageDecoder<RebuildWorldEntityV1> {
-    override val prot: ClientProt = GameServerProt.REBUILD_WORLDENTITY_V1
+internal class RebuildWorldEntityDecoder : ProxyMessageDecoder<RebuildWorldEntity> {
+    override val prot: ClientProt = GameServerProt.REBUILD_WORLDENTITY
 
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): RebuildWorldEntityV1 {
+    ): RebuildWorldEntity {
         val index = buffer.g2()
         val baseX = buffer.g2()
         val baseZ = buffer.g2()
@@ -66,12 +66,12 @@ internal class RebuildWorldEntityV1Decoder : ProxyMessageDecoder<RebuildWorldEnt
         world.baseX = (baseX - 6) * 8
         world.baseZ = (baseZ - 6) * 8
         world.playerInfoV2.gpiInit(playerInfoInitBlock)
-        return RebuildWorldEntityV1(
-            index,
+        return RebuildWorldEntity(
             baseX,
             baseZ,
             buildArea,
             keys,
+            index,
             playerInfoInitBlock,
         )
     }

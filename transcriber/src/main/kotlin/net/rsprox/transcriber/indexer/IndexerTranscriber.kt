@@ -897,7 +897,7 @@ public class IndexerTranscriber(
         }
     }
 
-    override fun rebuildWorldEntityV1(message: RebuildWorldEntityV1) {
+    override fun rebuildWorldEntity(message: RebuildWorldEntity) {
         val startZoneX = message.baseX - 6
         val startZoneZ = message.baseZ - 6
         val mapsquares = mutableSetOf<Int>()
@@ -915,46 +915,10 @@ public class IndexerTranscriber(
             binaryIndex.increment(IndexedType.MAPSQUARE, mapsquare)
         }
     }
+
+
 
     override fun rebuildWorldEntityV2(message: RebuildWorldEntityV2) {
-        val startZoneX = message.baseX - 6
-        val startZoneZ = message.baseZ - 6
-        val mapsquares = mutableSetOf<Int>()
-        for (level in 0..<4) {
-            for (zoneX in startZoneX..(message.baseX + 6)) {
-                for (zoneZ in startZoneZ..(message.baseZ + 6)) {
-                    val block = message.buildArea[level, zoneX - startZoneX, zoneZ - startZoneZ]
-                    // Invalid zone
-                    if (block.mapsquareId == 32767) continue
-                    mapsquares += block.mapsquareId
-                }
-            }
-        }
-        for (mapsquare in mapsquares) {
-            binaryIndex.increment(IndexedType.MAPSQUARE, mapsquare)
-        }
-    }
-
-    override fun rebuildWorldEntityV3(message: RebuildWorldEntityV3) {
-        val startZoneX = message.baseX - 6
-        val startZoneZ = message.baseZ - 6
-        val mapsquares = mutableSetOf<Int>()
-        for (level in 0..<4) {
-            for (zoneX in startZoneX..(message.baseX + 6)) {
-                for (zoneZ in startZoneZ..(message.baseZ + 6)) {
-                    val block = message.buildArea[level, zoneX - startZoneX, zoneZ - startZoneZ]
-                    // Invalid zone
-                    if (block.mapsquareId == 32767) continue
-                    mapsquares += block.mapsquareId
-                }
-            }
-        }
-        for (mapsquare in mapsquares) {
-            binaryIndex.increment(IndexedType.MAPSQUARE, mapsquare)
-        }
-    }
-
-    override fun rebuildWorldEntityV4(message: RebuildWorldEntityV4) {
         val startZoneX = message.baseX - 6
         val startZoneZ = message.baseZ - 6
         val mapsquares = mutableSetOf<Int>()

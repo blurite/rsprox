@@ -57,7 +57,7 @@ internal object GameServerProtId {
     const val NPC_INFO_LARGE_V5 = 53
     const val LOGOUT_WITHREASON = 54
     const val IF_OPENSUB = 55
-    const val REBUILD_WORLDENTITY_V3 = 56
+    const val REBUILD_WORLDENTITY = 56
     const val ANIM_SPECIFIC = 57
     const val IF_SETPLAYERHEAD = 58
     const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 59
@@ -88,7 +88,7 @@ internal object GameServerProtId {
     const val CLANCHANNEL_FULL = 84
     const val IF_SETANIM = 85
     const val CLANSETTINGS_DELTA = 86
-    const val REBUILD_WORLDENTITY_V4 = 87
+    const val REBUILD_WORLDENTITY_V2 = 87
     const val MIDI_SONG_WITHSECONDARY = 88
     const val UPDATE_IGNORELIST = 89
     const val LOGOUT_TRANSFER = 90

@@ -21,7 +21,7 @@ internal object GameServerProtId {
     const val UPDATE_INV_FULL = 17
     const val CAM_RESET = 18
     const val OCULUS_SYNC = 19
-    const val REBUILD_WORLDENTITY_V4 = 20
+    const val REBUILD_WORLDENTITY_V2 = 20
     const val CHAT_FILTER_SETTINGS = 21
     const val PLAYER_SPOTANIM_SPECIFIC_V2 = 22
     const val SERVER_TICK_END = 23

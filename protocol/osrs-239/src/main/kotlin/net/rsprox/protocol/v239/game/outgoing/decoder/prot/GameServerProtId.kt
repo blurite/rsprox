@@ -110,7 +110,7 @@ internal object GameServerProtId {
     const val IF_SETOBJECT = 106
     const val MIDI_SWAP = 107
     const val IF_SETEVENTS_V2 = 108
-    const val REBUILD_WORLDENTITY_V4 = 109
+    const val REBUILD_WORLDENTITY_V2 = 109
     const val LOC_ANIM = 110
     const val UPDATE_FRIENDLIST = 111
     const val UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER = 112

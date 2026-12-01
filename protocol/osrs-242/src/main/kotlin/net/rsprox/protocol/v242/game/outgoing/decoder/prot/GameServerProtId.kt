@@ -104,7 +104,7 @@ internal object GameServerProtId {
     const val CAM_ROTATETO = 100
     const val MAP_ANIM = 101
     const val NPC_SPOTANIM_SPECIFIC_V2 = 102
-    const val REBUILD_WORLDENTITY_V4 = 103
+    const val REBUILD_WORLDENTITY_V2 = 103
     const val CHAT_FILTER_SETTINGS_PRIVATECHAT = 104
     const val CHAT_FILTER_SETTINGS = 105
     const val OBJ_DEL_SPECIFIC = 106

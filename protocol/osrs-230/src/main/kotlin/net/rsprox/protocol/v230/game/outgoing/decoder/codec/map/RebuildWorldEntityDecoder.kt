@@ -1,4 +1,4 @@
-package net.rsprox.protocol.v236.game.outgoing.decoder.codec.map
+package net.rsprox.protocol.v230.game.outgoing.decoder.codec.map
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.buffer.bitbuffer.toBitBuf
@@ -6,22 +6,22 @@ import net.rsprot.crypto.xtea.XteaKey
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
-import net.rsprox.protocol.game.outgoing.model.map.RebuildWorldEntityV3
+import net.rsprox.protocol.game.outgoing.model.map.RebuildWorldEntity
 import net.rsprox.protocol.game.outgoing.model.map.util.BuildArea
 import net.rsprox.protocol.game.outgoing.model.map.util.RebuildRegionZone
 import net.rsprox.protocol.session.Session
 import net.rsprox.protocol.session.getActiveWorld
 import net.rsprox.protocol.session.getWorld
-import net.rsprox.protocol.v236.game.outgoing.decoder.prot.GameServerProt
+import net.rsprox.protocol.v230.game.outgoing.decoder.prot.GameServerProt
 
 @Consistent
-internal class RebuildWorldEntityV3Decoder : ProxyMessageDecoder<RebuildWorldEntityV3> {
-    override val prot: ClientProt = GameServerProt.REBUILD_WORLDENTITY_V3
+internal class RebuildWorldEntityDecoder : ProxyMessageDecoder<RebuildWorldEntity> {
+    override val prot: ClientProt = GameServerProt.REBUILD_WORLDENTITY
 
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): RebuildWorldEntityV3 {
+    ): RebuildWorldEntity {
         val baseX = buffer.g2()
         val baseZ = buffer.g2()
         val xteaCount = buffer.g2()
@@ -48,7 +48,7 @@ internal class RebuildWorldEntityV3Decoder : ProxyMessageDecoder<RebuildWorldEnt
             }
         world.baseX = baseX
         world.baseZ = baseZ
-        return RebuildWorldEntityV3(
+        return RebuildWorldEntity(
             baseX,
             baseZ,
             buildArea,

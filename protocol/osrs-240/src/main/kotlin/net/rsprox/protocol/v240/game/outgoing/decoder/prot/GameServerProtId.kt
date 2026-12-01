@@ -76,7 +76,7 @@ internal object GameServerProtId {
     const val PROJANIM_SPECIFIC_V5 = 72
     const val MESSAGE_GAME = 73
     const val UPDATE_INV_FULL = 74
-    const val REBUILD_WORLDENTITY_V4 = 75
+    const val REBUILD_WORLDENTITY_V2 = 75
     const val CHAT_FILTER_SETTINGS_PRIVATECHAT = 76
     const val TRIGGER_ONDIALOGABORT = 77
     const val IF_SETSCROLLPOS = 78

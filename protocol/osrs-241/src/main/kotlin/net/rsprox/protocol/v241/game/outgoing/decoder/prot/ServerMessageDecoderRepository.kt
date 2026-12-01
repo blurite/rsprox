@@ -73,7 +73,7 @@ import net.rsprox.protocol.v241.game.outgoing.decoder.codec.logout.LogoutDecoder
 import net.rsprox.protocol.v241.game.outgoing.decoder.codec.logout.LogoutTransferDecoder
 import net.rsprox.protocol.v241.game.outgoing.decoder.codec.logout.LogoutWithReasonDecoder
 import net.rsprox.protocol.v241.game.outgoing.decoder.codec.map.RebuildRegionV2Decoder
-import net.rsprox.protocol.v241.game.outgoing.decoder.codec.map.RebuildWorldEntityV4Decoder
+import net.rsprox.protocol.v241.game.outgoing.decoder.codec.map.RebuildWorldEntityV2Decoder
 import net.rsprox.protocol.v241.game.outgoing.decoder.codec.map.ReconnectDecoder
 import net.rsprox.protocol.v241.game.outgoing.decoder.codec.map.StaticRebuildV2Decoder
 import net.rsprox.protocol.v241.game.outgoing.decoder.codec.misc.client.HideLocOpsDecoder
@@ -242,7 +242,7 @@ internal object ServerMessageDecoderRepository {
                 bind(ReconnectDecoder())
                 bind(StaticRebuildV2Decoder(huffmanCodec, cache))
                 bind(RebuildRegionV2Decoder())
-                bind(RebuildWorldEntityV4Decoder())
+                bind(RebuildWorldEntityV2Decoder())
 
                 bind(SetHeatmapEnabledDecoder())
                 bind(HideLocOpsDecoder())

@@ -267,13 +267,9 @@ public interface ServerPacketTranscriber {
 
     public fun rebuildRegionV2(message: RebuildRegionV2)
 
-    public fun rebuildWorldEntityV1(message: RebuildWorldEntityV1)
+    public fun rebuildWorldEntity(message: RebuildWorldEntity)
 
     public fun rebuildWorldEntityV2(message: RebuildWorldEntityV2)
-
-    public fun rebuildWorldEntityV3(message: RebuildWorldEntityV3)
-
-    public fun rebuildWorldEntityV4(message: RebuildWorldEntityV4)
 
     public fun hideLocOps(message: HideLocOps)
 

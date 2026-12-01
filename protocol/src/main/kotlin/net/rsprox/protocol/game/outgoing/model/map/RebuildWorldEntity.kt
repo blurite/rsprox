@@ -1,6 +1,8 @@
 package net.rsprox.protocol.game.outgoing.model.map
 
+import net.rsprot.crypto.xtea.XteaKey
 import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
+import net.rsprox.protocol.game.outgoing.model.info.playerinfo.util.PlayerInfoInitBlock
 import net.rsprox.protocol.game.outgoing.model.map.util.BuildArea
 
 /**
@@ -9,20 +11,32 @@ import net.rsprox.protocol.game.outgoing.model.map.util.BuildArea
  * @property baseX the absolute base x coordinate of the world entity in the instance land
  * @property baseZ the absolute base z coordinate of the world entity in the instance land
  * @property buildArea the list of zones that will be built into the root world
+ * @property keys the xtea keys needed to decrypt the map in build area
+ * @property index the world entity index in revisions 223-228; later revisions use the active world
+ * @property playerInfoInitBlock the initialization block supplied in revisions 223-224
  */
-public class RebuildWorldEntityV4(
+public class RebuildWorldEntity(
     private val _baseX: UShort,
     private val _baseZ: UShort,
     public val buildArea: BuildArea,
+    public val keys: List<XteaKey>,
+    public val index: Int? = null,
+    public val playerInfoInitBlock: PlayerInfoInitBlock? = null,
 ) : IncomingServerGameMessage {
     public constructor(
         baseX: Int,
         baseZ: Int,
         buildArea: BuildArea,
+        keys: List<XteaKey>,
+        index: Int? = null,
+        playerInfoInitBlock: PlayerInfoInitBlock? = null,
     ) : this(
         baseX.toUShort(),
         baseZ.toUShort(),
         buildArea,
+        keys,
+        index,
+        playerInfoInitBlock,
     )
 
     public val baseX: Int
@@ -34,11 +48,14 @@ public class RebuildWorldEntityV4(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as RebuildWorldEntityV4
+        other as RebuildWorldEntity
 
         if (_baseX != other._baseX) return false
         if (_baseZ != other._baseZ) return false
         if (buildArea != other.buildArea) return false
+        if (keys != other.keys) return false
+        if (index != other.index) return false
+        if (playerInfoInitBlock != other.playerInfoInitBlock) return false
 
         return true
     }
@@ -47,14 +64,20 @@ public class RebuildWorldEntityV4(
         var result = _baseX.hashCode()
         result = 31 * result + _baseZ.hashCode()
         result = 31 * result + buildArea.hashCode()
+        result = 31 * result + keys.hashCode()
+        result = 31 * result + (index ?: 0)
+        result = 31 * result + (playerInfoInitBlock?.hashCode() ?: 0)
         return result
     }
 
     override fun toString(): String {
-        return "RebuildWorldEntityV4(" +
+        return "RebuildWorldEntity(" +
             "baseX=$baseX, " +
             "baseZ=$baseZ, " +
-            "buildArea=$buildArea" +
+            "buildArea=$buildArea, " +
+            "keys=$keys, " +
+            "index=$index, " +
+            "playerInfoInitBlock=$playerInfoInitBlock" +
             ")"
     }
 }

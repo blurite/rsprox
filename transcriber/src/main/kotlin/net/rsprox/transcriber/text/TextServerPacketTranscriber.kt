@@ -2059,46 +2059,24 @@ public class TextServerPacketTranscriber(
         }
     }
 
-    override fun rebuildWorldEntityV1(message: RebuildWorldEntityV1) {
+    override fun rebuildWorldEntity(message: RebuildWorldEntity) {
+        val index = message.index ?: sessionState.getActiveWorld().index
+        val world = sessionState.getWorld(index)
         rebuildWorldEntity(
-            message.index,
+            index,
             message.baseX,
             message.baseZ,
-            sessionState.getWorld(message.index).sizeX,
-            sessionState.getWorld(message.index).sizeZ,
+            world.sizeX,
+            world.sizeZ,
             message.buildArea,
             message.keys,
             message.playerInfoInitBlock,
         )
     }
 
+
+
     override fun rebuildWorldEntityV2(message: RebuildWorldEntityV2) {
-        rebuildWorldEntity(
-            message.index,
-            message.baseX,
-            message.baseZ,
-            sessionState.getWorld(message.index).sizeX,
-            sessionState.getWorld(message.index).sizeZ,
-            message.buildArea,
-            message.keys,
-            null,
-        )
-    }
-
-    override fun rebuildWorldEntityV3(message: RebuildWorldEntityV3) {
-        rebuildWorldEntity(
-            sessionState.getActiveWorld().index,
-            message.baseX,
-            message.baseZ,
-            sessionState.getActiveWorld().sizeX,
-            sessionState.getActiveWorld().sizeZ,
-            message.buildArea,
-            message.keys,
-            null,
-        )
-    }
-
-    override fun rebuildWorldEntityV4(message: RebuildWorldEntityV4) {
         rebuildWorldEntity(
             sessionState.getActiveWorld().index,
             message.baseX,

@@ -39,7 +39,7 @@ internal object GameServerProtId {
     const val MESSAGE_PRIVATE_ECHO = 35
     const val OBJ_ADD_SPECIFIC = 36
     const val CAM_TARGET_V4 = 37
-    const val REBUILD_WORLDENTITY_V4 = 38
+    const val REBUILD_WORLDENTITY_V2 = 38
     const val MIDI_SWAP = 39
     const val VARP_LARGE = 40
     const val UPDATE_REBOOT_TIMER_V2 = 41

@@ -88,32 +88,17 @@ public class SessionTracker(
                 keyStorage.onRebuildRegion(message)
             }
 
-            is RebuildWorldEntityV3 -> {
+            is RebuildWorldEntity -> {
+                val world = message.index?.let(sessionState::getWorld) ?: sessionState.getActiveWorld()
                 keyStorage.onRebuildWorldEntity(
-                    sessionState.getActiveWorld().sizeX,
-                    sessionState.getActiveWorld().sizeZ,
+                    world.sizeX,
+                    world.sizeZ,
                     message.buildArea,
                     message.keys,
                 )
             }
 
-            is RebuildWorldEntityV2 -> {
-                keyStorage.onRebuildWorldEntity(
-                    sessionState.getWorld(message.index).sizeX,
-                    sessionState.getWorld(message.index).sizeZ,
-                    message.buildArea,
-                    message.keys,
-                )
-            }
 
-            is RebuildWorldEntityV1 -> {
-                keyStorage.onRebuildWorldEntity(
-                    sessionState.getWorld(message.index).sizeX,
-                    sessionState.getWorld(message.index).sizeZ,
-                    message.buildArea,
-                    message.keys,
-                )
-            }
         }
     }
 
@@ -174,22 +159,12 @@ public class SessionTracker(
                 world.rebuild(CoordGrid(0, (message.zoneX - 6) shl 3, (message.zoneZ - 6) shl 3))
                 world.setBuildArea(null)
             }
-            is RebuildWorldEntityV1 -> {
-                val world = sessionState.getWorld(message.index)
+            is RebuildWorldEntity -> {
+                val world = message.index?.let(sessionState::getWorld) ?: sessionState.getActiveWorld()
                 world.rebuild(CoordGrid(0, message.baseX, message.baseZ))
                 world.setBuildArea(message.buildArea)
             }
             is RebuildWorldEntityV2 -> {
-                val world = sessionState.getWorld(message.index)
-                world.rebuild(CoordGrid(0, message.baseX, message.baseZ))
-                world.setBuildArea(message.buildArea)
-            }
-            is RebuildWorldEntityV3 -> {
-                val world = sessionState.getActiveWorld()
-                world.rebuild(CoordGrid(0, message.baseX, message.baseZ))
-                world.setBuildArea(message.buildArea)
-            }
-            is RebuildWorldEntityV4 -> {
                 val world = sessionState.getActiveWorld()
                 world.rebuild(CoordGrid(0, message.baseX, message.baseZ))
                 world.setBuildArea(message.buildArea)
