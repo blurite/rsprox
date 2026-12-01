@@ -8,5 +8,5 @@ public interface WorldEntityInfoDecoder {
         buffer: JagByteBuf,
         baseCoord: CoordGrid,
         version: Int,
-    ): WorldEntityInfo
+    ): WorldEntityInfoMessage
 }

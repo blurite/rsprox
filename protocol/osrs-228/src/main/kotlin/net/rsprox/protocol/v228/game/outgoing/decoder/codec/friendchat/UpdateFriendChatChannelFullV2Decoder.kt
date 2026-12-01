@@ -5,7 +5,7 @@ import net.rsprot.compression.Base37
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
-import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelFull
+import net.rsprox.protocol.game.outgoing.model.friendchat.FriendChatChannelFullJoinUpdate
 import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelFullV2
 import net.rsprox.protocol.session.Session
 import net.rsprox.protocol.v228.game.outgoing.decoder.prot.GameServerProt
@@ -33,7 +33,7 @@ internal class UpdateFriendChatChannelFullV2Decoder : ProxyMessageDecoder<Update
                     val rank = buffer.g1s()
                     val worldName = buffer.gjstr()
                     add(
-                        UpdateFriendChatChannelFull.FriendChatEntry(
+                        FriendChatChannelFullJoinUpdate.FriendChatEntry(
                             name,
                             worldId,
                             rank,

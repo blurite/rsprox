@@ -2,7 +2,7 @@ package net.rsprox.protocol.v233.game.incoming.decoder.prot
 
 internal object GameClientProtId {
     const val OPLOC3 = 0
-    const val OPLOCT_V1 = 1
+    const val OPLOCT_V2 = 1
     const val OPWORLDENTITY3 = 2
     const val OPOBJ4 = 3
     const val EVENT_MOUSE_MOVE = 4
@@ -12,7 +12,7 @@ internal object GameClientProtId {
     const val CLICKWORLDMAP = 8
     const val IF_BUTTONX = 9
     const val MOVE_MINIMAPCLICK = 10
-    const val EVENT_MOUSE_CLICK_V1 = 11
+    const val EVENT_MOUSE_CLICK = 11
     const val CLOSE_MODAL = 12
     const val CONNECTION_TELEMETRY = 13
     const val CLANSETTINGS_FULL_REQUEST = 14
@@ -22,8 +22,8 @@ internal object GameClientProtId {
     const val OPOBJ3 = 18
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 19
     const val FRIENDCHAT_SETRANK = 20
-    const val OPOBJ6 = 21
-    const val OPOBJT = 22
+    const val EXAMINE_OBJ_V2 = 21
+    const val OPOBJT_V2 = 22
     const val OPPLAYERU = 23
     const val IF_BUTTONT = 24
     const val OPNPC4 = 25
@@ -31,7 +31,7 @@ internal object GameClientProtId {
     const val OPWORLDENTITY1 = 27
     const val WINDOW_STATUS = 28
     const val OPNPC5 = 29
-    const val OPPLAYERT = 30
+    const val OPPLAYERT_V2 = 30
     const val OPWORLDENTITYT = 31
     const val OPOBJ2 = 32
     const val OPWORLDENTITY5 = 33
@@ -58,7 +58,7 @@ internal object GameClientProtId {
     const val SEND_SNAPSHOT = 54
     const val OPWORLDENTITY2 = 55
     const val OPLOC5 = 56
-    const val OPNPCT = 57
+    const val OPNPCT_V2 = 57
     const val OPLOC4 = 58
     const val FRIENDLIST_ADD = 59
     const val OPWORLDENTITYU = 60
@@ -74,12 +74,12 @@ internal object GameClientProtId {
     const val HISCORE_REQUEST = 70
     const val EXIT_FREECAM = 71
     const val MEMBERSHIP_PROMOTION_ELIGIBILITY = 72
-    const val OPLOCU_V1 = 73
+    const val OPLOCU = 73
     const val OPPLAYER4 = 74
     const val IF_BUTTON = 75
     const val SEND_PING_REPLY = 76
     const val IGNORELIST_ADD = 77
-    const val OPNPC6 = 78
+    const val EXAMINE_NPC = 78
     const val REFLECTION_CHECK_REPLY = 79
     const val IF_CRMVIEW_OP = 80
     const val TELEPORT = 81
@@ -90,10 +90,10 @@ internal object GameClientProtId {
     const val OPWORLDENTITY4 = 86
     const val RESUME_P_COUNTDIALOG = 87
     const val OPWORLDENTITY6 = 88
-    const val OPLOC6_V1 = 89
+    const val EXAMINE_LOC = 89
     const val MOVE_GAMECLICK = 90
     const val OPPLAYER6 = 91
-    const val EVENT_MOUSE_CLICK_V2 = 92
+    const val EVENT_NATIVE_MOUSE_CLICK_V2 = 92
     const val OPNPC3 = 93
     const val IF_BUTTOND = 94
     const val IF_SCRIPT_TRIGGER = 95

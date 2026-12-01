@@ -10,11 +10,11 @@ import net.rsprox.protocol.game.incoming.model.events.*
 import net.rsprox.protocol.game.incoming.model.friendchat.FriendChatJoinLeave
 import net.rsprox.protocol.game.incoming.model.friendchat.FriendChatKick
 import net.rsprox.protocol.game.incoming.model.friendchat.FriendChatSetRank
-import net.rsprox.protocol.game.incoming.model.locs.OpLoc6V1
-import net.rsprox.protocol.game.incoming.model.locs.OpLoc6V2
-import net.rsprox.protocol.game.incoming.model.locs.OpLocTV1
+import net.rsprox.protocol.game.incoming.model.locs.ExamineLoc
+import net.rsprox.protocol.game.incoming.model.locs.ExamineLocV2
+import net.rsprox.protocol.game.incoming.model.locs.OpLoc
 import net.rsprox.protocol.game.incoming.model.locs.OpLocTV2
-import net.rsprox.protocol.game.incoming.model.locs.OpLocV1
+import net.rsprox.protocol.game.incoming.model.locs.OpLocTV3
 import net.rsprox.protocol.game.incoming.model.locs.OpLocV2
 import net.rsprox.protocol.game.incoming.model.locs.OpLocV3
 import net.rsprox.protocol.game.incoming.model.messaging.MessagePrivate
@@ -33,17 +33,17 @@ import net.rsprox.protocol.game.incoming.model.misc.user.SendSnapshot
 import net.rsprox.protocol.game.incoming.model.misc.user.SetChatFilterSettings
 import net.rsprox.protocol.game.incoming.model.misc.user.SetHeading
 import net.rsprox.protocol.game.incoming.model.misc.user.Teleport
-import net.rsprox.protocol.game.incoming.model.misc.user.UpdatePlayerModelV1
-import net.rsprox.protocol.game.incoming.model.npcs.OpNpc6
-import net.rsprox.protocol.game.incoming.model.npcs.OpNpcT
-import net.rsprox.protocol.game.incoming.model.npcs.OpNpcV1
+import net.rsprox.protocol.game.incoming.model.misc.user.UpdatePlayerModel
+import net.rsprox.protocol.game.incoming.model.npcs.ExamineNpc
+import net.rsprox.protocol.game.incoming.model.npcs.OpNpc
+import net.rsprox.protocol.game.incoming.model.npcs.OpNpcTV2
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcV2
-import net.rsprox.protocol.game.incoming.model.objs.OpObj6
-import net.rsprox.protocol.game.incoming.model.objs.OpObjT
-import net.rsprox.protocol.game.incoming.model.objs.OpObjV1
+import net.rsprox.protocol.game.incoming.model.objs.ExamineObjV2
+import net.rsprox.protocol.game.incoming.model.objs.OpObj
+import net.rsprox.protocol.game.incoming.model.objs.OpObjTV2
 import net.rsprox.protocol.game.incoming.model.objs.OpObjV2
 import net.rsprox.protocol.game.incoming.model.players.OpPlayer
-import net.rsprox.protocol.game.incoming.model.players.OpPlayerT
+import net.rsprox.protocol.game.incoming.model.players.OpPlayerTV2
 import net.rsprox.protocol.game.incoming.model.resumed.ResumePCountDialog
 import net.rsprox.protocol.game.incoming.model.resumed.ResumePLongDialog
 import net.rsprox.protocol.game.incoming.model.resumed.ResumePNameDialog
@@ -89,9 +89,9 @@ public interface ClientPacketTranscriber {
 
     public fun eventKeyboard(message: EventKeyboard)
 
-    public fun eventMouseClickV1(message: EventMouseClickV1)
+    public fun eventMouseClick(message: EventMouseClick)
 
-    public fun eventMouseClickV2(message: EventMouseClickV2)
+    public fun eventNativeMouseClickV2(message: EventNativeMouseClickV2)
 
     public fun eventMouseMove(message: EventMouseMove)
 
@@ -107,16 +107,16 @@ public interface ClientPacketTranscriber {
 
     public fun friendChatSetRank(message: FriendChatSetRank)
 
-    public fun opLocV1(message: OpLocV1)
+    public fun opLoc(message: OpLoc)
 
     public fun opLocV2(message: OpLocV2)
     public fun opLocV3(message: OpLocV3)
 
-    public fun opLoc6V1(message: OpLoc6V1)
-    public fun opLoc6V2(message: OpLoc6V2)
+    public fun examineLoc(message: ExamineLoc)
+    public fun examineLocV2(message: ExamineLocV2)
 
-    public fun opLocTV1(message: OpLocTV1)
     public fun opLocTV2(message: OpLocTV2)
+    public fun opLocTV3(message: OpLocTV3)
 
     public fun messagePrivateClient(message: MessagePrivate)
 
@@ -166,27 +166,27 @@ public interface ClientPacketTranscriber {
 
     public fun teleport(message: Teleport)
 
-    public fun updatePlayerModelV1(message: UpdatePlayerModelV1)
+    public fun updatePlayerModel(message: UpdatePlayerModel)
 
-    public fun opNpcV1(message: OpNpcV1)
+    public fun opNpc(message: OpNpc)
 
     public fun opNpcV2(message: OpNpcV2)
 
-    public fun opNpc6(message: OpNpc6)
+    public fun examineNpc(message: ExamineNpc)
 
-    public fun opNpcT(message: OpNpcT)
+    public fun opNpcTV2(message: OpNpcTV2)
 
-    public fun opObjV1(message: OpObjV1)
+    public fun opObj(message: OpObj)
 
     public fun opObjV2(message: OpObjV2)
 
-    public fun opObj6(message: OpObj6)
+    public fun examineObjV2(message: ExamineObjV2)
 
-    public fun opObjT(message: OpObjT)
+    public fun opObjTV2(message: OpObjTV2)
 
     public fun opPlayer(message: OpPlayer)
 
-    public fun opPlayerT(message: OpPlayerT)
+    public fun opPlayerTV2(message: OpPlayerTV2)
 
     public fun opWorldEntity(message: OpWorldEntity)
 

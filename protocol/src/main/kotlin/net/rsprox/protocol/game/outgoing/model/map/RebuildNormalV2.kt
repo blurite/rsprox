@@ -1,24 +1,30 @@
 package net.rsprox.protocol.game.outgoing.model.map
 
+import net.rsprot.crypto.xtea.XteaKey
+
 /**
  * Rebuild normal is sent when the game requires a map reload without being in instances.
  * @property zoneX the x coordinate of the local player's current zone.
  * @property zoneZ the z coordinate of the local player's current zone.
  * @property worldArea the current world area in which the player resides.
+ * @property keys the list of xtea keys needed to decrypt the map.
  */
 public class RebuildNormalV2 private constructor(
     private val _zoneX: UShort,
     private val _zoneZ: UShort,
     private val _worldArea: UShort,
-) : StaticRebuildMessageV2 {
+    override val keys: List<XteaKey>,
+) : StaticRebuildMessage {
     public constructor(
         zoneX: Int,
         zoneZ: Int,
         worldArea: Int,
+        keys: List<XteaKey>,
     ) : this(
         zoneX.toUShort(),
         zoneZ.toUShort(),
         worldArea.toUShort(),
+        keys,
     )
 
     override val zoneX: Int
@@ -37,6 +43,7 @@ public class RebuildNormalV2 private constructor(
         if (_zoneX != other._zoneX) return false
         if (_zoneZ != other._zoneZ) return false
         if (_worldArea != other._worldArea) return false
+        if (keys != other.keys) return false
 
         return true
     }
@@ -45,6 +52,7 @@ public class RebuildNormalV2 private constructor(
         var result = _zoneX.hashCode()
         result = 31 * result + _zoneZ.hashCode()
         result = 31 * result + _worldArea.hashCode()
+        result = 31 * result + keys.hashCode()
         return result
     }
 
@@ -52,7 +60,8 @@ public class RebuildNormalV2 private constructor(
         return "RebuildNormalV2(" +
             "zoneX=$zoneX, " +
             "zoneZ=$zoneZ, " +
-            "worldArea=$worldArea" +
+            "worldArea=$worldArea, " +
+            "keys=$keys" +
             ")"
     }
 }

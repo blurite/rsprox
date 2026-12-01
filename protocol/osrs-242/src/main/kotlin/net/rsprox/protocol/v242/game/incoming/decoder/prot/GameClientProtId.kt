@@ -1,7 +1,7 @@
 package net.rsprox.protocol.v242.game.incoming.decoder.prot
 
 internal object GameClientProtId {
-    const val OPLOC6_V2 = 0
+    const val EXAMINE_LOC_V2 = 0
     const val EVENT_KEYBOARD = 1
     const val IDLE = 2
     const val OPOBJ2_V2 = 3
@@ -12,7 +12,7 @@ internal object GameClientProtId {
     const val MESSAGE_PUBLIC = 9
     const val OPNPC3_V2 = 10
     const val SEND_PING_REPLY = 11
-    const val OPLOC6_V1 = 12
+    const val EXAMINE_LOC = 12
     const val OPWORLDENTITY1 = 13
     const val IF_SCRIPT_TRIGGER = 14
     const val OPWORLDENTITYT = 15
@@ -20,12 +20,12 @@ internal object GameClientProtId {
     const val OPNPCU = 17
     const val OPWORLDENTITYU = 18
     const val IF_BUTTOND = 19
-    const val OPNPCT = 20
+    const val OPNPCT_V2 = 20
     const val EVENT_MOUSE_SCROLL = 21
     const val OPPLAYER1 = 22
     const val CLIENT_CHEAT = 23
     const val SOUND_JINGLEEND = 24
-    const val OPLOCT_V2 = 25
+    const val OPLOCT_V3 = 25
     const val FRIENDLIST_ADD = 26
     const val RESUME_P_LONGDIALOG = 27
     const val TELEPORT = 28
@@ -36,14 +36,14 @@ internal object GameClientProtId {
     const val RESUME_P_NAMEDIALOG = 33
     const val OPNPC4_V2 = 34
     const val MAP_BUILD_COMPLETE = 35
-    const val EVENT_MOUSE_CLICK_V1 = 36
-    const val OPLOCU_V1 = 37
+    const val EVENT_MOUSE_CLICK = 36
+    const val OPLOCU = 37
     const val OPWORLDENTITY2 = 38
     const val RESUME_P_STRINGDIALOG = 39
     const val CLANCHANNEL_FULL_REQUEST = 40
     const val OPWORLDENTITY6 = 41
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 42
-    const val OPOBJ6 = 43
+    const val EXAMINE_OBJ_V2 = 43
     const val OPNPC5_V2 = 44
     const val SEND_SNAPSHOT = 45
     const val OPLOC2_V3 = 46
@@ -63,7 +63,7 @@ internal object GameClientProtId {
     const val REFLECTION_CHECK_REPLY = 60
     const val OPLOC1_V3 = 61
     const val OPWORLDENTITY4 = 62
-    const val OPLOCT_V1 = 63
+    const val OPLOCT_V2 = 63
     const val OPLOC4_V2 = 64
     const val MEMBERSHIP_PROMOTION_ELIGIBILITY = 65
     const val CLANSETTINGS_FULL_REQUEST = 66
@@ -77,7 +77,7 @@ internal object GameClientProtId {
     const val RESUME_P_OBJDIALOG = 74
     const val IF_CRMVIEW_OP = 75
     const val OPOBJ3_V2 = 76
-    const val EVENT_MOUSE_CLICK_V2 = 77
+    const val EVENT_NATIVE_MOUSE_CLICK_V2 = 77
     const val EVENT_MOUSE_MOVE = 78
     const val WINDOW_STATUS = 79
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 80
@@ -88,10 +88,10 @@ internal object GameClientProtId {
     const val RSEVEN_STATUS = 85
     const val EVENT_APPLET_FOCUS = 86
     const val OPLOC2_V2 = 87
-    const val OPNPC6 = 88
+    const val EXAMINE_NPC = 88
     const val EVENT_NATIVE_MOUSE_MOVE = 89
     const val SET_HEADING = 90
-    const val OPOBJT = 91
+    const val OPOBJT_V2 = 91
     const val OPLOC4_V3 = 92
     const val OPNPC2_V2 = 93
     const val IF_SUBOP = 94
@@ -106,7 +106,7 @@ internal object GameClientProtId {
     const val CLOSE_MODAL = 103
     const val OPPLAYER8 = 104
     const val OPLOC3_V3 = 105
-    const val OPPLAYERT = 106
+    const val OPPLAYERT_V2 = 106
     const val OPLOC5_V3 = 107
     const val OPLOCU_V2 = 108
     const val OPOBJU = 109

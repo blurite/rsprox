@@ -1,0 +1,44 @@
+package net.rsprox.protocol.v238.game.outgoing.decoder.codec.zone.payload
+
+import net.rsprot.buffer.JagByteBuf
+import net.rsprot.protocol.ClientProt
+import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.common.CoordGrid
+import net.rsprox.protocol.game.outgoing.model.zone.payload.MapProjAnimV5
+import net.rsprox.protocol.game.outgoing.model.zone.payload.util.CoordInZone
+import net.rsprox.protocol.session.Session
+import net.rsprox.protocol.v238.game.outgoing.decoder.prot.GameServerProt
+
+internal class MapProjAnimV5Decoder : ProxyMessageDecoder<MapProjAnimV5> {
+    override val prot: ClientProt = GameServerProt.MAP_PROJANIM_V5
+
+    override fun decode(
+        buffer: JagByteBuf,
+        session: Session,
+    ): MapProjAnimV5 {
+        val targetIndex = buffer.g3sAlt3()
+        val coordInZone = CoordInZone(buffer.g1Alt1())
+        val sourceIndex = buffer.g3sAlt1()
+        val end = CoordGrid(buffer.g4Alt3())
+        val startTime = buffer.g2Alt1()
+        val startHeight = buffer.g2Alt1()
+        val angle = buffer.g1Alt1()
+        val endHeight = buffer.g2Alt2()
+        val endTime = buffer.g2Alt3()
+        val id = buffer.g2()
+        val progress = buffer.g2Alt2()
+        return MapProjAnimV5(
+            id,
+            startHeight,
+            endHeight,
+            startTime,
+            endTime,
+            angle,
+            progress,
+            sourceIndex,
+            targetIndex,
+            coordInZone,
+            end,
+        )
+    }
+}

@@ -7,7 +7,7 @@ internal object GameClientProtId {
     const val CONNECTION_TELEMETRY = 3
     const val EVENT_MOUSE_MOVE = 4
     const val OPPLAYER4 = 5
-    const val OPNPCT = 6
+    const val OPNPCT_V2 = 6
     const val IF_BUTTON1 = 7
     const val DETECT_MODIFIED_CLIENT = 8
     const val OPPLAYER7 = 9
@@ -18,7 +18,7 @@ internal object GameClientProtId {
     const val IGNORELIST_ADD = 14
     const val IF_BUTTON6 = 15
     const val SET_CHATFILTERSETTINGS = 16
-    const val OPLOC6_V1 = 17
+    const val EXAMINE_LOC = 17
     const val FRIENDCHAT_JOIN_LEAVE = 18
     const val RESUME_PAUSEBUTTON = 19
     const val MOVE_MINIMAPCLICK = 20
@@ -58,17 +58,17 @@ internal object GameClientProtId {
     const val IF_BUTTON10 = 54
     const val OPLOC3 = 55
     const val SEND_PING_REPLY = 56
-    const val OPPLAYERT = 57
+    const val OPPLAYERT_V2 = 57
     const val FRIENDLIST_ADD = 58
     const val IF_BUTTOND = 59
     const val IF_BUTTON3 = 60
-    const val OPOBJ6 = 61
+    const val EXAMINE_OBJ_V2 = 61
     const val MOVE_GAMECLICK = 62
     const val FRIENDCHAT_SETRANK = 63
     const val OPPLAYER1 = 64
     const val OPNPC5 = 65
     const val OPNPC2 = 66
-    const val OPNPC6 = 67
+    const val EXAMINE_NPC = 67
     const val BUG_REPORT = 68
     const val SET_HEADING = 69
     const val SEND_SNAPSHOT = 70
@@ -78,7 +78,7 @@ internal object GameClientProtId {
     const val IF_CRMVIEW_OP = 74
     const val OPOBJ5 = 75
     const val HISCORE_REQUEST = 76
-    const val OPLOCU_V1 = 77
+    const val OPLOCU = 77
     const val OPLOC2 = 78
     const val EVENT_NATIVE_MOUSE_CLICK = 79
     const val MESSAGE_PUBLIC = 80
@@ -87,9 +87,9 @@ internal object GameClientProtId {
     const val IGNORELIST_DEL = 83
     const val RESUME_P_OBJDIALOG = 84
     const val OPPLAYER2 = 85
-    const val OPOBJT = 86
+    const val OPOBJT_V2 = 86
     const val FRIENDLIST_DEL = 87
-    const val OPLOCT_V1 = 88
+    const val OPLOCT_V2 = 88
     const val NO_TIMEOUT = 89
     const val RESUME_P_STRINGDIALOG = 90
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 91
@@ -99,6 +99,6 @@ internal object GameClientProtId {
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 95
     const val IF_BUTTONT = 96
     const val IF_SUBOP = 97
-    const val EVENT_MOUSE_CLICK_V1 = 98
+    const val EVENT_MOUSE_CLICK = 98
     const val RSEVEN_STATUS = 99
 }

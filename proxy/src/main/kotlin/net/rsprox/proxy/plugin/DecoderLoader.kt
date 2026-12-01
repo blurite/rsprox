@@ -89,8 +89,6 @@ import net.rsprox.protocol.v243.GameClientProtProviderV243
 import net.rsprox.protocol.v243.GameServerProtProviderV243
 import net.rsprox.protocol.v243.ServerPacketDecoderServiceV243
 import net.rsprox.proxy.huffman.HuffmanProvider
-import net.rsprox.transcriber.legacy.LegacyClientProt
-import net.rsprox.transcriber.legacy.LegacyServerProt
 import net.rsprox.transcriber.prot.GameClientProt
 import net.rsprox.transcriber.prot.GameServerProt
 import java.util.concurrent.Callable
@@ -158,7 +156,7 @@ public class DecoderLoader {
         var errorCount = 0
         for ((rev, decoder) in decoders) {
             for (serverProt in decoder.gameServerProtProvider.allProts()) {
-                val name = LegacyServerProt[serverProt.toString()]
+                val name = serverProt.toString()
                 val prot = serverProtOrNull(name)
                 if (prot == null) {
                     errorCount++
@@ -169,7 +167,7 @@ public class DecoderLoader {
             }
 
             for (clientProt in decoder.gameClientProtProvider.allProts()) {
-                val name = LegacyClientProt[clientProt.toString()]
+                val name = clientProt.toString()
                 val prot = clientProtOrNull(name)
                 if (prot == null) {
                     errorCount++

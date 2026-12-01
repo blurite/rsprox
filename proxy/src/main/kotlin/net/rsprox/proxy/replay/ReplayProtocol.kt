@@ -11,22 +11,22 @@ internal fun Prot.isReplayReconnect(): Boolean {
 }
 
 internal fun Prot.isReplayRebuildNormal(): Boolean {
-    return hasAnyReplayName("REBUILD_NORMAL", "REBUILD_NORMAL_V1", "REBUILD_NORMAL_V2")
+    return hasAnyReplayName("REBUILD_NORMAL_V2", "REBUILD_NORMAL_V2", "REBUILD_NORMAL_V3")
 }
 
 internal fun Prot.isReplayMapRebuild(): Boolean {
     return hasAnyReplayName(
-        "REBUILD_NORMAL",
-        "REBUILD_REGION",
-        "REBUILD_NORMAL_V1",
         "REBUILD_NORMAL_V2",
-        "REBUILD_REGION_V1",
+        "REBUILD_REGION",
+        "REBUILD_NORMAL_V2",
+        "REBUILD_NORMAL_V3",
+        "REBUILD_REGION",
         "REBUILD_REGION_V2",
     )
 }
 
 internal fun Prot.isActiveWorldV1(): Boolean {
-    return hasReplayName("SET_ACTIVE_WORLD_V1")
+    return hasReplayName("SET_ACTIVE_WORLD")
 }
 
 internal fun Prot.isActiveWorldV2(): Boolean {
@@ -55,15 +55,15 @@ internal fun Prot.isReplaySynthSound(): Boolean {
 
 internal fun Prot.isReplayIncomingZoneUpdate(): Boolean {
     val name = toString()
-    return name.equals("UPDATE_ZONE_FULL_FOLLOWS", ignoreCase = true) ||
-        name.equals("UPDATE_ZONE_PARTIAL_FOLLOWS", ignoreCase = true) ||
-        name.equals("UPDATE_ZONE_PARTIAL_ENCLOSED", ignoreCase = true) ||
+    return name.equals("UPDATE_ZONE_FULL_FOLLOWS_V2", ignoreCase = true) ||
+        name.equals("UPDATE_ZONE_PARTIAL_FOLLOWS_V2", ignoreCase = true) ||
+        name.equals("UPDATE_ZONE_PARTIAL_ENCLOSED_V2", ignoreCase = true) ||
         name.startsWith("LOC_", ignoreCase = true) ||
         name.startsWith("OBJ_", ignoreCase = true) ||
         name.startsWith("MAP_ANIM", ignoreCase = true) ||
         name.startsWith("MAP_PROJANIM", ignoreCase = true) ||
         name.startsWith("SCRIPTEDPROJ_", ignoreCase = true) ||
-        name.equals("SOUND_AREA", ignoreCase = true)
+        name.equals("SOUND_AREA_V2", ignoreCase = true)
 }
 
 internal fun ReplayFrame.replayWireSize(): Int {

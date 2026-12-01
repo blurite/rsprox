@@ -10,14 +10,14 @@ public enum class GameServerProt(
 ) : ServerProt,
     ClientProt {
     // Interface related packets
-    IF_RESYNC_V1(GameServerProtId.IF_RESYNC_V1, Prot.VAR_SHORT),
+    IF_RESYNC(GameServerProtId.IF_RESYNC, Prot.VAR_SHORT),
     IF_RESYNC_V2(GameServerProtId.IF_RESYNC_V2, Prot.VAR_SHORT),
     IF_OPENTOP(GameServerProtId.IF_OPENTOP, 2),
     IF_OPENSUB(GameServerProtId.IF_OPENSUB, 7),
     IF_CLOSESUB(GameServerProtId.IF_CLOSESUB, 4),
     IF_MOVESUB(GameServerProtId.IF_MOVESUB, 8),
     IF_CLEARINV(GameServerProtId.IF_CLEARINV, 4),
-    IF_SETEVENTS_V1(GameServerProtId.IF_SETEVENTS_V1, 12),
+    IF_SETEVENTS(GameServerProtId.IF_SETEVENTS, 12),
     IF_SETEVENTS_V2(GameServerProtId.IF_SETEVENTS_V2, 16),
     IF_SETPOSITION(GameServerProtId.IF_SETPOSITION, 8),
     IF_SETSCROLLPOS(GameServerProtId.IF_SETSCROLLPOS, 6),
@@ -46,41 +46,41 @@ public enum class GameServerProt(
     SYNTH_SOUND(GameServerProtId.SYNTH_SOUND, 5),
 
     // Zone header packets
-    UPDATE_ZONE_FULL_FOLLOWS(GameServerProtId.UPDATE_ZONE_FULL_FOLLOWS, 3),
-    UPDATE_ZONE_PARTIAL_FOLLOWS(GameServerProtId.UPDATE_ZONE_PARTIAL_FOLLOWS, 3),
-    UPDATE_ZONE_PARTIAL_ENCLOSED(GameServerProtId.UPDATE_ZONE_PARTIAL_ENCLOSED, Prot.VAR_SHORT),
+    UPDATE_ZONE_FULL_FOLLOWS_V2(GameServerProtId.UPDATE_ZONE_FULL_FOLLOWS_V2, 3),
+    UPDATE_ZONE_PARTIAL_FOLLOWS_V2(GameServerProtId.UPDATE_ZONE_PARTIAL_FOLLOWS_V2, 3),
+    UPDATE_ZONE_PARTIAL_ENCLOSED_V2(GameServerProtId.UPDATE_ZONE_PARTIAL_ENCLOSED_V2, Prot.VAR_SHORT),
 
     // Zone payload packets
-    LOC_ADD_CHANGE_V2(GameServerProtId.LOC_ADD_CHANGE_V2, -2),
+    LOC_ADD_CHANGE_V3(GameServerProtId.LOC_ADD_CHANGE_V3, -2),
     LOC_DEL(GameServerProtId.LOC_DEL, 2),
     LOC_ANIM(GameServerProtId.LOC_ANIM, 4),
     LOC_MERGE(GameServerProtId.LOC_MERGE, 14),
-    OBJ_ADD(GameServerProtId.OBJ_ADD, 14),
-    OBJ_DEL(GameServerProtId.OBJ_DEL, 7),
-    OBJ_COUNT(GameServerProtId.OBJ_COUNT, 11),
+    OBJ_ADD_V3(GameServerProtId.OBJ_ADD_V3, 14),
+    OBJ_DEL_V3(GameServerProtId.OBJ_DEL_V3, 7),
+    OBJ_COUNT_V2(GameServerProtId.OBJ_COUNT_V2, 11),
     OBJ_ENABLED_OPS(GameServerProtId.OBJ_ENABLED_OPS, 4),
     OBJ_CUSTOMISE(GameServerProtId.OBJ_CUSTOMISE, 17),
     OBJ_UNCUSTOMISE(GameServerProtId.OBJ_UNCUSTOMISE, 7),
     MAP_ANIM(GameServerProtId.MAP_ANIM, 6),
-    MAP_PROJANIM_V1(GameServerProtId.MAP_PROJANIM_V1, 20),
+    MAP_PROJANIM_V4(GameServerProtId.MAP_PROJANIM_V4, 20),
 
-    // MAP_PROJANIM_V2 has no packet of its own. It can only be transmitted via the partial enclosed packet.
-    MAP_PROJANIM_V2(-1, 24),
-    SOUND_AREA(GameServerProtId.SOUND_AREA, 7),
+    // MAP_PROJANIM_V5 has no packet of its own. It can only be transmitted via the partial enclosed packet.
+    MAP_PROJANIM_V5(-1, 24),
+    SOUND_AREA_V2(GameServerProtId.SOUND_AREA_V2, 7),
 
     // Specific packets
-    PROJANIM_SPECIFIC_V3(GameServerProtId.PROJANIM_SPECIFIC_V3, 22),
-    PROJANIM_SPECIFIC_V4(GameServerProtId.PROJANIM_SPECIFIC_V4, 27),
+    PROJANIM_SPECIFIC_V4(GameServerProtId.PROJANIM_SPECIFIC_V4, 22),
+    PROJANIM_SPECIFIC_V5(GameServerProtId.PROJANIM_SPECIFIC_V5, 27),
     MAP_ANIM_SPECIFIC(GameServerProtId.MAP_ANIM_SPECIFIC, 8),
     LOC_ANIM_SPECIFIC(GameServerProtId.LOC_ANIM_SPECIFIC, 6),
     NPC_HEADICON_SPECIFIC(GameServerProtId.NPC_HEADICON_SPECIFIC, 9),
-    NPC_SPOTANIM_SPECIFIC(GameServerProtId.NPC_SPOTANIM_SPECIFIC, 9),
+    NPC_SPOTANIM_SPECIFIC_V2(GameServerProtId.NPC_SPOTANIM_SPECIFIC_V2, 9),
     NPC_ANIM_SPECIFIC(GameServerProtId.NPC_ANIM_SPECIFIC, 5),
     ANIM_SPECIFIC(GameServerProtId.ANIM_SPECIFIC, 3),
-    PLAYER_SPOTANIM_SPECIFIC(GameServerProtId.PLAYER_SPOTANIM_SPECIFIC, 9),
+    PLAYER_SPOTANIM_SPECIFIC_V2(GameServerProtId.PLAYER_SPOTANIM_SPECIFIC_V2, 9),
 
     // Info packets
-    PLAYER_INFO(GameServerProtId.PLAYER_INFO, Prot.VAR_SHORT),
+    PLAYER_INFO_V2(GameServerProtId.PLAYER_INFO_V2, Prot.VAR_SHORT),
     NPC_INFO_SMALL_V5(GameServerProtId.NPC_INFO_SMALL_V5, Prot.VAR_SHORT),
     NPC_INFO_LARGE_V5(GameServerProtId.NPC_INFO_LARGE_V5, Prot.VAR_SHORT),
 
@@ -92,9 +92,9 @@ public enum class GameServerProt(
     WORLDENTITY_INFO_V5(GameServerProtId.WORLDENTITY_INFO_V5, Prot.VAR_SHORT),
 
     // Map packets
-    REBUILD_NORMAL(GameServerProtId.REBUILD_NORMAL, Prot.VAR_SHORT),
+    REBUILD_NORMAL_V2(GameServerProtId.REBUILD_NORMAL_V2, Prot.VAR_SHORT),
     REBUILD_REGION(GameServerProtId.REBUILD_REGION, Prot.VAR_SHORT),
-    REBUILD_WORLDENTITY_V3(GameServerProtId.REBUILD_WORLDENTITY_V3, Prot.VAR_SHORT),
+    REBUILD_WORLDENTITY(GameServerProtId.REBUILD_WORLDENTITY, Prot.VAR_SHORT),
 
     // Varp packets
     VARP_SMALL(GameServerProtId.VARP_SMALL, 3),
@@ -106,15 +106,15 @@ public enum class GameServerProt(
     CAM_SHAKE(GameServerProtId.CAM_SHAKE, 4),
     CAM_RESET(GameServerProtId.CAM_RESET, 0),
     CAM_SMOOTHRESET(GameServerProtId.CAM_SMOOTHRESET, 4),
-    CAM_MOVETO_V1(GameServerProtId.CAM_MOVETO_V1, 6),
-    CAM_MOVETO_CYCLES_V1(GameServerProtId.CAM_MOVETO_CYCLES_V1, 8),
-    CAM_MOVETO_ARC_V1(GameServerProtId.CAM_MOVETO_ARC_V1, 10),
-    CAM_LOOKAT_V1(GameServerProtId.CAM_LOOKAT_V1, 6),
-    CAM_ROTATETO_COORDINATE_V1(GameServerProtId.CAM_ROTATETO_COORDINATE_V1, 7),
+    CAM_MOVETO(GameServerProtId.CAM_MOVETO, 6),
+    CAM_MOVETO_CYCLES(GameServerProtId.CAM_MOVETO_CYCLES, 8),
+    CAM_MOVETO_ARC(GameServerProtId.CAM_MOVETO_ARC, 10),
+    CAM_LOOKAT(GameServerProtId.CAM_LOOKAT, 6),
+    CAM_ROTATETO_COORDINATE(GameServerProtId.CAM_ROTATETO_COORDINATE, 7),
     CAM_ROTATEBY(GameServerProtId.CAM_ROTATEBY, 7),
     CAM_ROTATETO(GameServerProtId.CAM_ROTATETO, 7),
     CAM_MODE(GameServerProtId.CAM_MODE, 1),
-    CAM_TARGET_V3(GameServerProtId.CAM_TARGET_V3, 5),
+    CAM_TARGET_V2(GameServerProtId.CAM_TARGET_V2, 5),
     OCULUS_SYNC(GameServerProtId.OCULUS_SYNC, 4),
 
     // Inventory packets
@@ -152,8 +152,8 @@ public enum class GameServerProt(
 
     // Misc. player state packets
     UPDATE_RUNWEIGHT(GameServerProtId.UPDATE_RUNWEIGHT, 2),
-    UPDATE_RUNENERGY(GameServerProtId.UPDATE_RUNENERGY, 2),
-    SET_MAP_FLAG_V1(GameServerProtId.SET_MAP_FLAG_V1, 2),
+    UPDATE_RUNENERGY_V2(GameServerProtId.UPDATE_RUNENERGY_V2, 2),
+    SET_MAP_FLAG(GameServerProtId.SET_MAP_FLAG, 2),
     SET_PLAYER_OP(GameServerProtId.SET_PLAYER_OP, Prot.VAR_BYTE),
     UPDATE_STAT_V2(GameServerProtId.UPDATE_STAT_V2, 7),
 
@@ -163,13 +163,13 @@ public enum class GameServerProt(
     MESSAGE_GAME(GameServerProtId.MESSAGE_GAME, Prot.VAR_BYTE),
     CHAT_FILTER_SETTINGS(GameServerProtId.CHAT_FILTER_SETTINGS, 2),
     CHAT_FILTER_SETTINGS_PRIVATECHAT(GameServerProtId.CHAT_FILTER_SETTINGS_PRIVATECHAT, 1),
-    UPDATE_TRADINGPOST_V1(GameServerProtId.UPDATE_TRADINGPOST_V1, Prot.VAR_SHORT),
-    UPDATE_STOCKMARKET_SLOT_V1(GameServerProtId.UPDATE_STOCKMARKET_SLOT_V1, 20),
+    UPDATE_TRADINGPOST(GameServerProtId.UPDATE_TRADINGPOST, Prot.VAR_SHORT),
+    UPDATE_STOCKMARKET_SLOT(GameServerProtId.UPDATE_STOCKMARKET_SLOT, 20),
 
     // Misc. client state packets
     HINT_ARROW(GameServerProtId.HINT_ARROW, 6),
     RESET_ANIMS(GameServerProtId.RESET_ANIMS, 0),
-    UPDATE_REBOOT_TIMER_V1(GameServerProtId.UPDATE_REBOOT_TIMER_V1, 2),
+    UPDATE_REBOOT_TIMER(GameServerProtId.UPDATE_REBOOT_TIMER, 2),
     SET_HEATMAP_ENABLED(GameServerProtId.SET_HEATMAP_ENABLED, 1),
     MINIMAP_TOGGLE(GameServerProtId.MINIMAP_TOGGLE, 1),
     SERVER_TICK_END(GameServerProtId.SERVER_TICK_END, 0),

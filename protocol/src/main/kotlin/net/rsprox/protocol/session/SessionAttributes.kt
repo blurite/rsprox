@@ -2,7 +2,7 @@ package net.rsprox.protocol.session
 
 import net.rsprox.protocol.common.CoordGrid
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.NpcInfoDecoder
-import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfoDecoder
+import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfoV2Decoder
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfoDecoder
 import net.rsprox.protocol.reflection.ReflectionCheck
 import net.rsprox.protocol.world.World
@@ -32,7 +32,7 @@ public fun Session.getWorld(index: Int): World {
 
 public fun Session.allocateWorld(
     worldIndex: Int,
-    playerInfoDecoder: PlayerInfoDecoder,
+    playerInfoDecoder: PlayerInfoV2Decoder,
     npcInfoDecoder: NpcInfoDecoder,
     worldEntityInfoDecoder: WorldEntityInfoDecoder,
     sizeX: Int = 16384,

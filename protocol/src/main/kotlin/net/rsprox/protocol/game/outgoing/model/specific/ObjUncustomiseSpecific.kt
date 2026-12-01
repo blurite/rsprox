@@ -46,7 +46,7 @@ public class ObjUncustomiseSpecific private constructor(
     }
 
     override fun toString(): String {
-        return "ObjCustomiseSpecificV1(" +
+        return "ObjUncustomiseSpecific(" +
             "id=$id, " +
             "quantity=$quantity, " +
             "coordGrid=$coordGrid" +

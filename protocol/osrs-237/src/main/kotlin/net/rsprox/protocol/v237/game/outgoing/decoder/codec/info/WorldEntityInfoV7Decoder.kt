@@ -6,7 +6,7 @@ import net.rsprot.protocol.ClientProt
 import net.rsprox.cache.api.CacheProvider
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.common.CoordGrid
-import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfo
+import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfoMessage
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityUpdateType
 import net.rsprox.protocol.session.Session
 import net.rsprox.protocol.session.allocateWorld
@@ -20,13 +20,13 @@ import net.rsprox.protocol.v237.game.outgoing.model.info.worldentityinfo.WorldEn
 internal class WorldEntityInfoV7Decoder(
     private val huffmanCodec: HuffmanCodec,
     private val cache: CacheProvider,
-) : ProxyMessageDecoder<WorldEntityInfo> {
+) : ProxyMessageDecoder<WorldEntityInfoMessage> {
     override val prot: ClientProt = GameServerProt.WORLDENTITY_INFO_V7
 
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): WorldEntityInfo {
+    ): WorldEntityInfoMessage {
         val activeWorld = session.getActiveWorld()
         val world = session.getWorld(activeWorld)
         val message =

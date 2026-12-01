@@ -2,14 +2,14 @@ package net.rsprox.processor.state
 
 import net.rsprot.protocol.message.IncomingMessage
 import net.rsprox.protocol.common.CoordGrid
-import net.rsprox.protocol.game.outgoing.model.map.RebuildLoginV1
-import net.rsprox.protocol.game.outgoing.model.map.RebuildNormalV1
-import net.rsprox.protocol.game.outgoing.model.map.RebuildRegionV1
+import net.rsprox.protocol.game.outgoing.model.map.RebuildLogin
+import net.rsprox.protocol.game.outgoing.model.map.RebuildNormalV2
+import net.rsprox.protocol.game.outgoing.model.map.RebuildRegion
 import net.rsprox.protocol.game.outgoing.model.map.util.BuildArea
 import net.rsprox.protocol.game.outgoing.model.misc.client.ServerTickEnd
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollows
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosed
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialFollows
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollowsV2
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosedV2
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialFollowsV2
 
 public data class BinarySessionState(
     public val currentTick: Int,
@@ -54,34 +54,34 @@ public data class BinarySessionState(
             is ServerTickEnd -> {
                 return copy(currentTick = currentTick + 1)
             }
-            is RebuildNormalV1 -> {
+            is RebuildNormalV2 -> {
                 val buildAreaX = (message.zoneX - 6) shl 3
                 val buildAreaZ = (message.zoneZ - 6) shl 3
                 val buildArea = CoordGrid(0, buildAreaX, buildAreaZ)
                 return copy(buildArea = buildArea, regionZones = null)
             }
-            is RebuildRegionV1 -> {
+            is RebuildRegion -> {
                 val buildAreaX = (message.zoneX - 6) shl 3
                 val buildAreaZ = (message.zoneZ - 6) shl 3
                 val buildArea = CoordGrid(0, buildAreaX, buildAreaZ)
                 return copy(buildArea = buildArea, regionZones = message.buildArea)
             }
-            is RebuildLoginV1 -> {
+            is RebuildLogin -> {
                 val localIndex = message.playerInfoInitBlock.localPlayerIndex
                 val buildAreaX = (message.zoneX - 6) shl 3
                 val buildAreaZ = (message.zoneZ - 6) shl 3
                 val buildArea = CoordGrid(0, buildAreaX, buildAreaZ)
                 return copy(localPlayerIndex = localIndex, buildArea = buildArea, regionZones = null)
             }
-            is UpdateZoneFullFollows -> {
+            is UpdateZoneFullFollowsV2 -> {
                 val updateZone = CoordGrid(message.level, message.zoneX, message.zoneZ)
                 return copy(updateZone = updateZone)
             }
-            is UpdateZonePartialEnclosed -> {
+            is UpdateZonePartialEnclosedV2 -> {
                 val updateZone = CoordGrid(message.level, message.zoneX, message.zoneZ)
                 return copy(updateZone = updateZone)
             }
-            is UpdateZonePartialFollows -> {
+            is UpdateZonePartialFollowsV2 -> {
                 val updateZone = CoordGrid(message.level, message.zoneX, message.zoneZ)
                 return copy(updateZone = updateZone)
             }

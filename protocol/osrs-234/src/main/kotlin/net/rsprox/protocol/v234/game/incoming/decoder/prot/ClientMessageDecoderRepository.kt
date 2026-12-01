@@ -14,13 +14,13 @@ import net.rsprox.protocol.v234.game.incoming.decoder.codec.events.*
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.friendchat.FriendChatJoinLeaveDecoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.friendchat.FriendChatKickDecoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.friendchat.FriendChatSetRankDecoder
+import net.rsprox.protocol.v234.game.incoming.decoder.codec.locs.ExamineLocDecoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.locs.OpLoc1Decoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.locs.OpLoc2Decoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.locs.OpLoc3Decoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.locs.OpLoc4Decoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.locs.OpLoc5Decoder
-import net.rsprox.protocol.v234.game.incoming.decoder.codec.locs.OpLoc6V1Decoder
-import net.rsprox.protocol.v234.game.incoming.decoder.codec.locs.OpLocTV1Decoder
+import net.rsprox.protocol.v234.game.incoming.decoder.codec.locs.OpLocTV2Decoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.messaging.MessagePrivateDecoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.messaging.MessagePublicDecoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.misc.client.*
@@ -38,20 +38,20 @@ import net.rsprox.protocol.v234.game.incoming.decoder.codec.misc.user.SendSnapsh
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.misc.user.SetChatFilterSettingsDecoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.misc.user.SetHeadingDecoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.misc.user.TeleportDecoder
+import net.rsprox.protocol.v234.game.incoming.decoder.codec.npcs.ExamineNpcDecoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.npcs.OpNpc1Decoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.npcs.OpNpc2Decoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.npcs.OpNpc3Decoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.npcs.OpNpc4Decoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.npcs.OpNpc5Decoder
-import net.rsprox.protocol.v234.game.incoming.decoder.codec.npcs.OpNpc6Decoder
-import net.rsprox.protocol.v234.game.incoming.decoder.codec.npcs.OpNpcTDecoder
+import net.rsprox.protocol.v234.game.incoming.decoder.codec.npcs.OpNpcTV2Decoder
+import net.rsprox.protocol.v234.game.incoming.decoder.codec.objs.ExamineObjV2Decoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.objs.OpObj1Decoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.objs.OpObj2Decoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.objs.OpObj3Decoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.objs.OpObj4Decoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.objs.OpObj5Decoder
-import net.rsprox.protocol.v234.game.incoming.decoder.codec.objs.OpObj6Decoder
-import net.rsprox.protocol.v234.game.incoming.decoder.codec.objs.OpObjTDecoder
+import net.rsprox.protocol.v234.game.incoming.decoder.codec.objs.OpObjTV2Decoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.players.OpPlayer1Decoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.players.OpPlayer2Decoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.players.OpPlayer3Decoder
@@ -60,7 +60,7 @@ import net.rsprox.protocol.v234.game.incoming.decoder.codec.players.OpPlayer5Dec
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.players.OpPlayer6Decoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.players.OpPlayer7Decoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.players.OpPlayer8Decoder
-import net.rsprox.protocol.v234.game.incoming.decoder.codec.players.OpPlayerTDecoder
+import net.rsprox.protocol.v234.game.incoming.decoder.codec.players.OpPlayerTV2Decoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.resumed.ResumePCountDialogDecoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.resumed.ResumePNameDialogDecoder
 import net.rsprox.protocol.v234.game.incoming.decoder.codec.resumed.ResumePObjDialogDecoder
@@ -98,24 +98,24 @@ internal object ClientMessageDecoderRepository {
                 bind(OpNpc3Decoder())
                 bind(OpNpc4Decoder())
                 bind(OpNpc5Decoder())
-                bind(OpNpc6Decoder())
-                bind(OpNpcTDecoder())
+                bind(ExamineNpcDecoder())
+                bind(OpNpcTV2Decoder())
 
                 bind(OpLoc1Decoder())
                 bind(OpLoc2Decoder())
                 bind(OpLoc3Decoder())
                 bind(OpLoc4Decoder())
                 bind(OpLoc5Decoder())
-                bind(OpLoc6V1Decoder())
-                bind(OpLocTV1Decoder())
+                bind(ExamineLocDecoder())
+                bind(OpLocTV2Decoder())
 
                 bind(OpObj1Decoder())
                 bind(OpObj2Decoder())
                 bind(OpObj3Decoder())
                 bind(OpObj4Decoder())
                 bind(OpObj5Decoder())
-                bind(OpObj6Decoder())
-                bind(OpObjTDecoder())
+                bind(ExamineObjV2Decoder())
+                bind(OpObjTV2Decoder())
 
                 bind(OpPlayer1Decoder())
                 bind(OpPlayer2Decoder())
@@ -125,7 +125,7 @@ internal object ClientMessageDecoderRepository {
                 bind(OpPlayer6Decoder())
                 bind(OpPlayer7Decoder())
                 bind(OpPlayer8Decoder())
-                bind(OpPlayerTDecoder())
+                bind(OpPlayerTV2Decoder())
 
                 bind(OpWorldEntity1Decoder())
                 bind(OpWorldEntity2Decoder())
@@ -141,8 +141,8 @@ internal object ClientMessageDecoderRepository {
                 bind(EventMouseScrollDecoder())
                 bind(EventMouseMoveDecoder())
                 bind(EventNativeMouseMoveDecoder())
-                bind(EventMouseClickV1Decoder())
-                bind(EventMouseClickV2Decoder())
+                bind(EventMouseClickDecoder())
+                bind(EventNativeMouseClickV2Decoder())
 
                 bind(ResumePauseButtonDecoder())
                 bind(ResumePNameDialogDecoder())

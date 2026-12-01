@@ -16,65 +16,65 @@ public enum class GameClientProt(
     IF_SCRIPT_TRIGGER(GameClientProtId.IF_SCRIPT_TRIGGER, Prot.VAR_SHORT),
 
     // Op npc
-    OPNPC1_V1(GameClientProtId.OPNPC1_V1, 3),
-    OPNPC2_V1(GameClientProtId.OPNPC2_V1, 3),
-    OPNPC3_V1(GameClientProtId.OPNPC3_V1, 3),
-    OPNPC4_V1(GameClientProtId.OPNPC4_V1, 3),
-    OPNPC5_V1(GameClientProtId.OPNPC5_V1, 3),
+    OPNPC1(GameClientProtId.OPNPC1, 3),
+    OPNPC2(GameClientProtId.OPNPC2, 3),
+    OPNPC3(GameClientProtId.OPNPC3, 3),
+    OPNPC4(GameClientProtId.OPNPC4, 3),
+    OPNPC5(GameClientProtId.OPNPC5, 3),
     OPNPC1_V2(GameClientProtId.OPNPC1_V2, 4),
     OPNPC2_V2(GameClientProtId.OPNPC2_V2, 4),
     OPNPC3_V2(GameClientProtId.OPNPC3_V2, 4),
     OPNPC4_V2(GameClientProtId.OPNPC4_V2, 4),
     OPNPC5_V2(GameClientProtId.OPNPC5_V2, 4),
-    OPNPC6(GameClientProtId.OPNPC6, 2),
-    OPNPCT(GameClientProtId.OPNPCT, 11),
+    EXAMINE_NPC(GameClientProtId.EXAMINE_NPC, 2),
+    OPNPCT_V2(GameClientProtId.OPNPCT_V2, 11),
 
     @Deprecated(
         "Deprecated since inventory rework in revision 204, " +
-            "all usagesgo through OPNPCT now.",
-        replaceWith = ReplaceWith("OPNPCT"),
+            "all usagesgo through OPNPCT_V2 now.",
+        replaceWith = ReplaceWith("OPNPCT_V2"),
     )
     OPNPCU(GameClientProtId.OPNPCU, 11),
 
     // Op loc
-    OPLOC1_V1(GameClientProtId.OPLOC1_V1, 7),
-    OPLOC2_V1(GameClientProtId.OPLOC2_V1, 7),
-    OPLOC3_V1(GameClientProtId.OPLOC3_V1, 7),
-    OPLOC4_V1(GameClientProtId.OPLOC4_V1, 7),
-    OPLOC5_V1(GameClientProtId.OPLOC5_V1, 7),
+    OPLOC1(GameClientProtId.OPLOC1, 7),
+    OPLOC2(GameClientProtId.OPLOC2, 7),
+    OPLOC3(GameClientProtId.OPLOC3, 7),
+    OPLOC4(GameClientProtId.OPLOC4, 7),
+    OPLOC5(GameClientProtId.OPLOC5, 7),
     OPLOC1_V2(GameClientProtId.OPLOC1_V2, 8),
     OPLOC2_V2(GameClientProtId.OPLOC2_V2, 8),
     OPLOC3_V2(GameClientProtId.OPLOC3_V2, 8),
     OPLOC4_V2(GameClientProtId.OPLOC4_V2, 8),
     OPLOC5_V2(GameClientProtId.OPLOC5_V2, 8),
-    OPLOC6_V1(GameClientProtId.OPLOC6_V1, 2),
-    OPLOCT_V1(GameClientProtId.OPLOCT_V1, 15),
+    EXAMINE_LOC(GameClientProtId.EXAMINE_LOC, 2),
+    OPLOCT_V2(GameClientProtId.OPLOCT_V2, 15),
 
     @Deprecated(
         "Deprecated since inventory rework in revision 204, " +
-            "all usages go through OPLOCT_V1 now.",
-        replaceWith = ReplaceWith("OPLOCT_V1"),
+            "all usages go through OPLOCT_V2 now.",
+        replaceWith = ReplaceWith("OPLOCT_V2"),
     )
-    OPLOCU_V1(GameClientProtId.OPLOCU_V1, 15),
+    OPLOCU(GameClientProtId.OPLOCU, 15),
 
     // Op obj
-    OPOBJ1_V1(GameClientProtId.OPOBJ1_V1, 7),
-    OPOBJ2_V1(GameClientProtId.OPOBJ2_V1, 7),
-    OPOBJ3_V1(GameClientProtId.OPOBJ3_V1, 7),
-    OPOBJ4_V1(GameClientProtId.OPOBJ4_V1, 7),
-    OPOBJ5_V1(GameClientProtId.OPOBJ5_V1, 7),
+    OPOBJ1(GameClientProtId.OPOBJ1, 7),
+    OPOBJ2(GameClientProtId.OPOBJ2, 7),
+    OPOBJ3(GameClientProtId.OPOBJ3, 7),
+    OPOBJ4(GameClientProtId.OPOBJ4, 7),
+    OPOBJ5(GameClientProtId.OPOBJ5, 7),
     OPOBJ1_V2(GameClientProtId.OPOBJ1_V2, 8),
     OPOBJ2_V2(GameClientProtId.OPOBJ2_V2, 8),
     OPOBJ3_V2(GameClientProtId.OPOBJ3_V2, 8),
     OPOBJ4_V2(GameClientProtId.OPOBJ4_V2, 8),
     OPOBJ5_V2(GameClientProtId.OPOBJ5_V2, 8),
-    OPOBJ6(GameClientProtId.OPOBJ6, 6),
-    OPOBJT(GameClientProtId.OPOBJT, 15),
+    EXAMINE_OBJ_V2(GameClientProtId.EXAMINE_OBJ_V2, 6),
+    OPOBJT_V2(GameClientProtId.OPOBJT_V2, 15),
 
     @Deprecated(
         "Deprecated since inventory rework in revision 204, " +
-            "all usagesgo through OPOBJT now.",
-        replaceWith = ReplaceWith("OPOBJT"),
+            "all usagesgo through OPOBJT_V2 now.",
+        replaceWith = ReplaceWith("OPOBJT_V2"),
     )
     OPOBJU(GameClientProtId.OPOBJU, 15),
 
@@ -87,12 +87,12 @@ public enum class GameClientProt(
     OPPLAYER6(GameClientProtId.OPPLAYER6, 3),
     OPPLAYER7(GameClientProtId.OPPLAYER7, 3),
     OPPLAYER8(GameClientProtId.OPPLAYER8, 3),
-    OPPLAYERT(GameClientProtId.OPPLAYERT, 11),
+    OPPLAYERT_V2(GameClientProtId.OPPLAYERT_V2, 11),
 
     @Deprecated(
         "Deprecated since inventory rework in revision 204, " +
-            "all usagesgo through OPPLAYERT now.",
-        replaceWith = ReplaceWith("OPPLAYERT"),
+            "all usagesgo through OPPLAYERT_V2 now.",
+        replaceWith = ReplaceWith("OPPLAYERT_V2"),
     )
     OPPLAYERU(GameClientProtId.OPPLAYERU, 11),
 
@@ -118,15 +118,15 @@ public enum class GameClientProt(
     EVENT_MOUSE_SCROLL(GameClientProtId.EVENT_MOUSE_SCROLL, 2),
     EVENT_MOUSE_MOVE(GameClientProtId.EVENT_MOUSE_MOVE, Prot.VAR_BYTE),
     EVENT_NATIVE_MOUSE_MOVE(GameClientProtId.EVENT_NATIVE_MOUSE_MOVE, Prot.VAR_BYTE),
-    EVENT_MOUSE_CLICK_V1(GameClientProtId.EVENT_MOUSE_CLICK_V1, 6),
-    EVENT_MOUSE_CLICK_V2(GameClientProtId.EVENT_NATIVE_MOUSE_CLICK_V2, 7),
+    EVENT_MOUSE_CLICK(GameClientProtId.EVENT_MOUSE_CLICK, 6),
+    EVENT_NATIVE_MOUSE_CLICK_V2(GameClientProtId.EVENT_NATIVE_MOUSE_CLICK_V2, 7),
 
     @Deprecated(
         "Deprecated since rework in revision 232, " +
             "where the platforms were joined into a single packet.",
-        replaceWith = ReplaceWith("EVENT_MOUSE_CLICK_V2"),
+        replaceWith = ReplaceWith("EVENT_NATIVE_MOUSE_CLICK_V2"),
     )
-    EVENT_NATIVE_MOUSE_CLICK(GameClientProtId.EVENT_NATIVE_MOUSE_CLICK_V1, 7),
+    EVENT_NATIVE_MOUSE_CLICK(GameClientProtId.EVENT_NATIVE_MOUSE_CLICK, 7),
 
     // Resume events
     RESUME_PAUSEBUTTON(GameClientProtId.RESUME_PAUSEBUTTON, 6),

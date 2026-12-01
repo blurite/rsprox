@@ -14,11 +14,11 @@ import net.rsprox.protocol.game.incoming.model.events.*
 import net.rsprox.protocol.game.incoming.model.friendchat.FriendChatJoinLeave
 import net.rsprox.protocol.game.incoming.model.friendchat.FriendChatKick
 import net.rsprox.protocol.game.incoming.model.friendchat.FriendChatSetRank
-import net.rsprox.protocol.game.incoming.model.locs.OpLoc6V1
-import net.rsprox.protocol.game.incoming.model.locs.OpLoc6V2
-import net.rsprox.protocol.game.incoming.model.locs.OpLocTV1
+import net.rsprox.protocol.game.incoming.model.locs.ExamineLoc
+import net.rsprox.protocol.game.incoming.model.locs.ExamineLocV2
+import net.rsprox.protocol.game.incoming.model.locs.OpLoc
 import net.rsprox.protocol.game.incoming.model.locs.OpLocTV2
-import net.rsprox.protocol.game.incoming.model.locs.OpLocV1
+import net.rsprox.protocol.game.incoming.model.locs.OpLocTV3
 import net.rsprox.protocol.game.incoming.model.locs.OpLocV2
 import net.rsprox.protocol.game.incoming.model.locs.OpLocV3
 import net.rsprox.protocol.game.incoming.model.messaging.MessagePrivate
@@ -37,17 +37,17 @@ import net.rsprox.protocol.game.incoming.model.misc.user.SendSnapshot
 import net.rsprox.protocol.game.incoming.model.misc.user.SetChatFilterSettings
 import net.rsprox.protocol.game.incoming.model.misc.user.SetHeading
 import net.rsprox.protocol.game.incoming.model.misc.user.Teleport
-import net.rsprox.protocol.game.incoming.model.misc.user.UpdatePlayerModelV1
-import net.rsprox.protocol.game.incoming.model.npcs.OpNpc6
-import net.rsprox.protocol.game.incoming.model.npcs.OpNpcT
-import net.rsprox.protocol.game.incoming.model.npcs.OpNpcV1
+import net.rsprox.protocol.game.incoming.model.misc.user.UpdatePlayerModel
+import net.rsprox.protocol.game.incoming.model.npcs.ExamineNpc
+import net.rsprox.protocol.game.incoming.model.npcs.OpNpc
+import net.rsprox.protocol.game.incoming.model.npcs.OpNpcTV2
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcV2
-import net.rsprox.protocol.game.incoming.model.objs.OpObj6
-import net.rsprox.protocol.game.incoming.model.objs.OpObjT
-import net.rsprox.protocol.game.incoming.model.objs.OpObjV1
+import net.rsprox.protocol.game.incoming.model.objs.ExamineObjV2
+import net.rsprox.protocol.game.incoming.model.objs.OpObj
+import net.rsprox.protocol.game.incoming.model.objs.OpObjTV2
 import net.rsprox.protocol.game.incoming.model.objs.OpObjV2
 import net.rsprox.protocol.game.incoming.model.players.OpPlayer
-import net.rsprox.protocol.game.incoming.model.players.OpPlayerT
+import net.rsprox.protocol.game.incoming.model.players.OpPlayerTV2
 import net.rsprox.protocol.game.incoming.model.resumed.ResumePCountDialog
 import net.rsprox.protocol.game.incoming.model.resumed.ResumePLongDialog
 import net.rsprox.protocol.game.incoming.model.resumed.ResumePNameDialog
@@ -72,7 +72,7 @@ import net.rsprox.protocol.game.outgoing.model.clan.VarClan
 import net.rsprox.protocol.game.outgoing.model.clan.VarClanDisable
 import net.rsprox.protocol.game.outgoing.model.clan.VarClanEnable
 import net.rsprox.protocol.game.outgoing.model.friendchat.MessageFriendChannel
-import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelFullV1
+import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelFull
 import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelFullV2
 import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelSingleUser
 import net.rsprox.protocol.game.outgoing.model.group.GroupFull
@@ -91,7 +91,7 @@ import net.rsprox.protocol.game.outgoing.model.info.npcinfo.extendedinfo.HeadIco
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.extendedinfo.NameChangeExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.extendedinfo.OldSpotanimExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.extendedinfo.TransformationExtendedInfo
-import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfo
+import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfoV2
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerUpdateType
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.AppearanceExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.ChatExtendedInfo
@@ -128,17 +128,17 @@ import net.rsprox.protocol.game.outgoing.model.misc.player.ChatFilterSettings
 import net.rsprox.protocol.game.outgoing.model.misc.player.ChatFilterSettingsPrivateChat
 import net.rsprox.protocol.game.outgoing.model.misc.player.MessageGame
 import net.rsprox.protocol.game.outgoing.model.misc.player.RunClientScript
-import net.rsprox.protocol.game.outgoing.model.misc.player.SetMapFlagV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.SetMapFlag
 import net.rsprox.protocol.game.outgoing.model.misc.player.SetMapFlagV2
 import net.rsprox.protocol.game.outgoing.model.misc.player.SetPlayerOp
 import net.rsprox.protocol.game.outgoing.model.misc.player.TriggerOnDialogAbort
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateRunEnergy
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateRunEnergyV2
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateRunWeight
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStatV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStat
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStatV2
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlotV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlot
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlotV2
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPostV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPost
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPostV2
 import net.rsprox.protocol.game.outgoing.model.social.FriendListLoaded
 import net.rsprox.protocol.game.outgoing.model.social.MessagePrivateEcho
@@ -147,8 +147,8 @@ import net.rsprox.protocol.game.outgoing.model.social.UpdateIgnoreList
 import net.rsprox.protocol.game.outgoing.model.sound.AmbientSoundStart
 import net.rsprox.protocol.game.outgoing.model.sound.AmbientSoundStop
 import net.rsprox.protocol.game.outgoing.model.sound.MidiJingle
+import net.rsprox.protocol.game.outgoing.model.sound.MidiSong
 import net.rsprox.protocol.game.outgoing.model.sound.MidiSongStop
-import net.rsprox.protocol.game.outgoing.model.sound.MidiSongV1
 import net.rsprox.protocol.game.outgoing.model.sound.MidiSongV2
 import net.rsprox.protocol.game.outgoing.model.sound.MidiSongWithSecondary
 import net.rsprox.protocol.game.outgoing.model.sound.MidiSwap
@@ -162,11 +162,11 @@ import net.rsprox.protocol.game.outgoing.model.varp.VarpReset
 import net.rsprox.protocol.game.outgoing.model.varp.VarpSmall
 import net.rsprox.protocol.game.outgoing.model.varp.VarpSync
 import net.rsprox.protocol.game.outgoing.model.worldentity.ClearEntities
-import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV1
+import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorld
 import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV2
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollows
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosed
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialFollows
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollowsV2
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosedV2
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialFollowsV2
 import net.rsprox.protocol.game.outgoing.model.zone.payload.*
 import net.rsprox.shared.BaseVarType
 import net.rsprox.shared.ScriptVarType
@@ -265,10 +265,10 @@ public class IndexerTranscriber(
     override fun eventKeyboard(message: EventKeyboard) {
     }
 
-    override fun eventMouseClickV1(message: EventMouseClickV1) {
+    override fun eventMouseClick(message: EventMouseClick) {
     }
 
-    override fun eventMouseClickV2(message: EventMouseClickV2) {
+    override fun eventNativeMouseClickV2(message: EventNativeMouseClickV2) {
     }
 
     override fun eventMouseMove(message: EventMouseMove) {
@@ -292,7 +292,7 @@ public class IndexerTranscriber(
     override fun friendChatSetRank(message: FriendChatSetRank) {
     }
 
-    override fun opLocV1(message: OpLocV1) {
+    override fun opLoc(message: OpLoc) {
         binaryIndex.increment(IndexedType.LOC, message.id)
     }
 
@@ -304,19 +304,19 @@ public class IndexerTranscriber(
         binaryIndex.increment(IndexedType.LOC, message.id)
     }
 
-    override fun opLoc6V1(message: OpLoc6V1) {
+    override fun examineLoc(message: ExamineLoc) {
         binaryIndex.increment(IndexedType.LOC, message.id)
     }
 
-    override fun opLoc6V2(message: OpLoc6V2) {
-        binaryIndex.increment(IndexedType.LOC, message.id)
-    }
-
-    override fun opLocTV1(message: OpLocTV1) {
+    override fun examineLocV2(message: ExamineLocV2) {
         binaryIndex.increment(IndexedType.LOC, message.id)
     }
 
     override fun opLocTV2(message: OpLocTV2) {
+        binaryIndex.increment(IndexedType.LOC, message.id)
+    }
+
+    override fun opLocTV3(message: OpLocTV3) {
         binaryIndex.increment(IndexedType.LOC, message.id)
     }
 
@@ -392,10 +392,10 @@ public class IndexerTranscriber(
     override fun teleport(message: Teleport) {
     }
 
-    override fun updatePlayerModelV1(message: UpdatePlayerModelV1) {
+    override fun updatePlayerModel(message: UpdatePlayerModel) {
     }
 
-    override fun opNpcV1(message: OpNpcV1) {
+    override fun opNpc(message: OpNpc) {
         val npc = getNpcInAnyWorld(message.index) ?: return
         binaryIndex.increment(IndexedType.NPC, npc.id)
     }
@@ -405,16 +405,16 @@ public class IndexerTranscriber(
         binaryIndex.increment(IndexedType.NPC, npc.id)
     }
 
-    override fun opNpc6(message: OpNpc6) {
+    override fun examineNpc(message: ExamineNpc) {
         binaryIndex.increment(IndexedType.NPC, message.id)
     }
 
-    override fun opNpcT(message: OpNpcT) {
+    override fun opNpcTV2(message: OpNpcTV2) {
         val npc = getNpcInAnyWorld(message.index) ?: return
         binaryIndex.increment(IndexedType.NPC, npc.id)
     }
 
-    override fun opObjV1(message: OpObjV1) {
+    override fun opObj(message: OpObj) {
         binaryIndex.increment(IndexedType.OBJ, message.id)
     }
 
@@ -422,18 +422,18 @@ public class IndexerTranscriber(
         binaryIndex.increment(IndexedType.OBJ, message.id)
     }
 
-    override fun opObj6(message: OpObj6) {
+    override fun examineObjV2(message: ExamineObjV2) {
         binaryIndex.increment(IndexedType.OBJ, message.id)
     }
 
-    override fun opObjT(message: OpObjT) {
+    override fun opObjTV2(message: OpObjTV2) {
         binaryIndex.increment(IndexedType.OBJ, message.id)
     }
 
     override fun opPlayer(message: OpPlayer) {
     }
 
-    override fun opPlayerT(message: OpPlayerT) {
+    override fun opPlayerTV2(message: OpPlayerTV2) {
     }
 
     override fun opWorldEntity(message: OpWorldEntity) {
@@ -482,7 +482,7 @@ public class IndexerTranscriber(
     override fun rsevenStatus(message: RSevenStatus) {
     }
 
-    override fun camLookAtV1(message: CamLookAtV1) {
+    override fun camLookAt(message: CamLookAt) {
     }
 
     override fun camLookAtV2(message: CamLookAtV2) {
@@ -494,7 +494,7 @@ public class IndexerTranscriber(
     override fun camLookAtCycles(message: CamLookAtCycles) {
     }
 
-    override fun camRotateToCoordinateV1(message: CamRotateToCoordinateV1) {
+    override fun camRotateToCoordinate(message: CamRotateToCoordinate) {
     }
 
     override fun camRotateToCoordinateV2(message: CamRotateToCoordinateV2) {
@@ -506,7 +506,7 @@ public class IndexerTranscriber(
     override fun camMode(message: CamMode) {
     }
 
-    override fun camMoveToV1(message: CamMoveToV1) {
+    override fun camMoveTo(message: CamMoveTo) {
     }
 
     override fun camMoveToV2(message: CamMoveToV2) {
@@ -515,7 +515,7 @@ public class IndexerTranscriber(
     override fun camMoveToV3(message: CamMoveToV3) {
     }
 
-    override fun camMoveToArcV1(message: CamMoveToArcV1) {
+    override fun camMoveToArc(message: CamMoveToArc) {
     }
 
     override fun camMoveToArcV2(message: CamMoveToArcV2) {
@@ -524,7 +524,7 @@ public class IndexerTranscriber(
     override fun camMoveToArcV3(message: CamMoveToArcV3) {
     }
 
-    override fun camMoveToCyclesV1(message: CamMoveToCyclesV1) {
+    override fun camMoveToCycles(message: CamMoveToCycles) {
     }
 
     override fun camMoveToCyclesV2(message: CamMoveToCyclesV2) {
@@ -548,16 +548,13 @@ public class IndexerTranscriber(
     override fun camSmoothReset(message: CamSmoothReset) {
     }
 
-    override fun camTargetV4(message: CamTargetV4) {
-    }
-
     override fun camTargetV3(message: CamTargetV3) {
     }
 
     override fun camTargetV2(message: CamTargetV2) {
     }
 
-    override fun camTargetV1(message: CamTargetV1) {
+    override fun camTarget(message: CamTarget) {
     }
 
     override fun oculusSync(message: OculusSync) {
@@ -611,7 +608,7 @@ public class IndexerTranscriber(
     override fun messageFriendChannel(message: MessageFriendChannel) {
     }
 
-    override fun updateFriendChatChannelFullV1(message: UpdateFriendChatChannelFullV1) {
+    override fun updateFriendChatChannelFull(message: UpdateFriendChatChannelFull) {
     }
 
     override fun updateFriendChatChannelFullV2(message: UpdateFriendChatChannelFullV2) {
@@ -623,7 +620,7 @@ public class IndexerTranscriber(
     override fun setNpcUpdateOrigin(message: SetNpcUpdateOrigin) {
     }
 
-    override fun worldEntityInfoV1(message: WorldEntityInfoV1) {
+    override fun worldEntityInfo(message: WorldEntityInfo) {
     }
 
     override fun worldEntityInfoV2(message: WorldEntityInfoV2) {
@@ -666,7 +663,7 @@ public class IndexerTranscriber(
         incrementInterfaceId(message.interfaceId)
     }
 
-    override fun ifResyncV1(message: IfResyncV1) {
+    override fun ifResync(message: IfResync) {
     }
 
     override fun ifResyncV2(message: IfResyncV2) {
@@ -685,7 +682,7 @@ public class IndexerTranscriber(
         incrementComponent(message.combinedId)
     }
 
-    override fun ifSetEventsV1(message: IfSetEventsV1) {
+    override fun ifSetEvents(message: IfSetEvents) {
         incrementComponent(message.combinedId)
     }
 
@@ -697,7 +694,7 @@ public class IndexerTranscriber(
         incrementComponent(message.combinedId)
     }
 
-    override fun ifSetModelV1(message: IfSetModelV1) {
+    override fun ifSetModel(message: IfSetModel) {
         incrementComponent(message.combinedId)
     }
 
@@ -807,7 +804,7 @@ public class IndexerTranscriber(
     override fun reconnect(message: Reconnect) {
     }
 
-    override fun rebuildLoginV1(message: RebuildLoginV1) {
+    override fun rebuildLogin(message: RebuildLogin) {
         val minMapsquareX = (message.zoneX - 6) ushr 3
         val maxMapsquareX = (message.zoneX + 6) ushr 3
         val minMapsquareZ = (message.zoneZ - 6) ushr 3
@@ -833,19 +830,6 @@ public class IndexerTranscriber(
         }
     }
 
-    override fun rebuildNormalV1(message: RebuildNormalV1) {
-        val minMapsquareX = (message.zoneX - 6) ushr 3
-        val maxMapsquareX = (message.zoneX + 6) ushr 3
-        val minMapsquareZ = (message.zoneZ - 6) ushr 3
-        val maxMapsquareZ = (message.zoneZ + 6) ushr 3
-        for (mapsquareX in minMapsquareX..maxMapsquareX) {
-            for (mapsquareZ in minMapsquareZ..maxMapsquareZ) {
-                val mapsquareId = (mapsquareX shl 8) or mapsquareZ
-                binaryIndex.increment(IndexedType.MAPSQUARE, mapsquareId)
-            }
-        }
-    }
-
     override fun rebuildNormalV2(message: RebuildNormalV2) {
         val minMapsquareX = (message.zoneX - 6) ushr 3
         val maxMapsquareX = (message.zoneX + 6) ushr 3
@@ -859,7 +843,20 @@ public class IndexerTranscriber(
         }
     }
 
-    override fun rebuildRegionV1(message: RebuildRegionV1) {
+    override fun rebuildNormalV3(message: RebuildNormalV3) {
+        val minMapsquareX = (message.zoneX - 6) ushr 3
+        val maxMapsquareX = (message.zoneX + 6) ushr 3
+        val minMapsquareZ = (message.zoneZ - 6) ushr 3
+        val maxMapsquareZ = (message.zoneZ + 6) ushr 3
+        for (mapsquareX in minMapsquareX..maxMapsquareX) {
+            for (mapsquareZ in minMapsquareZ..maxMapsquareZ) {
+                val mapsquareId = (mapsquareX shl 8) or mapsquareZ
+                binaryIndex.increment(IndexedType.MAPSQUARE, mapsquareId)
+            }
+        }
+    }
+
+    override fun rebuildRegion(message: RebuildRegion) {
         val startZoneX = message.zoneX - 6
         val startZoneZ = message.zoneZ - 6
         val mapsquares = mutableSetOf<Int>()
@@ -897,7 +894,7 @@ public class IndexerTranscriber(
         }
     }
 
-    override fun rebuildWorldEntityV1(message: RebuildWorldEntityV1) {
+    override fun rebuildWorldEntity(message: RebuildWorldEntity) {
         val startZoneX = message.baseX - 6
         val startZoneZ = message.baseZ - 6
         val mapsquares = mutableSetOf<Int>()
@@ -917,44 +914,6 @@ public class IndexerTranscriber(
     }
 
     override fun rebuildWorldEntityV2(message: RebuildWorldEntityV2) {
-        val startZoneX = message.baseX - 6
-        val startZoneZ = message.baseZ - 6
-        val mapsquares = mutableSetOf<Int>()
-        for (level in 0..<4) {
-            for (zoneX in startZoneX..(message.baseX + 6)) {
-                for (zoneZ in startZoneZ..(message.baseZ + 6)) {
-                    val block = message.buildArea[level, zoneX - startZoneX, zoneZ - startZoneZ]
-                    // Invalid zone
-                    if (block.mapsquareId == 32767) continue
-                    mapsquares += block.mapsquareId
-                }
-            }
-        }
-        for (mapsquare in mapsquares) {
-            binaryIndex.increment(IndexedType.MAPSQUARE, mapsquare)
-        }
-    }
-
-    override fun rebuildWorldEntityV3(message: RebuildWorldEntityV3) {
-        val startZoneX = message.baseX - 6
-        val startZoneZ = message.baseZ - 6
-        val mapsquares = mutableSetOf<Int>()
-        for (level in 0..<4) {
-            for (zoneX in startZoneX..(message.baseX + 6)) {
-                for (zoneZ in startZoneZ..(message.baseZ + 6)) {
-                    val block = message.buildArea[level, zoneX - startZoneX, zoneZ - startZoneZ]
-                    // Invalid zone
-                    if (block.mapsquareId == 32767) continue
-                    mapsquares += block.mapsquareId
-                }
-            }
-        }
-        for (mapsquare in mapsquares) {
-            binaryIndex.increment(IndexedType.MAPSQUARE, mapsquare)
-        }
-    }
-
-    override fun rebuildWorldEntityV4(message: RebuildWorldEntityV4) {
         val startZoneX = message.baseX - 6
         val startZoneZ = message.baseZ - 6
         val mapsquares = mutableSetOf<Int>()
@@ -1012,7 +971,7 @@ public class IndexerTranscriber(
     override fun setWebsiteToken(message: SetWebsiteToken) {
     }
 
-    override fun updateRebootTimerV1(message: UpdateRebootTimerV1) {
+    override fun updateRebootTimer(message: UpdateRebootTimer) {
     }
 
     override fun updateRebootTimerV2(message: UpdateRebootTimerV2) {
@@ -1087,7 +1046,7 @@ public class IndexerTranscriber(
         }
     }
 
-    override fun setMapFlagV1(message: SetMapFlagV1) {
+    override fun setMapFlag(message: SetMapFlag) {
     }
 
     override fun setMapFlagV2(message: SetMapFlagV2) {
@@ -1099,7 +1058,7 @@ public class IndexerTranscriber(
     override fun triggerOnDialogAbort(message: TriggerOnDialogAbort) {
     }
 
-    override fun updateRunEnergy(message: UpdateRunEnergy) {
+    override fun updateRunEnergyV2(message: UpdateRunEnergyV2) {
     }
 
     override fun updateRunWeight(message: UpdateRunWeight) {
@@ -1108,16 +1067,16 @@ public class IndexerTranscriber(
     override fun updateStatV2(message: UpdateStatV2) {
     }
 
-    override fun updateStatV1(message: UpdateStatV1) {
+    override fun updateStat(message: UpdateStat) {
     }
 
-    override fun updateStockMarketSlotV1(message: UpdateStockMarketSlotV1) {
+    override fun updateStockMarketSlot(message: UpdateStockMarketSlot) {
     }
 
     override fun accountFlags(message: AccountFlags) {
     }
 
-    override fun updateTradingPostV1(message: UpdateTradingPostV1) {
+    override fun updateTradingPost(message: UpdateTradingPost) {
     }
 
     override fun friendListLoaded(message: FriendListLoaded) {
@@ -1143,7 +1102,7 @@ public class IndexerTranscriber(
         binaryIndex.increment(IndexedType.MIDI, message.id)
     }
 
-    override fun midiSongV1(message: MidiSongV1) {
+    override fun midiSong(message: MidiSong) {
         binaryIndex.increment(IndexedType.MIDI, message.id)
     }
 
@@ -1188,7 +1147,7 @@ public class IndexerTranscriber(
         binaryIndex.increment(IndexedType.NPC, npc.id)
     }
 
-    override fun npcSpotAnimSpecific(message: NpcSpotAnimSpecific) {
+    override fun npcSpotAnimSpecificV2(message: NpcSpotAnimSpecificV2) {
         appendCheckedSpotanim(message.id)
         val npc = getNpcInAnyWorld(message.index) ?: return
         binaryIndex.increment(IndexedType.NPC, npc.id)
@@ -1198,11 +1157,7 @@ public class IndexerTranscriber(
         binaryIndex.increment(IndexedType.SEQ, message.id)
     }
 
-    override fun playerSpotAnimSpecific(message: PlayerSpotAnimSpecific) {
-        appendCheckedSpotanim(message.id)
-    }
-
-    override fun projAnimSpecificV2(message: ProjAnimSpecificV2) {
+    override fun playerSpotAnimSpecificV2(message: PlayerSpotAnimSpecificV2) {
         appendCheckedSpotanim(message.id)
     }
 
@@ -1211,6 +1166,10 @@ public class IndexerTranscriber(
     }
 
     override fun projAnimSpecificV4(message: ProjAnimSpecificV4) {
+        appendCheckedSpotanim(message.id)
+    }
+
+    override fun projAnimSpecificV5(message: ProjAnimSpecificV5) {
         appendCheckedSpotanim(message.id)
     }
 
@@ -1269,19 +1228,19 @@ public class IndexerTranscriber(
     override fun clearEntities(message: ClearEntities) {
     }
 
-    override fun setActiveWorldV1(message: SetActiveWorldV1) {
+    override fun setActiveWorld(message: SetActiveWorld) {
     }
 
     override fun setActiveWorldV2(message: SetActiveWorldV2) {
     }
 
-    override fun updateZoneFullFollows(message: UpdateZoneFullFollows) {
+    override fun updateZoneFullFollowsV2(message: UpdateZoneFullFollowsV2) {
     }
 
-    override fun updateZonePartialEnclosed(message: UpdateZonePartialEnclosed) {
+    override fun updateZonePartialEnclosedV2(message: UpdateZonePartialEnclosedV2) {
         for (update in message.packets) {
             when (update) {
-                is LocAddChangeV1 -> {
+                is LocAddChangeV2 -> {
                     binaryIndex.increment(IndexedType.LOC, update.id)
                 }
                 is LocAnim -> {
@@ -1295,10 +1254,10 @@ public class IndexerTranscriber(
                 is MapAnim -> {
                     appendCheckedSpotanim(update.id)
                 }
-                is MapProjAnimV1 -> {
+                is MapProjAnimV4 -> {
                     appendCheckedSpotanim(update.id)
                 }
-                is MapProjAnimV2 -> {
+                is MapProjAnimV5 -> {
                     appendCheckedSpotanim(update.id)
                 }
                 is ScriptedProjAdd -> {
@@ -1309,30 +1268,26 @@ public class IndexerTranscriber(
                 }
                 is ScriptedProjChange -> {
                 }
-                is ObjAdd -> {
+                is ObjAddV3 -> {
                     binaryIndex.increment(IndexedType.OBJ, update.id)
                 }
-                is ObjCount -> {
+                is ObjCountV2 -> {
                     binaryIndex.increment(IndexedType.OBJ, update.id)
                 }
-                is ObjDel -> {
+                is ObjDelV3 -> {
                     binaryIndex.increment(IndexedType.OBJ, update.id)
                 }
                 is ObjEnabledOps -> {
                     binaryIndex.increment(IndexedType.OBJ, update.id)
                 }
-                is SoundArea -> {
+                is SoundAreaV2 -> {
                     binaryIndex.increment(IndexedType.SYNTH, update.id)
                 }
             }
         }
     }
 
-    override fun updateZonePartialFollows(message: UpdateZonePartialFollows) {
-    }
-
-    override fun locAddChangeV1(message: LocAddChangeV1) {
-        binaryIndex.increment(IndexedType.LOC, message.id)
+    override fun updateZonePartialFollowsV2(message: UpdateZonePartialFollowsV2) {
     }
 
     override fun locAddChangeV2(message: LocAddChangeV2) {
@@ -1340,6 +1295,10 @@ public class IndexerTranscriber(
     }
 
     override fun locAddChangeV3(message: LocAddChangeV3) {
+        binaryIndex.increment(IndexedType.LOC, message.id)
+    }
+
+    override fun locAddChangeV4(message: LocAddChangeV4) {
         binaryIndex.increment(IndexedType.LOC, message.id)
     }
 
@@ -1358,11 +1317,11 @@ public class IndexerTranscriber(
         appendCheckedSpotanim(message.id)
     }
 
-    override fun mapProjAnimV1(message: MapProjAnimV1) {
+    override fun mapProjAnimV4(message: MapProjAnimV4) {
         appendCheckedSpotanim(message.id)
     }
 
-    override fun mapProjAnimV2(message: MapProjAnimV2) {
+    override fun mapProjAnimV5(message: MapProjAnimV5) {
         appendCheckedSpotanim(message.id)
     }
 
@@ -1376,15 +1335,15 @@ public class IndexerTranscriber(
     override fun scriptedProjChange(message: ScriptedProjChange) {
     }
 
-    override fun objAdd(message: ObjAdd) {
+    override fun objAddV3(message: ObjAddV3) {
         binaryIndex.increment(IndexedType.OBJ, message.id)
     }
 
-    override fun objCount(message: ObjCount) {
+    override fun objCountV2(message: ObjCountV2) {
         binaryIndex.increment(IndexedType.OBJ, message.id)
     }
 
-    override fun objDel(message: ObjDel) {
+    override fun objDelV3(message: ObjDelV3) {
         binaryIndex.increment(IndexedType.OBJ, message.id)
     }
 
@@ -1416,7 +1375,7 @@ public class IndexerTranscriber(
         binaryIndex.increment(IndexedType.OBJ, message.id)
     }
 
-    override fun objCustomiseSpecificV1(message: ObjCustomiseSpecificV1) {
+    override fun objCustomiseSpecific(message: ObjCustomiseSpecific) {
         binaryIndex.increment(IndexedType.OBJ, message.id)
     }
 
@@ -1424,7 +1383,7 @@ public class IndexerTranscriber(
         binaryIndex.increment(IndexedType.OBJ, message.id)
     }
 
-    override fun soundArea(message: SoundArea) {
+    override fun soundAreaV2(message: SoundAreaV2) {
         binaryIndex.increment(IndexedType.SYNTH, message.id)
     }
 
@@ -1437,7 +1396,7 @@ public class IndexerTranscriber(
     override fun resetInteractionMode(message: ResetInteractionMode) {
     }
 
-    override fun playerInfo(message: PlayerInfo) {
+    override fun playerInfoV2(message: PlayerInfoV2) {
         for ((_, update) in message.updates) {
             when (update) {
                 is PlayerUpdateType.LowResolutionToHighResolution -> {

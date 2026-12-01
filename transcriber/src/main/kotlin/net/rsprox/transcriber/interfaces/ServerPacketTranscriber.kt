@@ -11,7 +11,7 @@ import net.rsprox.protocol.game.outgoing.model.clan.VarClan
 import net.rsprox.protocol.game.outgoing.model.clan.VarClanDisable
 import net.rsprox.protocol.game.outgoing.model.clan.VarClanEnable
 import net.rsprox.protocol.game.outgoing.model.friendchat.MessageFriendChannel
-import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelFullV1
+import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelFull
 import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelFullV2
 import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelSingleUser
 import net.rsprox.protocol.game.outgoing.model.group.GroupFull
@@ -36,17 +36,17 @@ import net.rsprox.protocol.game.outgoing.model.misc.player.ChatFilterSettings
 import net.rsprox.protocol.game.outgoing.model.misc.player.ChatFilterSettingsPrivateChat
 import net.rsprox.protocol.game.outgoing.model.misc.player.MessageGame
 import net.rsprox.protocol.game.outgoing.model.misc.player.RunClientScript
-import net.rsprox.protocol.game.outgoing.model.misc.player.SetMapFlagV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.SetMapFlag
 import net.rsprox.protocol.game.outgoing.model.misc.player.SetMapFlagV2
 import net.rsprox.protocol.game.outgoing.model.misc.player.SetPlayerOp
 import net.rsprox.protocol.game.outgoing.model.misc.player.TriggerOnDialogAbort
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateRunEnergy
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateRunEnergyV2
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateRunWeight
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStatV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStat
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStatV2
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlotV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlot
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlotV2
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPostV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPost
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPostV2
 import net.rsprox.protocol.game.outgoing.model.social.FriendListLoaded
 import net.rsprox.protocol.game.outgoing.model.social.MessagePrivate
@@ -56,8 +56,8 @@ import net.rsprox.protocol.game.outgoing.model.social.UpdateIgnoreList
 import net.rsprox.protocol.game.outgoing.model.sound.AmbientSoundStart
 import net.rsprox.protocol.game.outgoing.model.sound.AmbientSoundStop
 import net.rsprox.protocol.game.outgoing.model.sound.MidiJingle
+import net.rsprox.protocol.game.outgoing.model.sound.MidiSong
 import net.rsprox.protocol.game.outgoing.model.sound.MidiSongStop
-import net.rsprox.protocol.game.outgoing.model.sound.MidiSongV1
 import net.rsprox.protocol.game.outgoing.model.sound.MidiSongV2
 import net.rsprox.protocol.game.outgoing.model.sound.MidiSongWithSecondary
 import net.rsprox.protocol.game.outgoing.model.sound.MidiSwap
@@ -71,15 +71,15 @@ import net.rsprox.protocol.game.outgoing.model.varp.VarpReset
 import net.rsprox.protocol.game.outgoing.model.varp.VarpSmall
 import net.rsprox.protocol.game.outgoing.model.varp.VarpSync
 import net.rsprox.protocol.game.outgoing.model.worldentity.ClearEntities
-import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV1
+import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorld
 import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV2
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollows
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosed
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialFollows
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollowsV2
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosedV2
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialFollowsV2
 import net.rsprox.protocol.game.outgoing.model.zone.payload.*
 
 public interface ServerPacketTranscriber {
-    public fun camLookAtV1(message: CamLookAtV1)
+    public fun camLookAt(message: CamLookAt)
 
     public fun camLookAtV2(message: CamLookAtV2)
 
@@ -87,7 +87,7 @@ public interface ServerPacketTranscriber {
 
     public fun camLookAtCycles(message: CamLookAtCycles)
 
-    public fun camRotateToCoordinateV1(message: CamRotateToCoordinateV1)
+    public fun camRotateToCoordinate(message: CamRotateToCoordinate)
 
     public fun camRotateToCoordinateV2(message: CamRotateToCoordinateV2)
 
@@ -95,19 +95,19 @@ public interface ServerPacketTranscriber {
 
     public fun camMode(message: CamMode)
 
-    public fun camMoveToV1(message: CamMoveToV1)
+    public fun camMoveTo(message: CamMoveTo)
 
     public fun camMoveToV2(message: CamMoveToV2)
 
     public fun camMoveToV3(message: CamMoveToV3)
 
-    public fun camMoveToArcV1(message: CamMoveToArcV1)
+    public fun camMoveToArc(message: CamMoveToArc)
 
     public fun camMoveToArcV2(message: CamMoveToArcV2)
 
     public fun camMoveToArcV3(message: CamMoveToArcV3)
 
-    public fun camMoveToCyclesV1(message: CamMoveToCyclesV1)
+    public fun camMoveToCycles(message: CamMoveToCycles)
 
     public fun camMoveToCyclesV2(message: CamMoveToCyclesV2)
 
@@ -123,13 +123,11 @@ public interface ServerPacketTranscriber {
 
     public fun camSmoothReset(message: CamSmoothReset)
 
-    public fun camTargetV4(message: CamTargetV4)
-
     public fun camTargetV3(message: CamTargetV3)
 
     public fun camTargetV2(message: CamTargetV2)
 
-    public fun camTargetV1(message: CamTargetV1)
+    public fun camTarget(message: CamTarget)
 
     public fun oculusSync(message: OculusSync)
 
@@ -165,7 +163,7 @@ public interface ServerPacketTranscriber {
 
     public fun messageFriendChannel(message: MessageFriendChannel)
 
-    public fun updateFriendChatChannelFullV1(message: UpdateFriendChatChannelFullV1)
+    public fun updateFriendChatChannelFull(message: UpdateFriendChatChannelFull)
 
     public fun updateFriendChatChannelFullV2(message: UpdateFriendChatChannelFullV2)
 
@@ -173,7 +171,7 @@ public interface ServerPacketTranscriber {
 
     public fun setNpcUpdateOrigin(message: SetNpcUpdateOrigin)
 
-    public fun worldEntityInfoV1(message: WorldEntityInfoV1)
+    public fun worldEntityInfo(message: WorldEntityInfo)
 
     public fun worldEntityInfoV2(message: WorldEntityInfoV2)
 
@@ -197,7 +195,7 @@ public interface ServerPacketTranscriber {
 
     public fun ifOpenTop(message: IfOpenTop)
 
-    public fun ifResyncV1(message: IfResyncV1)
+    public fun ifResync(message: IfResync)
 
     public fun ifResyncV2(message: IfResyncV2)
 
@@ -207,13 +205,13 @@ public interface ServerPacketTranscriber {
 
     public fun ifSetColour(message: IfSetColour)
 
-    public fun ifSetEventsV1(message: IfSetEventsV1)
+    public fun ifSetEvents(message: IfSetEvents)
 
     public fun ifSetEventsV2(message: IfSetEventsV2)
 
     public fun ifSetHide(message: IfSetHide)
 
-    public fun ifSetModelV1(message: IfSetModelV1)
+    public fun ifSetModel(message: IfSetModel)
 
     public fun ifSetModelV2(message: IfSetModelV2)
 
@@ -255,25 +253,21 @@ public interface ServerPacketTranscriber {
 
     public fun reconnect(message: Reconnect)
 
-    public fun rebuildLoginV1(message: RebuildLoginV1)
+    public fun rebuildLogin(message: RebuildLogin)
 
     public fun rebuildLoginV2(message: RebuildLoginV2)
 
-    public fun rebuildNormalV1(message: RebuildNormalV1)
-
     public fun rebuildNormalV2(message: RebuildNormalV2)
 
-    public fun rebuildRegionV1(message: RebuildRegionV1)
+    public fun rebuildNormalV3(message: RebuildNormalV3)
+
+    public fun rebuildRegion(message: RebuildRegion)
 
     public fun rebuildRegionV2(message: RebuildRegionV2)
 
-    public fun rebuildWorldEntityV1(message: RebuildWorldEntityV1)
+    public fun rebuildWorldEntity(message: RebuildWorldEntity)
 
     public fun rebuildWorldEntityV2(message: RebuildWorldEntityV2)
-
-    public fun rebuildWorldEntityV3(message: RebuildWorldEntityV3)
-
-    public fun rebuildWorldEntityV4(message: RebuildWorldEntityV4)
 
     public fun hideLocOps(message: HideLocOps)
 
@@ -301,7 +295,7 @@ public interface ServerPacketTranscriber {
 
     public fun setWebsiteToken(message: SetWebsiteToken)
 
-    public fun updateRebootTimerV1(message: UpdateRebootTimerV1)
+    public fun updateRebootTimer(message: UpdateRebootTimer)
 
     public fun updateRebootTimerV2(message: UpdateRebootTimerV2)
 
@@ -323,7 +317,7 @@ public interface ServerPacketTranscriber {
 
     public fun runClientScript(message: RunClientScript)
 
-    public fun setMapFlagV1(message: SetMapFlagV1)
+    public fun setMapFlag(message: SetMapFlag)
 
     public fun setMapFlagV2(message: SetMapFlagV2)
 
@@ -331,19 +325,19 @@ public interface ServerPacketTranscriber {
 
     public fun triggerOnDialogAbort(message: TriggerOnDialogAbort)
 
-    public fun updateRunEnergy(message: UpdateRunEnergy)
+    public fun updateRunEnergyV2(message: UpdateRunEnergyV2)
 
     public fun updateRunWeight(message: UpdateRunWeight)
 
     public fun updateStatV2(message: UpdateStatV2)
 
-    public fun updateStatV1(message: UpdateStatV1)
+    public fun updateStat(message: UpdateStat)
 
-    public fun updateStockMarketSlotV1(message: UpdateStockMarketSlotV1)
+    public fun updateStockMarketSlot(message: UpdateStockMarketSlot)
 
     public fun accountFlags(message: AccountFlags)
 
-    public fun updateTradingPostV1(message: UpdateTradingPostV1)
+    public fun updateTradingPost(message: UpdateTradingPost)
 
     public fun friendListLoaded(message: FriendListLoaded)
 
@@ -359,7 +353,7 @@ public interface ServerPacketTranscriber {
 
     public fun midiSongV2(message: MidiSongV2)
 
-    public fun midiSongV1(message: MidiSongV1)
+    public fun midiSong(message: MidiSong)
 
     public fun midiSongStop(message: MidiSongStop)
 
@@ -381,11 +375,11 @@ public interface ServerPacketTranscriber {
 
     public fun npcHeadIconSpecific(message: NpcHeadIconSpecific)
 
-    public fun npcSpotAnimSpecific(message: NpcSpotAnimSpecific)
+    public fun npcSpotAnimSpecificV2(message: NpcSpotAnimSpecificV2)
 
     public fun animSpecific(message: AnimSpecific)
 
-    public fun playerSpotAnimSpecific(message: PlayerSpotAnimSpecific)
+    public fun playerSpotAnimSpecificV2(message: PlayerSpotAnimSpecificV2)
 
     public fun objAddSpecific(message: ObjAddSpecific)
 
@@ -397,13 +391,13 @@ public interface ServerPacketTranscriber {
 
     public fun objCountSpecific(message: ObjCountSpecific)
 
-    public fun objCustomiseSpecificV1(message: ObjCustomiseSpecificV1)
-
-    public fun projAnimSpecificV2(message: ProjAnimSpecificV2)
+    public fun objCustomiseSpecific(message: ObjCustomiseSpecific)
 
     public fun projAnimSpecificV3(message: ProjAnimSpecificV3)
 
     public fun projAnimSpecificV4(message: ProjAnimSpecificV4)
+
+    public fun projAnimSpecificV5(message: ProjAnimSpecificV5)
 
     public fun varpLarge(message: VarpLarge)
 
@@ -415,20 +409,20 @@ public interface ServerPacketTranscriber {
 
     public fun clearEntities(message: ClearEntities)
 
-    public fun setActiveWorldV1(message: SetActiveWorldV1)
+    public fun setActiveWorld(message: SetActiveWorld)
 
     public fun setActiveWorldV2(message: SetActiveWorldV2)
 
-    public fun updateZoneFullFollows(message: UpdateZoneFullFollows)
+    public fun updateZoneFullFollowsV2(message: UpdateZoneFullFollowsV2)
 
-    public fun updateZonePartialEnclosed(message: UpdateZonePartialEnclosed)
+    public fun updateZonePartialEnclosedV2(message: UpdateZonePartialEnclosedV2)
 
-    public fun updateZonePartialFollows(message: UpdateZonePartialFollows)
-
-    public fun locAddChangeV1(message: LocAddChangeV1)
+    public fun updateZonePartialFollowsV2(message: UpdateZonePartialFollowsV2)
 
     public fun locAddChangeV2(message: LocAddChangeV2)
+
     public fun locAddChangeV3(message: LocAddChangeV3)
+    public fun locAddChangeV4(message: LocAddChangeV4)
 
     public fun locAnim(message: LocAnim)
 
@@ -438,23 +432,23 @@ public interface ServerPacketTranscriber {
 
     public fun mapAnim(message: MapAnim)
 
-    public fun mapProjAnimV1(message: MapProjAnimV1)
+    public fun mapProjAnimV4(message: MapProjAnimV4)
 
-    public fun mapProjAnimV2(message: MapProjAnimV2)
+    public fun mapProjAnimV5(message: MapProjAnimV5)
 
     public fun scriptedProjAdd(message: ScriptedProjAdd)
 
     public fun scriptedProjChange(message: ScriptedProjChange)
 
-    public fun objAdd(message: ObjAdd)
+    public fun objAddV3(message: ObjAddV3)
 
-    public fun objCount(message: ObjCount)
+    public fun objCountV2(message: ObjCountV2)
 
-    public fun objDel(message: ObjDel)
+    public fun objDelV3(message: ObjDelV3)
 
     public fun objEnabledOps(message: ObjEnabledOps)
 
-    public fun soundArea(message: SoundArea)
+    public fun soundAreaV2(message: SoundAreaV2)
 
     public fun unknownString(message: UnknownString)
 

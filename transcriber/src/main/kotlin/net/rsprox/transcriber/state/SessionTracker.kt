@@ -7,14 +7,14 @@ import net.rsprox.protocol.common.CoordGrid
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.NpcInfo
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.NpcUpdateType
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.extendedinfo.TransformationExtendedInfo
-import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfo
+import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfoV2
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerUpdateType
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.AppearanceExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.MoveSpeedExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.TemporaryMoveSpeedExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.ExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfo
-import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfoV1
+import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfoMessage
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfoV2
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfoV3
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfoV4
@@ -26,23 +26,21 @@ import net.rsprox.protocol.game.outgoing.model.interfaces.IfCloseSub
 import net.rsprox.protocol.game.outgoing.model.interfaces.IfMoveSub
 import net.rsprox.protocol.game.outgoing.model.interfaces.IfOpenSub
 import net.rsprox.protocol.game.outgoing.model.interfaces.IfOpenTop
-import net.rsprox.protocol.game.outgoing.model.interfaces.IfResyncV1
+import net.rsprox.protocol.game.outgoing.model.interfaces.IfResync
 import net.rsprox.protocol.game.outgoing.model.map.*
 import net.rsprox.protocol.game.outgoing.model.misc.client.ServerTickEnd
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStatV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStat
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStatV2
 import net.rsprox.protocol.game.outgoing.model.varp.VarpLarge
 import net.rsprox.protocol.game.outgoing.model.varp.VarpSmall
 import net.rsprox.protocol.game.outgoing.model.worldentity.ClearEntities
-import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV1
+import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorld
 import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV2
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollows
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosed
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialFollows
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollowsV2
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosedV2
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialFollowsV2
 import net.rsprox.shared.SessionMonitor
 import net.rsprox.transcriber.firstOfInstanceOfNull
-import net.rsprox.transcriber.legacy.LegacyClientProt
-import net.rsprox.transcriber.legacy.LegacyServerProt
 import net.rsprox.transcriber.prot.GameClientProt
 import net.rsprox.transcriber.prot.GameServerProt
 import net.rsprox.transcriber.prot.Prot
@@ -69,51 +67,34 @@ public class SessionTracker(
                 "Exception processing keys for message: $message"
             }
         }
-        if (message is RebuildLoginV1) {
-            setCurrentProt(GameServerProt.REBUILD_NORMAL_V1)
+        if (message is RebuildLogin) {
+            setCurrentProt(GameServerProt.REBUILD_NORMAL_V2)
             return
         }
-        val toString = LegacyServerProt[prot.toString()]
-        val serverProt = GameServerProt.valueOf(toString)
+        val serverProt = GameServerProt.valueOf(prot.toString())
         setCurrentProt(serverProt)
     }
 
     private fun processKeys(message: IncomingMessage) {
         when (message) {
-            is StaticRebuildMessageV1 -> {
+            is StaticRebuildMessage -> {
                 keyStorage.onStaticRebuild(message)
             }
 
-            is RebuildRegionV1 -> {
+            is RebuildRegion -> {
                 keyStorage.onRebuildRegion(message)
             }
 
-            is RebuildWorldEntityV3 -> {
+            is RebuildWorldEntity -> {
+                val world = message.index?.let(sessionState::getWorld) ?: sessionState.getActiveWorld()
                 keyStorage.onRebuildWorldEntity(
-                    sessionState.getActiveWorld().sizeX,
-                    sessionState.getActiveWorld().sizeZ,
+                    world.sizeX,
+                    world.sizeZ,
                     message.buildArea,
                     message.keys,
                 )
             }
 
-            is RebuildWorldEntityV2 -> {
-                keyStorage.onRebuildWorldEntity(
-                    sessionState.getWorld(message.index).sizeX,
-                    sessionState.getWorld(message.index).sizeZ,
-                    message.buildArea,
-                    message.keys,
-                )
-            }
-
-            is RebuildWorldEntityV1 -> {
-                keyStorage.onRebuildWorldEntity(
-                    sessionState.getWorld(message.index).sizeX,
-                    sessionState.getWorld(message.index).sizeZ,
-                    message.buildArea,
-                    message.keys,
-                )
-            }
         }
     }
 
@@ -121,24 +102,23 @@ public class SessionTracker(
         @Suppress("UNUSED_PARAMETER") message: IncomingMessage,
         prot: net.rsprot.protocol.Prot,
     ) {
-        val toString = LegacyClientProt[prot.toString()]
-        val clientProt = GameClientProt.valueOf(toString)
+        val clientProt = GameClientProt.valueOf(prot.toString())
         setCurrentProt(clientProt)
     }
 
     public fun beforeTranscribe(message: IncomingMessage) {
         when (message) {
-            is RebuildNormalV1 -> {
-                val world = sessionState.getWorld(-1)
-                world.rebuild(CoordGrid(0, (message.zoneX - 6) shl 3, (message.zoneZ - 6) shl 3))
-                world.setBuildArea(null)
-            }
             is RebuildNormalV2 -> {
                 val world = sessionState.getWorld(-1)
                 world.rebuild(CoordGrid(0, (message.zoneX - 6) shl 3, (message.zoneZ - 6) shl 3))
                 world.setBuildArea(null)
             }
-            is RebuildRegionV1 -> {
+            is RebuildNormalV3 -> {
+                val world = sessionState.getWorld(-1)
+                world.rebuild(CoordGrid(0, (message.zoneX - 6) shl 3, (message.zoneZ - 6) shl 3))
+                world.setBuildArea(null)
+            }
+            is RebuildRegion -> {
                 val world = sessionState.getWorld(-1)
                 world.rebuild(CoordGrid(0, (message.zoneX - 6) shl 3, (message.zoneZ - 6) shl 3))
                 world.setBuildArea(message.buildArea)
@@ -148,7 +128,7 @@ public class SessionTracker(
                 world.rebuild(CoordGrid(0, (message.zoneX - 6) shl 3, (message.zoneZ - 6) shl 3))
                 world.setBuildArea(message.buildArea)
             }
-            is RebuildLoginV1 -> {
+            is RebuildLogin -> {
                 sessionState.overridePlayer(
                     Player(
                         message.playerInfoInitBlock.localPlayerIndex,
@@ -174,22 +154,12 @@ public class SessionTracker(
                 world.rebuild(CoordGrid(0, (message.zoneX - 6) shl 3, (message.zoneZ - 6) shl 3))
                 world.setBuildArea(null)
             }
-            is RebuildWorldEntityV1 -> {
-                val world = sessionState.getWorld(message.index)
+            is RebuildWorldEntity -> {
+                val world = message.index?.let(sessionState::getWorld) ?: sessionState.getActiveWorld()
                 world.rebuild(CoordGrid(0, message.baseX, message.baseZ))
                 world.setBuildArea(message.buildArea)
             }
             is RebuildWorldEntityV2 -> {
-                val world = sessionState.getWorld(message.index)
-                world.rebuild(CoordGrid(0, message.baseX, message.baseZ))
-                world.setBuildArea(message.buildArea)
-            }
-            is RebuildWorldEntityV3 -> {
-                val world = sessionState.getActiveWorld()
-                world.rebuild(CoordGrid(0, message.baseX, message.baseZ))
-                world.setBuildArea(message.buildArea)
-            }
-            is RebuildWorldEntityV4 -> {
                 val world = sessionState.getActiveWorld()
                 world.rebuild(CoordGrid(0, message.baseX, message.baseZ))
                 world.setBuildArea(message.buildArea)
@@ -210,19 +180,19 @@ public class SessionTracker(
             is Reconnect -> {
                 sessionState.destroyDynamicWorlds()
             }
-            is UpdateZoneFullFollows -> {
+            is UpdateZoneFullFollowsV2 -> {
                 sessionState.getActiveWorld().setActiveZone(message.zoneX, message.zoneZ, message.level)
             }
-            is UpdateZonePartialEnclosed -> {
+            is UpdateZonePartialEnclosedV2 -> {
                 sessionState.getActiveWorld().setActiveZone(message.zoneX, message.zoneZ, message.level)
             }
-            is UpdateZonePartialFollows -> {
+            is UpdateZonePartialFollowsV2 -> {
                 sessionState.getActiveWorld().setActiveZone(message.zoneX, message.zoneZ, message.level)
             }
-            is WorldEntityInfo -> {
+            is WorldEntityInfoMessage -> {
                 val earlyRemovals =
                     when (message) {
-                        is WorldEntityInfoV1 -> emptyList()
+                        is WorldEntityInfo -> emptyList()
                         is WorldEntityInfoV2 -> emptyList()
                         is WorldEntityInfoV3 -> emptyList()
                         is WorldEntityInfoV4 -> emptyList()
@@ -296,7 +266,7 @@ public class SessionTracker(
                     }
                 }
             }
-            is PlayerInfo -> {
+            is PlayerInfoV2 -> {
                 sessionState.clearTempMoveSpeeds()
                 for ((index, update) in message.updates) {
                     when (update) {
@@ -358,12 +328,12 @@ public class SessionTracker(
                     }
                 }
             }
-            is SetActiveWorldV1 -> {
+            is SetActiveWorld -> {
                 when (val type = message.worldType) {
-                    is SetActiveWorldV1.DynamicWorldType -> {
+                    is SetActiveWorld.DynamicWorldType -> {
                         sessionState.setActiveWorld(type.index, type.activeLevel)
                     }
-                    is SetActiveWorldV1.RootWorldType -> {
+                    is SetActiveWorld.RootWorldType -> {
                         sessionState.setActiveWorld(-1, type.activeLevel)
                     }
                 }
@@ -406,7 +376,7 @@ public class SessionTracker(
 
     public fun afterTranscribe(message: IncomingMessage) {
         when (message) {
-            is WorldEntityInfo -> {
+            is WorldEntityInfoMessage -> {
                 for ((index, update) in message.updates) {
                     when (update) {
                         is WorldEntityUpdateType.ActiveV2 -> {
@@ -460,7 +430,7 @@ public class SessionTracker(
             is IfOpenTop -> {
                 sessionState.toplevelInterface = message.interfaceId
             }
-            is IfResyncV1 -> {
+            is IfResync -> {
                 sessionState.toplevelInterface = message.topLevelInterface
                 for (sub in message.subInterfaces) {
                     sessionState.openInterface(sub.interfaceId, sub.destinationCombinedId)
@@ -472,7 +442,7 @@ public class SessionTracker(
             is UpdateStatV2 -> {
                 sessionState.setExperience(message.stat, message.experience)
             }
-            is UpdateStatV1 -> {
+            is UpdateStat -> {
                 sessionState.setExperience(message.stat, message.experience)
             }
             is VarpSmall -> {
@@ -484,7 +454,7 @@ public class SessionTracker(
             is Reconnect -> {
                 sessionState.lastConnection = sessionState.cycle
             }
-            is PlayerInfo -> {
+            is PlayerInfoV2 -> {
                 for ((index, update) in message.updates) {
                     when (update) {
                         is PlayerUpdateType.LowResolutionToHighResolution -> {

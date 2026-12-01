@@ -2,7 +2,7 @@ package net.rsprox.transcriber.text
 
 import net.rsprox.cache.api.Cache
 import net.rsprox.protocol.common.CoordGrid
-import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfo
+import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfoV2
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerUpdateType
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.AppearanceExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.ChatExtendedInfo
@@ -178,12 +178,12 @@ public class TextPlayerInfoTranscriber(
         return coordGridProperty(coord.level, coord.x, coord.z, name)
     }
 
-    override fun playerInfo(message: PlayerInfo) {
+    override fun playerInfoV2(message: PlayerInfoV2) {
         // Log any activities that happened for all the players
         logPlayerInfo(message)
     }
 
-    private fun logPlayerInfo(message: PlayerInfo) {
+    private fun logPlayerInfo(message: PlayerInfoV2) {
         if (!filters[PropertyFilter.PLAYER_INFO]) return omit()
         val localPlayerOnly = settings[Setting.PLAYER_INFO_LOCAL_PLAYER_ONLY]
         val group =

@@ -1,7 +1,7 @@
 package net.rsprox.protocol.v231.game.incoming.decoder.prot
 
 internal object GameClientProtId {
-    const val OPLOCT_V1 = 0
+    const val OPLOCT_V2 = 0
     const val OPPLAYER6 = 1
     const val SEND_PING_REPLY = 2
     const val FRIENDLIST_DEL = 3
@@ -14,7 +14,7 @@ internal object GameClientProtId {
     const val OPPLAYER1 = 10
     const val OPNPCU = 11
     const val OPPLAYER7 = 12
-    const val EVENT_MOUSE_CLICK_V1 = 13
+    const val EVENT_MOUSE_CLICK = 13
     const val OPNPC3 = 14
     const val MESSAGE_PUBLIC = 15
     const val UPDATE_PLAYER_MODEL_V2 = 16
@@ -28,7 +28,7 @@ internal object GameClientProtId {
     const val IF_BUTTON10 = 24
     const val CLANCHANNEL_FULL_REQUEST = 25
     const val IF_SUBOP = 26
-    const val OPNPCT = 27
+    const val OPNPCT_V2 = 27
     const val OPLOC5 = 28
     const val OPLOC3 = 29
     const val EVENT_CAMERA_POSITION = 30
@@ -46,7 +46,7 @@ internal object GameClientProtId {
     const val EVENT_NATIVE_MOUSE_CLICK = 42
     const val CLICKWORLDMAP = 43
     const val WINDOW_STATUS = 44
-    const val OPLOC6_V1 = 45
+    const val EXAMINE_LOC = 45
     const val CLANSETTINGS_FULL_REQUEST = 46
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 47
     const val OPPLAYER5 = 48
@@ -65,7 +65,7 @@ internal object GameClientProtId {
     const val RESUME_P_OBJDIALOG = 61
     const val REFLECTION_CHECK_REPLY = 62
     const val IF_BUTTON4 = 63
-    const val OPPLAYERT = 64
+    const val OPPLAYERT_V2 = 64
     const val IGNORELIST_DEL = 65
     const val RESUME_PAUSEBUTTON = 66
     const val IF_BUTTON7 = 67
@@ -78,7 +78,7 @@ internal object GameClientProtId {
     const val SET_CHATFILTERSETTINGS = 74
     const val IGNORELIST_ADD = 75
     const val NO_TIMEOUT = 76
-    const val OPOBJ6 = 77
+    const val EXAMINE_OBJ_V2 = 77
     const val TELEPORT = 78
     const val FRIENDCHAT_KICK = 79
     const val IF_BUTTON1 = 80
@@ -88,17 +88,17 @@ internal object GameClientProtId {
     const val EVENT_MOUSE_MOVE = 84
     const val IF_BUTTON6 = 85
     const val IF_BUTTON9 = 86
-    const val OPNPC6 = 87
+    const val EXAMINE_NPC = 87
     const val OPOBJ4 = 88
     const val OPLOC1 = 89
     const val IF_BUTTON5 = 90
     const val RESUME_P_STRINGDIALOG = 91
     const val OPPLAYER8 = 92
     const val EVENT_MOUSE_SCROLL = 93
-    const val OPOBJT = 94
+    const val OPOBJT_V2 = 94
     const val EVENT_KEYBOARD = 95
     const val DETECT_MODIFIED_CLIENT = 96
-    const val OPLOCU_V1 = 97
+    const val OPLOCU = 97
     const val CONNECTION_TELEMETRY = 98
     const val OPOBJ1 = 99
     const val OPPLAYER4 = 100

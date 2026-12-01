@@ -18,8 +18,8 @@ import net.rsprox.protocol.v243.game.outgoing.decoder.codec.camera.CamRotateToDe
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.camera.CamShakeDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.camera.CamSkyboxDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.camera.CamSmoothResetDecoder
+import net.rsprox.protocol.v243.game.outgoing.decoder.codec.camera.CamTargetV2Decoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.camera.CamTargetV3Decoder
-import net.rsprox.protocol.v243.game.outgoing.decoder.codec.camera.CamTargetV4Decoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.camera.CamUnlockDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.camera.OculusSyncDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.clan.ClanChannelDeltaDecoder
@@ -40,7 +40,7 @@ import net.rsprox.protocol.v243.game.outgoing.decoder.codec.group.GroupVarIntDec
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.group.GroupVarLongDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.info.NpcInfoLargeV6Decoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.info.NpcInfoSmallV6Decoder
-import net.rsprox.protocol.v243.game.outgoing.decoder.codec.info.PlayerInfoDecoder
+import net.rsprox.protocol.v243.game.outgoing.decoder.codec.info.PlayerInfoV2Decoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.info.SetNpcUpdateOriginDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.info.WorldEntityInfoV7Decoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.interfaces.*
@@ -73,7 +73,7 @@ import net.rsprox.protocol.v243.game.outgoing.decoder.codec.logout.LogoutDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.logout.LogoutTransferDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.logout.LogoutWithReasonDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.map.RebuildRegionV2Decoder
-import net.rsprox.protocol.v243.game.outgoing.decoder.codec.map.RebuildWorldEntityV4Decoder
+import net.rsprox.protocol.v243.game.outgoing.decoder.codec.map.RebuildWorldEntityV2Decoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.map.ReconnectDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.map.StaticRebuildV2Decoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.misc.client.HideLocOpsDecoder
@@ -106,12 +106,12 @@ import net.rsprox.protocol.v243.game.outgoing.decoder.codec.misc.player.RunClien
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.misc.player.SetMapFlagV2Decoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.misc.player.SetPlayerOpDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.misc.player.TriggerOnDialogAbortDecoder
-import net.rsprox.protocol.v243.game.outgoing.decoder.codec.misc.player.UpdateRunEnergyDecoder
+import net.rsprox.protocol.v243.game.outgoing.decoder.codec.misc.player.UpdateRunEnergyV2Decoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.misc.player.UpdateRunWeightDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.misc.player.UpdateStatV2Decoder
-import net.rsprox.protocol.v243.game.outgoing.decoder.codec.misc.player.UpdateStockMarketSlotV1Decoder
+import net.rsprox.protocol.v243.game.outgoing.decoder.codec.misc.player.UpdateStockMarketSlotDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.misc.player.UpdateStockMarketSlotV2Decoder
-import net.rsprox.protocol.v243.game.outgoing.decoder.codec.misc.player.UpdateTradingPostV1Decoder
+import net.rsprox.protocol.v243.game.outgoing.decoder.codec.misc.player.UpdateTradingPostDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.misc.player.UpdateTradingPostV2Decoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.social.FriendListLoadedDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.social.MessagePrivateDecoder
@@ -132,11 +132,11 @@ import net.rsprox.protocol.v243.game.outgoing.decoder.codec.specific.LocAnimSpec
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.specific.MapAnimSpecificDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.specific.NpcAnimSpecificDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.specific.NpcHeadIconSpecificDecoder
-import net.rsprox.protocol.v243.game.outgoing.decoder.codec.specific.NpcSpotAnimSpecificDecoder
+import net.rsprox.protocol.v243.game.outgoing.decoder.codec.specific.NpcSpotAnimSpecificV2Decoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.specific.ObjAddSpecificDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.specific.ObjCustomiseSpecificV2Decoder
-import net.rsprox.protocol.v243.game.outgoing.decoder.codec.specific.PlayerSpotAnimSpecificDecoder
-import net.rsprox.protocol.v243.game.outgoing.decoder.codec.specific.ProjAnimSpecificV4Decoder
+import net.rsprox.protocol.v243.game.outgoing.decoder.codec.specific.PlayerSpotAnimSpecificV2Decoder
+import net.rsprox.protocol.v243.game.outgoing.decoder.codec.specific.ProjAnimSpecificV5Decoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.unknown.UnknownStringDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.varp.VarpLargeDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.varp.VarpLongDecoder
@@ -144,16 +144,16 @@ import net.rsprox.protocol.v243.game.outgoing.decoder.codec.varp.VarpResetDecode
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.varp.VarpSmallDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.varp.VarpSyncDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.worldentity.SetActiveWorldV2Decoder
-import net.rsprox.protocol.v243.game.outgoing.decoder.codec.zone.header.UpdateZoneFullFollowsDecoder
-import net.rsprox.protocol.v243.game.outgoing.decoder.codec.zone.header.UpdateZonePartialEnclosedDecoder
-import net.rsprox.protocol.v243.game.outgoing.decoder.codec.zone.header.UpdateZonePartialFollowsDecoder
-import net.rsprox.protocol.v243.game.outgoing.decoder.codec.zone.payload.LocAddChangeV2Decoder
+import net.rsprox.protocol.v243.game.outgoing.decoder.codec.zone.header.UpdateZoneFullFollowsV2Decoder
+import net.rsprox.protocol.v243.game.outgoing.decoder.codec.zone.header.UpdateZonePartialEnclosedV2Decoder
+import net.rsprox.protocol.v243.game.outgoing.decoder.codec.zone.header.UpdateZonePartialFollowsV2Decoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.zone.payload.LocAddChangeV3Decoder
+import net.rsprox.protocol.v243.game.outgoing.decoder.codec.zone.payload.LocAddChangeV4Decoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.zone.payload.LocAnimDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.zone.payload.LocDelDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.zone.payload.LocMergeDecoder
 import net.rsprox.protocol.v243.game.outgoing.decoder.codec.zone.payload.MapAnimDecoder
-import net.rsprox.protocol.v243.game.outgoing.decoder.codec.zone.payload.SoundAreaDecoder
+import net.rsprox.protocol.v243.game.outgoing.decoder.codec.zone.payload.SoundAreaV2Decoder
 
 internal object ServerMessageDecoderRepository {
     @ExperimentalStdlibApi
@@ -178,8 +178,8 @@ internal object ServerMessageDecoderRepository {
                 bind(CamResetDecoder())
                 bind(CamShakeDecoder())
                 bind(CamSmoothResetDecoder())
+                bind(CamTargetV2Decoder())
                 bind(CamTargetV3Decoder())
-                bind(CamTargetV4Decoder())
                 bind(OculusSyncDecoder())
                 bind(CamSkyboxDecoder())
                 bind(CamUnlockDecoder())
@@ -202,7 +202,7 @@ internal object ServerMessageDecoderRepository {
                 bind(UpdateFriendChatChannelFullV2Decoder())
                 bind(UpdateFriendChatChannelSingleUserDecoder())
 
-                bind(PlayerInfoDecoder())
+                bind(PlayerInfoV2Decoder())
                 bind(NpcInfoSmallV6Decoder())
                 bind(NpcInfoLargeV6Decoder())
                 bind(SetNpcUpdateOriginDecoder())
@@ -244,7 +244,7 @@ internal object ServerMessageDecoderRepository {
                 bind(ReconnectDecoder())
                 bind(StaticRebuildV2Decoder(huffmanCodec, cache))
                 bind(RebuildRegionV2Decoder())
-                bind(RebuildWorldEntityV4Decoder())
+                bind(RebuildWorldEntityV2Decoder())
 
                 bind(SetHeatmapEnabledDecoder())
                 bind(HideLocOpsDecoder())
@@ -274,12 +274,12 @@ internal object ServerMessageDecoderRepository {
                 bind(SetMapFlagV2Decoder())
                 bind(SetPlayerOpDecoder())
                 bind(TriggerOnDialogAbortDecoder())
-                bind(UpdateRunEnergyDecoder())
+                bind(UpdateRunEnergyV2Decoder())
                 bind(UpdateRunWeightDecoder())
                 bind(UpdateStatV2Decoder())
-                bind(UpdateStockMarketSlotV1Decoder())
+                bind(UpdateStockMarketSlotDecoder())
                 bind(UpdateStockMarketSlotV2Decoder())
-                bind(UpdateTradingPostV1Decoder())
+                bind(UpdateTradingPostDecoder())
                 bind(UpdateTradingPostV2Decoder())
                 bind(AccountFlagsDecoder())
 
@@ -302,15 +302,15 @@ internal object ServerMessageDecoderRepository {
                 bind(MapAnimSpecificDecoder())
                 bind(NpcAnimSpecificDecoder())
                 bind(NpcHeadIconSpecificDecoder())
-                bind(NpcSpotAnimSpecificDecoder())
+                bind(NpcSpotAnimSpecificV2Decoder())
                 bind(AnimSpecificDecoder())
-                bind(PlayerSpotAnimSpecificDecoder())
-                bind(ProjAnimSpecificV4Decoder())
+                bind(PlayerSpotAnimSpecificV2Decoder())
+                bind(ProjAnimSpecificV5Decoder())
                 bind(ObjAddSpecificDecoder())
                 bind(ObjDelSpecificDecoder())
                 bind(ObjCountSpecificDecoder())
                 bind(ObjEnabledOpsSpecificDecoder())
-                bind(ObjCustomiseSpecificV1Decoder())
+                bind(ObjCustomiseSpecificDecoder())
                 bind(ObjCustomiseSpecificV2Decoder())
                 bind(ObjUncustomiseSpecificDecoder())
 
@@ -325,17 +325,17 @@ internal object ServerMessageDecoderRepository {
 
                 bind(SetActiveWorldV2Decoder())
 
-                bind(UpdateZonePartialEnclosedDecoder())
-                bind(UpdateZoneFullFollowsDecoder())
-                bind(UpdateZonePartialFollowsDecoder())
+                bind(UpdateZonePartialEnclosedV2Decoder())
+                bind(UpdateZoneFullFollowsV2Decoder())
+                bind(UpdateZonePartialFollowsV2Decoder())
 
-                bind(LocAddChangeV2Decoder())
                 bind(LocAddChangeV3Decoder())
+                bind(LocAddChangeV4Decoder())
                 bind(LocAnimDecoder())
                 bind(LocDelDecoder())
                 bind(LocMergeDecoder())
                 bind(MapAnimDecoder())
-                bind(SoundAreaDecoder())
+                bind(SoundAreaV2Decoder())
 
                 bind(UnknownStringDecoder())
             }

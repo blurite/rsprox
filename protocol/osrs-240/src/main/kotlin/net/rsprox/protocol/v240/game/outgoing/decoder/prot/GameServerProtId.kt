@@ -1,7 +1,7 @@
 package net.rsprox.protocol.v240.game.outgoing.decoder.prot
 
 internal object GameServerProtId {
-    const val CAM_TARGET_V4 = 0
+    const val CAM_TARGET_V3 = 0
     const val IF_SETOBJECT = 1
     const val MESSAGE_FRIENDCHANNEL = 2
     const val HINT_ARROW = 3
@@ -17,7 +17,7 @@ internal object GameServerProtId {
     const val MAP_ANIM = 13
     const val UPDATE_INV_STOPTRANSMIT = 14
     const val SET_HEATMAP_ENABLED = 15
-    const val SOUND_AREA = 16
+    const val SOUND_AREA_V2 = 16
     const val CAM_RESET = 17
     const val CHAT_FILTER_SETTINGS = 18
     const val UPDATE_RUNWEIGHT = 19
@@ -30,7 +30,7 @@ internal object GameServerProtId {
     const val LOGOUT_TRANSFER = 26
     const val MESSAGE_PRIVATE_ECHO = 27
     const val IF_SETCOLOUR = 28
-    const val UPDATE_TRADINGPOST_V1 = 29
+    const val UPDATE_TRADINGPOST = 29
     const val IF_RESYNC_V2 = 30
     const val MIDI_SWAP = 31
     const val CAM_MODE = 32
@@ -39,8 +39,8 @@ internal object GameServerProtId {
     const val IF_OPENTOP = 35
     const val MESSAGE_PRIVATE = 36
     const val LOGOUT = 37
-    const val LOC_ADD_CHANGE_V2 = 38
-    const val REBUILD_NORMAL_V2 = 39
+    const val LOC_ADD_CHANGE_V3 = 38
+    const val REBUILD_NORMAL_V3 = 39
     const val MIDI_JINGLE = 40
     const val LOC_DEL = 41
     const val IF_SETPLAYERMODEL_BASECOLOUR = 42
@@ -50,10 +50,10 @@ internal object GameServerProtId {
     const val CLANCHANNEL_DELTA = 46
     const val MIDI_SONG_WITHSECONDARY = 47
     const val LOC_MERGE = 48
-    const val UPDATE_ZONE_PARTIAL_ENCLOSED = 49
+    const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 49
     const val IF_SETPLAYERMODEL_OBJ = 50
     const val IF_MOVESUB = 51
-    const val OBJ_CUSTOMISE_SPECIFIC_V1 = 52
+    const val OBJ_CUSTOMISE_SPECIFIC = 52
     const val SITE_SETTINGS = 53
     const val IF_SETHIDE = 54
     const val HIDELOCOPS = 55
@@ -72,11 +72,11 @@ internal object GameServerProtId {
     const val VARP_RESET = 68
     const val HISCORE_REPLY = 69
     const val FRIENDLIST_LOADED = 70
-    const val CAM_TARGET_V3 = 71
-    const val PROJANIM_SPECIFIC_V4 = 72
+    const val CAM_TARGET_V2 = 71
+    const val PROJANIM_SPECIFIC_V5 = 72
     const val MESSAGE_GAME = 73
     const val UPDATE_INV_FULL = 74
-    const val REBUILD_WORLDENTITY_V4 = 75
+    const val REBUILD_WORLDENTITY_V2 = 75
     const val CHAT_FILTER_SETTINGS_PRIVATECHAT = 76
     const val TRIGGER_ONDIALOGABORT = 77
     const val IF_SETSCROLLPOS = 78
@@ -84,7 +84,7 @@ internal object GameServerProtId {
     const val WORLDENTITY_INFO_V7 = 80
     const val MIDI_SONG_V2 = 81
     const val ACCOUNT_FLAGS = 82
-    const val PLAYER_SPOTANIM_SPECIFIC = 83
+    const val PLAYER_SPOTANIM_SPECIFIC_V2 = 83
     const val LOC_ANIM_SPECIFIC = 84
     const val SET_PLAYER_OP = 85
     const val OBJ_DEL_SPECIFIC = 86
@@ -92,7 +92,7 @@ internal object GameServerProtId {
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 88
     const val OBJ_UNCUSTOMISE_SPECIFIC = 89
     const val MAP_ANIM_SPECIFIC = 90
-    const val PLAYER_INFO = 91
+    const val PLAYER_INFO_V2 = 91
     const val SERVER_TICK_END = 92
     const val NPC_INFO_LARGE_V5 = 93
     const val VARP_LARGE = 94
@@ -102,9 +102,9 @@ internal object GameServerProtId {
     const val SYNTH_SOUND = 98
     const val UPDATE_UID192 = 99
     const val VARP_SYNC = 100
-    const val NPC_SPOTANIM_SPECIFIC = 101
+    const val NPC_SPOTANIM_SPECIFIC_V2 = 101
     const val ANIM_SPECIFIC = 102
-    const val UPDATE_STOCKMARKET_SLOT_V1 = 103
+    const val UPDATE_STOCKMARKET_SLOT = 103
     const val VARCLAN_ENABLE = 104
     const val IF_SETROTATESPEED = 105
     const val IF_SETEVENTS_V2 = 106
@@ -119,18 +119,18 @@ internal object GameServerProtId {
     const val SEND_PING = 115
     const val IF_CLOSESUB = 116
     const val NPC_ANIM_SPECIFIC = 117
-    const val UPDATE_ZONE_PARTIAL_FOLLOWS = 118
+    const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 118
     const val NPC_INFO_SMALL_V5 = 119
-    const val UPDATE_RUNENERGY = 120
+    const val UPDATE_RUNENERGY_V2 = 120
     const val RESET_INTERACTION_MODE = 121
     const val MINIMAP_TOGGLE = 122
     const val LOC_ANIM = 123
     const val OBJ_COUNT_SPECIFIC = 124
     const val REFLECTION_CHECKER = 125
-    const val UPDATE_ZONE_FULL_FOLLOWS = 126
+    const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 126
     const val VARP_SMALL = 127
     const val CAM_ROTATETO_COORDINATE_V3 = 128
-    const val UNHANDLED = 129
+    const val UNKNOWN = 129
     const val CAM_MOVETO_CYCLES_V3 = 130
     const val CAM_MOVETO_ARC_V3 = 131
     const val IF_SETMODEL_V2 = 132

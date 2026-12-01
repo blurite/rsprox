@@ -3,7 +3,7 @@ package net.rsprox.protocol.game.outgoing.model.info.worldentityinfo
 public class WorldEntityInfoV7(
     public val earlyRemovals: Set<Int>,
     override val updates: Map<Int, WorldEntityUpdateType>,
-) : WorldEntityInfo {
+) : WorldEntityInfoMessage {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false

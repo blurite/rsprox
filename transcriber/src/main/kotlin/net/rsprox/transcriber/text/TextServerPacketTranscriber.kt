@@ -1,5 +1,10 @@
 package net.rsprox.transcriber.text
 
+import java.text.DecimalFormat
+import java.text.NumberFormat
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.concurrent.TimeUnit
 import net.rsprot.crypto.xtea.XteaKey
 import net.rsprox.cache.api.Cache
 import net.rsprox.cache.api.type.VarBitType
@@ -16,7 +21,7 @@ import net.rsprox.protocol.game.outgoing.model.clan.VarClan
 import net.rsprox.protocol.game.outgoing.model.clan.VarClanDisable
 import net.rsprox.protocol.game.outgoing.model.clan.VarClanEnable
 import net.rsprox.protocol.game.outgoing.model.friendchat.MessageFriendChannel
-import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelFullV1
+import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelFull
 import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelFullV2
 import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelSingleUser
 import net.rsprox.protocol.game.outgoing.model.group.GroupFull
@@ -53,13 +58,13 @@ import net.rsprox.protocol.game.outgoing.model.misc.client.PacketGroupStart
 import net.rsprox.protocol.game.outgoing.model.misc.client.ReflectionChecker
 import net.rsprox.protocol.game.outgoing.model.misc.client.ResetAnims
 import net.rsprox.protocol.game.outgoing.model.misc.client.ResetInteractionMode
-import net.rsprox.protocol.game.outgoing.model.misc.client.SetWebsiteToken
 import net.rsprox.protocol.game.outgoing.model.misc.client.SendPing
 import net.rsprox.protocol.game.outgoing.model.misc.client.ServerTickEnd
 import net.rsprox.protocol.game.outgoing.model.misc.client.SetHeatmapEnabled
 import net.rsprox.protocol.game.outgoing.model.misc.client.SetInteractionMode
+import net.rsprox.protocol.game.outgoing.model.misc.client.SetWebsiteToken
 import net.rsprox.protocol.game.outgoing.model.misc.client.SiteSettings
-import net.rsprox.protocol.game.outgoing.model.misc.client.UpdateRebootTimerV1
+import net.rsprox.protocol.game.outgoing.model.misc.client.UpdateRebootTimer
 import net.rsprox.protocol.game.outgoing.model.misc.client.UpdateRebootTimerV2
 import net.rsprox.protocol.game.outgoing.model.misc.client.UpdateUid192
 import net.rsprox.protocol.game.outgoing.model.misc.client.UrlOpen
@@ -69,17 +74,17 @@ import net.rsprox.protocol.game.outgoing.model.misc.player.ChatFilterSettings
 import net.rsprox.protocol.game.outgoing.model.misc.player.ChatFilterSettingsPrivateChat
 import net.rsprox.protocol.game.outgoing.model.misc.player.MessageGame
 import net.rsprox.protocol.game.outgoing.model.misc.player.RunClientScript
-import net.rsprox.protocol.game.outgoing.model.misc.player.SetMapFlagV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.SetMapFlag
 import net.rsprox.protocol.game.outgoing.model.misc.player.SetMapFlagV2
 import net.rsprox.protocol.game.outgoing.model.misc.player.SetPlayerOp
 import net.rsprox.protocol.game.outgoing.model.misc.player.TriggerOnDialogAbort
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateRunEnergy
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateRunEnergyV2
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateRunWeight
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStatV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStat
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStatV2
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlotV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlot
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlotV2
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPostV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPost
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPostV2
 import net.rsprox.protocol.game.outgoing.model.social.FriendListLoaded
 import net.rsprox.protocol.game.outgoing.model.social.MessagePrivate
@@ -89,8 +94,8 @@ import net.rsprox.protocol.game.outgoing.model.social.UpdateIgnoreList
 import net.rsprox.protocol.game.outgoing.model.sound.AmbientSoundStart
 import net.rsprox.protocol.game.outgoing.model.sound.AmbientSoundStop
 import net.rsprox.protocol.game.outgoing.model.sound.MidiJingle
+import net.rsprox.protocol.game.outgoing.model.sound.MidiSong
 import net.rsprox.protocol.game.outgoing.model.sound.MidiSongStop
-import net.rsprox.protocol.game.outgoing.model.sound.MidiSongV1
 import net.rsprox.protocol.game.outgoing.model.sound.MidiSongV2
 import net.rsprox.protocol.game.outgoing.model.sound.MidiSongWithSecondary
 import net.rsprox.protocol.game.outgoing.model.sound.MidiSwap
@@ -104,11 +109,11 @@ import net.rsprox.protocol.game.outgoing.model.varp.VarpReset
 import net.rsprox.protocol.game.outgoing.model.varp.VarpSmall
 import net.rsprox.protocol.game.outgoing.model.varp.VarpSync
 import net.rsprox.protocol.game.outgoing.model.worldentity.ClearEntities
-import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV1
+import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorld
 import net.rsprox.protocol.game.outgoing.model.worldentity.SetActiveWorldV2
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollows
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosed
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialFollows
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollowsV2
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosedV2
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialFollowsV2
 import net.rsprox.protocol.game.outgoing.model.zone.payload.*
 import net.rsprox.protocol.game.outgoing.model.zone.payload.util.CoordInBuildArea
 import net.rsprox.protocol.reflection.ReflectionCheck
@@ -130,11 +135,6 @@ import net.rsprox.transcriber.interfaces.ServerPacketTranscriber
 import net.rsprox.transcriber.maxUShortToMinusOne
 import net.rsprox.transcriber.state.SessionState
 import net.rsprox.transcriber.toFullBinaryString
-import java.text.DecimalFormat
-import java.text.NumberFormat
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.concurrent.TimeUnit
 
 @Suppress("SpellCheckingInspection", "DuplicatedCode")
 public class TextServerPacketTranscriber(
@@ -303,7 +303,7 @@ public class TextServerPacketTranscriber(
         return zoneCoordGrid(level, zoneX shl 3, zoneZ shl 3, name)
     }
 
-    override fun camLookAtV1(message: CamLookAtV1) {
+    override fun camLookAt(message: CamLookAt) {
         if (!filters[PropertyFilter.CAM_LOOKAT]) return omit()
         val coordInBuildArea = CoordInBuildArea(message.destinationXInBuildArea, message.destinationZInBuildArea)
         if (coordInBuildArea.invalid()) {
@@ -349,7 +349,7 @@ public class TextServerPacketTranscriber(
         root.boolean("heightrelative", message.heightRelative)
     }
 
-    override fun camRotateToCoordinateV1(message: CamRotateToCoordinateV1) {
+    override fun camRotateToCoordinate(message: CamRotateToCoordinate) {
         if (!filters[PropertyFilter.CAM_LOOKAT]) return omit()
         val coordInBuildArea = CoordInBuildArea(message.destinationXInBuildArea, message.destinationZInBuildArea)
         if (coordInBuildArea.invalid()) {
@@ -391,7 +391,7 @@ public class TextServerPacketTranscriber(
         root.int("mode", message.mode)
     }
 
-    override fun camMoveToV1(message: CamMoveToV1) {
+    override fun camMoveTo(message: CamMoveTo) {
         if (!filters[PropertyFilter.CAM_MOVETO]) return omit()
         val coordInBuildArea = CoordInBuildArea(message.destinationXInBuildArea, message.destinationZInBuildArea)
         if (coordInBuildArea.invalid()) {
@@ -427,7 +427,7 @@ public class TextServerPacketTranscriber(
         root.boolean("heightrelative", message.heightRelative)
     }
 
-    override fun camMoveToArcV1(message: CamMoveToArcV1) {
+    override fun camMoveToArc(message: CamMoveToArc) {
         if (!filters[PropertyFilter.CAM_MOVETO]) return omit()
         root.coordGrid("centercoord", buildAreaCoordGrid(message.centerXInBuildArea, message.centerZInBuildArea))
         val coordInBuildArea = CoordInBuildArea(message.destinationXInBuildArea, message.destinationZInBuildArea)
@@ -476,7 +476,7 @@ public class TextServerPacketTranscriber(
         root.boolean("heightrelative", message.heightRelative)
     }
 
-    override fun camMoveToCyclesV1(message: CamMoveToCyclesV1) {
+    override fun camMoveToCycles(message: CamMoveToCycles) {
         if (!filters[PropertyFilter.CAM_MOVETO]) return omit()
         val coordInBuildArea = CoordInBuildArea(message.destinationXInBuildArea, message.destinationZInBuildArea)
         if (coordInBuildArea.invalid()) {
@@ -551,38 +551,20 @@ public class TextServerPacketTranscriber(
         root.int("lookproportionalspeed", message.cameraLookProportionalSpeed)
     }
 
-    override fun camTargetV4(message: CamTargetV4) {
-        if (!filters[PropertyFilter.CAM_TARGET]) return omit()
-        when (val type = message.type) {
-            is CamTargetV4.NpcCamTarget -> {
-                root.npc(type.index)
-            }
-            is CamTargetV4.PlayerCamTarget -> {
-                root.player(type.index)
-            }
-            is CamTargetV4.WorldEntityTarget -> {
-                root.worldentity(type.index)
-            }
-            is CamTargetV4.CoordGridTarget -> {
-                root.coordGrid(type.coordGrid)
-            }
-        }
-    }
-
     override fun camTargetV3(message: CamTargetV3) {
         if (!filters[PropertyFilter.CAM_TARGET]) return omit()
         when (val type = message.type) {
             is CamTargetV3.NpcCamTarget -> {
-                root.worldentity(type.worldEntityIndex)
-                root.npc(type.targetIndex)
+                root.npc(type.index)
             }
             is CamTargetV3.PlayerCamTarget -> {
-                root.worldentity(type.worldEntityIndex)
-                root.player(type.targetIndex)
+                root.player(type.index)
             }
             is CamTargetV3.WorldEntityTarget -> {
-                root.worldentity(type.worldEntityIndex)
-                root.worldentity(type.targetIndex)
+                root.worldentity(type.index)
+            }
+            is CamTargetV3.CoordGridTarget -> {
+                root.coordGrid(type.coordGrid)
             }
         }
     }
@@ -591,30 +573,34 @@ public class TextServerPacketTranscriber(
         if (!filters[PropertyFilter.CAM_TARGET]) return omit()
         when (val type = message.type) {
             is CamTargetV2.NpcCamTarget -> {
-                root.npc(type.index)
+                type.worldEntityIndex?.let { root.worldentity(it) }
+                root.npc(type.targetIndex)
             }
             is CamTargetV2.PlayerCamTarget -> {
-                root.player(type.index)
+                type.worldEntityIndex?.let { root.worldentity(it) }
+                root.player(type.targetIndex)
             }
             is CamTargetV2.WorldEntityTarget -> {
-                root.worldentity(type.index)
-                if (type.cameraLockedPlayerIndex != -1) {
-                    root.player(type.index, "cameralockedplayer")
+                root.worldentity(type.worldEntityIndex)
+                type.targetIndex?.let { root.worldentity(it) }
+                val lockedPlayerIndex = type.cameraLockedPlayerIndex
+                if (lockedPlayerIndex != null && lockedPlayerIndex != -1) {
+                    root.player(type.worldEntityIndex, "cameralockedplayer")
                 }
             }
         }
     }
 
-    override fun camTargetV1(message: CamTargetV1) {
+    override fun camTarget(message: CamTarget) {
         if (!filters[PropertyFilter.CAM_TARGET]) return omit()
         when (val type = message.type) {
-            is CamTargetV1.NpcCamTarget -> {
+            is CamTarget.NpcCamTarget -> {
                 root.npc(type.index)
             }
-            is CamTargetV1.PlayerCamTarget -> {
+            is CamTarget.PlayerCamTarget -> {
                 root.player(type.index)
             }
-            is CamTargetV1.WorldEntityTarget -> {
+            is CamTarget.WorldEntityTarget -> {
                 root.worldentity(type.index)
             }
         }
@@ -731,7 +717,7 @@ public class TextServerPacketTranscriber(
                             filteredString("name", update.name, null)
                         }
                     }
-                    is ClanSettingsDelta.ClanSettingsDeltaAddMemberV1Update -> {
+                    is ClanSettingsDelta.ClanSettingsDeltaAddMemberUpdate -> {
                         group("ADD_MEMBER_V1") {
                             filteredLong("hash", update.hash, 0)
                             filteredString("name", update.name, null)
@@ -1022,10 +1008,10 @@ public class TextServerPacketTranscriber(
         root.string("message", message.message)
     }
 
-    override fun updateFriendChatChannelFullV1(message: UpdateFriendChatChannelFullV1) {
+    override fun updateFriendChatChannelFull(message: UpdateFriendChatChannelFull) {
         if (!filters[PropertyFilter.UPDATE_FRIENDCHAT_CHANNEL_FULL]) return omit()
         when (val update = message.updateType) {
-            is UpdateFriendChatChannelFullV1.JoinUpdate -> {
+            is UpdateFriendChatChannelFull.JoinUpdate -> {
                 root.string("owner", update.channelOwner)
                 root.string("channelname", update.channelName)
                 root.int("kickrank", update.kickRank)
@@ -1040,7 +1026,7 @@ public class TextServerPacketTranscriber(
                     }
                 }
             }
-            UpdateFriendChatChannelFullV1.LeaveUpdate -> {
+            UpdateFriendChatChannelFull.LeaveUpdate -> {
             }
         }
     }
@@ -1092,32 +1078,32 @@ public class TextServerPacketTranscriber(
         root.coordGrid(buildAreaCoordGrid(message.originX, message.originZ))
     }
 
-    override fun worldEntityInfoV1(message: WorldEntityInfoV1) {
-        worldEntityInfo(message)
+    override fun worldEntityInfo(message: WorldEntityInfo) {
+        transcribeWorldEntityInfo(message)
     }
 
     override fun worldEntityInfoV2(message: WorldEntityInfoV2) {
-        worldEntityInfo(message)
+        transcribeWorldEntityInfo(message)
     }
 
     override fun worldEntityInfoV3(message: WorldEntityInfoV3) {
-        worldEntityInfo(message)
+        transcribeWorldEntityInfo(message)
     }
 
     override fun worldEntityInfoV4(message: WorldEntityInfoV4) {
-        worldEntityInfo(message)
+        transcribeWorldEntityInfo(message)
     }
 
     override fun worldEntityInfoV5(message: WorldEntityInfoV5) {
-        worldEntityInfo(message)
+        transcribeWorldEntityInfo(message)
     }
 
     override fun worldEntityInfoV6(message: WorldEntityInfoV6) {
-        worldEntityInfo(message)
+        transcribeWorldEntityInfo(message)
     }
 
     override fun worldEntityInfoV7(message: WorldEntityInfoV7) {
-        worldEntityInfo(message)
+        transcribeWorldEntityInfo(message)
     }
 
     private fun useDecimalWorldEntityCoords(): Boolean {
@@ -1125,7 +1111,7 @@ public class TextServerPacketTranscriber(
             !settings[Setting.CONVERT_COORD_TO_JAGCOORD]
     }
 
-    private fun worldEntityInfo(message: WorldEntityInfo) {
+    private fun transcribeWorldEntityInfo(message: WorldEntityInfoMessage) {
         if (!filters[PropertyFilter.WORLDENTITY_INFO]) return omit()
         if (settings[Setting.WORLDENTITY_INFO_HIDE_EMPTY]) {
             if (message.updates.all { it.value == WorldEntityUpdateType.Idle }) {
@@ -1477,7 +1463,7 @@ public class TextServerPacketTranscriber(
         }
     }
 
-    override fun ifResyncV1(message: IfResyncV1) {
+    override fun ifResync(message: IfResync) {
         if (!filters[PropertyFilter.IF_RESYNC]) return omit()
         root.inter(message.topLevelInterface)
         root.group("SUB_INTERFACES") {
@@ -1547,7 +1533,7 @@ public class TextServerPacketTranscriber(
         root.scriptVarType("colour", ScriptVarType.COLOUR, message.colour15BitPacked)
     }
 
-    override fun ifSetEventsV1(message: IfSetEventsV1) {
+    override fun ifSetEvents(message: IfSetEvents) {
         if (!filters[PropertyFilter.IF_SETEVENTS]) return omit()
         root.com(message.interfaceId, message.componentId)
         root.int("start", message.start.maxUShortToMinusOne())
@@ -1569,7 +1555,7 @@ public class TextServerPacketTranscriber(
         root.boolean("hide", message.hidden)
     }
 
-    override fun ifSetModelV1(message: IfSetModelV1) {
+    override fun ifSetModel(message: IfSetModel) {
         if (!filters[PropertyFilter.IF_SETMODEL]) return omit()
         root.com(message.interfaceId, message.componentId)
         root.scriptVarType("id", ScriptVarType.MODEL, message.model)
@@ -1778,7 +1764,7 @@ public class TextServerPacketTranscriber(
         root.coordGrid("localplayercoord", message.playerInfoInitBlock.localPlayerCoord)
     }
 
-    override fun rebuildLoginV1(message: RebuildLoginV1) {
+    override fun rebuildLogin(message: RebuildLogin) {
         if (!filters[PropertyFilter.REBUILD]) return omit()
         root.int("zonex", message.zoneX)
         root.int("zonez", message.zoneZ)
@@ -1814,7 +1800,7 @@ public class TextServerPacketTranscriber(
         root.coordGrid("localplayercoord", message.playerInfoInitBlock.localPlayerCoord)
     }
 
-    override fun rebuildNormalV1(message: RebuildNormalV1) {
+    override fun rebuildNormalV2(message: RebuildNormalV2) {
         if (!filters[PropertyFilter.REBUILD]) return omit()
         root.int("zonex", message.zoneX)
         root.int("zonez", message.zoneZ)
@@ -1841,14 +1827,14 @@ public class TextServerPacketTranscriber(
         }
     }
 
-    override fun rebuildNormalV2(message: RebuildNormalV2) {
+    override fun rebuildNormalV3(message: RebuildNormalV3) {
         if (!filters[PropertyFilter.REBUILD]) return omit()
         root.int("zonex", message.zoneX)
         root.int("zonez", message.zoneZ)
         root.int("worldarea", message.worldArea)
     }
 
-    override fun rebuildRegionV1(message: RebuildRegionV1) {
+    override fun rebuildRegion(message: RebuildRegion) {
         if (!filters[PropertyFilter.REBUILD]) return omit()
         root.int("zonex", message.zoneX)
         root.int("zonez", message.zoneZ)
@@ -2059,13 +2045,15 @@ public class TextServerPacketTranscriber(
         }
     }
 
-    override fun rebuildWorldEntityV1(message: RebuildWorldEntityV1) {
+    override fun rebuildWorldEntity(message: RebuildWorldEntity) {
+        val index = message.index ?: sessionState.getActiveWorld().index
+        val world = sessionState.getWorld(index)
         rebuildWorldEntity(
-            message.index,
+            index,
             message.baseX,
             message.baseZ,
-            sessionState.getWorld(message.index).sizeX,
-            sessionState.getWorld(message.index).sizeZ,
+            world.sizeX,
+            world.sizeZ,
             message.buildArea,
             message.keys,
             message.playerInfoInitBlock,
@@ -2073,32 +2061,6 @@ public class TextServerPacketTranscriber(
     }
 
     override fun rebuildWorldEntityV2(message: RebuildWorldEntityV2) {
-        rebuildWorldEntity(
-            message.index,
-            message.baseX,
-            message.baseZ,
-            sessionState.getWorld(message.index).sizeX,
-            sessionState.getWorld(message.index).sizeZ,
-            message.buildArea,
-            message.keys,
-            null,
-        )
-    }
-
-    override fun rebuildWorldEntityV3(message: RebuildWorldEntityV3) {
-        rebuildWorldEntity(
-            sessionState.getActiveWorld().index,
-            message.baseX,
-            message.baseZ,
-            sessionState.getActiveWorld().sizeX,
-            sessionState.getActiveWorld().sizeZ,
-            message.buildArea,
-            message.keys,
-            null,
-        )
-    }
-
-    override fun rebuildWorldEntityV4(message: RebuildWorldEntityV4) {
         rebuildWorldEntity(
             sessionState.getActiveWorld().index,
             message.baseX,
@@ -2280,7 +2242,7 @@ public class TextServerPacketTranscriber(
         root.string("token", message.token)
     }
 
-    override fun updateRebootTimerV1(message: UpdateRebootTimerV1) {
+    override fun updateRebootTimer(message: UpdateRebootTimer) {
         if (!filters[PropertyFilter.UPDATE_REBOOT_TIMER]) return omit()
         root.formattedInt("gamecycles", message.gameCycles)
     }
@@ -2610,7 +2572,7 @@ public class TextServerPacketTranscriber(
         }
     }
 
-    override fun setMapFlagV1(message: SetMapFlagV1) {
+    override fun setMapFlag(message: SetMapFlag) {
         if (!filters[PropertyFilter.SET_MAP_FLAG]) return omit()
         if (message.xInBuildArea == 0xFF && message.zInBuildArea == 0xFF) {
             root.any<Any>("coord", null)
@@ -2644,7 +2606,7 @@ public class TextServerPacketTranscriber(
         if (!filters[PropertyFilter.TRIGGER_ONDIALOGABORT]) return omit()
     }
 
-    override fun updateRunEnergy(message: UpdateRunEnergy) {
+    override fun updateRunEnergyV2(message: UpdateRunEnergyV2) {
         if (!filters[PropertyFilter.UPDATE_RUNENERGY]) return omit()
         root.int("energy", message.runenergy)
     }
@@ -2696,7 +2658,7 @@ public class TextServerPacketTranscriber(
         root.formattedInt("experience", message.experience - (oldXp ?: 0))
     }
 
-    override fun updateStatV1(message: UpdateStatV1) {
+    override fun updateStat(message: UpdateStat) {
         if (!filters[PropertyFilter.UPDATE_STAT]) return omit()
         val oldXp = sessionState.getExperience(message.stat)
         root.namedEnum("stat", Stat.entries.first { it.id == message.stat })
@@ -2704,12 +2666,12 @@ public class TextServerPacketTranscriber(
         root.formattedInt("experience", message.experience - (oldXp ?: 0))
     }
 
-    override fun updateStockMarketSlotV1(message: UpdateStockMarketSlotV1) {
+    override fun updateStockMarketSlot(message: UpdateStockMarketSlot) {
         if (!filters[PropertyFilter.UPDATE_STOCKMARKET_SLOT]) return omit()
         root.int("slot", message.slot)
         when (val update = message.update) {
-            UpdateStockMarketSlotV1.ResetStockMarketSlot -> {}
-            is UpdateStockMarketSlotV1.SetStockMarketSlot -> {
+            UpdateStockMarketSlot.ResetStockMarketSlot -> {}
+            is UpdateStockMarketSlot.SetStockMarketSlot -> {
                 root.int("status", update.status)
                 root.scriptVarType("id", ScriptVarType.OBJ, update.obj)
                 root.formattedInt("price", update.price)
@@ -2725,11 +2687,11 @@ public class TextServerPacketTranscriber(
         root.long("flags", message.flags)
     }
 
-    override fun updateTradingPostV1(message: UpdateTradingPostV1) {
+    override fun updateTradingPost(message: UpdateTradingPost) {
         if (!filters[PropertyFilter.DEPRECATED_SERVER]) return omit()
         when (val update = message.updateType) {
-            UpdateTradingPostV1.ResetTradingPost -> {}
-            is UpdateTradingPostV1.SetTradingPostOfferList -> {
+            UpdateTradingPost.ResetTradingPost -> {}
+            is UpdateTradingPost.SetTradingPostOfferList -> {
                 root.long("age", update.age)
                 root.scriptVarType("id", ScriptVarType.OBJ, update.obj)
                 root.boolean("status", update.status)
@@ -2847,7 +2809,7 @@ public class TextServerPacketTranscriber(
         root.int("fadeinspeed", message.fadeInSpeed)
     }
 
-    override fun midiSongV1(message: MidiSongV1) {
+    override fun midiSong(message: MidiSong) {
         if (!filters[PropertyFilter.MIDI_SONG]) return omit()
         root.scriptVarType("id", ScriptVarType.MIDI, message.id)
     }
@@ -2945,7 +2907,7 @@ public class TextServerPacketTranscriber(
         root.filteredInt("graphicindex", message.spriteIndex, 0)
     }
 
-    override fun npcSpotAnimSpecific(message: NpcSpotAnimSpecific) {
+    override fun npcSpotAnimSpecificV2(message: NpcSpotAnimSpecificV2) {
         if (!filters[PropertyFilter.NPC_SPOTANIM_SPECIFIC]) return omit()
         root.npc(message.index)
         root.int("slot", message.slot)
@@ -2960,7 +2922,7 @@ public class TextServerPacketTranscriber(
         root.filteredInt("delay", message.delay, 0)
     }
 
-    override fun playerSpotAnimSpecific(message: PlayerSpotAnimSpecific) {
+    override fun playerSpotAnimSpecificV2(message: PlayerSpotAnimSpecificV2) {
         if (!filters[PropertyFilter.PLAYER_SPOTANIM_SPECIFIC]) return omit()
         root.player(message.index)
         root.int("slot", message.slot)
@@ -2969,7 +2931,7 @@ public class TextServerPacketTranscriber(
         root.filteredInt("delay", message.delay, 0)
     }
 
-    override fun projAnimSpecificV2(message: ProjAnimSpecificV2) {
+    override fun projAnimSpecificV3(message: ProjAnimSpecificV3) {
         if (!filters[PropertyFilter.PROJANIM_SPECIFIC]) return omit()
         root.scriptVarType("id", ScriptVarType.SPOTANIM, message.id)
         root.int("starttime", message.startTime)
@@ -3017,7 +2979,7 @@ public class TextServerPacketTranscriber(
         }
     }
 
-    override fun projAnimSpecificV3(message: ProjAnimSpecificV3) {
+    override fun projAnimSpecificV4(message: ProjAnimSpecificV4) {
         if (!filters[PropertyFilter.PROJANIM_SPECIFIC]) return omit()
         root.scriptVarType("id", ScriptVarType.SPOTANIM, message.id)
         root.int("starttime", message.startTime)
@@ -3073,7 +3035,7 @@ public class TextServerPacketTranscriber(
         }
     }
 
-    override fun projAnimSpecificV4(message: ProjAnimSpecificV4) {
+    override fun projAnimSpecificV5(message: ProjAnimSpecificV5) {
         if (!filters[PropertyFilter.PROJANIM_SPECIFIC]) return omit()
         root.scriptVarType("id", ScriptVarType.SPOTANIM, message.id)
         root.int("starttime", message.startTime)
@@ -3201,14 +3163,14 @@ public class TextServerPacketTranscriber(
         if (!filters[PropertyFilter.CLEAR_ENTITIES]) return omit()
     }
 
-    override fun setActiveWorldV1(message: SetActiveWorldV1) {
+    override fun setActiveWorld(message: SetActiveWorld) {
         if (!filters[PropertyFilter.SET_ACTIVE_WORLD]) return omit()
         when (val type = message.worldType) {
-            is SetActiveWorldV1.DynamicWorldType -> {
+            is SetActiveWorld.DynamicWorldType -> {
                 root.worldentity(type.index)
                 root.int("level", type.activeLevel)
             }
-            is SetActiveWorldV1.RootWorldType -> {
+            is SetActiveWorld.RootWorldType -> {
                 root.worldentity(-1)
                 root.int("level", type.activeLevel)
             }
@@ -3229,12 +3191,12 @@ public class TextServerPacketTranscriber(
         }
     }
 
-    override fun updateZoneFullFollows(message: UpdateZoneFullFollows) {
+    override fun updateZoneFullFollowsV2(message: UpdateZoneFullFollowsV2) {
         if (!filters[PropertyFilter.ZONE_HEADER]) return omit()
         root.coordGrid(buildAreaCoordGrid(message.zoneX, message.zoneZ, message.level))
     }
 
-    override fun updateZonePartialEnclosed(message: UpdateZonePartialEnclosed) {
+    override fun updateZonePartialEnclosedV2(message: UpdateZonePartialEnclosedV2) {
         root.coordGrid(buildAreaCoordGrid(message.zoneX, message.zoneZ, message.level))
         val includeZoneHeader = filters[PropertyFilter.ZONE_HEADER]
         if (!includeZoneHeader) {
@@ -3253,11 +3215,6 @@ public class TextServerPacketTranscriber(
     private fun createFakeZoneProts(packets: List<IncomingZoneProt>) {
         for (event in packets) {
             when (event) {
-                is LocAddChangeV1 -> {
-                    if (!filters[PropertyFilter.LOC_ADD_CHANGE]) continue
-                    val root = sessionState.createFakeServerRoot("LOC_ADD_CHANGE_V1")
-                    root.buildLocAddChangeV1(event)
-                }
                 is LocAddChangeV2 -> {
                     if (!filters[PropertyFilter.LOC_ADD_CHANGE]) continue
                     val root = sessionState.createFakeServerRoot("LOC_ADD_CHANGE_V2")
@@ -3265,8 +3222,13 @@ public class TextServerPacketTranscriber(
                 }
                 is LocAddChangeV3 -> {
                     if (!filters[PropertyFilter.LOC_ADD_CHANGE]) continue
-                    val root = sessionState.createFakeServerRoot("LOC_ADD_CHANGE_V2")
+                    val root = sessionState.createFakeServerRoot("LOC_ADD_CHANGE_V3")
                     root.buildLocAddChangeV3(event)
+                }
+                is LocAddChangeV4 -> {
+                    if (!filters[PropertyFilter.LOC_ADD_CHANGE]) continue
+                    val root = sessionState.createFakeServerRoot("LOC_ADD_CHANGE_V3")
+                    root.buildLocAddChangeV4(event)
                 }
                 is LocAnim -> {
                     if (!filters[PropertyFilter.LOC_ANIM]) continue
@@ -3288,15 +3250,15 @@ public class TextServerPacketTranscriber(
                     val root = sessionState.createFakeServerRoot("MAP_ANIM")
                     root.buildMapAnim(event)
                 }
-                is MapProjAnimV1 -> {
+                is MapProjAnimV4 -> {
                     if (!filters[PropertyFilter.MAP_PROJANIM]) continue
-                    val root = sessionState.createFakeServerRoot("MAP_PROJANIM_V1")
-                    root.buildMapProjAnimV1(event)
+                    val root = sessionState.createFakeServerRoot("MAP_PROJANIM_V4")
+                    root.buildMapProjAnimV4(event)
                 }
-                is MapProjAnimV2 -> {
+                is MapProjAnimV5 -> {
                     if (!filters[PropertyFilter.MAP_PROJANIM]) continue
-                    val root = sessionState.createFakeServerRoot("MAP_PROJANIM_V2")
-                    root.buildMapProjAnimV2(event)
+                    val root = sessionState.createFakeServerRoot("MAP_PROJANIM_V5")
+                    root.buildMapProjAnimV5(event)
                 }
                 is ScriptedProjAdd -> {
                     if (!filters[PropertyFilter.MAP_PROJANIM]) continue
@@ -3308,20 +3270,20 @@ public class TextServerPacketTranscriber(
                     val root = sessionState.createFakeServerRoot("SCRIPTEDPROJ_CHANGE")
                     root.buildScriptedProjChange(event)
                 }
-                is ObjAdd -> {
+                is ObjAddV3 -> {
                     if (!filters[PropertyFilter.OBJ_ADD]) continue
-                    val root = sessionState.createFakeServerRoot("OBJ_ADD")
-                    root.buildObjAdd(event)
+                    val root = sessionState.createFakeServerRoot("OBJ_ADD_V3")
+                    root.buildObjAddV3(event)
                 }
-                is ObjCount -> {
+                is ObjCountV2 -> {
                     if (!filters[PropertyFilter.OBJ_COUNT]) continue
-                    val root = sessionState.createFakeServerRoot("OBJ_COUNT")
-                    root.buildObjCount(event)
+                    val root = sessionState.createFakeServerRoot("OBJ_COUNT_V2")
+                    root.buildObjCountV2(event)
                 }
-                is ObjDel -> {
+                is ObjDelV3 -> {
                     if (!filters[PropertyFilter.OBJ_DEL]) continue
-                    val root = sessionState.createFakeServerRoot("OBJ_DEL")
-                    root.buildObjDel(event)
+                    val root = sessionState.createFakeServerRoot("OBJ_DEL_V3")
+                    root.buildObjDelV3(event)
                 }
                 is ObjEnabledOps -> {
                     if (!filters[PropertyFilter.OBJ_ENABLED_OPS]) continue
@@ -3338,10 +3300,10 @@ public class TextServerPacketTranscriber(
                     val root = sessionState.createFakeServerRoot("OBJ_ENABLED_OPS")
                     root.buildObjUncustomise(event)
                 }
-                is SoundArea -> {
+                is SoundAreaV2 -> {
                     if (!filters[PropertyFilter.SOUND_AREA]) continue
-                    val root = sessionState.createFakeServerRoot("SOUND_AREA")
-                    root.buildSoundArea(event)
+                    val root = sessionState.createFakeServerRoot("SOUND_AREA_V2")
+                    root.buildSoundAreaV2(event)
                 }
             }
         }
@@ -3354,12 +3316,6 @@ public class TextServerPacketTranscriber(
         root.apply {
             for (event in packets) {
                 when (event) {
-                    is LocAddChangeV1 -> {
-                        if (!filters[PropertyFilter.LOC_ADD_CHANGE]) continue
-                        group("LOC_ADD_CHANGE_V1") {
-                            buildLocAddChangeV1(event)
-                        }
-                    }
                     is LocAddChangeV2 -> {
                         if (!filters[PropertyFilter.LOC_ADD_CHANGE]) continue
                         group("LOC_ADD_CHANGE_V2") {
@@ -3368,8 +3324,14 @@ public class TextServerPacketTranscriber(
                     }
                     is LocAddChangeV3 -> {
                         if (!filters[PropertyFilter.LOC_ADD_CHANGE]) continue
-                        group("LOC_ADD_CHANGE_V2") {
+                        group("LOC_ADD_CHANGE_V3") {
                             buildLocAddChangeV3(event)
+                        }
+                    }
+                    is LocAddChangeV4 -> {
+                        if (!filters[PropertyFilter.LOC_ADD_CHANGE]) continue
+                        group("LOC_ADD_CHANGE_V3") {
+                            buildLocAddChangeV4(event)
                         }
                     }
                     is LocAnim -> {
@@ -3396,16 +3358,16 @@ public class TextServerPacketTranscriber(
                             buildMapAnim(event)
                         }
                     }
-                    is MapProjAnimV1 -> {
+                    is MapProjAnimV4 -> {
                         if (!filters[PropertyFilter.MAP_PROJANIM]) continue
-                        group("MAP_PROJANIM_V1") {
-                            buildMapProjAnimV1(event)
+                        group("MAP_PROJANIM_V4") {
+                            buildMapProjAnimV4(event)
                         }
                     }
-                    is MapProjAnimV2 -> {
+                    is MapProjAnimV5 -> {
                         if (!filters[PropertyFilter.MAP_PROJANIM]) continue
-                        group("MAP_PROJANIM_V2") {
-                            buildMapProjAnimV2(event)
+                        group("MAP_PROJANIM_V5") {
+                            buildMapProjAnimV5(event)
                         }
                     }
                     is ScriptedProjAdd -> {
@@ -3420,22 +3382,22 @@ public class TextServerPacketTranscriber(
                             buildScriptedProjChange(event)
                         }
                     }
-                    is ObjAdd -> {
+                    is ObjAddV3 -> {
                         if (!filters[PropertyFilter.OBJ_ADD]) continue
-                        group("OBJ_ADD") {
-                            buildObjAdd(event)
+                        group("OBJ_ADD_V3") {
+                            buildObjAddV3(event)
                         }
                     }
-                    is ObjCount -> {
+                    is ObjCountV2 -> {
                         if (!filters[PropertyFilter.OBJ_COUNT]) continue
-                        group("OBJ_COUNT") {
-                            buildObjCount(event)
+                        group("OBJ_COUNT_V2") {
+                            buildObjCountV2(event)
                         }
                     }
-                    is ObjDel -> {
+                    is ObjDelV3 -> {
                         if (!filters[PropertyFilter.OBJ_DEL]) continue
-                        group("OBJ_DEL") {
-                            buildObjDel(event)
+                        group("OBJ_DEL_V3") {
+                            buildObjDelV3(event)
                         }
                     }
                     is ObjEnabledOps -> {
@@ -3456,10 +3418,10 @@ public class TextServerPacketTranscriber(
                             buildObjUncustomise(event)
                         }
                     }
-                    is SoundArea -> {
+                    is SoundAreaV2 -> {
                         if (!filters[PropertyFilter.SOUND_AREA]) continue
-                        group("SOUND_AREA") {
-                            buildSoundArea(event)
+                        group("SOUND_AREA_V2") {
+                            buildSoundAreaV2(event)
                         }
                     }
                 }
@@ -3467,14 +3429,9 @@ public class TextServerPacketTranscriber(
         }
     }
 
-    override fun updateZonePartialFollows(message: UpdateZonePartialFollows) {
+    override fun updateZonePartialFollowsV2(message: UpdateZonePartialFollowsV2) {
         if (!filters[PropertyFilter.ZONE_HEADER]) return omit()
         root.coordGrid(buildAreaCoordGrid(message.zoneX, message.zoneZ, message.level))
-    }
-
-    override fun locAddChangeV1(message: LocAddChangeV1) {
-        if (!filters[PropertyFilter.LOC_ADD_CHANGE]) return omit()
-        root.buildLocAddChangeV1(message)
     }
 
     override fun locAddChangeV2(message: LocAddChangeV2) {
@@ -3485,6 +3442,11 @@ public class TextServerPacketTranscriber(
     override fun locAddChangeV3(message: LocAddChangeV3) {
         if (!filters[PropertyFilter.LOC_ADD_CHANGE]) return omit()
         root.buildLocAddChangeV3(message)
+    }
+
+    override fun locAddChangeV4(message: LocAddChangeV4) {
+        if (!filters[PropertyFilter.LOC_ADD_CHANGE]) return omit()
+        root.buildLocAddChangeV4(message)
     }
 
     override fun locAnim(message: LocAnim) {
@@ -3507,14 +3469,14 @@ public class TextServerPacketTranscriber(
         root.buildMapAnim(message)
     }
 
-    override fun mapProjAnimV1(message: MapProjAnimV1) {
+    override fun mapProjAnimV4(message: MapProjAnimV4) {
         if (!filters[PropertyFilter.MAP_PROJANIM]) return omit()
-        root.buildMapProjAnimV1(message)
+        root.buildMapProjAnimV4(message)
     }
 
-    override fun mapProjAnimV2(message: MapProjAnimV2) {
+    override fun mapProjAnimV5(message: MapProjAnimV5) {
         if (!filters[PropertyFilter.MAP_PROJANIM]) return omit()
-        root.buildMapProjAnimV2(message)
+        root.buildMapProjAnimV5(message)
     }
 
     override fun scriptedProjAdd(message: ScriptedProjAdd) {
@@ -3527,19 +3489,19 @@ public class TextServerPacketTranscriber(
         root.buildScriptedProjChange(message)
     }
 
-    override fun objAdd(message: ObjAdd) {
+    override fun objAddV3(message: ObjAddV3) {
         if (!filters[PropertyFilter.OBJ_ADD]) return omit()
-        root.buildObjAdd(message)
+        root.buildObjAddV3(message)
     }
 
-    override fun objCount(message: ObjCount) {
+    override fun objCountV2(message: ObjCountV2) {
         if (!filters[PropertyFilter.OBJ_COUNT]) return omit()
-        root.buildObjCount(message)
+        root.buildObjCountV2(message)
     }
 
-    override fun objDel(message: ObjDel) {
+    override fun objDelV3(message: ObjDelV3) {
         if (!filters[PropertyFilter.OBJ_DEL]) return omit()
-        root.buildObjDel(message)
+        root.buildObjDelV3(message)
     }
 
     override fun objEnabledOps(message: ObjEnabledOps) {
@@ -3547,9 +3509,9 @@ public class TextServerPacketTranscriber(
         root.buildObjEnabledOps(message)
     }
 
-    override fun soundArea(message: SoundArea) {
+    override fun soundAreaV2(message: SoundAreaV2) {
         if (!filters[PropertyFilter.SOUND_AREA]) return omit()
-        root.buildSoundArea(message)
+        root.buildSoundAreaV2(message)
     }
 
     private fun coordInZone(
@@ -3559,7 +3521,7 @@ public class TextServerPacketTranscriber(
         return sessionState.getActiveWorld().relativizeZoneCoord(xInZone, zInZone)
     }
 
-    private fun Property.buildLocAddChangeV1(message: LocAddChangeV1) {
+    private fun Property.buildLocAddChangeV2(message: LocAddChangeV2) {
         scriptVarType("id", ScriptVarType.LOC, message.id)
         coordGrid(coordInZone(message.xInZone, message.zInZone))
         scriptVarType("shape", ScriptVarType.LOC_SHAPE, message.shape)
@@ -3567,7 +3529,7 @@ public class TextServerPacketTranscriber(
         filteredAny("opflags", "0b" + message.opFlags.value.toString(2), "0b11111")
     }
 
-    private fun Property.buildLocAddChangeV2(message: LocAddChangeV2) {
+    private fun Property.buildLocAddChangeV3(message: LocAddChangeV3) {
         scriptVarType("id", ScriptVarType.LOC, message.id)
         coordGrid(coordInZone(message.xInZone, message.zInZone))
         scriptVarType("shape", ScriptVarType.LOC_SHAPE, message.shape)
@@ -3581,7 +3543,7 @@ public class TextServerPacketTranscriber(
         }
     }
 
-    private fun Property.buildLocAddChangeV3(message: LocAddChangeV3) {
+    private fun Property.buildLocAddChangeV4(message: LocAddChangeV4) {
         scriptVarType("id", ScriptVarType.LOC, message.id)
         coordGrid(coordInZone(message.xInZone, message.zInZone))
         scriptVarType("shape", ScriptVarType.LOC_SHAPE, message.shape)
@@ -3628,7 +3590,7 @@ public class TextServerPacketTranscriber(
         coordGrid(coordInZone(message.xInZone, message.zInZone))
     }
 
-    private fun Property.buildMapProjAnimV1(message: MapProjAnimV1) {
+    private fun Property.buildMapProjAnimV4(message: MapProjAnimV4) {
         scriptVarType("id", ScriptVarType.SPOTANIM, message.id)
         int("starttime", message.startTime)
         int("endtime", message.endTime)
@@ -3660,7 +3622,7 @@ public class TextServerPacketTranscriber(
         }
     }
 
-    private fun Property.buildMapProjAnimV2(message: MapProjAnimV2) {
+    private fun Property.buildMapProjAnimV5(message: MapProjAnimV5) {
         scriptVarType("id", ScriptVarType.SPOTANIM, message.id)
         int("starttime", message.startTime)
         int("endtime", message.endTime)
@@ -3769,7 +3731,7 @@ public class TextServerPacketTranscriber(
         }
     }
 
-    private fun Property.buildObjAdd(message: ObjAdd) {
+    private fun Property.buildObjAddV3(message: ObjAddV3) {
         scriptVarType("id", ScriptVarType.OBJ, message.id)
         formattedInt("count", message.quantity)
         filteredAny("opflags", "0b" + message.opFlags.value.toString(2), "0b11111")
@@ -3780,14 +3742,14 @@ public class TextServerPacketTranscriber(
         coordGrid(coordInZone(message.xInZone, message.zInZone))
     }
 
-    private fun Property.buildObjCount(message: ObjCount) {
+    private fun Property.buildObjCountV2(message: ObjCountV2) {
         scriptVarType("id", ScriptVarType.OBJ, message.id)
         formattedInt("oldcount", message.oldQuantity)
         formattedInt("newcount", message.newQuantity)
         coordGrid(coordInZone(message.xInZone, message.zInZone))
     }
 
-    private fun Property.buildObjDel(message: ObjDel) {
+    private fun Property.buildObjDelV3(message: ObjDelV3) {
         scriptVarType("id", ScriptVarType.OBJ, message.id)
         formattedInt("count", message.quantity)
         coordGrid(coordInZone(message.xInZone, message.zInZone))
@@ -3815,7 +3777,7 @@ public class TextServerPacketTranscriber(
         coordGrid(coordInZone(message.xInZone, message.zInZone))
     }
 
-    private fun Property.buildSoundArea(message: SoundArea) {
+    private fun Property.buildSoundAreaV2(message: SoundAreaV2) {
         scriptVarType("id", ScriptVarType.SYNTH, message.id.maxUShortToMinusOne())
         filteredInt("loops", message.loops, 0)
         filteredInt("delay", message.delay, 0)
@@ -3917,7 +3879,7 @@ public class TextServerPacketTranscriber(
         root.coordGrid(message.coordGrid)
     }
 
-    override fun objCustomiseSpecificV1(message: ObjCustomiseSpecificV1) {
+    override fun objCustomiseSpecific(message: ObjCustomiseSpecific) {
         if (!filters[PropertyFilter.OBJ_CUSTOMISE]) return omit()
         root.scriptVarType("id", ScriptVarType.OBJ, message.id.maxUShortToMinusOne())
         root.int("count", message.quantity)

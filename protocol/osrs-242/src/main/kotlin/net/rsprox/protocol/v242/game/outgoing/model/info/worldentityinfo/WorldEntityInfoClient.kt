@@ -8,7 +8,7 @@ import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.Extended
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.SequenceExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfo
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfoDecoder
-import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfoV1
+import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfoMessage
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfoV2
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfoV3
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfoV4
@@ -29,7 +29,7 @@ public class WorldEntityInfoClient : WorldEntityInfoDecoder {
         buffer: JagByteBuf,
         baseCoord: CoordGrid,
         version: Int,
-    ): WorldEntityInfo {
+    ): WorldEntityInfoMessage {
         updates.clear()
         earlyRemovals.clear()
         if (version >= 7) {
@@ -50,7 +50,7 @@ public class WorldEntityInfoClient : WorldEntityInfoDecoder {
         }
         val updates = updates.toMap()
         return when (version) {
-            1 -> WorldEntityInfoV1(updates)
+            1 -> WorldEntityInfo(updates)
             2 -> WorldEntityInfoV2(updates)
             3 -> WorldEntityInfoV3(updates)
             4 -> WorldEntityInfoV4(updates)

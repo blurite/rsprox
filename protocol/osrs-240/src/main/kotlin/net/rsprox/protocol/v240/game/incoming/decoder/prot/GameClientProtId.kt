@@ -1,14 +1,14 @@
 package net.rsprox.protocol.v240.game.incoming.decoder.prot
 
 internal object GameClientProtId {
-    const val EVENT_MOUSE_CLICK_V1 = 0
+    const val EVENT_MOUSE_CLICK = 0
     const val IF_BUTTONX = 1
     const val OPWORLDENTITY4 = 2
     const val RESUME_P_OBJDIALOG = 3
     const val OPPLAYER6 = 4
     const val IDLE = 7
     const val OPLOC3_V2 = 8
-    const val OPOBJ6 = 9
+    const val EXAMINE_OBJ_V2 = 9
     const val OPWORLDENTITYT = 10
     const val IF_BUTTON = 11
     const val REFLECTION_CHECK_REPLY = 12
@@ -28,14 +28,14 @@ internal object GameClientProtId {
     const val OPNPC4_V2 = 35
     const val OPPLAYER3 = 36
     const val CLANCHANNEL_KICKUSER = 37
-    const val OPOBJT = 38
+    const val OPOBJT_V2 = 38
     const val IF_BUTTOND = 39
-    const val EVENT_MOUSE_CLICK_V2 = 40
+    const val EVENT_NATIVE_MOUSE_CLICK_V2 = 40
     const val OPPLAYER8 = 41
     const val OPPLAYERU = 42
     const val OPNPC3_V2 = 43
     const val WINDOW_STATUS = 44
-    const val OPPLAYERT = 45
+    const val OPPLAYERT_V2 = 45
     const val SOUND_JINGLEEND = 46
     const val EVENT_KEYBOARD = 47
     const val OPWORLDENTITY2 = 48
@@ -52,12 +52,12 @@ internal object GameClientProtId {
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 60
     const val MOVE_MINIMAPCLICK = 61
     const val RESUME_P_COUNTDIALOG = 62
-    const val OPNPCT = 63
+    const val OPNPCT_V2 = 63
     const val OPPLAYER4 = 64
     const val OPOBJ4_V2 = 65
     const val FRIENDCHAT_SETRANK = 66
     const val FRIENDLIST_ADD = 67
-    const val OPLOCT_V1 = 68
+    const val OPLOCT_V2 = 68
     const val OPLOC4_V2 = 69
     const val RESUME_P_NAMEDIALOG = 70
     const val EXIT_FREECAM = 71
@@ -88,10 +88,10 @@ internal object GameClientProtId {
     const val CLOSE_MODAL = 98
     const val NO_TIMEOUT = 99
     const val CLANSETTINGS_FULL_REQUEST = 100
-    const val OPNPC6 = 101
+    const val EXAMINE_NPC = 101
     const val MOVE_GAMECLICK = 102
     const val DETECT_MODIFIED_CLIENT = 103
-    const val OPLOC6_V1 = 105
+    const val EXAMINE_LOC = 105
     const val OPNPCU = 107
     const val MESSAGE_PRIVATE = 108
     const val SET_HEADING = 109
@@ -101,5 +101,5 @@ internal object GameClientProtId {
     const val OPOBJ2_V2 = 113
     const val EVENT_MOUSE_MOVE = 114
     const val FRIENDLIST_DEL = 115
-    const val OPLOCU_V1 = 116
+    const val OPLOCU = 116
 }
