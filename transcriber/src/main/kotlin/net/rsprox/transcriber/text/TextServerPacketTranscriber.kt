@@ -1765,7 +1765,7 @@ public class TextServerPacketTranscriber(
         root.coordGrid("localplayercoord", message.playerInfoInitBlock.localPlayerCoord)
     }
 
-    override fun rebuildLoginV1(message: RebuildLoginV1) {
+    override fun rebuildLogin(message: RebuildLogin) {
         if (!filters[PropertyFilter.REBUILD]) return omit()
         root.int("zonex", message.zoneX)
         root.int("zonez", message.zoneZ)

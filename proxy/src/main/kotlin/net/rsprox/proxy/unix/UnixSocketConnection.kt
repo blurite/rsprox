@@ -7,12 +7,6 @@ import com.esotericsoftware.kryo.io.Output
 import com.esotericsoftware.kryo.serializers.CollectionSerializer
 import com.esotericsoftware.kryo.serializers.MapSerializer
 import com.github.michaelbull.logging.InlineLogger
-import net.rsprot.protocol.message.IncomingMessage
-import net.rsprox.protocol.game.outgoing.model.map.RebuildLoginV1
-import net.rsprox.proxy.config.SOCKETS_DIRECTORY
-import org.newsclub.net.unix.AFUNIXServerSocket
-import org.newsclub.net.unix.AFUNIXSocketAddress
-import org.objenesis.strategy.StdInstantiatorStrategy
 import java.io.DataOutputStream
 import java.net.SocketException
 import java.nio.file.FileSystems
@@ -26,6 +20,12 @@ import kotlin.concurrent.thread
 import kotlin.io.path.deleteIfExists
 import kotlin.io.path.extension
 import kotlin.io.path.name
+import net.rsprot.protocol.message.IncomingMessage
+import net.rsprox.protocol.game.outgoing.model.map.RebuildLogin
+import net.rsprox.proxy.config.SOCKETS_DIRECTORY
+import org.newsclub.net.unix.AFUNIXServerSocket
+import org.newsclub.net.unix.AFUNIXSocketAddress
+import org.objenesis.strategy.StdInstantiatorStrategy
 
 public class UnixSocketConnection(
     private val port: Int,
@@ -150,7 +150,7 @@ public class UnixSocketConnection(
     }
 
     public fun push(payload: IncomingMessage) {
-        if (payload is RebuildLoginV1) {
+        if (payload is RebuildLogin) {
             eventLog.clearEvents()
         }
         eventLog.append(UnixPacket(payload))

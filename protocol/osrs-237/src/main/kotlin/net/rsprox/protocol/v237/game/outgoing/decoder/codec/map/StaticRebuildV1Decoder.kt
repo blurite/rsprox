@@ -9,7 +9,7 @@ import net.rsprox.cache.api.CacheProvider
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.common.CoordGrid
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.util.PlayerInfoInitBlock
-import net.rsprox.protocol.game.outgoing.model.map.RebuildLoginV1
+import net.rsprox.protocol.game.outgoing.model.map.RebuildLogin
 import net.rsprox.protocol.game.outgoing.model.map.RebuildNormalV2
 import net.rsprox.protocol.game.outgoing.model.map.StaticRebuildMessageV1
 import net.rsprox.protocol.session.Session
@@ -69,7 +69,7 @@ internal class StaticRebuildV1Decoder(
             }
         return if (playerInfoInitBlock != null) {
             val message =
-                RebuildLoginV1(
+                RebuildLogin(
                     zoneX,
                     zoneZ,
                     worldArea,

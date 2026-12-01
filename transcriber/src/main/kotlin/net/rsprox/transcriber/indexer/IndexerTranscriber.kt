@@ -805,7 +805,7 @@ public class IndexerTranscriber(
     override fun reconnect(message: Reconnect) {
     }
 
-    override fun rebuildLoginV1(message: RebuildLoginV1) {
+    override fun rebuildLogin(message: RebuildLogin) {
         val minMapsquareX = (message.zoneX - 6) ushr 3
         val maxMapsquareX = (message.zoneX + 6) ushr 3
         val minMapsquareZ = (message.zoneZ - 6) ushr 3

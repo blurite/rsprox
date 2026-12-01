@@ -253,7 +253,7 @@ public interface ServerPacketTranscriber {
 
     public fun reconnect(message: Reconnect)
 
-    public fun rebuildLoginV1(message: RebuildLoginV1)
+    public fun rebuildLogin(message: RebuildLogin)
 
     public fun rebuildLoginV2(message: RebuildLoginV2)
 

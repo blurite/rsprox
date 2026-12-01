@@ -69,7 +69,7 @@ public class SessionTracker(
                 "Exception processing keys for message: $message"
             }
         }
-        if (message is RebuildLoginV1) {
+        if (message is RebuildLogin) {
             setCurrentProt(GameServerProt.REBUILD_NORMAL_V2)
             return
         }
@@ -133,7 +133,7 @@ public class SessionTracker(
                 world.rebuild(CoordGrid(0, (message.zoneX - 6) shl 3, (message.zoneZ - 6) shl 3))
                 world.setBuildArea(message.buildArea)
             }
-            is RebuildLoginV1 -> {
+            is RebuildLogin -> {
                 sessionState.overridePlayer(
                     Player(
                         message.playerInfoInitBlock.localPlayerIndex,

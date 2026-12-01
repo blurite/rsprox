@@ -2,7 +2,7 @@ package net.rsprox.transcriber
 
 import net.rsprot.protocol.Prot
 import net.rsprot.protocol.message.IncomingMessage
-import net.rsprox.protocol.game.outgoing.model.map.RebuildLoginV1
+import net.rsprox.protocol.game.outgoing.model.map.RebuildLogin
 import net.rsprox.protocol.game.outgoing.model.map.RebuildLoginV2
 import net.rsprox.transcriber.legacy.LegacyClientProt
 import net.rsprox.transcriber.legacy.LegacyServerProt
@@ -33,8 +33,8 @@ public class TranscriberPlugin(
         val toString = LegacyServerProt[prot.toString()]
         val serverProt = GameServerProt.valueOf(toString)
         // Special exception as it has its own dedicated class
-        if (message is RebuildLoginV1) {
-            pass(message, Transcriber::rebuildLoginV1)
+        if (message is RebuildLogin) {
+            pass(message, Transcriber::rebuildLogin)
             return
         }
         if (message is RebuildLoginV2) {

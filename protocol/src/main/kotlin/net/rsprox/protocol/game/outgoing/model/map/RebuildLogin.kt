@@ -14,7 +14,7 @@ import net.rsprox.protocol.game.outgoing.model.info.playerinfo.util.PlayerInfoIn
  * @property playerInfoInitBlock the initialization block of player info, containing the
  * absolute coordinate of the local player, and low resolution positions of everyone else.
  */
-public class RebuildLoginV1 private constructor(
+public class RebuildLogin private constructor(
     private val _zoneX: UShort,
     private val _zoneZ: UShort,
     private val _worldArea: UShort,
@@ -46,7 +46,7 @@ public class RebuildLoginV1 private constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as RebuildLoginV1
+        other as RebuildLogin
 
         if (_zoneX != other._zoneX) return false
         if (_zoneZ != other._zoneZ) return false
@@ -65,7 +65,7 @@ public class RebuildLoginV1 private constructor(
     }
 
     override fun toString(): String {
-        return "RebuildLoginV1(" +
+        return "RebuildLogin(" +
             "zoneX=$zoneX, " +
             "zoneZ=$zoneZ, " +
             "worldArea=$worldArea, " +
