@@ -104,7 +104,7 @@ internal object GameServerProtId {
     const val MAP_ANIM_SPECIFIC = 100
     const val OBJ_DEL_V3 = 101
     const val LOGOUT_WITHREASON = 102
-    const val REBUILD_NORMAL = 103
+    const val REBUILD_NORMAL_V2 = 103
     const val IF_SETCOLOUR = 104
     const val REFLECTION_CHECKER = 105
     const val VARP_SMALL = 106

@@ -83,7 +83,7 @@ internal object GameServerProtId {
     const val LOC_ADD_CHANGE_V3 = 79
     const val VARCLAN = 80
     const val MESSAGE_CLANCHANNEL_SYSTEM = 81
-    const val REBUILD_NORMAL = 82
+    const val REBUILD_NORMAL_V2 = 82
     const val SET_NPC_UPDATE_ORIGIN = 83
     const val PLAYER_INFO = 84
     const val NPC_SPOTANIM_SPECIFIC = 85

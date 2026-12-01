@@ -23,7 +23,7 @@ internal object GameServerProtId {
     const val REFLECTION_CHECKER = 19
     const val IF_CLEARINV = 20
     const val IF_SETNPCHEAD_ACTIVE = 21
-    const val REBUILD_NORMAL = 22
+    const val REBUILD_NORMAL_V2 = 22
     const val SERVER_TICK_END = 23
     const val REBUILD_WORLDENTITY_V2 = 24
     const val UPDATE_RUNENERGY = 25

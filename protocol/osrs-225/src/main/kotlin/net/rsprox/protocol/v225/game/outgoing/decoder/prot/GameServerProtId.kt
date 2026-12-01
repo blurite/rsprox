@@ -41,7 +41,7 @@ internal object GameServerProtId {
     const val CAM_TARGET_V1 = 37
     const val IF_SETPLAYERHEAD = 38
     const val OBJ_ENABLED_OPS = 39
-    const val REBUILD_NORMAL = 40
+    const val REBUILD_NORMAL_V2 = 40
     const val LOC_DEL = 41
     const val VARP_RESET = 42
     const val LOC_ANIM_SPECIFIC = 43

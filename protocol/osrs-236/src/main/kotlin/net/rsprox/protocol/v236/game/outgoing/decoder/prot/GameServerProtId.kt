@@ -35,7 +35,7 @@ internal object GameServerProtId {
     const val IF_MOVESUB = 31
     const val VARCLAN = 32
     const val OBJ_ENABLED_OPS_SPECIFIC = 33
-    const val REBUILD_NORMAL = 34
+    const val REBUILD_NORMAL_V2 = 34
     const val MIDI_JINGLE = 35
     const val MESSAGE_FRIENDCHANNEL = 36
     const val VARP_SYNC = 37

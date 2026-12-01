@@ -50,7 +50,7 @@ internal object GameServerProtId {
     const val MIDI_SONG_V2 = 46
     const val VARCLAN_DISABLE = 47
     const val UPDATE_IGNORELIST = 48
-    const val REBUILD_NORMAL_V2 = 49
+    const val REBUILD_NORMAL_V3 = 49
     const val VARP_RESET = 50
     const val RESET_ANIMS = 51
     const val OBJ_CUSTOMISE_SPECIFIC_V1 = 52

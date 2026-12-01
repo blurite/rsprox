@@ -59,7 +59,7 @@ internal object GameServerProtId {
     const val VARCLAN_ENABLE = 55
     const val MESSAGE_GAME = 56
     const val CAM_MODE = 57
-    const val REBUILD_NORMAL = 58
+    const val REBUILD_NORMAL_V2 = 58
     const val IF_SETPLAYERHEAD = 59
     const val CLANCHANNEL_FULL = 60
     const val IF_SETHIDE = 61

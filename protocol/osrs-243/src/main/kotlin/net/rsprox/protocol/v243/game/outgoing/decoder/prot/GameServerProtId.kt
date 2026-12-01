@@ -26,7 +26,7 @@ internal object GameServerProtId {
     const val PLAYER_SPOTANIM_SPECIFIC = 22
     const val SERVER_TICK_END = 23
     const val UPDATE_INV_PARTIAL = 24
-    const val REBUILD_NORMAL_V2 = 25
+    const val REBUILD_NORMAL_V3 = 25
     const val LOC_ANIM = 26
     const val IF_SETPLAYERMODEL_OBJ = 27
     const val CLANSETTINGS_FULL = 28

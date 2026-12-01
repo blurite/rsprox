@@ -40,7 +40,7 @@ internal object GameServerProtId {
     const val MESSAGE_PRIVATE = 36
     const val LOGOUT = 37
     const val LOC_ADD_CHANGE_V3 = 38
-    const val REBUILD_NORMAL_V2 = 39
+    const val REBUILD_NORMAL_V3 = 39
     const val MIDI_JINGLE = 40
     const val LOC_DEL = 41
     const val IF_SETPLAYERMODEL_BASECOLOUR = 42

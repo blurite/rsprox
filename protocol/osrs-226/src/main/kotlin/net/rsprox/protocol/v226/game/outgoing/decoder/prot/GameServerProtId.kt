@@ -110,7 +110,7 @@ internal object GameServerProtId {
     const val IF_CLEARINV = 106
     const val IF_SETANIM = 107
     const val CAM_ROTATETO = 108
-    const val REBUILD_NORMAL = 109
+    const val REBUILD_NORMAL_V2 = 109
     const val IF_OPENTOP = 110
     const val NPC_HEADICON_SPECIFIC = 111
     const val SET_MAP_FLAG_V1 = 112

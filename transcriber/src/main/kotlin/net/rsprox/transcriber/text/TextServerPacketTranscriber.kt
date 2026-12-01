@@ -1814,7 +1814,7 @@ public class TextServerPacketTranscriber(
         root.coordGrid("localplayercoord", message.playerInfoInitBlock.localPlayerCoord)
     }
 
-    override fun rebuildNormalV1(message: RebuildNormalV1) {
+    override fun rebuildNormalV2(message: RebuildNormalV2) {
         if (!filters[PropertyFilter.REBUILD]) return omit()
         root.int("zonex", message.zoneX)
         root.int("zonez", message.zoneZ)
@@ -1841,7 +1841,7 @@ public class TextServerPacketTranscriber(
         }
     }
 
-    override fun rebuildNormalV2(message: RebuildNormalV2) {
+    override fun rebuildNormalV3(message: RebuildNormalV3) {
         if (!filters[PropertyFilter.REBUILD]) return omit()
         root.int("zonex", message.zoneX)
         root.int("zonez", message.zoneZ)

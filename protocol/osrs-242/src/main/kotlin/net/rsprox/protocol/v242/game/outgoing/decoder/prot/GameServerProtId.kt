@@ -8,7 +8,7 @@ internal object GameServerProtId {
     const val MESSAGE_CLANCHANNEL = 4
     const val CLANSETTINGS_FULL = 5
     const val UPDATE_RUNWEIGHT = 6
-    const val REBUILD_NORMAL_V2 = 7
+    const val REBUILD_NORMAL_V3 = 7
     const val IF_MOVESUB = 8
     const val IF_SETNPCHEAD = 9
     const val SEND_PING = 10

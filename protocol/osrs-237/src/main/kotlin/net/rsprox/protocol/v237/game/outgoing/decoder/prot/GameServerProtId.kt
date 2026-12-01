@@ -80,7 +80,7 @@ internal object GameServerProtId {
     const val HINT_ARROW = 76
     const val LOC_DEL = 77
     const val UPDATE_STOCKMARKET_SLOT_V1 = 78
-    const val REBUILD_NORMAL_V1 = 79
+    const val REBUILD_NORMAL_V2 = 79
     const val IF_SETPLAYERMODEL_BASECOLOUR = 80
     const val MESSAGE_CLANCHANNEL_SYSTEM = 81
     const val SITE_SETTINGS = 82
@@ -101,7 +101,7 @@ internal object GameServerProtId {
     const val IF_SETCOLOUR = 97
     const val UPDATE_ZONE_PARTIAL_ENCLOSED = 98
     const val IF_SETROTATESPEED = 99
-    const val REBUILD_NORMAL_V2 = 100
+    const val REBUILD_NORMAL_V3 = 100
     const val IF_SETMODEL_V1 = 101
     const val OBJ_ENABLED_OPS_SPECIFIC = 102
     const val CAM_SMOOTHRESET = 103

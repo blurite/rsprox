@@ -113,7 +113,7 @@ internal object GameServerProtId {
     const val MESSAGE_GAME = 109
     const val IF_SETCOLOUR = 110
     const val SET_PLAYER_OP = 111
-    const val REBUILD_NORMAL = 112
+    const val REBUILD_NORMAL_V2 = 112
     const val IF_OPENSUB = 113
     const val MESSAGE_CLANCHANNEL = 114
     const val IF_SETTEXT = 115

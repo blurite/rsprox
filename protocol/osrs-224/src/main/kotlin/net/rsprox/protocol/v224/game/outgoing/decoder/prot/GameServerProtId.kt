@@ -8,7 +8,7 @@ internal object GameServerProtId {
     const val PLAYER_SPOTANIM_SPECIFIC = 4
     const val LOC_ANIM = 5
     const val OBJ_ENABLED_OPS = 6
-    const val REBUILD_NORMAL = 7
+    const val REBUILD_NORMAL_V2 = 7
     const val LOC_DEL = 8
     const val IF_SETPLAYERMODEL_SELF = 9
     const val CLANCHANNEL_DELTA = 10

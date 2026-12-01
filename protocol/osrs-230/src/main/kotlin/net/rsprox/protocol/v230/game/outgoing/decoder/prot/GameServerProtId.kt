@@ -69,7 +69,7 @@ internal object GameServerProtId {
     const val CAM_RESET = 65
     const val URL_OPEN = 66
     const val CAM_MOVETO_V1 = 67
-    const val REBUILD_NORMAL = 68
+    const val REBUILD_NORMAL_V2 = 68
     const val LOC_MERGE = 69
     const val MESSAGE_FRIENDCHANNEL = 70
     const val MESSAGE_CLANCHANNEL = 71

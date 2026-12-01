@@ -11,15 +11,15 @@ internal fun Prot.isReplayReconnect(): Boolean {
 }
 
 internal fun Prot.isReplayRebuildNormal(): Boolean {
-    return hasAnyReplayName("REBUILD_NORMAL", "REBUILD_NORMAL_V1", "REBUILD_NORMAL_V2")
+    return hasAnyReplayName("REBUILD_NORMAL_V2", "REBUILD_NORMAL_V2", "REBUILD_NORMAL_V3")
 }
 
 internal fun Prot.isReplayMapRebuild(): Boolean {
     return hasAnyReplayName(
-        "REBUILD_NORMAL",
-        "REBUILD_REGION",
-        "REBUILD_NORMAL_V1",
         "REBUILD_NORMAL_V2",
+        "REBUILD_REGION",
+        "REBUILD_NORMAL_V2",
+        "REBUILD_NORMAL_V3",
         "REBUILD_REGION_V1",
         "REBUILD_REGION_V2",
     )

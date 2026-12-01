@@ -833,7 +833,7 @@ public class IndexerTranscriber(
         }
     }
 
-    override fun rebuildNormalV1(message: RebuildNormalV1) {
+    override fun rebuildNormalV2(message: RebuildNormalV2) {
         val minMapsquareX = (message.zoneX - 6) ushr 3
         val maxMapsquareX = (message.zoneX + 6) ushr 3
         val minMapsquareZ = (message.zoneZ - 6) ushr 3
@@ -846,7 +846,7 @@ public class IndexerTranscriber(
         }
     }
 
-    override fun rebuildNormalV2(message: RebuildNormalV2) {
+    override fun rebuildNormalV3(message: RebuildNormalV3) {
         val minMapsquareX = (message.zoneX - 6) ushr 3
         val maxMapsquareX = (message.zoneX + 6) ushr 3
         val minMapsquareZ = (message.zoneZ - 6) ushr 3

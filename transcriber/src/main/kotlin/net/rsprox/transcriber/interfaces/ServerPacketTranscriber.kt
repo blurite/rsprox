@@ -259,9 +259,9 @@ public interface ServerPacketTranscriber {
 
     public fun rebuildLoginV2(message: RebuildLoginV2)
 
-    public fun rebuildNormalV1(message: RebuildNormalV1)
-
     public fun rebuildNormalV2(message: RebuildNormalV2)
+
+    public fun rebuildNormalV3(message: RebuildNormalV3)
 
     public fun rebuildRegionV1(message: RebuildRegionV1)
 

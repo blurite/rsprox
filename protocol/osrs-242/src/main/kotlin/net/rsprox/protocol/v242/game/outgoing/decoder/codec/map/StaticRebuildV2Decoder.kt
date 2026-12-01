@@ -9,7 +9,7 @@ import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.common.CoordGrid
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.util.PlayerInfoInitBlock
 import net.rsprox.protocol.game.outgoing.model.map.RebuildLoginV2
-import net.rsprox.protocol.game.outgoing.model.map.RebuildNormalV2
+import net.rsprox.protocol.game.outgoing.model.map.RebuildNormalV3
 import net.rsprox.protocol.game.outgoing.model.map.StaticRebuildMessageV2
 import net.rsprox.protocol.session.Session
 import net.rsprox.protocol.session.allocateWorld
@@ -23,7 +23,7 @@ internal class StaticRebuildV2Decoder(
     private val huffmanCodec: HuffmanCodec,
     private val cache: CacheProvider,
 ) : ProxyMessageDecoder<StaticRebuildMessageV2> {
-    override val prot: ClientProt = GameServerProt.REBUILD_NORMAL_V2
+    override val prot: ClientProt = GameServerProt.REBUILD_NORMAL_V3
 
     override fun decode(
         buffer: JagByteBuf,
@@ -78,7 +78,7 @@ internal class StaticRebuildV2Decoder(
             val world = session.getWorld(-1)
             world.baseX = (zoneX - 6) * 8
             world.baseZ = (zoneZ - 6) * 8
-            RebuildNormalV2(
+            RebuildNormalV3(
                 zoneX,
                 zoneZ,
                 worldArea,

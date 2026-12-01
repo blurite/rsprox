@@ -70,7 +70,7 @@ public class SessionTracker(
             }
         }
         if (message is RebuildLoginV1) {
-            setCurrentProt(GameServerProt.REBUILD_NORMAL_V1)
+            setCurrentProt(GameServerProt.REBUILD_NORMAL_V2)
             return
         }
         val toString = LegacyServerProt[prot.toString()]
@@ -128,12 +128,12 @@ public class SessionTracker(
 
     public fun beforeTranscribe(message: IncomingMessage) {
         when (message) {
-            is RebuildNormalV1 -> {
+            is RebuildNormalV2 -> {
                 val world = sessionState.getWorld(-1)
                 world.rebuild(CoordGrid(0, (message.zoneX - 6) shl 3, (message.zoneZ - 6) shl 3))
                 world.setBuildArea(null)
             }
-            is RebuildNormalV2 -> {
+            is RebuildNormalV3 -> {
                 val world = sessionState.getWorld(-1)
                 world.rebuild(CoordGrid(0, (message.zoneX - 6) shl 3, (message.zoneZ - 6) shl 3))
                 world.setBuildArea(null)

@@ -80,7 +80,7 @@ internal object GameServerProtId {
     const val RESET_ANIMS = 76
     const val NPC_SPOTANIM_SPECIFIC = 77
     const val UPDATE_UID192 = 78
-    const val REBUILD_NORMAL = 79
+    const val REBUILD_NORMAL_V2 = 79
     const val MESSAGE_PRIVATE_ECHO = 80
     const val VARP_RESET = 81
     const val IF_SETTEXT = 82
