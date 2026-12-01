@@ -151,7 +151,7 @@ public enum class GameClientProt : Prot {
     HISCORE_REQUEST,
     IF_CRMVIEW_OP,
     UPDATE_PLAYER_MODEL_V2,
-    UPDATE_PLAYER_MODEL_V1,
+    UPDATE_PLAYER_MODEL,
 
     // Misc. client packets
     CONNECTION_TELEMETRY,

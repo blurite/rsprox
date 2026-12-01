@@ -35,7 +35,7 @@ internal object GameClientProtId {
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 31
     const val TELEPORT = 32
     const val OPNPCT_V2 = 33
-    const val UPDATE_PLAYER_MODEL_V1 = 34
+    const val UPDATE_PLAYER_MODEL = 34
     const val RESUME_P_NAMEDIALOG = 35
     const val IF_SUBOP = 36
     const val IF_BUTTONT = 37

@@ -37,7 +37,7 @@ import net.rsprox.protocol.game.incoming.model.misc.user.SendSnapshot
 import net.rsprox.protocol.game.incoming.model.misc.user.SetChatFilterSettings
 import net.rsprox.protocol.game.incoming.model.misc.user.SetHeading
 import net.rsprox.protocol.game.incoming.model.misc.user.Teleport
-import net.rsprox.protocol.game.incoming.model.misc.user.UpdatePlayerModelV1
+import net.rsprox.protocol.game.incoming.model.misc.user.UpdatePlayerModel
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpc
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpc6
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcTV2
@@ -392,7 +392,7 @@ public class IndexerTranscriber(
     override fun teleport(message: Teleport) {
     }
 
-    override fun updatePlayerModelV1(message: UpdatePlayerModelV1) {
+    override fun updatePlayerModel(message: UpdatePlayerModel) {
     }
 
     override fun opNpc(message: OpNpc) {

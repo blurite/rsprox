@@ -2,7 +2,7 @@ package net.rsprox.protocol.v226.game.incoming.decoder.prot
 
 internal object GameClientProtId {
     const val UPDATE_PLAYER_MODEL_V2 = 0
-    const val UPDATE_PLAYER_MODEL_V1 = 1
+    const val UPDATE_PLAYER_MODEL = 1
     const val IDLE = 2
     const val OPPLAYER7 = 3
     const val EVENT_MOUSE_MOVE = 4

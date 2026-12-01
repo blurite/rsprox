@@ -1,9 +1,9 @@
 package net.rsprox.protocol.game.incoming.model.misc.user
 
+import kotlin.jvm.Throws
 import net.rsprot.protocol.ClientProtCategory
 import net.rsprot.protocol.message.IncomingGameMessage
 import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
-import kotlin.jvm.Throws
 
 /**
  * Update player model packet is sent for the old make-over interface,
@@ -16,7 +16,7 @@ import kotlin.jvm.Throws
  * @property colours the colours the player can customize
  */
 @Suppress("MemberVisibilityCanBePrivate")
-public class UpdatePlayerModelV1 private constructor(
+public class UpdatePlayerModel private constructor(
     private val _bodyType: UByte,
     private val identKits: ByteArray,
     private val colours: ByteArray,
@@ -77,7 +77,7 @@ public class UpdatePlayerModelV1 private constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as UpdatePlayerModelV1
+        other as UpdatePlayerModel
 
         if (_bodyType != other._bodyType) return false
         if (!identKits.contentEquals(other.identKits)) return false
@@ -94,7 +94,7 @@ public class UpdatePlayerModelV1 private constructor(
     }
 
     override fun toString(): String =
-        "UpdatePlayerModelV1(" +
+        "UpdatePlayerModel(" +
             "bodyType=$bodyType, " +
             "identKits=${identKits.contentToString()}, " +
             "colours=${colours.contentToString()}" +

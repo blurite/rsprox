@@ -38,7 +38,7 @@ import net.rsprox.protocol.game.incoming.model.misc.user.SendSnapshot
 import net.rsprox.protocol.game.incoming.model.misc.user.SetChatFilterSettings
 import net.rsprox.protocol.game.incoming.model.misc.user.SetHeading
 import net.rsprox.protocol.game.incoming.model.misc.user.Teleport
-import net.rsprox.protocol.game.incoming.model.misc.user.UpdatePlayerModelV1
+import net.rsprox.protocol.game.incoming.model.misc.user.UpdatePlayerModel
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpc
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpc6
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcTV2
@@ -810,7 +810,7 @@ public open class TextClientPacketTranscriber(
         root.filteredInt("oculussyncvalue", message.oculusSyncValue, 0)
     }
 
-    override fun updatePlayerModelV1(message: UpdatePlayerModelV1) {
+    override fun updatePlayerModel(message: UpdatePlayerModel) {
         if (!filters[PropertyFilter.DEPRECATED_CLIENT]) return omit()
         // Never used any more so not too worried about the formatting
         root.int("bodytype", message.bodyType)

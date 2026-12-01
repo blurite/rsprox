@@ -3,18 +3,18 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
-import net.rsprox.protocol.game.incoming.model.misc.user.UpdatePlayerModelV1
+import net.rsprox.protocol.game.incoming.model.misc.user.UpdatePlayerModel
 import net.rsprox.protocol.session.Session
 import net.rsprox.protocol.v226.game.incoming.decoder.prot.GameClientProt
 
 @Consistent
-internal class UpdatePlayerModelDecoderV1 : ProxyMessageDecoder<UpdatePlayerModelV1> {
-    override val prot: ClientProt = GameClientProt.UPDATE_PLAYER_MODEL_V1
+internal class UpdatePlayerModelDecoder : ProxyMessageDecoder<UpdatePlayerModel> {
+    override val prot: ClientProt = GameClientProt.UPDATE_PLAYER_MODEL
 
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): UpdatePlayerModelV1 {
+    ): UpdatePlayerModel {
         val bodyType = buffer.g1()
         val identKit = ByteArray(7)
         for (i in identKit.indices) {
@@ -24,7 +24,7 @@ internal class UpdatePlayerModelDecoderV1 : ProxyMessageDecoder<UpdatePlayerMode
         for (i in colours.indices) {
             colours[i] = buffer.g1().toByte()
         }
-        return UpdatePlayerModelV1(
+        return UpdatePlayerModel(
             bodyType,
             identKit,
             colours,
