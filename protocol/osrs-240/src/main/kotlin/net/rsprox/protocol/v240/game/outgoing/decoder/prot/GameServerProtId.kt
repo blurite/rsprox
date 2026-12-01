@@ -73,7 +73,7 @@ internal object GameServerProtId {
     const val HISCORE_REPLY = 69
     const val FRIENDLIST_LOADED = 70
     const val CAM_TARGET_V3 = 71
-    const val PROJANIM_SPECIFIC_V4 = 72
+    const val PROJANIM_SPECIFIC_V5 = 72
     const val MESSAGE_GAME = 73
     const val UPDATE_INV_FULL = 74
     const val REBUILD_WORLDENTITY_V4 = 75

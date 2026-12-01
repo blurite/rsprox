@@ -125,7 +125,7 @@ internal object GameServerProtId {
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 121
     const val MIDI_SONG_WITHSECONDARY = 122
     const val UNKNOWN_STRING = 123
-    const val PROJANIM_SPECIFIC_V3 = 124
+    const val PROJANIM_SPECIFIC_V4 = 124
     const val UPDATE_TRADINGPOST_V1 = 125
     const val LOC_DEL = 126
     const val HIDELOCOPS = 127
@@ -135,7 +135,7 @@ internal object GameServerProtId {
     const val PACKET_GROUP_START = 131
     const val IF_RESYNC_V2 = 132
     const val OBJ_CUSTOMISE = 133
-    const val PROJANIM_SPECIFIC_V4 = 134
+    const val PROJANIM_SPECIFIC_V5 = 134
     const val SET_ACTIVE_WORLD_V2 = 135
     const val WORLDENTITY_INFO_V5 = 136
 }

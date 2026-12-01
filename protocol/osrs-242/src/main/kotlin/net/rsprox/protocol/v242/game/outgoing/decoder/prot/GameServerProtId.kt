@@ -123,7 +123,7 @@ internal object GameServerProtId {
     const val RESET_INTERACTION_MODE = 119
     const val UPDATE_INV_FULL = 120
     const val VARP_RESET = 121
-    const val PROJANIM_SPECIFIC_V4 = 122
+    const val PROJANIM_SPECIFIC_V5 = 122
     const val IF_OPENTOP = 123
     const val RESET_ANIMS = 124
     const val ACCOUNT_FLAGS = 125

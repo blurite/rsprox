@@ -121,7 +121,7 @@ internal object GameServerProtId {
     const val MIDI_SONG_STOP = 117
     const val MESSAGE_CLANCHANNEL_SYSTEM = 118
     const val SET_ACTIVE_WORLD_V2 = 119
-    const val PROJANIM_SPECIFIC_V4 = 120
+    const val PROJANIM_SPECIFIC_V5 = 120
     const val MESSAGE_FRIENDCHANNEL = 121
     const val LOC_ANIM_SPECIFIC = 122
     const val URL_OPEN = 123

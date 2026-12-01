@@ -27,7 +27,7 @@ internal object GameServerProtId {
     const val SYNTH_SOUND = 23
     const val CAM_MOVETO_ARC_V1 = 24
     const val SET_INTERACTION_MODE = 25
-    const val PROJANIM_SPECIFIC_V4 = 26
+    const val PROJANIM_SPECIFIC_V5 = 26
     const val IF_SETROTATESPEED = 27
     const val UPDATE_INV_PARTIAL = 28
     const val HIDENPCOPS = 29

@@ -123,7 +123,7 @@ internal object GameServerProtId {
     const val MESSAGE_GAME = 119
     const val IF_SETROTATESPEED = 120
     const val UPDATE_IGNORELIST = 121
-    const val PROJANIM_SPECIFIC_V4 = 122
+    const val PROJANIM_SPECIFIC_V5 = 122
     const val HISCORE_REPLY = 123
     const val CAM_ROTATEBY = 124
     const val ACCOUNT_FLAGS = 125

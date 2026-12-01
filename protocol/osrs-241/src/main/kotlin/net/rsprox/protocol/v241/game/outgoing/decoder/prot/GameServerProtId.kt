@@ -100,7 +100,7 @@ internal object GameServerProtId {
     const val REBUILD_NORMAL_V2 = 96
     const val MESSAGE_FRIENDCHANNEL = 97
     const val CAM_ROTATEBY = 98
-    const val PROJANIM_SPECIFIC_V4 = 99
+    const val PROJANIM_SPECIFIC_V5 = 99
     const val SEND_PING = 100
     const val HIDENPCOPS = 101
     const val UPDATE_STOCKMARKET_SLOT_V2 = 102

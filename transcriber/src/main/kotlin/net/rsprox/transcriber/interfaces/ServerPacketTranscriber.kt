@@ -399,11 +399,11 @@ public interface ServerPacketTranscriber {
 
     public fun objCustomiseSpecificV1(message: ObjCustomiseSpecificV1)
 
-    public fun projAnimSpecificV2(message: ProjAnimSpecificV2)
-
     public fun projAnimSpecificV3(message: ProjAnimSpecificV3)
 
     public fun projAnimSpecificV4(message: ProjAnimSpecificV4)
+
+    public fun projAnimSpecificV5(message: ProjAnimSpecificV5)
 
     public fun varpLarge(message: VarpLarge)
 

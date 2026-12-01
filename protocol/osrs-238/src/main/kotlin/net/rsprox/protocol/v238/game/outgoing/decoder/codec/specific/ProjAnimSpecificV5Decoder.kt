@@ -4,17 +4,17 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.common.CoordGrid
-import net.rsprox.protocol.game.outgoing.model.specific.ProjAnimSpecificV4
+import net.rsprox.protocol.game.outgoing.model.specific.ProjAnimSpecificV5
 import net.rsprox.protocol.session.Session
 import net.rsprox.protocol.v238.game.outgoing.decoder.prot.GameServerProt
 
-internal class ProjAnimSpecificV4Decoder : ProxyMessageDecoder<ProjAnimSpecificV4> {
-    override val prot: ClientProt = GameServerProt.PROJANIM_SPECIFIC_V4
+internal class ProjAnimSpecificV5Decoder : ProxyMessageDecoder<ProjAnimSpecificV5> {
+    override val prot: ClientProt = GameServerProt.PROJANIM_SPECIFIC_V5
 
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): ProjAnimSpecificV4 {
+    ): ProjAnimSpecificV5 {
         val angle = buffer.g1()
         val startTime = buffer.g2Alt1()
         val endTime = buffer.g2Alt1()
@@ -26,7 +26,7 @@ internal class ProjAnimSpecificV4Decoder : ProxyMessageDecoder<ProjAnimSpecificV
         val progress = buffer.g2Alt1()
         val id = buffer.g2()
         val targetIndex = buffer.g3sAlt2()
-        return ProjAnimSpecificV4(
+        return ProjAnimSpecificV5(
             id,
             startHeight,
             endHeight,

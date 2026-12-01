@@ -12,7 +12,7 @@ internal object GameServerProtId {
     const val UPDATE_STAT_V2 = 8
     const val SERVER_TICK_END = 9
     const val NPC_INFO_SMALL_V5 = 10
-    const val PROJANIM_SPECIFIC_V3 = 11
+    const val PROJANIM_SPECIFIC_V4 = 11
     const val URL_OPEN = 12
     const val UPDATE_STOCKMARKET_SLOT_V1 = 13
     const val CHAT_FILTER_SETTINGS_PRIVATECHAT = 14

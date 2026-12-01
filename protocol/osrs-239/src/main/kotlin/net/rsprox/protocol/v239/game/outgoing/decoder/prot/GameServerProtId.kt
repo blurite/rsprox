@@ -49,7 +49,7 @@ internal object GameServerProtId {
     const val UPDATE_INV_STOPTRANSMIT = 45
     const val UPDATE_STAT_V2 = 46
     const val SET_ACTIVE_WORLD_V2 = 47
-    const val PROJANIM_SPECIFIC_V4 = 48
+    const val PROJANIM_SPECIFIC_V5 = 48
     const val REBUILD_NORMAL_V2 = 49
     const val HINT_ARROW = 50
     const val CAM_ROTATEBY = 51

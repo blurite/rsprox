@@ -13,7 +13,7 @@ internal object GameServerProtId {
     const val IF_SETPLAYERMODEL_SELF = 9
     const val CLANCHANNEL_DELTA = 10
     const val IF_SETOBJECT = 11
-    const val PROJANIM_SPECIFIC_V1 = 12
+    const val PROJANIM_SPECIFIC_V2 = 12
     const val IF_SETTEXT = 13
     const val UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER = 14
     const val IF_SETPLAYERMODEL_BODYTYPE = 15
@@ -123,7 +123,7 @@ internal object GameServerProtId {
     const val HISCORE_REPLY = 119
     const val MIDI_SONG_WITHSECONDARY = 120
     const val IF_SETNPCHEAD = 121
-    const val PROJANIM_SPECIFIC_V2 = 122
+    const val PROJANIM_SPECIFIC_V3 = 122
     const val IF_SETCOLOUR = 123
     const val CAM_SMOOTHRESET = 124
     const val SYNTH_SOUND = 125

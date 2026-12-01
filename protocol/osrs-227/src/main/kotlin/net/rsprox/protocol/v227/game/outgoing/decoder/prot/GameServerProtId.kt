@@ -109,7 +109,7 @@ internal object GameServerProtId {
     const val LOGOUT = 105
     const val UPDATE_INV_FULL = 106
     const val VARCLAN_DISABLE = 107
-    const val PROJANIM_SPECIFIC_V3 = 108
+    const val PROJANIM_SPECIFIC_V4 = 108
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 109
     const val UNKNOWN_STRING = 110
     const val UPDATE_REBOOT_TIMER_V1 = 111

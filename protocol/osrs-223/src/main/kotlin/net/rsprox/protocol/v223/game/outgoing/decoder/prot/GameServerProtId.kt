@@ -57,7 +57,7 @@ internal object GameServerProtId {
     const val NPC_ANIM_SPECIFIC = 53
     const val IF_CLEARINV = 54
     const val MINIMAP_TOGGLE = 55
-    const val PROJANIM_SPECIFIC_V1 = 56
+    const val PROJANIM_SPECIFIC_V2 = 56
     const val IF_SETPOSITION = 57
     const val UPDATE_FRIENDLIST = 58
     const val UPDATE_STAT_V1 = 59
@@ -119,7 +119,7 @@ internal object GameServerProtId {
     const val NPC_SPOTANIM_SPECIFIC = 115
     const val PLAYER_SPOTANIM_SPECIFIC = 116
     const val ANIM_SPECIFIC = 117
-    const val PROJANIM_SPECIFIC_V2 = 118
+    const val PROJANIM_SPECIFIC_V3 = 118
     const val SET_PLAYER_OP = 119
     const val CAM_MOVETO_CYCLES_V1 = 120
     const val REBUILD_REGION = 121

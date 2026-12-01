@@ -20,7 +20,7 @@ internal object GameServerProtId {
     const val UPDATE_IGNORELIST = 16
     const val REBUILD_REGION = 17
     const val REFLECTION_CHECKER = 18
-    const val PROJANIM_SPECIFIC_V4 = 19
+    const val PROJANIM_SPECIFIC_V5 = 19
     const val NPC_ANIM_SPECIFIC = 20
     const val UPDATE_RUNWEIGHT = 21
     const val PLAYER_SPOTANIM_SPECIFIC = 22

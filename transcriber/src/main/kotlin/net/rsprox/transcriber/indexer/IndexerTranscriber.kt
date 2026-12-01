@@ -1202,15 +1202,15 @@ public class IndexerTranscriber(
         appendCheckedSpotanim(message.id)
     }
 
-    override fun projAnimSpecificV2(message: ProjAnimSpecificV2) {
-        appendCheckedSpotanim(message.id)
-    }
-
     override fun projAnimSpecificV3(message: ProjAnimSpecificV3) {
         appendCheckedSpotanim(message.id)
     }
 
     override fun projAnimSpecificV4(message: ProjAnimSpecificV4) {
+        appendCheckedSpotanim(message.id)
+    }
+
+    override fun projAnimSpecificV5(message: ProjAnimSpecificV5) {
         appendCheckedSpotanim(message.id)
     }
 

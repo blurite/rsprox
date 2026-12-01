@@ -49,11 +49,11 @@ internal object GameServerProtId {
     const val MIDI_SONG_STOP = 45
     const val OBJ_ADD_V3 = 46
     const val MESSAGE_GAME = 47
-    const val PROJANIM_SPECIFIC_V2 = 48
+    const val PROJANIM_SPECIFIC_V3 = 48
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V1 = 49
     const val VARP_LARGE = 50
     const val VARP_SYNC = 51
-    const val PROJANIM_SPECIFIC_V1 = 52
+    const val PROJANIM_SPECIFIC_V2 = 52
     const val LOC_ANIM_SPECIFIC = 53
     const val UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER = 54
     const val UPDATE_STOCKMARKET_SLOT_V1 = 55
@@ -136,7 +136,7 @@ internal object GameServerProtId {
     const val CLEAR_ENTITIES = 132
     const val HIDEOBJOPS = 133
     const val WORLDENTITY_INFO_V1 = 134
-    const val PROJANIM_SPECIFIC_V3 = 135
+    const val PROJANIM_SPECIFIC_V4 = 135
     const val UNKNOWN_STRING = 136
     const val SET_INTERACTION_MODE = 137
     const val HIDELOCOPS = 138

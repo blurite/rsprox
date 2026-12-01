@@ -14,7 +14,7 @@ internal object GameServerProtId {
     const val UPDATE_ZONE_FULL_FOLLOWS = 10
     const val UPDATE_ZONE_PARTIAL_FOLLOWS = 11
     const val VARCLAN_ENABLE = 12
-    const val PROJANIM_SPECIFIC_V1 = 13
+    const val PROJANIM_SPECIFIC_V2 = 13
     const val IF_SETROTATESPEED = 14
     const val SET_MAP_FLAG_V1 = 15
     const val MESSAGE_FRIENDCHANNEL = 16
@@ -22,7 +22,7 @@ internal object GameServerProtId {
     const val OBJ_COUNT_V2 = 18
     const val IF_SETCOLOUR = 19
     const val MESSAGE_PRIVATE = 20
-    const val PROJANIM_SPECIFIC_V2 = 21
+    const val PROJANIM_SPECIFIC_V3 = 21
     const val CHAT_FILTER_SETTINGS = 22
     const val CAM_MOVETO_V1 = 23
     const val CAM_ROTATEBY = 24
@@ -136,6 +136,6 @@ internal object GameServerProtId {
     const val HIDENPCOPS = 132
     const val HIDELOCOPS = 133
     const val WORLDENTITY_INFO_V2 = 134
-    const val PROJANIM_SPECIFIC_V3 = 135
+    const val PROJANIM_SPECIFIC_V4 = 135
     const val UNKNOWN_STRING = 136
 }

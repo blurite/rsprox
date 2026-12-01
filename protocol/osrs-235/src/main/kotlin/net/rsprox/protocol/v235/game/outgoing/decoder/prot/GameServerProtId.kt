@@ -68,7 +68,7 @@ internal object GameServerProtId {
     const val CLANCHANNEL_DELTA = 64
     const val IF_SETNPCHEAD_ACTIVE = 65
     const val LOGOUT = 66
-    const val PROJANIM_SPECIFIC_V4 = 67
+    const val PROJANIM_SPECIFIC_V5 = 67
     const val CLANCHANNEL_FULL = 68
     const val SITE_SETTINGS = 69
     const val SET_MAP_FLAG_V1 = 70

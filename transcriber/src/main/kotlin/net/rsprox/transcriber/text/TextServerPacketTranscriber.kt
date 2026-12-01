@@ -2969,7 +2969,7 @@ public class TextServerPacketTranscriber(
         root.filteredInt("delay", message.delay, 0)
     }
 
-    override fun projAnimSpecificV2(message: ProjAnimSpecificV2) {
+    override fun projAnimSpecificV3(message: ProjAnimSpecificV3) {
         if (!filters[PropertyFilter.PROJANIM_SPECIFIC]) return omit()
         root.scriptVarType("id", ScriptVarType.SPOTANIM, message.id)
         root.int("starttime", message.startTime)
@@ -3017,7 +3017,7 @@ public class TextServerPacketTranscriber(
         }
     }
 
-    override fun projAnimSpecificV3(message: ProjAnimSpecificV3) {
+    override fun projAnimSpecificV4(message: ProjAnimSpecificV4) {
         if (!filters[PropertyFilter.PROJANIM_SPECIFIC]) return omit()
         root.scriptVarType("id", ScriptVarType.SPOTANIM, message.id)
         root.int("starttime", message.startTime)
@@ -3073,7 +3073,7 @@ public class TextServerPacketTranscriber(
         }
     }
 
-    override fun projAnimSpecificV4(message: ProjAnimSpecificV4) {
+    override fun projAnimSpecificV5(message: ProjAnimSpecificV5) {
         if (!filters[PropertyFilter.PROJANIM_SPECIFIC]) return omit()
         root.scriptVarType("id", ScriptVarType.SPOTANIM, message.id)
         root.int("starttime", message.startTime)

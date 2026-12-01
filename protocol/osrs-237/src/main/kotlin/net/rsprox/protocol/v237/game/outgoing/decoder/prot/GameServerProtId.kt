@@ -93,7 +93,7 @@ internal object GameServerProtId {
     const val UPDATE_IGNORELIST = 89
     const val LOGOUT_TRANSFER = 90
     const val LOC_ANIM_SPECIFIC = 91
-    const val PROJANIM_SPECIFIC_V4 = 92
+    const val PROJANIM_SPECIFIC_V5 = 92
     const val SERVER_TICK_END = 93
     const val UPDATE_FRIENDLIST = 94
     const val CLANSETTINGS_FULL = 95
