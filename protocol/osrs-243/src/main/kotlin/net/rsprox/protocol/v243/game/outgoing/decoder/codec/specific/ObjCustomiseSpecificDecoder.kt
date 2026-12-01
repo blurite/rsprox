@@ -4,17 +4,17 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.common.CoordGrid
-import net.rsprox.protocol.game.outgoing.model.specific.ObjCustomiseSpecificV1
+import net.rsprox.protocol.game.outgoing.model.specific.ObjCustomiseSpecific
 import net.rsprox.protocol.session.Session
 import net.rsprox.protocol.v243.game.outgoing.decoder.prot.GameServerProt
 
-internal class ObjCustomiseSpecificV1Decoder : ProxyMessageDecoder<ObjCustomiseSpecificV1> {
-    override val prot: ClientProt = GameServerProt.OBJ_CUSTOMISE_SPECIFIC_V1
+internal class ObjCustomiseSpecificDecoder : ProxyMessageDecoder<ObjCustomiseSpecific> {
+    override val prot: ClientProt = GameServerProt.OBJ_CUSTOMISE_SPECIFIC
 
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): ObjCustomiseSpecificV1 {
+    ): ObjCustomiseSpecific {
         val quantity = buffer.g4Alt2()
         val recolIndex = buffer.g2sAlt2()
         val id = buffer.g2()
@@ -23,7 +23,7 @@ internal class ObjCustomiseSpecificV1Decoder : ProxyMessageDecoder<ObjCustomiseS
         val retex = buffer.g2sAlt1()
         val retexIndex = buffer.g2s()
         val recol = buffer.g2sAlt3()
-        return ObjCustomiseSpecificV1(
+        return ObjCustomiseSpecific(
             id,
             quantity,
             model,

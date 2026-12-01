@@ -135,7 +135,7 @@ internal object GameServerProtId {
     const val ZBUF = 131
     const val SET_MAP_FLAG_V2 = 132
     const val CAM_ROTATETO_COORDINATE_V2 = 133
-    const val OBJ_CUSTOMISE_SPECIFIC_V1 = 134
+    const val OBJ_CUSTOMISE_SPECIFIC = 134
     const val CAM_MOVETO_ARC_V2 = 135
     const val WORLDENTITY_INFO_V7 = 136
     const val CAM_MOVETO_V2 = 137

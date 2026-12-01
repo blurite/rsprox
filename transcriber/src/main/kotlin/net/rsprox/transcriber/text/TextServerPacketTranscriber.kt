@@ -3917,7 +3917,7 @@ public class TextServerPacketTranscriber(
         root.coordGrid(message.coordGrid)
     }
 
-    override fun objCustomiseSpecificV1(message: ObjCustomiseSpecificV1) {
+    override fun objCustomiseSpecific(message: ObjCustomiseSpecific) {
         if (!filters[PropertyFilter.OBJ_CUSTOMISE]) return omit()
         root.scriptVarType("id", ScriptVarType.OBJ, message.id.maxUShortToMinusOne())
         root.int("count", message.quantity)

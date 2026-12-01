@@ -132,7 +132,7 @@ internal object GameServerProtId {
     const val WORLDENTITY_INFO_V6 = 128
     const val ACCOUNT_FLAGS = 129
     const val IF_SETEVENTS_V2 = 130
-    const val OBJ_CUSTOMISE_SPECIFIC_V1 = 131
+    const val OBJ_CUSTOMISE_SPECIFIC = 131
     const val OBJ_UNCUSTOMISE_SPECIFIC = 132
     const val ZBUF = 133
     const val OBJ_COUNT_SPECIFIC = 134

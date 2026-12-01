@@ -53,7 +53,7 @@ internal object GameServerProtId {
     const val REBUILD_NORMAL_V3 = 49
     const val HINT_ARROW = 50
     const val CAM_ROTATEBY = 51
-    const val OBJ_CUSTOMISE_SPECIFIC_V1 = 52
+    const val OBJ_CUSTOMISE_SPECIFIC = 52
     const val UPDATE_STOCKMARKET_SLOT = 53
     const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 54
     const val IF_SETCOLOUR = 55

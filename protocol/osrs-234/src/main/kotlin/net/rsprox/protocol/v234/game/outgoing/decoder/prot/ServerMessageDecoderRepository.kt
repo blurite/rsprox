@@ -282,7 +282,7 @@ internal object ServerMessageDecoderRepository {
                 bind(ObjDelSpecificDecoder())
                 bind(ObjCountSpecificDecoder())
                 bind(ObjEnabledOpsSpecificDecoder())
-                bind(ObjCustomiseSpecificV1Decoder())
+                bind(ObjCustomiseSpecificDecoder())
                 bind(ObjUncustomiseSpecificDecoder())
 
                 bind(VarpLargeDecoder())

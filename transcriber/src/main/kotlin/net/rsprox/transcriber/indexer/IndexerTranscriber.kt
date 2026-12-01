@@ -1416,7 +1416,7 @@ public class IndexerTranscriber(
         binaryIndex.increment(IndexedType.OBJ, message.id)
     }
 
-    override fun objCustomiseSpecificV1(message: ObjCustomiseSpecificV1) {
+    override fun objCustomiseSpecific(message: ObjCustomiseSpecific) {
         binaryIndex.increment(IndexedType.OBJ, message.id)
     }
 

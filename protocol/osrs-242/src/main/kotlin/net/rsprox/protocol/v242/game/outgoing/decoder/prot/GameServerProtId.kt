@@ -118,7 +118,7 @@ internal object GameServerProtId {
     const val CLANSETTINGS_DELTA = 114
     const val LOGOUT_WITHREASON = 115
     const val HISCORE_REPLY = 116
-    const val OBJ_CUSTOMISE_SPECIFIC_V1 = 117
+    const val OBJ_CUSTOMISE_SPECIFIC = 117
     const val SET_INTERACTION_MODE = 118
     const val RESET_INTERACTION_MODE = 119
     const val UPDATE_INV_FULL = 120

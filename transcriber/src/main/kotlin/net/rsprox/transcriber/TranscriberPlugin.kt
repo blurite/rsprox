@@ -114,7 +114,7 @@ public class TranscriberPlugin(
             GameServerProt.OBJ_UNCUSTOMISE_SPECIFIC -> pass(message, Transcriber::objUncustomiseSpecific)
             GameServerProt.OBJ_COUNT_SPECIFIC -> pass(message, Transcriber::objCountSpecific)
             GameServerProt.OBJ_CUSTOMISE_SPECIFIC_V2 -> pass(message, Transcriber::objCustomiseSpecificV2)
-            GameServerProt.OBJ_CUSTOMISE_SPECIFIC_V1 -> pass(message, Transcriber::objCustomiseSpecificV1)
+            GameServerProt.OBJ_CUSTOMISE_SPECIFIC -> pass(message, Transcriber::objCustomiseSpecific)
             GameServerProt.PLAYER_INFO_V2 -> pass(message, Transcriber::playerInfoV2)
             GameServerProt.NPC_INFO_SMALL_V6 -> pass(message, Transcriber::npcInfoV6)
             GameServerProt.NPC_INFO_LARGE_V6 -> pass(message, Transcriber::npcInfoV6)

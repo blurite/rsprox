@@ -53,7 +53,7 @@ internal object GameServerProtId {
     const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 49
     const val IF_SETPLAYERMODEL_OBJ = 50
     const val IF_MOVESUB = 51
-    const val OBJ_CUSTOMISE_SPECIFIC_V1 = 52
+    const val OBJ_CUSTOMISE_SPECIFIC = 52
     const val SITE_SETTINGS = 53
     const val IF_SETHIDE = 54
     const val HIDELOCOPS = 55

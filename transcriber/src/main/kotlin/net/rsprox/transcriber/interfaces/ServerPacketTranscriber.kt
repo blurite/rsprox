@@ -397,7 +397,7 @@ public interface ServerPacketTranscriber {
 
     public fun objCountSpecific(message: ObjCountSpecific)
 
-    public fun objCustomiseSpecificV1(message: ObjCustomiseSpecificV1)
+    public fun objCustomiseSpecific(message: ObjCustomiseSpecific)
 
     public fun projAnimSpecificV3(message: ProjAnimSpecificV3)
 

@@ -109,7 +109,7 @@ internal object GameServerProtId {
     const val NPC_SPOTANIM_SPECIFIC_V2 = 105
     const val OBJ_COUNT_SPECIFIC = 106
     const val VARCLAN_DISABLE = 107
-    const val OBJ_CUSTOMISE_SPECIFIC_V1 = 108
+    const val OBJ_CUSTOMISE_SPECIFIC = 108
     const val CAM_TARGET_V3 = 109
     const val SITE_SETTINGS = 110
     const val VARP_LONG = 111

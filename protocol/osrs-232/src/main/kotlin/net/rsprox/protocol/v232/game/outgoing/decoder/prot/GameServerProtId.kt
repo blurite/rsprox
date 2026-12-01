@@ -138,6 +138,6 @@ internal object GameServerProtId {
     const val OBJ_UNCUSTOMISE = 134
     const val IF_RESYNC_V2 = 135
     const val OBJ_CUSTOMISE = 136
-    const val OBJ_CUSTOMISE_SPECIFIC_V1 = 137
+    const val OBJ_CUSTOMISE_SPECIFIC = 137
     const val PROJANIM_SPECIFIC_V5 = 138
 }

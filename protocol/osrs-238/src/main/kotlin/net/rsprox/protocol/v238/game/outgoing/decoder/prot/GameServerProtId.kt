@@ -53,7 +53,7 @@ internal object GameServerProtId {
     const val REBUILD_NORMAL_V3 = 49
     const val VARP_RESET = 50
     const val RESET_ANIMS = 51
-    const val OBJ_CUSTOMISE_SPECIFIC_V1 = 52
+    const val OBJ_CUSTOMISE_SPECIFIC = 52
     const val IF_OPENTOP = 53
     const val IF_SETHIDE = 54
     const val OCULUS_SYNC = 55

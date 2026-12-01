@@ -130,7 +130,7 @@ internal object GameServerProtId {
     const val RUNCLIENTSCRIPT = 126
     const val VARP_LARGE = 127
     const val ZBUF = 128
-    const val OBJ_CUSTOMISE_SPECIFIC_V1 = 129
+    const val OBJ_CUSTOMISE_SPECIFIC = 129
     const val OBJ_COUNT_SPECIFIC = 130
     const val ACCOUNT_FLAGS = 131
     const val OBJ_UNCUSTOMISE_SPECIFIC = 132

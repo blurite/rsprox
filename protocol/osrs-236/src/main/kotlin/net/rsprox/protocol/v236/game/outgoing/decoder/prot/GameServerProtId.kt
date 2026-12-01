@@ -143,5 +143,5 @@ internal object GameServerProtId {
     const val SET_MAP_FLAG_V2 = 139
     const val CAM_LOOKAT_V2 = 140
     const val IF_RESYNC_V2 = 141
-    const val OBJ_CUSTOMISE_SPECIFIC_V1 = 142
+    const val OBJ_CUSTOMISE_SPECIFIC = 142
 }

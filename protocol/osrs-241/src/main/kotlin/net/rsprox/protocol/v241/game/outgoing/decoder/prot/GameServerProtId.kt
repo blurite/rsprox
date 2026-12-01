@@ -13,7 +13,7 @@ internal object GameServerProtId {
     const val SITE_SETTINGS = 9
     const val UPDATE_UID192 = 10
     const val IF_SETTEXT = 11
-    const val OBJ_CUSTOMISE_SPECIFIC_V1 = 12
+    const val OBJ_CUSTOMISE_SPECIFIC = 12
     const val MESSAGE_CLANCHANNEL_SYSTEM = 13
     const val OBJ_UNCUSTOMISE_SPECIFIC = 14
     const val IF_SETROTATESPEED = 15
