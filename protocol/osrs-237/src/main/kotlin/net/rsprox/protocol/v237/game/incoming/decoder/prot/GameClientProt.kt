@@ -58,7 +58,7 @@ public enum class GameClientProt(
     OPLOCU(GameClientProtId.OPLOCU, 15),
 
     // Op obj
-    OPOBJ1_V1(GameClientProtId.OPOBJ1_V1, 7),
+    OPOBJ1(GameClientProtId.OPOBJ1, 7),
     OPOBJ2_V1(GameClientProtId.OPOBJ2_V1, 7),
     OPOBJ3_V1(GameClientProtId.OPOBJ3_V1, 7),
     OPOBJ4_V1(GameClientProtId.OPOBJ4_V1, 7),

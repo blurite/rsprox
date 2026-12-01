@@ -14,7 +14,7 @@ import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
  * @property op the option clicked, ranging from 1 to 5 (inclusive)
  */
 @Suppress("DuplicatedCode", "MemberVisibilityCanBePrivate")
-public class OpObjV1 private constructor(
+public class OpObj private constructor(
     private val _id: UShort,
     private val _x: UShort,
     private val _z: UShort,
@@ -50,7 +50,7 @@ public class OpObjV1 private constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as OpObjV1
+        other as OpObj
 
         if (_id != other._id) return false
         if (_x != other._x) return false
@@ -71,7 +71,7 @@ public class OpObjV1 private constructor(
     }
 
     override fun toString(): String =
-        "OpObjV1(" +
+        "OpObj(" +
             "id=$id, " +
             "x=$x, " +
             "z=$z, " +

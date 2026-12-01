@@ -44,8 +44,8 @@ import net.rsprox.protocol.game.incoming.model.npcs.OpNpc6
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcTV2
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcV2
 import net.rsprox.protocol.game.incoming.model.objs.ExamineObjV2
+import net.rsprox.protocol.game.incoming.model.objs.OpObj
 import net.rsprox.protocol.game.incoming.model.objs.OpObjTV2
-import net.rsprox.protocol.game.incoming.model.objs.OpObjV1
 import net.rsprox.protocol.game.incoming.model.objs.OpObjV2
 import net.rsprox.protocol.game.incoming.model.players.OpPlayer
 import net.rsprox.protocol.game.incoming.model.players.OpPlayerTV2
@@ -845,7 +845,7 @@ public open class TextClientPacketTranscriber(
         root.filteredScriptVarType("obj", ScriptVarType.OBJ, message.selectedObj, -1)
     }
 
-    override fun opObjV1(message: OpObjV1) {
+    override fun opObj(message: OpObj) {
         if (!filters[PropertyFilter.OPOBJ]) return omit()
         root.scriptVarType("id", ScriptVarType.OBJ, message.id)
         root.coordGrid(sessionState.level(), message.x, message.z)
