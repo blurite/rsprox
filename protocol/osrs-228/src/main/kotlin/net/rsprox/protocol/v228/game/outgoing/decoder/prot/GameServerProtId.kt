@@ -109,7 +109,7 @@ internal object GameServerProtId {
     const val MESSAGE_PRIVATE_ECHO = 105
     const val HIDENPCOPS = 106
     const val IF_SETPLAYERMODEL_OBJ = 107
-    const val CAM_LOOKAT_V1 = 108
+    const val CAM_LOOKAT = 108
     const val MIDI_SONG_V2 = 109
     const val CLANCHANNEL_DELTA = 110
     const val UPDATE_IGNORELIST = 111

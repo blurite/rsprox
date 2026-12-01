@@ -68,7 +68,7 @@ internal object GameServerProtId {
     const val MIDI_SWAP = 64
     const val HINT_ARROW = 65
     const val OCULUS_SYNC = 66
-    const val CAM_LOOKAT_V1 = 67
+    const val CAM_LOOKAT = 67
     const val CHAT_FILTER_SETTINGS = 68
     const val MINIMAP_TOGGLE = 69
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 70

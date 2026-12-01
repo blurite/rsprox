@@ -303,7 +303,7 @@ public class TextServerPacketTranscriber(
         return zoneCoordGrid(level, zoneX shl 3, zoneZ shl 3, name)
     }
 
-    override fun camLookAtV1(message: CamLookAtV1) {
+    override fun camLookAt(message: CamLookAt) {
         if (!filters[PropertyFilter.CAM_LOOKAT]) return omit()
         val coordInBuildArea = CoordInBuildArea(message.destinationXInBuildArea, message.destinationZInBuildArea)
         if (coordInBuildArea.invalid()) {

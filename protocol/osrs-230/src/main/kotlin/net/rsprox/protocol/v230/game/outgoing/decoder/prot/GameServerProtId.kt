@@ -31,7 +31,7 @@ internal object GameServerProtId {
     const val UPDATE_RUNWEIGHT = 27
     const val CLANCHANNEL_DELTA = 28
     const val MESSAGE_PRIVATE = 29
-    const val CAM_LOOKAT_V1 = 30
+    const val CAM_LOOKAT = 30
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 31
     const val REBUILD_WORLDENTITY_V3 = 32
     const val HISCORE_REPLY = 33

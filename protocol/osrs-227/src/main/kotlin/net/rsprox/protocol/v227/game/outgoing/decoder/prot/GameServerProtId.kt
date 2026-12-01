@@ -118,7 +118,7 @@ internal object GameServerProtId {
     const val VARCLAN = 114
     const val SEND_PING = 115
     const val IF_OPENSUB = 116
-    const val CAM_LOOKAT_V1 = 117
+    const val CAM_LOOKAT = 117
     const val MESSAGE_PRIVATE_ECHO = 118
     const val LOGOUT_WITHREASON = 119
     const val LOC_ANIM = 120

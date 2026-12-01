@@ -79,7 +79,7 @@ import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialFoll
 import net.rsprox.protocol.game.outgoing.model.zone.payload.*
 
 public interface ServerPacketTranscriber {
-    public fun camLookAtV1(message: CamLookAtV1)
+    public fun camLookAt(message: CamLookAt)
 
     public fun camLookAtV2(message: CamLookAtV2)
 

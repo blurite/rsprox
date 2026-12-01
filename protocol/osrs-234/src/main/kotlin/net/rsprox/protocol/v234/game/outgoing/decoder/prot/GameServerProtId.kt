@@ -65,7 +65,7 @@ internal object GameServerProtId {
     const val UPDATE_UID192 = 61
     const val CAM_MOVETO_CYCLES_V1 = 62
     const val IF_CLEARINV = 63
-    const val CAM_LOOKAT_V1 = 64
+    const val CAM_LOOKAT = 64
     const val HISCORE_REPLY = 65
     const val LOC_ANIM_SPECIFIC = 66
     const val MAP_ANIM = 67

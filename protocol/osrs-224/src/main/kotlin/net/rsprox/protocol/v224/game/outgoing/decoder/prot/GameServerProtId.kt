@@ -66,7 +66,7 @@ internal object GameServerProtId {
     const val LOC_MERGE = 62
     const val VARP_LARGE = 63
     const val TRIGGER_ONDIALOGABORT = 64
-    const val CAM_LOOKAT_V1 = 65
+    const val CAM_LOOKAT = 65
     const val IF_SETPLAYERMODEL_OBJ = 66
     const val CAM_SHAKE = 67
     const val IF_SETNPCHEAD_ACTIVE = 68

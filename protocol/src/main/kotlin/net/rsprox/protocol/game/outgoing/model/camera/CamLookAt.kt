@@ -20,7 +20,7 @@ import net.rsprox.protocol.game.outgoing.model.zone.payload.util.CoordInBuildAre
  * @property acceleration the speed increase as the camera looks
  * towards the end coordinate.
  */
-public class CamLookAtV1 private constructor(
+public class CamLookAt private constructor(
     private val destinationCoordInBuildArea: CoordInBuildArea,
     private val _height: UShort,
     private val _speed: UByte,
@@ -54,7 +54,7 @@ public class CamLookAtV1 private constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as CamLookAtV1
+        other as CamLookAt
 
         if (destinationCoordInBuildArea != other.destinationCoordInBuildArea) return false
         if (_height != other._height) return false
@@ -73,7 +73,7 @@ public class CamLookAtV1 private constructor(
     }
 
     override fun toString(): String {
-        return "CamLookAtV1(" +
+        return "CamLookAt(" +
             "destinationXInBuildArea=$destinationXInBuildArea, " +
             "destinationZInBuildArea=$destinationZInBuildArea, " +
             "height=$height, " +

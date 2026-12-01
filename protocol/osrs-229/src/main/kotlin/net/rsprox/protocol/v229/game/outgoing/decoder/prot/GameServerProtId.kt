@@ -128,7 +128,7 @@ internal object GameServerProtId {
     const val HISCORE_REPLY = 124
     const val MIDI_SONG_WITHSECONDARY = 125
     const val LOGOUT_TRANSFER = 126
-    const val CAM_LOOKAT_V1 = 127
+    const val CAM_LOOKAT = 127
     const val NPC_INFO_LARGE_V5 = 128
     const val WORLDENTITY_INFO_V5 = 129
     const val SET_ACTIVE_WORLD_V2 = 130

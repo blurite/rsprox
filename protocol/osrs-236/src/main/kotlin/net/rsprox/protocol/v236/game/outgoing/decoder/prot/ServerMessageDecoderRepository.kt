@@ -5,7 +5,7 @@ import net.rsprot.protocol.ProtRepository
 import net.rsprox.cache.api.CacheProvider
 import net.rsprox.protocol.MessageDecoderRepository
 import net.rsprox.protocol.MessageDecoderRepositoryBuilder
-import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamLookAtV1Decoder
+import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamLookAtDecoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamLookAtV2Decoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamModeDecoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamMoveToArcV1Decoder
@@ -162,7 +162,7 @@ internal object ServerMessageDecoderRepository {
                 bind(CamRotateBy())
                 bind(CamRotateToCoordinateV1Decoder())
                 bind(CamRotateToCoordinateV2Decoder())
-                bind(CamLookAtV1Decoder())
+                bind(CamLookAtDecoder())
                 bind(CamLookAtV2Decoder())
                 bind(CamModeDecoder())
                 bind(CamMoveToArcV1Decoder())

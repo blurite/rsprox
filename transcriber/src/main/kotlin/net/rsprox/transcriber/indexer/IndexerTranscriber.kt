@@ -482,7 +482,7 @@ public class IndexerTranscriber(
     override fun rsevenStatus(message: RSevenStatus) {
     }
 
-    override fun camLookAtV1(message: CamLookAtV1) {
+    override fun camLookAt(message: CamLookAt) {
     }
 
     override fun camLookAtV2(message: CamLookAtV2) {

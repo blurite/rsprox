@@ -8,7 +8,7 @@ internal object GameServerProtId {
     const val IF_SETPLAYERMODEL_BODYTYPE = 4
     const val IF_SETSCROLLPOS = 5
     const val OBJ_ADD_V3 = 6
-    const val CAM_LOOKAT_V1 = 7
+    const val CAM_LOOKAT = 7
     const val UPDATE_REBOOT_TIMER_V1 = 8
     const val UPDATE_STOCKMARKET_SLOT_V1 = 9
     const val CAM_MOVETO = 10

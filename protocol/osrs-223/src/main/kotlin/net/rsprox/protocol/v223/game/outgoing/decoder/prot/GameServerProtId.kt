@@ -100,7 +100,7 @@ internal object GameServerProtId {
     const val IF_CLOSESUB = 96
     const val RESET_ANIMS = 97
     const val REBUILD_NORMAL_V2 = 98
-    const val CAM_LOOKAT_V1 = 99
+    const val CAM_LOOKAT = 99
     const val IF_SETNPCHEAD = 100
     const val UPDATE_INV_PARTIAL = 101
     const val IF_SETANIM = 102

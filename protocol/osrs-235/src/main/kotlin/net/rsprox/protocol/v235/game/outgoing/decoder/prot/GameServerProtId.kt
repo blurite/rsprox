@@ -18,7 +18,7 @@ internal object GameServerProtId {
     const val SOUND_AREA_V2 = 14
     const val CAM_ROTATETO = 15
     const val CAM_TARGET_V3 = 16
-    const val CAM_LOOKAT_V1 = 17
+    const val CAM_LOOKAT = 17
     const val IF_SETCOLOUR = 18
     const val UPDATE_IGNORELIST = 19
     const val MIDI_SONG_V2 = 20

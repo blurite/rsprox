@@ -67,7 +67,7 @@ internal object GameServerProtId {
     const val UPDATE_UID192 = 63
     const val CAM_RESET = 64
     const val HIDEOBJOPS = 65
-    const val CAM_LOOKAT_V1 = 66
+    const val CAM_LOOKAT = 66
     const val MIDI_JINGLE = 67
     const val FRIENDLIST_LOADED = 68
     const val SEND_PING = 69

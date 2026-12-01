@@ -40,7 +40,7 @@ internal object GameServerProtId {
     const val UPDATE_IGNORELIST = 36
     const val LOC_MERGE = 37
     const val SET_HEATMAP_ENABLED = 38
-    const val CAM_LOOKAT_V1 = 39
+    const val CAM_LOOKAT = 39
     const val CAM_MOVETO_CYCLES_V1 = 40
     const val VARCLAN_ENABLE = 41
     const val IF_SETNPCHEAD_ACTIVE = 42

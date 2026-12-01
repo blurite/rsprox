@@ -63,7 +63,7 @@ internal object GameServerProtId {
     const val LOGOUT = 59
     const val ANIM_SPECIFIC = 60
     const val UPDATE_FRIENDLIST = 61
-    const val CAM_LOOKAT_V1 = 62
+    const val CAM_LOOKAT = 62
     const val FRIENDLIST_LOADED = 63
     const val IF_SETANGLE = 64
     const val IF_SETANIM = 65
