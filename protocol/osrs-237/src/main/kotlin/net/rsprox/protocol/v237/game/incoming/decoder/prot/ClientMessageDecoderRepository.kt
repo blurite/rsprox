@@ -45,7 +45,7 @@ import net.rsprox.protocol.v237.game.incoming.decoder.codec.misc.user.SetHeading
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.misc.user.TeleportDecoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.npcs.OpNpc1Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.npcs.OpNpc1V2Decoder
-import net.rsprox.protocol.v237.game.incoming.decoder.codec.npcs.OpNpc2V1Decoder
+import net.rsprox.protocol.v237.game.incoming.decoder.codec.npcs.OpNpc2Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.npcs.OpNpc2V2Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.npcs.OpNpc3V1Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.npcs.OpNpc3V2Decoder
@@ -110,7 +110,7 @@ internal object ClientMessageDecoderRepository {
                 bind(IfScriptTriggerDecoder())
 
                 bind(OpNpc1Decoder())
-                bind(OpNpc2V1Decoder())
+                bind(OpNpc2Decoder())
                 bind(OpNpc3V1Decoder())
                 bind(OpNpc4V1Decoder())
                 bind(OpNpc5V1Decoder())

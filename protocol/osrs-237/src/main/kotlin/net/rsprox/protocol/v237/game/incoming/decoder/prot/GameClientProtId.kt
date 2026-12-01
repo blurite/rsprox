@@ -14,7 +14,7 @@ internal object GameClientProtId {
     const val WINDOW_STATUS = 10
     const val FRIENDCHAT_KICK = 11
     const val REFLECTION_CHECK_REPLY = 12
-    const val OPNPC2_V1 = 13
+    const val OPNPC2 = 13
     const val EVENT_NATIVE_MOUSE_CLICK_V2 = 14
     const val OPLOC5_V2 = 15
     const val OPLOCU = 16

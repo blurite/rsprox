@@ -283,7 +283,7 @@ public class TranscriberPlugin(
             GameClientProt.IF_BUTTONT -> pass(message, Transcriber::ifButtonT)
             GameClientProt.IF_SCRIPT_TRIGGER -> pass(message, Transcriber::ifScriptTrigger)
             GameClientProt.OPNPC1 -> pass(message, Transcriber::opNpc)
-            GameClientProt.OPNPC2_V1 -> pass(message, Transcriber::opNpc)
+            GameClientProt.OPNPC2 -> pass(message, Transcriber::opNpc)
             GameClientProt.OPNPC3_V1 -> pass(message, Transcriber::opNpc)
             GameClientProt.OPNPC4_V1 -> pass(message, Transcriber::opNpc)
             GameClientProt.OPNPC5_V1 -> pass(message, Transcriber::opNpc)
