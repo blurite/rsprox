@@ -21,7 +21,7 @@ internal object GameServerProtId {
     const val OBJ_ENABLED_OPS = 17
     const val MESSAGE_PRIVATE_ECHO = 18
     const val SET_PLAYER_OP = 19
-    const val UPDATE_STAT_V1 = 20
+    const val UPDATE_STAT = 20
     const val MESSAGE_FRIENDCHANNEL = 21
     const val CAM_ROTATETO_COORDINATE_V1 = 22
     const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 23

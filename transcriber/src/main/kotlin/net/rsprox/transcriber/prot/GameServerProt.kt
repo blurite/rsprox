@@ -202,7 +202,7 @@ public enum class GameServerProt : Prot {
     SET_MAP_FLAG_V2,
     SET_PLAYER_OP,
     UPDATE_STAT_V2,
-    UPDATE_STAT_V1,
+    UPDATE_STAT,
 
     // Misc. player packets
     RUNCLIENTSCRIPT,

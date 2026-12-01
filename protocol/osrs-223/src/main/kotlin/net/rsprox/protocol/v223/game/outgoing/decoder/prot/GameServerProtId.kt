@@ -60,7 +60,7 @@ internal object GameServerProtId {
     const val PROJANIM_SPECIFIC_V2 = 56
     const val IF_SETPOSITION = 57
     const val UPDATE_FRIENDLIST = 58
-    const val UPDATE_STAT_V1 = 59
+    const val UPDATE_STAT = 59
     const val UPDATE_IGNORELIST = 60
     const val IF_SETPLAYERHEAD = 61
     const val UPDATE_UID192 = 62

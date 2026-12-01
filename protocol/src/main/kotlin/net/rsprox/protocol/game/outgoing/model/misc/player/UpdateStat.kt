@@ -12,7 +12,7 @@ import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
  * @property experience player's experience in the skill,
  * in its integer form - expected value range 0 to 200,000,000.
  */
-public class UpdateStatV1 private constructor(
+public class UpdateStat private constructor(
     private val _stat: UByte,
     private val _currentLevel: UByte,
     public val experience: Int,
@@ -36,7 +36,7 @@ public class UpdateStatV1 private constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as UpdateStatV1
+        other as UpdateStat
 
         if (_stat != other._stat) return false
         if (_currentLevel != other._currentLevel) return false
@@ -53,7 +53,7 @@ public class UpdateStatV1 private constructor(
     }
 
     override fun toString(): String {
-        return "UpdateStatV1(" +
+        return "UpdateStat(" +
             "stat=$stat, " +
             "currentLevel=$currentLevel, " +
             "experience=$experience" +

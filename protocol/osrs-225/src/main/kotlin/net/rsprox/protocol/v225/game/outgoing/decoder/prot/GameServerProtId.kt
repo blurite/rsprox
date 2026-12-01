@@ -114,7 +114,7 @@ internal object GameServerProtId {
     const val CAM_MOVETO_ARC_V1 = 110
     const val NPC_ANIM_SPECIFIC = 111
     const val SEND_PING = 112
-    const val UPDATE_STAT_V1 = 113
+    const val UPDATE_STAT = 113
     const val NPC_HEADICON_SPECIFIC = 114
     const val CLANSETTINGS_DELTA = 115
     const val PLAYER_SPOTANIM_SPECIFIC_V2 = 116

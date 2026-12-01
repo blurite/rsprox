@@ -215,7 +215,7 @@ public class TranscriberPlugin(
             GameServerProt.SET_MAP_FLAG_V2 -> pass(message, Transcriber::setMapFlagV2)
             GameServerProt.SET_PLAYER_OP -> pass(message, Transcriber::setPlayerOp)
             GameServerProt.UPDATE_STAT_V2 -> pass(message, Transcriber::updateStatV2)
-            GameServerProt.UPDATE_STAT_V1 -> pass(message, Transcriber::updateStatV1)
+            GameServerProt.UPDATE_STAT -> pass(message, Transcriber::updateStat)
             GameServerProt.RUNCLIENTSCRIPT -> pass(message, Transcriber::runClientScript)
             GameServerProt.TRIGGER_ONDIALOGABORT -> pass(message, Transcriber::triggerOnDialogAbort)
             GameServerProt.MESSAGE_GAME -> pass(message, Transcriber::messageGame)

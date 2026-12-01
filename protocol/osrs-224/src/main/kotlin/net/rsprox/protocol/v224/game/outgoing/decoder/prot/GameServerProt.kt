@@ -157,7 +157,7 @@ public enum class GameServerProt(
     SET_MAP_FLAG_V1(GameServerProtId.SET_MAP_FLAG_V1, 2),
     SET_PLAYER_OP(GameServerProtId.SET_PLAYER_OP, Prot.VAR_BYTE),
     UPDATE_STAT_V2(GameServerProtId.UPDATE_STAT_V2, 7),
-    UPDATE_STAT_V1(GameServerProtId.UPDATE_STAT_V1, 6),
+    UPDATE_STAT(GameServerProtId.UPDATE_STAT, 6),
 
     // Misc. player packets
     RUNCLIENTSCRIPT(GameServerProtId.RUNCLIENTSCRIPT, Prot.VAR_SHORT),

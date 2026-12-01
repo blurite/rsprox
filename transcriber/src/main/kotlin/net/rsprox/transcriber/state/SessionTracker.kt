@@ -29,7 +29,7 @@ import net.rsprox.protocol.game.outgoing.model.interfaces.IfOpenTop
 import net.rsprox.protocol.game.outgoing.model.interfaces.IfResyncV1
 import net.rsprox.protocol.game.outgoing.model.map.*
 import net.rsprox.protocol.game.outgoing.model.misc.client.ServerTickEnd
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStatV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStat
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStatV2
 import net.rsprox.protocol.game.outgoing.model.varp.VarpLarge
 import net.rsprox.protocol.game.outgoing.model.varp.VarpSmall
@@ -472,7 +472,7 @@ public class SessionTracker(
             is UpdateStatV2 -> {
                 sessionState.setExperience(message.stat, message.experience)
             }
-            is UpdateStatV1 -> {
+            is UpdateStat -> {
                 sessionState.setExperience(message.stat, message.experience)
             }
             is VarpSmall -> {
