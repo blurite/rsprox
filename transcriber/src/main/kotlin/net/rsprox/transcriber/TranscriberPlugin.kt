@@ -310,8 +310,8 @@ public class TranscriberPlugin(
             GameClientProt.OPLOC4_V3 -> pass(message, Transcriber::opLocV3)
             GameClientProt.OPLOC5_V2 -> pass(message, Transcriber::opLocV2)
             GameClientProt.OPLOC5_V3 -> pass(message, Transcriber::opLocV3)
-            GameClientProt.OPLOC6_V1 -> pass(message, Transcriber::opLoc6V1)
-            GameClientProt.OPLOC6_V2 -> pass(message, Transcriber::opLoc6V2)
+            GameClientProt.EXAMINE_LOC -> pass(message, Transcriber::examineLoc)
+            GameClientProt.EXAMINE_LOC_V2 -> pass(message, Transcriber::examineLocV2)
             GameClientProt.OPLOCT_V1 -> pass(message, Transcriber::opLocTV1)
             GameClientProt.OPLOCT_V2 -> pass(message, Transcriber::opLocTV2)
             GameClientProt.OPLOCU_V1,

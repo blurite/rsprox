@@ -51,7 +51,7 @@ internal object GameClientProtId {
     const val SET_CHATFILTERSETTINGS = 47
     const val OPPLAYER8 = 48
     const val EVENT_CAMERA_POSITION = 49
-    const val OPLOC6_V1 = 50
+    const val EXAMINE_LOC = 50
     const val OPWORLDENTITY1 = 51
     const val OPPLAYERU = 52
     const val REFLECTION_CHECK_REPLY = 53

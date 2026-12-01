@@ -100,5 +100,5 @@ internal object GameClientProtId {
     const val MOVE_MINIMAPCLICK = 96
     const val EVENT_NATIVE_MOUSE_CLICK = 97
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 98
-    const val OPLOC6_V1 = 99
+    const val EXAMINE_LOC = 99
 }

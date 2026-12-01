@@ -18,7 +18,7 @@ internal object GameClientProtId {
     const val IGNORELIST_ADD = 14
     const val IF_BUTTON6 = 15
     const val SET_CHATFILTERSETTINGS = 16
-    const val OPLOC6_V1 = 17
+    const val EXAMINE_LOC = 17
     const val FRIENDCHAT_JOIN_LEAVE = 18
     const val RESUME_PAUSEBUTTON = 19
     const val MOVE_MINIMAPCLICK = 20

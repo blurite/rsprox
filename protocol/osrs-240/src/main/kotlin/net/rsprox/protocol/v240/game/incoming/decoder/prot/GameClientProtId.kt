@@ -91,7 +91,7 @@ internal object GameClientProtId {
     const val OPNPC6 = 101
     const val MOVE_GAMECLICK = 102
     const val DETECT_MODIFIED_CLIENT = 103
-    const val OPLOC6_V1 = 105
+    const val EXAMINE_LOC = 105
     const val OPNPCU = 107
     const val MESSAGE_PRIVATE = 108
     const val SET_HEADING = 109

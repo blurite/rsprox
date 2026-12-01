@@ -49,7 +49,7 @@ internal object GameClientProtId {
     const val UPDATE_PLAYER_MODEL_V2 = 53
     const val OPOBJ4_V2 = 54
     const val FRIENDCHAT_SETRANK = 55
-    const val OPLOC6_V1 = 57
+    const val EXAMINE_LOC = 57
     const val CLIENT_CHEAT = 58
     const val OPNPC4_V2 = 59
     const val IGNORELIST_ADD = 60

@@ -5,11 +5,11 @@ import net.rsprot.protocol.message.IncomingGameMessage
 import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
 
 /**
- * OpLoc6V2 message is fired whenever a player clicks examine on a loc.
+ * ExamineLocV2 message is fired whenever a player clicks examine on a loc.
  * @property id the id of the loc (if multiloc, transformed to the
  * currently visible variant)
  */
-public class OpLoc6V2(
+public class ExamineLocV2(
     public val id: Int,
 ) : IncomingGameMessage {
     override val category: ClientProtCategory
@@ -19,12 +19,12 @@ public class OpLoc6V2(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as OpLoc6V2
+        other as ExamineLocV2
 
         return id == other.id
     }
 
     override fun hashCode(): Int = id
 
-    override fun toString(): String = "OpLoc6V2(id=$id)"
+    override fun toString(): String = "ExamineLocV2(id=$id)"
 }

@@ -15,8 +15,8 @@ import net.rsprox.protocol.game.incoming.model.events.*
 import net.rsprox.protocol.game.incoming.model.friendchat.FriendChatJoinLeave
 import net.rsprox.protocol.game.incoming.model.friendchat.FriendChatKick
 import net.rsprox.protocol.game.incoming.model.friendchat.FriendChatSetRank
-import net.rsprox.protocol.game.incoming.model.locs.OpLoc6V1
-import net.rsprox.protocol.game.incoming.model.locs.OpLoc6V2
+import net.rsprox.protocol.game.incoming.model.locs.ExamineLoc
+import net.rsprox.protocol.game.incoming.model.locs.ExamineLocV2
 import net.rsprox.protocol.game.incoming.model.locs.OpLocTV1
 import net.rsprox.protocol.game.incoming.model.locs.OpLocTV2
 import net.rsprox.protocol.game.incoming.model.locs.OpLocV1
@@ -439,12 +439,12 @@ public open class TextClientPacketTranscriber(
         root.filteredInt("subop", message.subop, 0)
     }
 
-    override fun opLoc6V1(message: OpLoc6V1) {
+    override fun examineLoc(message: ExamineLoc) {
         if (!filters[PropertyFilter.OPLOC]) return omit()
         root.scriptVarType("id", ScriptVarType.LOC, message.id)
     }
 
-    override fun opLoc6V2(message: OpLoc6V2) {
+    override fun examineLocV2(message: ExamineLocV2) {
         if (!filters[PropertyFilter.OPLOC]) return omit()
         root.scriptVarType("id", ScriptVarType.LOC, message.id)
     }

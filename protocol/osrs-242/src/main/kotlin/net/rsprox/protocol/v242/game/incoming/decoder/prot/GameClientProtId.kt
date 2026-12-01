@@ -1,7 +1,7 @@
 package net.rsprox.protocol.v242.game.incoming.decoder.prot
 
 internal object GameClientProtId {
-    const val OPLOC6_V2 = 0
+    const val EXAMINE_LOC_V2 = 0
     const val EVENT_KEYBOARD = 1
     const val IDLE = 2
     const val OPOBJ2_V2 = 3
@@ -12,7 +12,7 @@ internal object GameClientProtId {
     const val MESSAGE_PUBLIC = 9
     const val OPNPC3_V2 = 10
     const val SEND_PING_REPLY = 11
-    const val OPLOC6_V1 = 12
+    const val EXAMINE_LOC = 12
     const val OPWORLDENTITY1 = 13
     const val IF_SCRIPT_TRIGGER = 14
     const val OPWORLDENTITYT = 15

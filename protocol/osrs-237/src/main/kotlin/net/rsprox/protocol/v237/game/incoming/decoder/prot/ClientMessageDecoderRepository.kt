@@ -14,6 +14,7 @@ import net.rsprox.protocol.v237.game.incoming.decoder.codec.events.*
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.friendchat.FriendChatJoinLeaveDecoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.friendchat.FriendChatKickDecoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.friendchat.FriendChatSetRankDecoder
+import net.rsprox.protocol.v237.game.incoming.decoder.codec.locs.ExamineLocDecoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.locs.OpLoc1V1Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.locs.OpLoc1V2Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.locs.OpLoc2V1Decoder
@@ -24,7 +25,6 @@ import net.rsprox.protocol.v237.game.incoming.decoder.codec.locs.OpLoc4V1Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.locs.OpLoc4V2Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.locs.OpLoc5V1Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.locs.OpLoc5V2Decoder
-import net.rsprox.protocol.v237.game.incoming.decoder.codec.locs.OpLoc6V1Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.locs.OpLocTV1Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.messaging.MessagePrivateDecoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.messaging.MessagePublicDecoder
@@ -132,7 +132,7 @@ internal object ClientMessageDecoderRepository {
                 bind(OpLoc3V2Decoder())
                 bind(OpLoc4V2Decoder())
                 bind(OpLoc5V2Decoder())
-                bind(OpLoc6V1Decoder())
+                bind(ExamineLocDecoder())
                 bind(OpLocTV1Decoder())
 
                 bind(OpObj1V1Decoder())

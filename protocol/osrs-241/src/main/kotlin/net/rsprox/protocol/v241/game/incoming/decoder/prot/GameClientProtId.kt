@@ -40,7 +40,7 @@ internal object GameClientProtId {
     const val HISCORE_REQUEST = 36
     const val OPNPCU = 37
     const val IF_BUTTONX = 38
-    const val OPLOC6_V1 = 39
+    const val EXAMINE_LOC = 39
     const val OPPLAYER8 = 40
     const val CLOSE_MODAL = 41
     const val OPPLAYERU = 42

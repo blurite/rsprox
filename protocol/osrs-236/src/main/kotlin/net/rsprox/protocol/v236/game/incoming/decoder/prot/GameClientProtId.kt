@@ -57,7 +57,7 @@ internal object GameClientProtId {
     const val OPNPCT = 53
     const val MOVE_GAMECLICK = 54
     const val IF_BUTTONT = 55
-    const val OPLOC6_V1 = 56
+    const val EXAMINE_LOC = 56
     const val IF_BUTTON = 57
     const val OPPLAYERU = 58
     const val MAP_BUILD_COMPLETE = 59

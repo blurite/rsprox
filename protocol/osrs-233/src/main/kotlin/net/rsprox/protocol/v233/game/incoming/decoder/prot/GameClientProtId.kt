@@ -90,7 +90,7 @@ internal object GameClientProtId {
     const val OPWORLDENTITY4 = 86
     const val RESUME_P_COUNTDIALOG = 87
     const val OPWORLDENTITY6 = 88
-    const val OPLOC6_V1 = 89
+    const val EXAMINE_LOC = 89
     const val MOVE_GAMECLICK = 90
     const val OPPLAYER6 = 91
     const val EVENT_MOUSE_CLICK_V2 = 92

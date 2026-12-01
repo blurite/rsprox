@@ -28,7 +28,7 @@ internal object GameClientProtId {
     const val IF_BUTTON9 = 24
     const val IF_BUTTON6 = 25
     const val IF_BUTTON10 = 26
-    const val OPLOC6_V1 = 27
+    const val EXAMINE_LOC = 27
     const val IF_BUTTONT = 28
     const val IF_BUTTON5 = 29
     const val CLANSETTINGS_FULL_REQUEST = 30

@@ -10,8 +10,8 @@ import net.rsprox.protocol.game.incoming.model.events.*
 import net.rsprox.protocol.game.incoming.model.friendchat.FriendChatJoinLeave
 import net.rsprox.protocol.game.incoming.model.friendchat.FriendChatKick
 import net.rsprox.protocol.game.incoming.model.friendchat.FriendChatSetRank
-import net.rsprox.protocol.game.incoming.model.locs.OpLoc6V1
-import net.rsprox.protocol.game.incoming.model.locs.OpLoc6V2
+import net.rsprox.protocol.game.incoming.model.locs.ExamineLoc
+import net.rsprox.protocol.game.incoming.model.locs.ExamineLocV2
 import net.rsprox.protocol.game.incoming.model.locs.OpLocTV1
 import net.rsprox.protocol.game.incoming.model.locs.OpLocTV2
 import net.rsprox.protocol.game.incoming.model.locs.OpLocV1
@@ -112,8 +112,8 @@ public interface ClientPacketTranscriber {
     public fun opLocV2(message: OpLocV2)
     public fun opLocV3(message: OpLocV3)
 
-    public fun opLoc6V1(message: OpLoc6V1)
-    public fun opLoc6V2(message: OpLoc6V2)
+    public fun examineLoc(message: ExamineLoc)
+    public fun examineLocV2(message: ExamineLocV2)
 
     public fun opLocTV1(message: OpLocTV1)
     public fun opLocTV2(message: OpLocTV2)

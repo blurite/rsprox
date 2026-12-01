@@ -79,7 +79,7 @@ internal object GameClientProtId {
     const val IF_BUTTON4 = 75
     const val HISCORE_REQUEST = 76
     const val FRIENDCHAT_SETRANK = 77
-    const val OPLOC6_V1 = 78
+    const val EXAMINE_LOC = 78
     const val IF_BUTTON9 = 79
     const val OPOBJ4 = 80
     const val MESSAGE_PUBLIC = 81

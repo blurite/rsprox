@@ -35,14 +35,14 @@ internal object GameClientProtId {
     const val UPDATE_PLAYER_MODEL_V2 = 31
     const val BUG_REPORT = 32
     const val OPNPC3_V2 = 33
-    const val OPLOC6_V2 = 34
+    const val EXAMINE_LOC_V2 = 34
     const val TELEPORT = 35
     const val IF_BUTTONX = 36
     const val OPNPC6 = 37
     const val OPNPC2_V2 = 38
     const val EXIT_FREECAM = 39
     const val OPWORLDENTITY6 = 40
-    const val OPLOC6_V1 = 41
+    const val EXAMINE_LOC = 41
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 42
     const val EVENT_MOUSE_CLICK_V1 = 43
     const val EVENT_APPLET_FOCUS = 44

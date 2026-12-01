@@ -16,7 +16,7 @@ internal object GameClientProtId {
     const val REFLECTION_CHECK_REPLY = 12
     const val EVENT_NATIVE_MOUSE_MOVE = 13
     const val EVENT_CAMERA_POSITION = 14
-    const val OPLOC6_V1 = 15
+    const val EXAMINE_LOC = 15
     const val OPNPC1 = 16
     const val OPLOC4 = 17
     const val OPPLAYER7 = 18
