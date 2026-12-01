@@ -56,7 +56,7 @@ internal object GameServerProtId {
     const val VARCLAN_DISABLE = 52
     const val RESET_INTERACTION_MODE = 53
     const val LOC_DEL = 54
-    const val UPDATE_ZONE_PARTIAL_FOLLOWS = 55
+    const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 55
     const val OBJ_ENABLED_OPS_SPECIFIC = 56
     const val IF_SETHIDE = 57
     const val PACKET_GROUP_START = 58

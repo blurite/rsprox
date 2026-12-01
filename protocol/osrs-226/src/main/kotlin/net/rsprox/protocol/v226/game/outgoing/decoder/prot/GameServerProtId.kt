@@ -12,7 +12,7 @@ internal object GameServerProtId {
     const val LOGOUT_WITHREASON = 8
     const val REBUILD_REGION = 9
     const val CHAT_FILTER_SETTINGS = 10
-    const val UPDATE_ZONE_PARTIAL_FOLLOWS = 11
+    const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 11
     const val TRIGGER_ONDIALOGABORT = 12
     const val SITE_SETTINGS = 13
     const val UPDATE_RUNWEIGHT = 14

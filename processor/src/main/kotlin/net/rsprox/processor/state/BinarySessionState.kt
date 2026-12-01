@@ -9,7 +9,7 @@ import net.rsprox.protocol.game.outgoing.model.map.util.BuildArea
 import net.rsprox.protocol.game.outgoing.model.misc.client.ServerTickEnd
 import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollows
 import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialEnclosedV2
-import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialFollows
+import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZonePartialFollowsV2
 
 public data class BinarySessionState(
     public val currentTick: Int,
@@ -81,7 +81,7 @@ public data class BinarySessionState(
                 val updateZone = CoordGrid(message.level, message.zoneX, message.zoneZ)
                 return copy(updateZone = updateZone)
             }
-            is UpdateZonePartialFollows -> {
+            is UpdateZonePartialFollowsV2 -> {
                 val updateZone = CoordGrid(message.level, message.zoneX, message.zoneZ)
                 return copy(updateZone = updateZone)
             }

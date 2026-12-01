@@ -60,7 +60,7 @@ internal object GameServerProtId {
     const val OBJ_COUNT_SPECIFIC = 56
     const val FRIENDLIST_LOADED = 57
     const val TRIGGER_ONDIALOGABORT = 58
-    const val UPDATE_ZONE_PARTIAL_FOLLOWS = 59
+    const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 59
     const val IF_SETANGLE = 60
     const val LOGOUT = 61
     const val SET_HEATMAP_ENABLED = 62

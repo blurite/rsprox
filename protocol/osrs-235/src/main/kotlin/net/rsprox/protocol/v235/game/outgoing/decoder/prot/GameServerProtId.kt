@@ -49,7 +49,7 @@ internal object GameServerProtId {
     const val IF_OPENTOP = 45
     const val IF_SETSCROLLPOS = 46
     const val MIDI_SWAP = 47
-    const val UPDATE_ZONE_PARTIAL_FOLLOWS = 48
+    const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 48
     const val IF_SETHIDE = 49
     const val IF_MOVESUB = 50
     const val OBJ_ADD_SPECIFIC = 51

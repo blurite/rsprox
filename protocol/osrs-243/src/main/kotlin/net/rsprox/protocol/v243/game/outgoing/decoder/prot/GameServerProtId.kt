@@ -43,7 +43,7 @@ internal object GameServerProtId {
     const val IF_SETPLAYERHEAD = 39
     const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 40
     const val MESSAGE_CLANCHANNEL_SYSTEM = 41
-    const val UPDATE_ZONE_PARTIAL_FOLLOWS = 42
+    const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 42
     const val LOC_ADD_CHANGE_V4 = 43
     const val MIDI_SONG_WITHSECONDARY = 44
     const val NPC_HEADICON_SPECIFIC = 45

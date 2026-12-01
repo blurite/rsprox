@@ -102,7 +102,7 @@ internal object GameServerProtId {
     const val PROJANIM_SPECIFIC_V4 = 98
     const val IF_SETNPCHEAD_ACTIVE = 99
     const val CHAT_FILTER_SETTINGS = 100
-    const val UPDATE_ZONE_PARTIAL_FOLLOWS = 101
+    const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 101
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 102
     const val CHAT_FILTER_SETTINGS_PRIVATECHAT = 103
     const val VARP_RESET = 104

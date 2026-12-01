@@ -25,7 +25,7 @@ internal object GameServerProtId {
     const val UPDATE_IGNORELIST = 21
     const val IF_SETNPCHEAD = 22
     const val VARP_LARGE = 23
-    const val UPDATE_ZONE_PARTIAL_FOLLOWS = 24
+    const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 24
     const val RUNCLIENTSCRIPT = 25
     const val OBJ_ADD_SPECIFIC = 26
     const val UPDATE_FRIENDLIST = 27

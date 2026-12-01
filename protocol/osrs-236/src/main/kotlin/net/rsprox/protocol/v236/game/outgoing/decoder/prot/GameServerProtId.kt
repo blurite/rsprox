@@ -12,7 +12,7 @@ internal object GameServerProtId {
     const val UPDATE_REBOOT_TIMER_V2 = 8
     const val UNKNOWN_STRING = 9
     const val VARCLAN_ENABLE = 10
-    const val UPDATE_ZONE_PARTIAL_FOLLOWS = 11
+    const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 11
     const val IF_SETHIDE = 12
     const val LOC_ANIM_SPECIFIC = 13
     const val SERVER_TICK_END = 14

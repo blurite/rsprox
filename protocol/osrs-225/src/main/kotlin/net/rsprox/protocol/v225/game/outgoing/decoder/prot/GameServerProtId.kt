@@ -12,7 +12,7 @@ internal object GameServerProtId {
     const val UPDATE_STAT_V2 = 8
     const val CAM_SHAKE = 9
     const val UPDATE_ZONE_FULL_FOLLOWS = 10
-    const val UPDATE_ZONE_PARTIAL_FOLLOWS = 11
+    const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 11
     const val VARCLAN_ENABLE = 12
     const val PROJANIM_SPECIFIC_V2 = 13
     const val IF_SETROTATESPEED = 14

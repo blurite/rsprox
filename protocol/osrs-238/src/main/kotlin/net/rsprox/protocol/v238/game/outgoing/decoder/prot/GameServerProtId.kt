@@ -96,7 +96,7 @@ internal object GameServerProtId {
     const val LOC_DEL = 92
     const val CAM_TARGET_V3 = 93
     const val UPDATE_INV_STOPTRANSMIT = 94
-    const val UPDATE_ZONE_PARTIAL_FOLLOWS = 95
+    const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 95
     const val VARCLAN = 96
     const val HIDENPCOPS = 97
     const val MESSAGE_CLANCHANNEL = 98

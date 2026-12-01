@@ -107,7 +107,7 @@ internal object GameServerProtId {
     const val UPDATE_REBOOT_TIMER_V1 = 103
     const val NPC_INFO_SMALL_V5 = 104
     const val OBJ_DEL_V3 = 105
-    const val UPDATE_ZONE_PARTIAL_FOLLOWS = 106
+    const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 106
     const val CAM_SHAKE = 107
     const val SERVER_TICK_END = 108
     const val LOC_DEL = 109

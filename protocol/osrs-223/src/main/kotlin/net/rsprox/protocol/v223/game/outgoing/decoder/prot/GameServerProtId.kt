@@ -12,7 +12,7 @@ internal object GameServerProtId {
     const val OBJ_COUNT_V2 = 8
     const val IF_SETEVENTS_V1 = 9
     const val UPDATE_INV_STOPTRANSMIT = 10
-    const val UPDATE_ZONE_PARTIAL_FOLLOWS = 11
+    const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 11
     const val CLANCHANNEL_FULL = 12
     const val IF_SETTEXT = 13
     const val IF_OPENTOP = 14

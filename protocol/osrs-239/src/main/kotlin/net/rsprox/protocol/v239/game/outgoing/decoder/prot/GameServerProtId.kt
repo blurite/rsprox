@@ -10,7 +10,7 @@ internal object GameServerProtId {
     const val SET_PLAYER_OP = 6
     const val IF_OPENSUB = 7
     const val REFLECTION_CHECKER = 8
-    const val UPDATE_ZONE_PARTIAL_FOLLOWS = 9
+    const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 9
     const val LOC_DEL = 10
     const val VARCLAN = 11
     const val VARP_LARGE = 12

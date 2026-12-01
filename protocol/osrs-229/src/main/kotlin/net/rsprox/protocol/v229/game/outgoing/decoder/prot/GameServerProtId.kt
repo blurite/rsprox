@@ -95,7 +95,7 @@ internal object GameServerProtId {
     const val UPDATE_TRADINGPOST_V1 = 91
     const val IF_SETPLAYERMODEL_BODYTYPE = 92
     const val UPDATE_RUNWEIGHT = 93
-    const val UPDATE_ZONE_PARTIAL_FOLLOWS = 94
+    const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 94
     const val IF_SETNPCHEAD = 95
     const val OBJ_ENABLED_OPS = 96
     const val VARCLAN_DISABLE = 97

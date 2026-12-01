@@ -83,7 +83,7 @@ internal object GameServerProtId {
     const val CAM_MOVETO_CYCLES_V1 = 79
     const val RESET_INTERACTION_MODE = 80
     const val URL_OPEN = 81
-    const val UPDATE_ZONE_PARTIAL_FOLLOWS = 82
+    const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 82
     const val UPDATE_REBOOT_TIMER_V1 = 83
     const val VARP_RESET = 84
     const val SOUND_AREA_V2 = 85

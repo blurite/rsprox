@@ -79,7 +79,7 @@ public class TranscriberPlugin(
             GameServerProt.AMBIENTSOUND_START -> pass(message, Transcriber::ambientSoundStart)
             GameServerProt.AMBIENTSOUND_STOP -> pass(message, Transcriber::ambientSoundStop)
             GameServerProt.UPDATE_ZONE_FULL_FOLLOWS -> pass(message, Transcriber::updateZoneFullFollows)
-            GameServerProt.UPDATE_ZONE_PARTIAL_FOLLOWS -> pass(message, Transcriber::updateZonePartialFollows)
+            GameServerProt.UPDATE_ZONE_PARTIAL_FOLLOWS_V2 -> pass(message, Transcriber::updateZonePartialFollowsV2)
             GameServerProt.UPDATE_ZONE_PARTIAL_ENCLOSED_V2 -> pass(message, Transcriber::updateZonePartialEnclosedV2)
             GameServerProt.LOC_ADD_CHANGE_V2 -> pass(message, Transcriber::locAddChangeV2)
             GameServerProt.LOC_ADD_CHANGE_V3 -> pass(message, Transcriber::locAddChangeV3)

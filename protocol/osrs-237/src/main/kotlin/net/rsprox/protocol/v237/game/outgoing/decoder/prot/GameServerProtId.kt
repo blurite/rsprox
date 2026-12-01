@@ -11,7 +11,7 @@ internal object GameServerProtId {
     const val SET_NPC_UPDATE_ORIGIN = 7
     const val SET_HEATMAP_ENABLED = 8
     const val NPC_ANIM_SPECIFIC = 9
-    const val UPDATE_ZONE_PARTIAL_FOLLOWS = 10
+    const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 10
     const val SET_ACTIVE_WORLD_V2 = 11
     const val LOC_ANIM = 12
     const val UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER = 13

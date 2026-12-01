@@ -119,7 +119,7 @@ internal object GameServerProtId {
     const val SEND_PING = 115
     const val IF_CLOSESUB = 116
     const val NPC_ANIM_SPECIFIC = 117
-    const val UPDATE_ZONE_PARTIAL_FOLLOWS = 118
+    const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 118
     const val NPC_INFO_SMALL_V5 = 119
     const val UPDATE_RUNENERGY = 120
     const val RESET_INTERACTION_MODE = 121
