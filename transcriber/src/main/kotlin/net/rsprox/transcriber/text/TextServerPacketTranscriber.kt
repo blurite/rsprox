@@ -551,38 +551,20 @@ public class TextServerPacketTranscriber(
         root.int("lookproportionalspeed", message.cameraLookProportionalSpeed)
     }
 
-    override fun camTargetV4(message: CamTargetV4) {
-        if (!filters[PropertyFilter.CAM_TARGET]) return omit()
-        when (val type = message.type) {
-            is CamTargetV4.NpcCamTarget -> {
-                root.npc(type.index)
-            }
-            is CamTargetV4.PlayerCamTarget -> {
-                root.player(type.index)
-            }
-            is CamTargetV4.WorldEntityTarget -> {
-                root.worldentity(type.index)
-            }
-            is CamTargetV4.CoordGridTarget -> {
-                root.coordGrid(type.coordGrid)
-            }
-        }
-    }
-
     override fun camTargetV3(message: CamTargetV3) {
         if (!filters[PropertyFilter.CAM_TARGET]) return omit()
         when (val type = message.type) {
             is CamTargetV3.NpcCamTarget -> {
-                root.worldentity(type.worldEntityIndex)
-                root.npc(type.targetIndex)
+                root.npc(type.index)
             }
             is CamTargetV3.PlayerCamTarget -> {
-                root.worldentity(type.worldEntityIndex)
-                root.player(type.targetIndex)
+                root.player(type.index)
             }
             is CamTargetV3.WorldEntityTarget -> {
-                root.worldentity(type.worldEntityIndex)
-                root.worldentity(type.targetIndex)
+                root.worldentity(type.index)
+            }
+            is CamTargetV3.CoordGridTarget -> {
+                root.coordGrid(type.coordGrid)
             }
         }
     }
@@ -591,30 +573,35 @@ public class TextServerPacketTranscriber(
         if (!filters[PropertyFilter.CAM_TARGET]) return omit()
         when (val type = message.type) {
             is CamTargetV2.NpcCamTarget -> {
-                root.npc(type.index)
+                type.worldEntityIndex?.let { root.worldentity(it) }
+                root.npc(type.targetIndex)
             }
             is CamTargetV2.PlayerCamTarget -> {
-                root.player(type.index)
+                type.worldEntityIndex?.let { root.worldentity(it) }
+                root.player(type.targetIndex)
             }
             is CamTargetV2.WorldEntityTarget -> {
-                root.worldentity(type.index)
-                if (type.cameraLockedPlayerIndex != -1) {
-                    root.player(type.index, "cameralockedplayer")
+                root.worldentity(type.worldEntityIndex)
+                type.targetIndex?.let { root.worldentity(it) }
+                val lockedPlayerIndex = type.cameraLockedPlayerIndex
+                if (lockedPlayerIndex != null && lockedPlayerIndex != -1) {
+                    root.player(type.worldEntityIndex, "cameralockedplayer")
                 }
             }
         }
     }
 
-    override fun camTargetV1(message: CamTargetV1) {
+
+    override fun camTarget(message: CamTarget) {
         if (!filters[PropertyFilter.CAM_TARGET]) return omit()
         when (val type = message.type) {
-            is CamTargetV1.NpcCamTarget -> {
+            is CamTarget.NpcCamTarget -> {
                 root.npc(type.index)
             }
-            is CamTargetV1.PlayerCamTarget -> {
+            is CamTarget.PlayerCamTarget -> {
                 root.player(type.index)
             }
-            is CamTargetV1.WorldEntityTarget -> {
+            is CamTarget.WorldEntityTarget -> {
                 root.worldentity(type.index)
             }
         }

@@ -16,7 +16,7 @@ import net.rsprox.protocol.v224.game.outgoing.decoder.codec.camera.CamRotateToCo
 import net.rsprox.protocol.v224.game.outgoing.decoder.codec.camera.CamRotateToDecoder
 import net.rsprox.protocol.v224.game.outgoing.decoder.codec.camera.CamShakeDecoder
 import net.rsprox.protocol.v224.game.outgoing.decoder.codec.camera.CamSmoothResetDecoder
-import net.rsprox.protocol.v224.game.outgoing.decoder.codec.camera.CamTargetV1Decoder
+import net.rsprox.protocol.v224.game.outgoing.decoder.codec.camera.CamTargetDecoder
 import net.rsprox.protocol.v224.game.outgoing.decoder.codec.camera.CamTargetV2Decoder
 import net.rsprox.protocol.v224.game.outgoing.decoder.codec.camera.OculusSyncDecoder
 import net.rsprox.protocol.v224.game.outgoing.decoder.codec.clan.ClanChannelDeltaDecoder
@@ -164,7 +164,7 @@ internal object ServerMessageDecoderRepository {
                 bind(CamShakeDecoder())
                 bind(CamSmoothResetDecoder())
                 bind(CamTargetV2Decoder())
-                bind(CamTargetV1Decoder())
+                bind(CamTargetDecoder())
                 bind(OculusSyncDecoder())
 
                 bind(ClanChannelDeltaDecoder())

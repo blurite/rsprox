@@ -127,7 +127,7 @@ internal object GameServerProtId {
     const val MAP_PROJANIM_V4 = 123
     const val IF_SETANGLE = 124
     const val CAM_ROTATEBY = 125
-    const val CAM_TARGET_V1 = 126
+    const val CAM_TARGET = 126
     const val MESSAGE_PRIVATE = 127
     const val RESET_INTERACTION_MODE = 128
     const val SET_NPC_UPDATE_ORIGIN = 129

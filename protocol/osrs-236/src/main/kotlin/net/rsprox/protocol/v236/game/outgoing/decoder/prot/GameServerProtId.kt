@@ -85,7 +85,7 @@ internal object GameServerProtId {
     const val SET_HEATMAP_ENABLED = 81
     const val MESSAGE_CLANCHANNEL_SYSTEM = 82
     const val UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER = 83
-    const val CAM_TARGET_V3 = 84
+    const val CAM_TARGET_V2 = 84
     const val LOC_ANIM = 85
     const val IF_SETPLAYERMODEL_BASECOLOUR = 86
     const val NPC_INFO_LARGE_V5 = 87

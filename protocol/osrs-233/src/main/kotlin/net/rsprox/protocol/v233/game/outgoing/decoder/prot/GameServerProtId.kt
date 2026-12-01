@@ -104,7 +104,7 @@ internal object GameServerProtId {
     const val IF_SETPLAYERHEAD = 100
     const val CAM_ROTATETO_COORDINATE = 101
     const val LOGOUT_WITHREASON = 102
-    const val CAM_TARGET_V3 = 103
+    const val CAM_TARGET_V2 = 103
     const val LOGOUT_TRANSFER = 104
     const val TRIGGER_ONDIALOGABORT = 105
     const val IF_SETPLAYERMODEL_SELF = 106

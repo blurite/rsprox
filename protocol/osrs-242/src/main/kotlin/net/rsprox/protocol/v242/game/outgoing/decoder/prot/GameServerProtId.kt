@@ -37,7 +37,7 @@ internal object GameServerProtId {
     const val LOC_ANIM = 33
     const val PACKET_GROUP_START = 34
     const val IF_CLEARINV = 35
-    const val CAM_TARGET_V4 = 36
+    const val CAM_TARGET_V3 = 36
     const val UPDATE_STOCKMARKET_SLOT = 37
     const val HIDEOBJOPS = 38
     const val LOC_ADD_CHANGE_V3 = 39
@@ -128,7 +128,7 @@ internal object GameServerProtId {
     const val RESET_ANIMS = 124
     const val ACCOUNT_FLAGS = 125
     const val IF_SETPLAYERMODEL_BODYTYPE = 126
-    const val CAM_TARGET_V3 = 127
+    const val CAM_TARGET_V2 = 127
     const val IF_SETMODEL_V2 = 128
     const val GROUP_VAR_LONG = 129
     const val SET_MAP_FLAG_V2 = 130

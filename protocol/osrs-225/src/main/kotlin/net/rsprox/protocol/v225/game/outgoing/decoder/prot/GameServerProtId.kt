@@ -38,7 +38,7 @@ internal object GameServerProtId {
     const val MESSAGE_CLANCHANNEL = 34
     const val CAM_ROTATETO_COORDINATE = 35
     const val IF_RESYNC = 36
-    const val CAM_TARGET_V1 = 37
+    const val CAM_TARGET = 37
     const val IF_SETPLAYERHEAD = 38
     const val OBJ_ENABLED_OPS = 39
     const val REBUILD_NORMAL_V2 = 40

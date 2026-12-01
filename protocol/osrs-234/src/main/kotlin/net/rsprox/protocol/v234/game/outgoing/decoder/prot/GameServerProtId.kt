@@ -95,7 +95,7 @@ internal object GameServerProtId {
     const val HIDENPCOPS = 91
     const val SEND_PING = 92
     const val IF_OPENSUB = 93
-    const val CAM_TARGET_V3 = 94
+    const val CAM_TARGET_V2 = 94
     const val IF_SETANIM = 95
     const val MESSAGE_PRIVATE_ECHO = 96
     const val UPDATE_FRIENDLIST = 97

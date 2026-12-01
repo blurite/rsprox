@@ -14,7 +14,7 @@ internal object GameServerProtId {
     const val UPDATE_INV_FULL = 10
     const val IF_SETANIM = 11
     const val NPC_INFO_LARGE_V5 = 12
-    const val CAM_TARGET_V3 = 13
+    const val CAM_TARGET_V2 = 13
     const val TRIGGER_ONDIALOGABORT = 14
     const val FRIENDLIST_LOADED = 15
     const val CHAT_FILTER_SETTINGS_PRIVATECHAT = 16

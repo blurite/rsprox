@@ -44,7 +44,7 @@ internal object GameServerProtId {
     const val UPDATE_FRIENDLIST = 40
     const val UPDATE_STAT_V2 = 41
     const val UPDATE_STAT = 42
-    const val CAM_TARGET_V1 = 43
+    const val CAM_TARGET = 43
     const val MESSAGE_FRIENDCHANNEL = 44
     const val VARP_SYNC = 45
     const val CLANSETTINGS_DELTA = 46

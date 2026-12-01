@@ -94,7 +94,7 @@ internal object GameServerProtId {
     const val VARP_LARGE = 90
     const val CAM_SMOOTHRESET = 91
     const val HINT_ARROW = 92
-    const val CAM_TARGET_V4 = 93
+    const val CAM_TARGET_V3 = 93
     const val CAM_SHAKE = 94
     const val VARCLAN_ENABLE = 95
     const val LOGOUT_WITHREASON = 96
@@ -110,7 +110,7 @@ internal object GameServerProtId {
     const val OBJ_COUNT_SPECIFIC = 106
     const val VARCLAN_DISABLE = 107
     const val OBJ_CUSTOMISE_SPECIFIC = 108
-    const val CAM_TARGET_V3 = 109
+    const val CAM_TARGET_V2 = 109
     const val SITE_SETTINGS = 110
     const val VARP_LONG = 111
     const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 112

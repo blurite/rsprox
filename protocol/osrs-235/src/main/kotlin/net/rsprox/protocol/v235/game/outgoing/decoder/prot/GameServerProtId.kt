@@ -17,7 +17,7 @@ internal object GameServerProtId {
     const val HIDELOCOPS = 13
     const val SOUND_AREA_V2 = 14
     const val CAM_ROTATETO = 15
-    const val CAM_TARGET_V3 = 16
+    const val CAM_TARGET_V2 = 16
     const val CAM_LOOKAT = 17
     const val IF_SETCOLOUR = 18
     const val UPDATE_IGNORELIST = 19

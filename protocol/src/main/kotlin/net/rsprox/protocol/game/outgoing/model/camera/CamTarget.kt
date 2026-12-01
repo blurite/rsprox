@@ -10,21 +10,21 @@ import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
  * is used. Other types will use the traditional priority system.
  * @property type the camera target type to focus on.
  */
-public class CamTargetV1(
+public class CamTarget(
     public val type: CamTargetType,
 ) : IncomingServerGameMessage {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as CamTargetV1
+        other as CamTarget
 
         return type == other.type
     }
 
     override fun hashCode(): Int = type.hashCode()
 
-    override fun toString(): String = "CamTargetV1(type=$type)"
+    override fun toString(): String = "CamTarget(type=$type)"
 
     /**
      * A sealed interface for various camera target types.

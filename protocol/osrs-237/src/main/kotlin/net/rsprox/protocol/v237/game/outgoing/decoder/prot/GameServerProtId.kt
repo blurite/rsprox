@@ -84,7 +84,7 @@ internal object GameServerProtId {
     const val IF_SETPLAYERMODEL_BASECOLOUR = 80
     const val MESSAGE_CLANCHANNEL_SYSTEM = 81
     const val SITE_SETTINGS = 82
-    const val CAM_TARGET_V3 = 83
+    const val CAM_TARGET_V2 = 83
     const val CLANCHANNEL_FULL = 84
     const val IF_SETANIM = 85
     const val CLANSETTINGS_DELTA = 86

@@ -91,7 +91,7 @@ internal object GameServerProtId {
     const val VARCLAN_DISABLE = 87
     const val MAP_ANIM = 88
     const val MESSAGE_PRIVATE = 89
-    const val CAM_TARGET_V3 = 90
+    const val CAM_TARGET_V2 = 90
     const val CLANCHANNEL_DELTA = 91
     const val SERVER_TICK_END = 92
     const val UPDATE_TRADINGPOST = 93

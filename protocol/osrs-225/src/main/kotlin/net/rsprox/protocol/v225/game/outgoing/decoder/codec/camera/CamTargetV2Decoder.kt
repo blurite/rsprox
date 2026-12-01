@@ -28,7 +28,7 @@ internal class CamTargetV2Decoder : ProxyMessageDecoder<CamTargetV2> {
                 2 ->
                     CamTargetV2.WorldEntityTarget(
                         index,
-                        cameraLockedPlayerIndex,
+                        cameraLockedPlayerIndex = cameraLockedPlayerIndex,
                     )
                 else -> throw IllegalStateException("Unknown type: $type")
             },

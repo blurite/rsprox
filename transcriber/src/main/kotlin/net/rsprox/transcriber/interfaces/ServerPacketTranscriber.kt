@@ -123,13 +123,11 @@ public interface ServerPacketTranscriber {
 
     public fun camSmoothReset(message: CamSmoothReset)
 
-    public fun camTargetV4(message: CamTargetV4)
-
     public fun camTargetV3(message: CamTargetV3)
 
     public fun camTargetV2(message: CamTargetV2)
 
-    public fun camTargetV1(message: CamTargetV1)
+    public fun camTarget(message: CamTarget)
 
     public fun oculusSync(message: OculusSync)
 

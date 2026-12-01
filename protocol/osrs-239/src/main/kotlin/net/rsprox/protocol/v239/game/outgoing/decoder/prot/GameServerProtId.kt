@@ -2,7 +2,7 @@ package net.rsprox.protocol.v239.game.outgoing.decoder.prot
 
 internal object GameServerProtId {
     const val MIDI_SONG_STOP = 0
-    const val CAM_TARGET_V3 = 1
+    const val CAM_TARGET_V2 = 1
     const val NPC_INFO_LARGE_V5 = 2
     const val CAM_RESET = 3
     const val NPC_HEADICON_SPECIFIC = 4
@@ -88,7 +88,7 @@ internal object GameServerProtId {
     const val IF_SETNPCHEAD = 84
     const val NPC_INFO_SMALL_V5 = 85
     const val MAP_ANIM = 86
-    const val CAM_TARGET_V4 = 87
+    const val CAM_TARGET_V3 = 87
     const val VARCLAN_ENABLE = 88
     const val IF_SETNPCHEAD_ACTIVE = 89
     const val MAP_ANIM_SPECIFIC = 90

@@ -86,7 +86,7 @@ internal object GameServerProtId {
     const val REBUILD_WORLDENTITY = 82
     const val HIDELOCOPS = 83
     const val CAM_SHAKE = 84
-    const val CAM_TARGET_V3 = 85
+    const val CAM_TARGET_V2 = 85
     const val MESSAGE_CLANCHANNEL_SYSTEM = 86
     const val CLANSETTINGS_FULL = 87
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 88

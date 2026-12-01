@@ -1,7 +1,7 @@
 package net.rsprox.protocol.v240.game.outgoing.decoder.prot
 
 internal object GameServerProtId {
-    const val CAM_TARGET_V4 = 0
+    const val CAM_TARGET_V3 = 0
     const val IF_SETOBJECT = 1
     const val MESSAGE_FRIENDCHANNEL = 2
     const val HINT_ARROW = 3
@@ -72,7 +72,7 @@ internal object GameServerProtId {
     const val VARP_RESET = 68
     const val HISCORE_REPLY = 69
     const val FRIENDLIST_LOADED = 70
-    const val CAM_TARGET_V3 = 71
+    const val CAM_TARGET_V2 = 71
     const val PROJANIM_SPECIFIC_V5 = 72
     const val MESSAGE_GAME = 73
     const val UPDATE_INV_FULL = 74

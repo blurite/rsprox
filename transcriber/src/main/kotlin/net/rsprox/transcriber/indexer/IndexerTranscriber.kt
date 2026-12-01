@@ -548,16 +548,14 @@ public class IndexerTranscriber(
     override fun camSmoothReset(message: CamSmoothReset) {
     }
 
-    override fun camTargetV4(message: CamTargetV4) {
-    }
-
     override fun camTargetV3(message: CamTargetV3) {
     }
 
     override fun camTargetV2(message: CamTargetV2) {
     }
 
-    override fun camTargetV1(message: CamTargetV1) {
+
+    override fun camTarget(message: CamTarget) {
     }
 
     override fun oculusSync(message: OculusSync) {

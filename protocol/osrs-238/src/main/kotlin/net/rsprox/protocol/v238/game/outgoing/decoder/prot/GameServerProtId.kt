@@ -38,7 +38,7 @@ internal object GameServerProtId {
     const val HIDELOCOPS = 34
     const val MESSAGE_PRIVATE_ECHO = 35
     const val OBJ_ADD_SPECIFIC = 36
-    const val CAM_TARGET_V4 = 37
+    const val CAM_TARGET_V3 = 37
     const val REBUILD_WORLDENTITY_V2 = 38
     const val MIDI_SWAP = 39
     const val VARP_LARGE = 40
@@ -94,7 +94,7 @@ internal object GameServerProtId {
     const val VARP_SMALL = 90
     const val PLAYER_INFO_V2 = 91
     const val LOC_DEL = 92
-    const val CAM_TARGET_V3 = 93
+    const val CAM_TARGET_V2 = 93
     const val UPDATE_INV_STOPTRANSMIT = 94
     const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 95
     const val VARCLAN = 96

@@ -1,31 +1,31 @@
-package net.rsprox.protocol.v223.game.outgoing.decoder.codec.camera
+package net.rsprox.protocol.v226.game.outgoing.decoder.codec.camera
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
-import net.rsprox.protocol.game.outgoing.model.camera.CamTargetV1
+import net.rsprox.protocol.game.outgoing.model.camera.CamTarget
 import net.rsprox.protocol.session.Session
-import net.rsprox.protocol.v223.game.outgoing.decoder.prot.GameServerProt
+import net.rsprox.protocol.v226.game.outgoing.decoder.prot.GameServerProt
 
 @Consistent
-internal class CamTargetV1Decoder : ProxyMessageDecoder<CamTargetV1> {
-    override val prot: ClientProt = GameServerProt.CAM_TARGET_V1
+internal class CamTargetDecoder : ProxyMessageDecoder<CamTarget> {
+    override val prot: ClientProt = GameServerProt.CAM_TARGET
 
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): CamTargetV1 {
+    ): CamTarget {
         val type = buffer.g1()
         val index = buffer.g2()
-        return CamTargetV1(
+        return CamTarget(
             when (type) {
                 0 ->
-                    CamTargetV1.PlayerCamTarget(index)
+                    CamTarget.PlayerCamTarget(index)
                 1 ->
-                    CamTargetV1.NpcCamTarget(index)
+                    CamTarget.NpcCamTarget(index)
                 2 ->
-                    CamTargetV1.WorldEntityTarget(
+                    CamTarget.WorldEntityTarget(
                         index,
                     )
                 else -> throw IllegalStateException("Unknown type: $type")

@@ -128,7 +128,7 @@ internal object GameServerProtId {
     const val VARCLAN_ENABLE = 124
     const val CAM_TARGET_V2 = 125
     const val HINT_ARROW = 126
-    const val CAM_TARGET_V1 = 127
+    const val CAM_TARGET = 127
     const val CLEAR_ENTITIES = 128
     const val HIDENPCOPS = 129
     const val SET_ACTIVE_WORLD = 130

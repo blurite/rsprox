@@ -7,7 +7,7 @@ internal object GameServerProtId {
     const val UPDATE_RUNENERGY_V2 = 3
     const val OCULUS_SYNC = 4
     const val TRIGGER_ONDIALOGABORT = 5
-    const val CAM_TARGET_V3 = 6
+    const val CAM_TARGET_V2 = 6
     const val IF_SETANIM = 7
     const val CAM_RESET = 8
     const val SITE_SETTINGS = 9
@@ -123,7 +123,7 @@ internal object GameServerProtId {
     const val UPDATE_REBOOT_TIMER_V2 = 119
     const val IF_OPENTOP = 120
     const val CAM_MODE = 121
-    const val CAM_TARGET_V4 = 122
+    const val CAM_TARGET_V3 = 122
     const val IF_SETOBJECT = 123
     const val MESSAGE_GAME = 124
     const val MESSAGE_PRIVATE = 125
