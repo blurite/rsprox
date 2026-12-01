@@ -4,7 +4,7 @@ internal object GameServerProtId {
     const val SET_HEATMAP_ENABLED = 0
     const val LOGOUT = 1
     const val SERVER_TICK_END = 2
-    const val UPDATE_RUNENERGY = 3
+    const val UPDATE_RUNENERGY_V2 = 3
     const val OCULUS_SYNC = 4
     const val TRIGGER_ONDIALOGABORT = 5
     const val CAM_TARGET_V3 = 6

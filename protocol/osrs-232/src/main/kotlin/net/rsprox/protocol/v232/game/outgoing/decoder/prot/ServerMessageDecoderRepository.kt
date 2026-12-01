@@ -95,7 +95,7 @@ import net.rsprox.protocol.v232.game.outgoing.decoder.codec.misc.player.RunClien
 import net.rsprox.protocol.v232.game.outgoing.decoder.codec.misc.player.SetMapFlagDecoder
 import net.rsprox.protocol.v232.game.outgoing.decoder.codec.misc.player.SetPlayerOpDecoder
 import net.rsprox.protocol.v232.game.outgoing.decoder.codec.misc.player.TriggerOnDialogAbortDecoder
-import net.rsprox.protocol.v232.game.outgoing.decoder.codec.misc.player.UpdateRunEnergyDecoder
+import net.rsprox.protocol.v232.game.outgoing.decoder.codec.misc.player.UpdateRunEnergyV2Decoder
 import net.rsprox.protocol.v232.game.outgoing.decoder.codec.misc.player.UpdateRunWeightDecoder
 import net.rsprox.protocol.v232.game.outgoing.decoder.codec.misc.player.UpdateStatV2Decoder
 import net.rsprox.protocol.v232.game.outgoing.decoder.codec.misc.player.UpdateStockMarketSlotV1Decoder
@@ -253,7 +253,7 @@ internal object ServerMessageDecoderRepository {
                 bind(SetMapFlagDecoder())
                 bind(SetPlayerOpDecoder())
                 bind(TriggerOnDialogAbortDecoder())
-                bind(UpdateRunEnergyDecoder())
+                bind(UpdateRunEnergyV2Decoder())
                 bind(UpdateRunWeightDecoder())
                 bind(UpdateStatV2Decoder())
                 bind(UpdateStockMarketSlotV1Decoder())

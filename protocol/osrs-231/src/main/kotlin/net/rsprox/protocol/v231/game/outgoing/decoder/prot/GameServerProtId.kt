@@ -99,7 +99,7 @@ internal object GameServerProtId {
     const val MESSAGE_GAME = 95
     const val LOGOUT = 96
     const val OCULUS_SYNC = 97
-    const val UPDATE_RUNENERGY = 98
+    const val UPDATE_RUNENERGY_V2 = 98
     const val CAM_ROTATEBY = 99
     const val VARP_SYNC = 100
     const val UPDATE_IGNORELIST = 101

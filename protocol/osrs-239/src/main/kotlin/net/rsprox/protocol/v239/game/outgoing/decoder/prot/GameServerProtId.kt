@@ -65,7 +65,7 @@ internal object GameServerProtId {
     const val MESSAGE_FRIENDCHANNEL = 61
     const val MESSAGE_CLANCHANNEL_SYSTEM = 62
     const val IF_SETHIDE = 63
-    const val UPDATE_RUNENERGY = 64
+    const val UPDATE_RUNENERGY_V2 = 64
     const val OCULUS_SYNC = 65
     const val RESET_INTERACTION_MODE = 66
     const val SITE_SETTINGS = 67

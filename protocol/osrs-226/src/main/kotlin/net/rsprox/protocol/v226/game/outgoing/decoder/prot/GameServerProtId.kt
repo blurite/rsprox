@@ -33,7 +33,7 @@ internal object GameServerProtId {
     const val IF_OPENSUB = 29
     const val CLANCHANNEL_DELTA = 30
     const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 31
-    const val UPDATE_RUNENERGY = 32
+    const val UPDATE_RUNENERGY_V2 = 32
     const val CAM_TARGET_V2 = 33
     const val IF_SETPLAYERMODEL_BODYTYPE = 34
     const val LOC_ADD_CHANGE_V2 = 35

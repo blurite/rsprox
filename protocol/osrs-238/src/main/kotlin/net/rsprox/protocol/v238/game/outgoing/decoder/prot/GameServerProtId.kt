@@ -32,7 +32,7 @@ internal object GameServerProtId {
     const val IF_SETNPCHEAD = 28
     const val RESET_INTERACTION_MODE = 29
     const val CLANSETTINGS_DELTA = 30
-    const val UPDATE_RUNENERGY = 31
+    const val UPDATE_RUNENERGY_V2 = 31
     const val CAM_MODE = 32
     const val CHAT_FILTER_SETTINGS = 33
     const val HIDELOCOPS = 34

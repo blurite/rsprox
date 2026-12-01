@@ -64,7 +64,7 @@ internal object GameServerProtId {
     const val RESET_INTERACTION_MODE = 60
     const val IF_SETROTATESPEED = 61
     const val UNKNOWN_STRING = 62
-    const val UPDATE_RUNENERGY = 63
+    const val UPDATE_RUNENERGY_V2 = 63
     const val CLANCHANNEL_DELTA = 64
     const val IF_SETNPCHEAD_ACTIVE = 65
     const val LOGOUT = 66

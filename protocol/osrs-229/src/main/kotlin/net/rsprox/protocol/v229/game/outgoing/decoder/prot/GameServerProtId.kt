@@ -37,7 +37,7 @@ internal object GameServerProtId {
     const val MESSAGE_CLANCHANNEL = 33
     const val HIDEOBJOPS = 34
     const val CLEAR_ENTITIES = 35
-    const val UPDATE_RUNENERGY = 36
+    const val UPDATE_RUNENERGY_V2 = 36
     const val UNKNOWN_STRING = 37
     const val CAM_SMOOTHRESET = 38
     const val SOUND_AREA_V2 = 39

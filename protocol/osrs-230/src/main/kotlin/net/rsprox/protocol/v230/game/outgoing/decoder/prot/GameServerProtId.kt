@@ -78,7 +78,7 @@ internal object GameServerProtId {
     const val OBJ_ADD_V3 = 74
     const val SET_PLAYER_OP = 75
     const val HINT_ARROW = 76
-    const val UPDATE_RUNENERGY = 77
+    const val UPDATE_RUNENERGY_V2 = 77
     const val IF_SETNPCHEAD_ACTIVE = 78
     const val IF_SETHIDE = 79
     const val UPDATE_INV_STOPTRANSMIT = 80

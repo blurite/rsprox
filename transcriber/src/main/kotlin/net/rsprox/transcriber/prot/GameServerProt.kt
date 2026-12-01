@@ -197,7 +197,7 @@ public enum class GameServerProt : Prot {
 
     // Misc. player state packets
     UPDATE_RUNWEIGHT,
-    UPDATE_RUNENERGY,
+    UPDATE_RUNENERGY_V2,
     SET_MAP_FLAG_V1,
     SET_MAP_FLAG_V2,
     SET_PLAYER_OP,

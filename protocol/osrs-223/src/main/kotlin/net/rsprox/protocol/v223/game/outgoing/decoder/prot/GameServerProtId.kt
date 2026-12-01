@@ -108,7 +108,7 @@ internal object GameServerProtId {
     const val LOC_ADD_CHANGE_V2 = 104
     const val IF_SETOBJECT = 105
     const val SERVER_TICK_END = 106
-    const val UPDATE_RUNENERGY = 107
+    const val UPDATE_RUNENERGY_V2 = 107
     const val IF_OPENSUB = 108
     const val CHAT_FILTER_SETTINGS = 109
     const val WORLDENTITY_INFO_V1 = 110

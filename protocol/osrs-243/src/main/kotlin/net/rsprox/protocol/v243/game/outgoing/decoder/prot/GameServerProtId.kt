@@ -15,7 +15,7 @@ internal object GameServerProtId {
     const val CAM_ROTATETO = 11
     const val UPDATE_STAT_V2 = 12
     const val HIDEOBJOPS = 13
-    const val UPDATE_RUNENERGY = 14
+    const val UPDATE_RUNENERGY_V2 = 14
     const val LOC_DEL = 15
     const val UPDATE_RUNWEIGHT = 16
     const val UPDATE_INV_FULL = 17

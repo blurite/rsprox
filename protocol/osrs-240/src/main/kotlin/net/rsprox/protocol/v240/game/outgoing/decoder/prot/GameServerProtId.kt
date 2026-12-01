@@ -121,7 +121,7 @@ internal object GameServerProtId {
     const val NPC_ANIM_SPECIFIC = 117
     const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 118
     const val NPC_INFO_SMALL_V5 = 119
-    const val UPDATE_RUNENERGY = 120
+    const val UPDATE_RUNENERGY_V2 = 120
     const val RESET_INTERACTION_MODE = 121
     const val MINIMAP_TOGGLE = 122
     const val LOC_ANIM = 123

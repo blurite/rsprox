@@ -69,7 +69,7 @@ internal object GameServerProtId {
     const val IF_SETANIM = 65
     const val CAM_RESET = 66
     const val LOGOUT_WITHREASON = 67
-    const val UPDATE_RUNENERGY = 68
+    const val UPDATE_RUNENERGY_V2 = 68
     const val REFLECTION_CHECKER = 69
     const val CAM_MOVETO_CYCLES_V1 = 70
     const val UPDATE_INV_PARTIAL = 71

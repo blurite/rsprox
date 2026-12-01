@@ -89,7 +89,7 @@ internal object GameServerProtId {
     const val VARCLAN = 85
     const val IF_MOVESUB = 86
     const val IF_SETANGLE = 87
-    const val UPDATE_RUNENERGY = 88
+    const val UPDATE_RUNENERGY_V2 = 88
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 89
     const val ANIM_SPECIFIC = 90
     const val CAM_ROTATEBY = 91

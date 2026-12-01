@@ -49,7 +49,7 @@ internal object GameServerProtId {
     const val VARP_SYNC = 45
     const val CLANSETTINGS_DELTA = 46
     const val IF_OPENSUB = 47
-    const val UPDATE_RUNENERGY = 48
+    const val UPDATE_RUNENERGY_V2 = 48
     const val IF_SETEVENTS_V1 = 49
     const val PLAYER_INFO_V2 = 50
     const val IF_SETANGLE = 51

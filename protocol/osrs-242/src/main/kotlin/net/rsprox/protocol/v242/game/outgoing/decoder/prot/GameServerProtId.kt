@@ -32,7 +32,7 @@ internal object GameServerProtId {
     const val IF_SETNPCHEAD_ACTIVE = 28
     const val MESSAGE_FRIENDCHANNEL = 29
     const val SYNTH_SOUND = 30
-    const val UPDATE_RUNENERGY = 31
+    const val UPDATE_RUNENERGY_V2 = 31
     const val IF_SETPOSITION = 32
     const val LOC_ANIM = 33
     const val PACKET_GROUP_START = 34

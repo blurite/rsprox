@@ -116,7 +116,7 @@ internal object GameServerProtId {
     const val OBJ_DEL_SPECIFIC = 112
     const val VARCLAN_ENABLE = 113
     const val HIDELOCOPS = 114
-    const val UPDATE_RUNENERGY = 115
+    const val UPDATE_RUNENERGY_V2 = 115
     const val UNKNOWN_STRING = 116
     const val CAM_ROTATETO = 117
     const val RESET_INTERACTION_MODE = 118

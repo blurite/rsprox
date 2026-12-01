@@ -132,7 +132,7 @@ import net.rsprox.protocol.game.outgoing.model.misc.player.SetMapFlagV1
 import net.rsprox.protocol.game.outgoing.model.misc.player.SetMapFlagV2
 import net.rsprox.protocol.game.outgoing.model.misc.player.SetPlayerOp
 import net.rsprox.protocol.game.outgoing.model.misc.player.TriggerOnDialogAbort
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateRunEnergy
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateRunEnergyV2
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateRunWeight
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStatV1
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStatV2
@@ -1099,7 +1099,7 @@ public class IndexerTranscriber(
     override fun triggerOnDialogAbort(message: TriggerOnDialogAbort) {
     }
 
-    override fun updateRunEnergy(message: UpdateRunEnergy) {
+    override fun updateRunEnergyV2(message: UpdateRunEnergyV2) {
     }
 
     override fun updateRunWeight(message: UpdateRunWeight) {

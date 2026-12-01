@@ -112,7 +112,7 @@ internal object GameServerProtId {
     const val PLAYER_SPOTANIM_SPECIFIC_V2 = 108
     const val ANIM_SPECIFIC = 109
     const val MIDI_SONG_V2 = 110
-    const val UPDATE_RUNENERGY = 111
+    const val UPDATE_RUNENERGY_V2 = 111
     const val HISCORE_REPLY = 112
     const val MINIMAP_TOGGLE = 113
     const val URL_OPEN = 114

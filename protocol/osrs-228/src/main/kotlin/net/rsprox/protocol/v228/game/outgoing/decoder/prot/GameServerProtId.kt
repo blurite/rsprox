@@ -11,7 +11,7 @@ internal object GameServerProtId {
     const val LOC_ANIM = 7
     const val LOC_DEL = 8
     const val IF_SETANGLE = 9
-    const val UPDATE_RUNENERGY = 10
+    const val UPDATE_RUNENERGY_V2 = 10
     const val IF_SETPOSITION = 11
     const val RUNCLIENTSCRIPT = 12
     const val IF_SETPLAYERMODEL_BASECOLOUR = 13
