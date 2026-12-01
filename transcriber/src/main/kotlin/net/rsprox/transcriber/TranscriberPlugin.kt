@@ -299,7 +299,7 @@ public class TranscriberPlugin(
             GameClientProt.OPLOC2 -> pass(message, Transcriber::opLoc)
             GameClientProt.OPLOC3 -> pass(message, Transcriber::opLoc)
             GameClientProt.OPLOC4 -> pass(message, Transcriber::opLoc)
-            GameClientProt.OPLOC5_V1 -> pass(message, Transcriber::opLoc)
+            GameClientProt.OPLOC5 -> pass(message, Transcriber::opLoc)
             GameClientProt.OPLOC1_V2 -> pass(message, Transcriber::opLocV2)
             GameClientProt.OPLOC1_V3 -> pass(message, Transcriber::opLocV3)
             GameClientProt.OPLOC2_V2 -> pass(message, Transcriber::opLocV2)
