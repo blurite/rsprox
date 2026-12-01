@@ -47,7 +47,7 @@ import net.rsprox.protocol.v237.game.incoming.decoder.codec.npcs.OpNpc1Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.npcs.OpNpc1V2Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.npcs.OpNpc2Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.npcs.OpNpc2V2Decoder
-import net.rsprox.protocol.v237.game.incoming.decoder.codec.npcs.OpNpc3V1Decoder
+import net.rsprox.protocol.v237.game.incoming.decoder.codec.npcs.OpNpc3Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.npcs.OpNpc3V2Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.npcs.OpNpc4V1Decoder
 import net.rsprox.protocol.v237.game.incoming.decoder.codec.npcs.OpNpc4V2Decoder
@@ -111,7 +111,7 @@ internal object ClientMessageDecoderRepository {
 
                 bind(OpNpc1Decoder())
                 bind(OpNpc2Decoder())
-                bind(OpNpc3V1Decoder())
+                bind(OpNpc3Decoder())
                 bind(OpNpc4V1Decoder())
                 bind(OpNpc5V1Decoder())
                 bind(OpNpc1V2Decoder())

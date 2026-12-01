@@ -25,7 +25,7 @@ internal object GameClientProtId {
     const val SOUND_JINGLEEND = 21
     const val EVENT_MOUSE_CLICK_V1 = 22
     const val OPWORLDENTITY1 = 23
-    const val OPNPC3_V1 = 24
+    const val OPNPC3 = 24
     const val OPOBJU = 25
     const val IGNORELIST_ADD = 26
     const val EXAMINE_OBJ_V2 = 27

@@ -18,7 +18,7 @@ public enum class GameClientProt(
     // Op npc
     OPNPC1(GameClientProtId.OPNPC1, 3),
     OPNPC2(GameClientProtId.OPNPC2, 3),
-    OPNPC3_V1(GameClientProtId.OPNPC3_V1, 3),
+    OPNPC3(GameClientProtId.OPNPC3, 3),
     OPNPC4_V1(GameClientProtId.OPNPC4_V1, 3),
     OPNPC5_V1(GameClientProtId.OPNPC5_V1, 3),
     OPNPC1_V2(GameClientProtId.OPNPC1_V2, 4),
