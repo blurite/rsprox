@@ -84,7 +84,7 @@ import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStat
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStatV2
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlot
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlotV2
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPostV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPost
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPostV2
 import net.rsprox.protocol.game.outgoing.model.social.FriendListLoaded
 import net.rsprox.protocol.game.outgoing.model.social.MessagePrivate
@@ -2725,11 +2725,11 @@ public class TextServerPacketTranscriber(
         root.long("flags", message.flags)
     }
 
-    override fun updateTradingPostV1(message: UpdateTradingPostV1) {
+    override fun updateTradingPost(message: UpdateTradingPost) {
         if (!filters[PropertyFilter.DEPRECATED_SERVER]) return omit()
         when (val update = message.updateType) {
-            UpdateTradingPostV1.ResetTradingPost -> {}
-            is UpdateTradingPostV1.SetTradingPostOfferList -> {
+            UpdateTradingPost.ResetTradingPost -> {}
+            is UpdateTradingPost.SetTradingPostOfferList -> {
                 root.long("age", update.age)
                 root.scriptVarType("id", ScriptVarType.OBJ, update.obj)
                 root.boolean("status", update.status)

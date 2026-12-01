@@ -76,7 +76,7 @@ internal object GameServerProtId {
     const val SITE_SETTINGS = 72
     const val UPDATE_REBOOT_TIMER = 73
     const val CAM_MOVETO_CYCLES = 74
-    const val UPDATE_TRADINGPOST_V1 = 75
+    const val UPDATE_TRADINGPOST = 75
     const val UPDATE_INV_PARTIAL = 76
     const val HINT_ARROW = 77
     const val ANIM_SPECIFIC = 78

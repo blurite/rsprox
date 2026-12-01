@@ -14,7 +14,7 @@ internal object GameServerProtId {
     const val SEND_PING = 10
     const val IF_SETPLAYERMODEL_BASECOLOUR = 11
     const val IF_SETTEXT = 12
-    const val UPDATE_TRADINGPOST_V1 = 13
+    const val UPDATE_TRADINGPOST = 13
     const val MAP_ANIM_SPECIFIC = 14
     const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 15
     const val IF_SETEVENTS_V2 = 16

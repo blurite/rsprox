@@ -66,7 +66,7 @@ internal object GameServerProtId {
     const val MAP_ANIM_SPECIFIC = 62
     const val CAM_MODE = 63
     const val IF_SETCOLOUR = 64
-    const val UPDATE_TRADINGPOST_V1 = 65
+    const val UPDATE_TRADINGPOST = 65
     const val CHAT_FILTER_SETTINGS_PRIVATECHAT = 66
     const val UPDATE_INV_STOPTRANSMIT = 67
     const val VARCLAN = 68

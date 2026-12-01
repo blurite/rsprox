@@ -126,7 +126,7 @@ internal object GameServerProtId {
     const val OBJ_ENABLED_OPS = 122
     const val IF_SETPLAYERMODEL_BASECOLOUR = 123
     const val HIDENPCOPS = 124
-    const val UPDATE_TRADINGPOST_V1 = 125
+    const val UPDATE_TRADINGPOST = 125
     const val HIDELOCOPS = 126
     const val MAP_PROJANIM_V4 = 127
     const val WORLDENTITY_INFO_V5 = 128

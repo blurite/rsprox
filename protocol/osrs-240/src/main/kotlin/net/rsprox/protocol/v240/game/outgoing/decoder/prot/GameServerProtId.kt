@@ -30,7 +30,7 @@ internal object GameServerProtId {
     const val LOGOUT_TRANSFER = 26
     const val MESSAGE_PRIVATE_ECHO = 27
     const val IF_SETCOLOUR = 28
-    const val UPDATE_TRADINGPOST_V1 = 29
+    const val UPDATE_TRADINGPOST = 29
     const val IF_RESYNC_V2 = 30
     const val MIDI_SWAP = 31
     const val CAM_MODE = 32

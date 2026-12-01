@@ -46,7 +46,7 @@ import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStat
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStatV2
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlot
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlotV2
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPostV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPost
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPostV2
 import net.rsprox.protocol.game.outgoing.model.social.FriendListLoaded
 import net.rsprox.protocol.game.outgoing.model.social.MessagePrivate
@@ -343,7 +343,7 @@ public interface ServerPacketTranscriber {
 
     public fun accountFlags(message: AccountFlags)
 
-    public fun updateTradingPostV1(message: UpdateTradingPostV1)
+    public fun updateTradingPost(message: UpdateTradingPost)
 
     public fun friendListLoaded(message: FriendListLoaded)
 

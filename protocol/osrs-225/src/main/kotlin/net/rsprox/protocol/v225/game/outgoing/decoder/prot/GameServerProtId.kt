@@ -59,7 +59,7 @@ internal object GameServerProtId {
     const val OBJ_DEL_V3 = 55
     const val IF_SETPLAYERMODEL_OBJ = 56
     const val IF_SETHIDE = 57
-    const val UPDATE_TRADINGPOST_V1 = 58
+    const val UPDATE_TRADINGPOST = 58
     const val LOGOUT = 59
     const val ANIM_SPECIFIC = 60
     const val UPDATE_FRIENDLIST = 61

@@ -17,7 +17,7 @@ internal object GameServerProtId {
     const val MESSAGE_CLANCHANNEL_SYSTEM = 13
     const val OBJ_UNCUSTOMISE_SPECIFIC = 14
     const val IF_SETROTATESPEED = 15
-    const val UPDATE_TRADINGPOST_V1 = 16
+    const val UPDATE_TRADINGPOST = 16
     const val ANIM_SPECIFIC = 17
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 18
     const val OBJ_DEL_SPECIFIC = 19

@@ -1,24 +1,24 @@
-package net.rsprox.protocol.v242.game.outgoing.decoder.codec.misc.player
+package net.rsprox.protocol.v224.game.outgoing.decoder.codec.misc.player
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPostV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPost
 import net.rsprox.protocol.session.Session
-import net.rsprox.protocol.v242.game.outgoing.decoder.prot.GameServerProt
+import net.rsprox.protocol.v224.game.outgoing.decoder.prot.GameServerProt
 
 @Consistent
-internal class UpdateTradingPostV1Decoder : ProxyMessageDecoder<UpdateTradingPostV1> {
-    override val prot: ClientProt = GameServerProt.UPDATE_TRADINGPOST_V1
+internal class UpdateTradingPostDecoder : ProxyMessageDecoder<UpdateTradingPost> {
+    override val prot: ClientProt = GameServerProt.UPDATE_TRADINGPOST
 
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): UpdateTradingPostV1 {
+    ): UpdateTradingPost {
         val reset = buffer.g1() == 0
         if (reset) {
-            return UpdateTradingPostV1(UpdateTradingPostV1.ResetTradingPost)
+            return UpdateTradingPost(UpdateTradingPost.ResetTradingPost)
         }
         val age = buffer.g8()
         val obj = buffer.g2()
@@ -34,7 +34,7 @@ internal class UpdateTradingPostV1Decoder : ProxyMessageDecoder<UpdateTradingPos
                     val price = buffer.g4()
                     val count = buffer.g4()
                     add(
-                        UpdateTradingPostV1.TradingPostOffer(
+                        UpdateTradingPost.TradingPostOffer(
                             name,
                             previousName,
                             world,
@@ -45,8 +45,8 @@ internal class UpdateTradingPostV1Decoder : ProxyMessageDecoder<UpdateTradingPos
                     )
                 }
             }
-        return UpdateTradingPostV1(
-            UpdateTradingPostV1.SetTradingPostOfferList(
+        return UpdateTradingPost(
+            UpdateTradingPost.SetTradingPostOfferList(
                 age,
                 obj,
                 status,

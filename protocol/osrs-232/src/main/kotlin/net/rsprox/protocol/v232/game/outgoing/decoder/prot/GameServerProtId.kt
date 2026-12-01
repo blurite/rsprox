@@ -94,7 +94,7 @@ internal object GameServerProtId {
     const val CAM_TARGET_V3 = 90
     const val CLANCHANNEL_DELTA = 91
     const val SERVER_TICK_END = 92
-    const val UPDATE_TRADINGPOST_V1 = 93
+    const val UPDATE_TRADINGPOST = 93
     const val LOC_ANIM_SPECIFIC = 94
     const val OBJ_ENABLED_OPS = 95
     const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 96

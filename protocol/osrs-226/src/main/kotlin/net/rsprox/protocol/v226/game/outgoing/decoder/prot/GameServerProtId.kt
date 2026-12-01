@@ -78,7 +78,7 @@ internal object GameServerProtId {
     const val LOC_DEL = 74
     const val HISCORE_REPLY = 75
     const val CAM_SMOOTHRESET = 76
-    const val UPDATE_TRADINGPOST_V1 = 77
+    const val UPDATE_TRADINGPOST = 77
     const val REFLECTION_CHECKER = 78
     const val IF_SETPLAYERHEAD = 79
     const val LOC_ANIM = 80

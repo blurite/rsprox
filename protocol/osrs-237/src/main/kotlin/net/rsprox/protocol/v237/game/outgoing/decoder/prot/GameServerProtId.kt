@@ -61,7 +61,7 @@ internal object GameServerProtId {
     const val ANIM_SPECIFIC = 57
     const val IF_SETPLAYERHEAD = 58
     const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 59
-    const val UPDATE_TRADINGPOST_V1 = 60
+    const val UPDATE_TRADINGPOST = 60
     const val MAP_ANIM_SPECIFIC = 61
     const val MAP_ANIM = 62
     const val SYNTH_SOUND = 63

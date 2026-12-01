@@ -61,7 +61,7 @@ internal object GameServerProtId {
     const val IF_SETPLAYERMODEL_OBJ = 57
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 58
     const val SET_HEATMAP_ENABLED = 59
-    const val UPDATE_TRADINGPOST_V1 = 60
+    const val UPDATE_TRADINGPOST = 60
     const val UPDATE_UID192 = 61
     const val CAM_RESET = 62
     const val LOC_MERGE = 63

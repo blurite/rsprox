@@ -98,7 +98,7 @@ internal object GameServerProtId {
     const val NPC_INFO_LARGE_V5 = 94
     const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 95
     const val REFLECTION_CHECKER = 96
-    const val UPDATE_TRADINGPOST_V1 = 97
+    const val UPDATE_TRADINGPOST = 97
     const val UPDATE_STAT_V2 = 98
     const val MESSAGE_CLANCHANNEL = 99
     const val IF_SETPLAYERHEAD = 100

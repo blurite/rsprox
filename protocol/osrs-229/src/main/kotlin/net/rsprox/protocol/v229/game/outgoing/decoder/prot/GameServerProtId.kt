@@ -92,7 +92,7 @@ internal object GameServerProtId {
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 88
     const val SET_NPC_UPDATE_ORIGIN = 89
     const val CAM_ROTATETO = 90
-    const val UPDATE_TRADINGPOST_V1 = 91
+    const val UPDATE_TRADINGPOST = 91
     const val IF_SETPLAYERMODEL_BODYTYPE = 92
     const val UPDATE_RUNWEIGHT = 93
     const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 94

@@ -120,7 +120,7 @@ internal object GameServerProtId {
     const val CAM_ROTATETO_COORDINATE = 116
     const val HIDELOCOPS = 117
     const val MESSAGE_CLANCHANNEL = 118
-    const val UPDATE_TRADINGPOST_V1 = 119
+    const val UPDATE_TRADINGPOST = 119
     const val CAM_SMOOTHRESET = 120
     const val NPC_INFO_LARGE_V5 = 121
     const val SITE_SETTINGS = 122

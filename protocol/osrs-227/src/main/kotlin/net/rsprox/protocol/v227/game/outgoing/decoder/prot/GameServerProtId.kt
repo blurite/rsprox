@@ -42,7 +42,7 @@ internal object GameServerProtId {
     const val VARP_RESET = 38
     const val UPDATE_FRIENDLIST = 39
     const val CLEAR_ENTITIES = 40
-    const val UPDATE_TRADINGPOST_V1 = 41
+    const val UPDATE_TRADINGPOST = 41
     const val IF_MOVESUB = 42
     const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 43
     const val CLANCHANNEL_FULL = 44

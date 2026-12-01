@@ -126,7 +126,7 @@ internal object GameServerProtId {
     const val MIDI_SONG_WITHSECONDARY = 122
     const val UNKNOWN_STRING = 123
     const val PROJANIM_SPECIFIC_V4 = 124
-    const val UPDATE_TRADINGPOST_V1 = 125
+    const val UPDATE_TRADINGPOST = 125
     const val LOC_DEL = 126
     const val HIDELOCOPS = 127
     const val RESET_INTERACTION_MODE = 128

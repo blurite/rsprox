@@ -56,7 +56,7 @@ internal object GameServerProtId {
     const val HINT_ARROW = 52
     const val UPDATE_FRIENDLIST = 53
     const val LOC_ADD_CHANGE_V3 = 54
-    const val UPDATE_TRADINGPOST_V1 = 55
+    const val UPDATE_TRADINGPOST = 55
     const val NPC_INFO_SMALL_V5 = 56
     const val IF_CLOSESUB = 57
     const val UPDATE_STOCKMARKET_SLOT = 58

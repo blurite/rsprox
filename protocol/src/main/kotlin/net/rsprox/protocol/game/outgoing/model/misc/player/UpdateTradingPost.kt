@@ -8,14 +8,14 @@ import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
  * post interface back when it still existed, in circa
  * 2014. This packet has not had a use since then, however.
  */
-public class UpdateTradingPostV1(
+public class UpdateTradingPost(
     public val updateType: TradingPostUpdateType,
 ) : IncomingServerGameMessage {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as UpdateTradingPostV1
+        other as UpdateTradingPost
 
         return updateType == other.updateType
     }
@@ -25,7 +25,7 @@ public class UpdateTradingPostV1(
     }
 
     override fun toString(): String {
-        return "UpdateTradingPostV1(updateType=$updateType)"
+        return "UpdateTradingPost(updateType=$updateType)"
     }
 
     public sealed interface TradingPostUpdateType

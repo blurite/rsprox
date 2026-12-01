@@ -138,7 +138,7 @@ import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStat
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStatV2
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlot
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlotV2
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPostV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPost
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPostV2
 import net.rsprox.protocol.game.outgoing.model.social.FriendListLoaded
 import net.rsprox.protocol.game.outgoing.model.social.MessagePrivateEcho
@@ -1117,7 +1117,7 @@ public class IndexerTranscriber(
     override fun accountFlags(message: AccountFlags) {
     }
 
-    override fun updateTradingPostV1(message: UpdateTradingPostV1) {
+    override fun updateTradingPost(message: UpdateTradingPost) {
     }
 
     override fun friendListLoaded(message: FriendListLoaded) {

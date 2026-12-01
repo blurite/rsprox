@@ -61,7 +61,7 @@ internal object GameServerProtId {
     const val CAM_SMOOTHRESET = 57
     const val FRIENDLIST_LOADED = 58
     const val REBUILD_WORLDENTITY_V3 = 59
-    const val UPDATE_TRADINGPOST_V1 = 60
+    const val UPDATE_TRADINGPOST = 60
     const val CAM_MOVETO_CYCLES = 61
     const val RESET_INTERACTION_MODE = 62
     const val CHAT_FILTER_SETTINGS_PRIVATECHAT = 63
