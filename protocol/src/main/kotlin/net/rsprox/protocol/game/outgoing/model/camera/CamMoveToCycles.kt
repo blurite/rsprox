@@ -21,7 +21,7 @@ import net.rsprox.protocol.game.outgoing.model.zone.payload.util.CoordInBuildAre
  * control over the way it moves from the start coordinate to the end.
  */
 @Suppress("DuplicatedCode")
-public class CamMoveToCyclesV1 private constructor(
+public class CamMoveToCycles private constructor(
     private val destinationCoordInBuildArea: CoordInBuildArea,
     private val _height: UShort,
     private val _duration: UShort,
@@ -58,7 +58,7 @@ public class CamMoveToCyclesV1 private constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as CamMoveToCyclesV1
+        other as CamMoveToCycles
 
         if (destinationCoordInBuildArea != other.destinationCoordInBuildArea) return false
         if (_height != other._height) return false
@@ -79,7 +79,7 @@ public class CamMoveToCyclesV1 private constructor(
     }
 
     override fun toString(): String {
-        return "CamMoveToCyclesV1(" +
+        return "CamMoveToCycles(" +
             "destinationXInBuildArea=$destinationXInBuildArea, " +
             "destinationZInBuildArea=$destinationZInBuildArea, " +
             "height=$height, " +

@@ -85,7 +85,7 @@ internal object GameServerProtId {
     const val UNKNOWN_STRING = 81
     const val IF_SETTEXT = 82
     const val CLANCHANNEL_FULL = 83
-    const val CAM_MOVETO_CYCLES_V1 = 84
+    const val CAM_MOVETO_CYCLES = 84
     const val VARCLAN = 85
     const val IF_MOVESUB = 86
     const val IF_SETANGLE = 87

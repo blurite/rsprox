@@ -476,7 +476,7 @@ public class TextServerPacketTranscriber(
         root.boolean("heightrelative", message.heightRelative)
     }
 
-    override fun camMoveToCyclesV1(message: CamMoveToCyclesV1) {
+    override fun camMoveToCycles(message: CamMoveToCycles) {
         if (!filters[PropertyFilter.CAM_MOVETO]) return omit()
         val coordInBuildArea = CoordInBuildArea(message.destinationXInBuildArea, message.destinationZInBuildArea)
         if (coordInBuildArea.invalid()) {

@@ -80,7 +80,7 @@ internal object GameServerProtId {
     const val NPC_ANIM_SPECIFIC = 76
     const val UPDATE_IGNORELIST = 77
     const val NPC_HEADICON_SPECIFIC = 78
-    const val CAM_MOVETO_CYCLES_V1 = 79
+    const val CAM_MOVETO_CYCLES = 79
     const val RESET_INTERACTION_MODE = 80
     const val URL_OPEN = 81
     const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 82

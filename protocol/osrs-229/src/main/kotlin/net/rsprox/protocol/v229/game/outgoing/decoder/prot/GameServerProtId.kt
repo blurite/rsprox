@@ -47,7 +47,7 @@ internal object GameServerProtId {
     const val FRIENDLIST_LOADED = 43
     const val IF_CLOSESUB = 44
     const val IF_SETANIM = 45
-    const val CAM_MOVETO_CYCLES_V1 = 46
+    const val CAM_MOVETO_CYCLES = 46
     const val SEND_PING = 47
     const val SYNTH_SOUND = 48
     const val OCULUS_SYNC = 49

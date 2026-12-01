@@ -9,7 +9,7 @@ internal object GameServerProtId {
     const val REFLECTION_CHECKER = 5
     const val CLANSETTINGS_FULL = 6
     const val LOC_ANIM = 7
-    const val CAM_MOVETO_CYCLES_V1 = 8
+    const val CAM_MOVETO_CYCLES = 8
     const val TRIGGER_ONDIALOGABORT = 9
     const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 10
     const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 11

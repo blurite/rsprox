@@ -107,7 +107,7 @@ internal object GameServerProtId {
     const val CLANSETTINGS_DELTA = 103
     const val REBUILD_REGION = 104
     const val UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER = 105
-    const val CAM_MOVETO_CYCLES_V1 = 106
+    const val CAM_MOVETO_CYCLES = 106
     const val LOGOUT_TRANSFER = 107
     const val CAM_MOVETO_ARC_V1 = 108
     const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 109

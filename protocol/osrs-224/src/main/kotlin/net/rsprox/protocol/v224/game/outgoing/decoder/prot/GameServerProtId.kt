@@ -71,7 +71,7 @@ internal object GameServerProtId {
     const val CAM_SHAKE = 67
     const val IF_SETNPCHEAD_ACTIVE = 68
     const val CAM_RESET = 69
-    const val CAM_MOVETO_CYCLES_V1 = 70
+    const val CAM_MOVETO_CYCLES = 70
     const val VARP_SMALL = 71
     const val LOGOUT_TRANSFER = 72
     const val VARCLAN_ENABLE = 73

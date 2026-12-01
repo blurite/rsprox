@@ -63,7 +63,7 @@ internal object GameServerProtId {
     const val MIDI_JINGLE = 59
     const val PACKET_GROUP_START = 60
     const val UPDATE_UID192 = 61
-    const val CAM_MOVETO_CYCLES_V1 = 62
+    const val CAM_MOVETO_CYCLES = 62
     const val IF_CLEARINV = 63
     const val CAM_LOOKAT = 64
     const val HISCORE_REPLY = 65

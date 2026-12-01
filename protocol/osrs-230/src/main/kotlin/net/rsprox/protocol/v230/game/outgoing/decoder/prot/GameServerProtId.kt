@@ -25,7 +25,7 @@ internal object GameServerProtId {
     const val UPDATE_IGNORELIST = 21
     const val REFLECTION_CHECKER = 22
     const val PLAYER_INFO_V2 = 23
-    const val CAM_MOVETO_CYCLES_V1 = 24
+    const val CAM_MOVETO_CYCLES = 24
     const val MIDI_SWAP = 25
     const val MIDI_SONG_STOP = 26
     const val UPDATE_RUNWEIGHT = 27

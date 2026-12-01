@@ -10,7 +10,7 @@ import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamLookAtV2De
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamModeDecoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamMoveToArcV1Decoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamMoveToArcV2Decoder
-import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamMoveToCyclesV1Decoder
+import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamMoveToCyclesDecoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamMoveToCyclesV2Decoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamMoveToDecoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamMoveToV2Decoder
@@ -167,7 +167,7 @@ internal object ServerMessageDecoderRepository {
                 bind(CamModeDecoder())
                 bind(CamMoveToArcV1Decoder())
                 bind(CamMoveToArcV2Decoder())
-                bind(CamMoveToCyclesV1Decoder())
+                bind(CamMoveToCyclesDecoder())
                 bind(CamMoveToCyclesV2Decoder())
                 bind(CamMoveToDecoder())
                 bind(CamMoveToV2Decoder())

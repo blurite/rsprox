@@ -62,7 +62,7 @@ internal object GameServerProtId {
     const val FRIENDLIST_LOADED = 58
     const val REBUILD_WORLDENTITY_V3 = 59
     const val UPDATE_TRADINGPOST_V1 = 60
-    const val CAM_MOVETO_CYCLES_V1 = 61
+    const val CAM_MOVETO_CYCLES = 61
     const val RESET_INTERACTION_MODE = 62
     const val CHAT_FILTER_SETTINGS_PRIVATECHAT = 63
     const val NPC_INFO_SMALL_V5 = 64

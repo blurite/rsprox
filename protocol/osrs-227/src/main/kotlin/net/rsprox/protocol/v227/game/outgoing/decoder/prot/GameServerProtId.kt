@@ -64,7 +64,7 @@ internal object GameServerProtId {
     const val IF_SETANIM = 60
     const val IF_SETPOSITION = 61
     const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 62
-    const val CAM_MOVETO_CYCLES_V1 = 63
+    const val CAM_MOVETO_CYCLES = 63
     const val MIDI_SWAP = 64
     const val VARP_LARGE = 65
     const val NPC_ANIM_SPECIFIC = 66
