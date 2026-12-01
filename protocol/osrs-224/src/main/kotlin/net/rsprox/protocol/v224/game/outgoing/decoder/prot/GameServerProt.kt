@@ -40,7 +40,7 @@ public enum class GameServerProt(
     MIDI_SONG_WITHSECONDARY(GameServerProtId.MIDI_SONG_WITHSECONDARY, 12),
     MIDI_SWAP(GameServerProtId.MIDI_SWAP, 8),
     MIDI_SONG_STOP(GameServerProtId.MIDI_SONG_STOP, 4),
-    MIDI_SONG_V1(GameServerProtId.MIDI_SONG_V1, 2),
+    MIDI_SONG(GameServerProtId.MIDI_SONG, 2),
     MIDI_JINGLE(GameServerProtId.MIDI_JINGLE, 5),
     SYNTH_SOUND(GameServerProtId.SYNTH_SOUND, 5),
 

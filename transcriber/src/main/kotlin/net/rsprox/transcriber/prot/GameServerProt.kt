@@ -35,7 +35,7 @@ public enum class GameServerProt : Prot {
     MIDI_SONG_WITHSECONDARY,
     MIDI_SWAP,
     MIDI_SONG_STOP,
-    MIDI_SONG_V1,
+    MIDI_SONG,
     MIDI_JINGLE,
     SYNTH_SOUND,
 

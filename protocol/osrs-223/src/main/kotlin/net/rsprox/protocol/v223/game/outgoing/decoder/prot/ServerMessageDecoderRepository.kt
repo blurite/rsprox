@@ -105,8 +105,8 @@ import net.rsprox.protocol.v223.game.outgoing.decoder.codec.social.MessagePrivat
 import net.rsprox.protocol.v223.game.outgoing.decoder.codec.social.UpdateFriendListDecoder
 import net.rsprox.protocol.v223.game.outgoing.decoder.codec.social.UpdateIgnoreListDecoder
 import net.rsprox.protocol.v223.game.outgoing.decoder.codec.sound.MidiJingleDecoder
+import net.rsprox.protocol.v223.game.outgoing.decoder.codec.sound.MidiSongDecoder
 import net.rsprox.protocol.v223.game.outgoing.decoder.codec.sound.MidiSongStopDecoder
-import net.rsprox.protocol.v223.game.outgoing.decoder.codec.sound.MidiSongV1Decoder
 import net.rsprox.protocol.v223.game.outgoing.decoder.codec.sound.MidiSongV2Decoder
 import net.rsprox.protocol.v223.game.outgoing.decoder.codec.sound.MidiSongWithSecondaryDecoder
 import net.rsprox.protocol.v223.game.outgoing.decoder.codec.sound.MidiSwapDecoder
@@ -263,7 +263,7 @@ internal object ServerMessageDecoderRepository {
 
                 bind(MidiJingleDecoder())
                 bind(MidiSongV2Decoder())
-                bind(MidiSongV1Decoder())
+                bind(MidiSongDecoder())
                 bind(MidiSongStopDecoder())
                 bind(MidiSongWithSecondaryDecoder())
                 bind(MidiSwapDecoder())

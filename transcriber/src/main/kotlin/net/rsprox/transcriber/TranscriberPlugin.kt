@@ -73,7 +73,7 @@ public class TranscriberPlugin(
             GameServerProt.MIDI_SONG_WITHSECONDARY -> pass(message, Transcriber::midiSongWithSecondary)
             GameServerProt.MIDI_SWAP -> pass(message, Transcriber::midiSwap)
             GameServerProt.MIDI_SONG_STOP -> pass(message, Transcriber::midiSongStop)
-            GameServerProt.MIDI_SONG_V1 -> pass(message, Transcriber::midiSongV1)
+            GameServerProt.MIDI_SONG -> pass(message, Transcriber::midiSong)
             GameServerProt.MIDI_JINGLE -> pass(message, Transcriber::midiJingle)
             GameServerProt.SYNTH_SOUND -> pass(message, Transcriber::synthSound)
             GameServerProt.AMBIENTSOUND_START -> pass(message, Transcriber::ambientSoundStart)

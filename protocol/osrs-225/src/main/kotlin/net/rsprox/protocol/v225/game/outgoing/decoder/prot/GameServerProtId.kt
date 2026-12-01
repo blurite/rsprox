@@ -125,7 +125,7 @@ internal object GameServerProtId {
     const val SITE_SETTINGS = 121
     const val LOGOUT_TRANSFER = 122
     const val MAP_PROJANIM_V4 = 123
-    const val MIDI_SONG_V1 = 124
+    const val MIDI_SONG = 124
     const val CAM_TARGET_V2 = 125
     const val SET_NPC_UPDATE_ORIGIN = 126
     const val UPDATE_UID192 = 127

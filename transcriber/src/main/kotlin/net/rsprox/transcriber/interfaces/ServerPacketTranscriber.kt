@@ -56,8 +56,8 @@ import net.rsprox.protocol.game.outgoing.model.social.UpdateIgnoreList
 import net.rsprox.protocol.game.outgoing.model.sound.AmbientSoundStart
 import net.rsprox.protocol.game.outgoing.model.sound.AmbientSoundStop
 import net.rsprox.protocol.game.outgoing.model.sound.MidiJingle
+import net.rsprox.protocol.game.outgoing.model.sound.MidiSong
 import net.rsprox.protocol.game.outgoing.model.sound.MidiSongStop
-import net.rsprox.protocol.game.outgoing.model.sound.MidiSongV1
 import net.rsprox.protocol.game.outgoing.model.sound.MidiSongV2
 import net.rsprox.protocol.game.outgoing.model.sound.MidiSongWithSecondary
 import net.rsprox.protocol.game.outgoing.model.sound.MidiSwap
@@ -359,7 +359,7 @@ public interface ServerPacketTranscriber {
 
     public fun midiSongV2(message: MidiSongV2)
 
-    public fun midiSongV1(message: MidiSongV1)
+    public fun midiSong(message: MidiSong)
 
     public fun midiSongStop(message: MidiSongStop)
 
