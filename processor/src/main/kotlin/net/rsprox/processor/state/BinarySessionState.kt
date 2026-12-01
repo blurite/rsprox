@@ -4,7 +4,7 @@ import net.rsprot.protocol.message.IncomingMessage
 import net.rsprox.protocol.common.CoordGrid
 import net.rsprox.protocol.game.outgoing.model.map.RebuildLoginV1
 import net.rsprox.protocol.game.outgoing.model.map.RebuildNormalV2
-import net.rsprox.protocol.game.outgoing.model.map.RebuildRegionV1
+import net.rsprox.protocol.game.outgoing.model.map.RebuildRegion
 import net.rsprox.protocol.game.outgoing.model.map.util.BuildArea
 import net.rsprox.protocol.game.outgoing.model.misc.client.ServerTickEnd
 import net.rsprox.protocol.game.outgoing.model.zone.header.UpdateZoneFullFollows
@@ -60,7 +60,7 @@ public data class BinarySessionState(
                 val buildArea = CoordGrid(0, buildAreaX, buildAreaZ)
                 return copy(buildArea = buildArea, regionZones = null)
             }
-            is RebuildRegionV1 -> {
+            is RebuildRegion -> {
                 val buildAreaX = (message.zoneX - 6) shl 3
                 val buildAreaZ = (message.zoneZ - 6) shl 3
                 val buildArea = CoordGrid(0, buildAreaX, buildAreaZ)

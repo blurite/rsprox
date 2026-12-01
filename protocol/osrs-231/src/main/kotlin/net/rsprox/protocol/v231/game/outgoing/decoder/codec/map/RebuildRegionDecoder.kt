@@ -5,20 +5,20 @@ import net.rsprot.buffer.bitbuffer.toBitBuf
 import net.rsprot.crypto.xtea.XteaKey
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
-import net.rsprox.protocol.game.outgoing.model.map.RebuildRegionV1
+import net.rsprox.protocol.game.outgoing.model.map.RebuildRegion
 import net.rsprox.protocol.game.outgoing.model.map.util.BuildArea
 import net.rsprox.protocol.game.outgoing.model.map.util.RebuildRegionZone
 import net.rsprox.protocol.session.Session
 import net.rsprox.protocol.session.getWorld
 import net.rsprox.protocol.v231.game.outgoing.decoder.prot.GameServerProt
 
-internal class RebuildRegionDecoder : ProxyMessageDecoder<RebuildRegionV1> {
+internal class RebuildRegionDecoder : ProxyMessageDecoder<RebuildRegion> {
     override val prot: ClientProt = GameServerProt.REBUILD_REGION
 
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): RebuildRegionV1 {
+    ): RebuildRegion {
         val reload = buffer.g1Alt1() == 1
         val zoneX = buffer.g2Alt3()
         val zoneZ = buffer.g2()
@@ -44,7 +44,7 @@ internal class RebuildRegionDecoder : ProxyMessageDecoder<RebuildRegionV1> {
         val world = session.getWorld(-1)
         world.baseX = (zoneX - 6) * 8
         world.baseZ = (zoneZ - 6) * 8
-        return RebuildRegionV1(
+        return RebuildRegion(
             zoneX,
             zoneZ,
             reload,

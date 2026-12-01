@@ -263,7 +263,7 @@ public interface ServerPacketTranscriber {
 
     public fun rebuildNormalV3(message: RebuildNormalV3)
 
-    public fun rebuildRegionV1(message: RebuildRegionV1)
+    public fun rebuildRegion(message: RebuildRegion)
 
     public fun rebuildRegionV2(message: RebuildRegionV2)
 

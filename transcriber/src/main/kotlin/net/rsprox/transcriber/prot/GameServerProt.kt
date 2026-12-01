@@ -111,7 +111,7 @@ public enum class GameServerProt : Prot {
     // Map packets
     REBUILD_NORMAL_V2,
     REBUILD_NORMAL_V3,
-    REBUILD_REGION_V1,
+    REBUILD_REGION,
     REBUILD_REGION_V2,
     REBUILD_WORLDENTITY_V4,
     REBUILD_WORLDENTITY_V3,

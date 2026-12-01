@@ -859,7 +859,7 @@ public class IndexerTranscriber(
         }
     }
 
-    override fun rebuildRegionV1(message: RebuildRegionV1) {
+    override fun rebuildRegion(message: RebuildRegion) {
         val startZoneX = message.zoneX - 6
         val startZoneZ = message.zoneZ - 6
         val mapsquares = mutableSetOf<Int>()

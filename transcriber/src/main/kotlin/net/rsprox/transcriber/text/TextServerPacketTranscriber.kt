@@ -1848,7 +1848,7 @@ public class TextServerPacketTranscriber(
         root.int("worldarea", message.worldArea)
     }
 
-    override fun rebuildRegionV1(message: RebuildRegionV1) {
+    override fun rebuildRegion(message: RebuildRegion) {
         if (!filters[PropertyFilter.REBUILD]) return omit()
         root.int("zonex", message.zoneX)
         root.int("zonez", message.zoneZ)

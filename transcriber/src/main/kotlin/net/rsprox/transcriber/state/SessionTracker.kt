@@ -84,7 +84,7 @@ public class SessionTracker(
                 keyStorage.onStaticRebuild(message)
             }
 
-            is RebuildRegionV1 -> {
+            is RebuildRegion -> {
                 keyStorage.onRebuildRegion(message)
             }
 
@@ -138,7 +138,7 @@ public class SessionTracker(
                 world.rebuild(CoordGrid(0, (message.zoneX - 6) shl 3, (message.zoneZ - 6) shl 3))
                 world.setBuildArea(null)
             }
-            is RebuildRegionV1 -> {
+            is RebuildRegion -> {
                 val world = sessionState.getWorld(-1)
                 world.rebuild(CoordGrid(0, (message.zoneX - 6) shl 3, (message.zoneZ - 6) shl 3))
                 world.setBuildArea(message.buildArea)

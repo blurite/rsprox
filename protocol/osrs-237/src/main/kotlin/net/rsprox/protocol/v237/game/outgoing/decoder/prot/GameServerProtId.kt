@@ -40,7 +40,7 @@ internal object GameServerProtId {
     const val MESSAGE_GAME = 36
     const val IF_SETOBJECT = 37
     const val HIDEOBJOPS = 38
-    const val REBUILD_REGION_V1 = 39
+    const val REBUILD_REGION = 39
     const val CAM_MODE = 40
     const val PACKET_GROUP_START = 41
     const val CAM_RESET = 42

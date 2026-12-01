@@ -4,7 +4,7 @@ package net.rsprox.transcriber.state
 
 import com.github.michaelbull.logging.InlineLogger
 import net.rsprot.crypto.xtea.XteaKey
-import net.rsprox.protocol.game.outgoing.model.map.RebuildRegionV1
+import net.rsprox.protocol.game.outgoing.model.map.RebuildRegion
 import net.rsprox.protocol.game.outgoing.model.map.StaticRebuildMessageV1
 import net.rsprox.protocol.game.outgoing.model.map.util.BuildArea
 
@@ -42,7 +42,7 @@ public class KeyStorage {
         }
     }
 
-    public fun onRebuildRegion(message: RebuildRegionV1) {
+    public fun onRebuildRegion(message: RebuildRegion) {
         val mapsquares = mutableSetOf<Int>()
         val startZoneX = message.zoneX - 6
         val startZoneZ = message.zoneZ - 6
