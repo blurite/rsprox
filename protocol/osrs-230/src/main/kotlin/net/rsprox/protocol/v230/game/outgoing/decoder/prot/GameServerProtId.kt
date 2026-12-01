@@ -128,7 +128,7 @@ internal object GameServerProtId {
     const val HIDENPCOPS = 124
     const val UPDATE_TRADINGPOST_V1 = 125
     const val HIDELOCOPS = 126
-    const val MAP_PROJANIM_V1 = 127
+    const val MAP_PROJANIM_V4 = 127
     const val WORLDENTITY_INFO_V5 = 128
     const val SET_ACTIVE_WORLD_V2 = 129
     const val OBJ_UNCUSTOMISE = 130

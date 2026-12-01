@@ -1295,10 +1295,10 @@ public class IndexerTranscriber(
                 is MapAnim -> {
                     appendCheckedSpotanim(update.id)
                 }
-                is MapProjAnimV1 -> {
+                is MapProjAnimV4 -> {
                     appendCheckedSpotanim(update.id)
                 }
-                is MapProjAnimV2 -> {
+                is MapProjAnimV5 -> {
                     appendCheckedSpotanim(update.id)
                 }
                 is ScriptedProjAdd -> {
@@ -1358,11 +1358,11 @@ public class IndexerTranscriber(
         appendCheckedSpotanim(message.id)
     }
 
-    override fun mapProjAnimV1(message: MapProjAnimV1) {
+    override fun mapProjAnimV4(message: MapProjAnimV4) {
         appendCheckedSpotanim(message.id)
     }
 
-    override fun mapProjAnimV2(message: MapProjAnimV2) {
+    override fun mapProjAnimV5(message: MapProjAnimV5) {
         appendCheckedSpotanim(message.id)
     }
 

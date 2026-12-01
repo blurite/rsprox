@@ -124,7 +124,7 @@ internal object GameServerProtId {
     const val MIDI_SONG_WITHSECONDARY = 120
     const val CAM_RESET = 121
     const val UPDATE_FRIENDLIST = 122
-    const val MAP_PROJANIM_V1 = 123
+    const val MAP_PROJANIM_V4 = 123
     const val IF_SETANGLE = 124
     const val CAM_ROTATEBY = 125
     const val CAM_TARGET_V1 = 126

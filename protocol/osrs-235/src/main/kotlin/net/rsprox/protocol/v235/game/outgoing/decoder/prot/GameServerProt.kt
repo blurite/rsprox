@@ -62,8 +62,8 @@ public enum class GameServerProt(
     OBJ_UNCUSTOMISE(-1, 7),
     MAP_ANIM(GameServerProtId.MAP_ANIM, 6),
 
-    // MAP_PROJANIM_V2 has no packet of its own. It can only be transmitted via the partial enclosed packet.
-    MAP_PROJANIM_V2(-1, 24),
+    // MAP_PROJANIM_V5 has no packet of its own. It can only be transmitted via the partial enclosed packet.
+    MAP_PROJANIM_V5(-1, 24),
     SOUND_AREA(GameServerProtId.SOUND_AREA, 7),
 
     // Specific packets

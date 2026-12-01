@@ -438,9 +438,9 @@ public interface ServerPacketTranscriber {
 
     public fun mapAnim(message: MapAnim)
 
-    public fun mapProjAnimV1(message: MapProjAnimV1)
+    public fun mapProjAnimV4(message: MapProjAnimV4)
 
-    public fun mapProjAnimV2(message: MapProjAnimV2)
+    public fun mapProjAnimV5(message: MapProjAnimV5)
 
     public fun scriptedProjAdd(message: ScriptedProjAdd)
 

@@ -59,7 +59,7 @@ internal object GameServerProtId {
     const val CAM_MOVETO_ARC_V1 = 55
     const val OBJ_ADD_V3 = 56
     const val SERVER_TICK_END = 57
-    const val MAP_PROJANIM_V1 = 58
+    const val MAP_PROJANIM_V4 = 58
     const val CLANSETTINGS_FULL = 59
     const val MAP_ANIM_SPECIFIC = 60
     const val NPC_ANIM_SPECIFIC = 61

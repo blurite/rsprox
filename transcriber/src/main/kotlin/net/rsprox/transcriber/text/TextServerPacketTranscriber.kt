@@ -3288,15 +3288,15 @@ public class TextServerPacketTranscriber(
                     val root = sessionState.createFakeServerRoot("MAP_ANIM")
                     root.buildMapAnim(event)
                 }
-                is MapProjAnimV1 -> {
+                is MapProjAnimV4 -> {
                     if (!filters[PropertyFilter.MAP_PROJANIM]) continue
-                    val root = sessionState.createFakeServerRoot("MAP_PROJANIM_V1")
-                    root.buildMapProjAnimV1(event)
+                    val root = sessionState.createFakeServerRoot("MAP_PROJANIM_V4")
+                    root.buildMapProjAnimV4(event)
                 }
-                is MapProjAnimV2 -> {
+                is MapProjAnimV5 -> {
                     if (!filters[PropertyFilter.MAP_PROJANIM]) continue
-                    val root = sessionState.createFakeServerRoot("MAP_PROJANIM_V2")
-                    root.buildMapProjAnimV2(event)
+                    val root = sessionState.createFakeServerRoot("MAP_PROJANIM_V5")
+                    root.buildMapProjAnimV5(event)
                 }
                 is ScriptedProjAdd -> {
                     if (!filters[PropertyFilter.MAP_PROJANIM]) continue
@@ -3396,16 +3396,16 @@ public class TextServerPacketTranscriber(
                             buildMapAnim(event)
                         }
                     }
-                    is MapProjAnimV1 -> {
+                    is MapProjAnimV4 -> {
                         if (!filters[PropertyFilter.MAP_PROJANIM]) continue
-                        group("MAP_PROJANIM_V1") {
-                            buildMapProjAnimV1(event)
+                        group("MAP_PROJANIM_V4") {
+                            buildMapProjAnimV4(event)
                         }
                     }
-                    is MapProjAnimV2 -> {
+                    is MapProjAnimV5 -> {
                         if (!filters[PropertyFilter.MAP_PROJANIM]) continue
-                        group("MAP_PROJANIM_V2") {
-                            buildMapProjAnimV2(event)
+                        group("MAP_PROJANIM_V5") {
+                            buildMapProjAnimV5(event)
                         }
                     }
                     is ScriptedProjAdd -> {
@@ -3507,14 +3507,14 @@ public class TextServerPacketTranscriber(
         root.buildMapAnim(message)
     }
 
-    override fun mapProjAnimV1(message: MapProjAnimV1) {
+    override fun mapProjAnimV4(message: MapProjAnimV4) {
         if (!filters[PropertyFilter.MAP_PROJANIM]) return omit()
-        root.buildMapProjAnimV1(message)
+        root.buildMapProjAnimV4(message)
     }
 
-    override fun mapProjAnimV2(message: MapProjAnimV2) {
+    override fun mapProjAnimV5(message: MapProjAnimV5) {
         if (!filters[PropertyFilter.MAP_PROJANIM]) return omit()
-        root.buildMapProjAnimV2(message)
+        root.buildMapProjAnimV5(message)
     }
 
     override fun scriptedProjAdd(message: ScriptedProjAdd) {
@@ -3628,7 +3628,7 @@ public class TextServerPacketTranscriber(
         coordGrid(coordInZone(message.xInZone, message.zInZone))
     }
 
-    private fun Property.buildMapProjAnimV1(message: MapProjAnimV1) {
+    private fun Property.buildMapProjAnimV4(message: MapProjAnimV4) {
         scriptVarType("id", ScriptVarType.SPOTANIM, message.id)
         int("starttime", message.startTime)
         int("endtime", message.endTime)
@@ -3660,7 +3660,7 @@ public class TextServerPacketTranscriber(
         }
     }
 
-    private fun Property.buildMapProjAnimV2(message: MapProjAnimV2) {
+    private fun Property.buildMapProjAnimV5(message: MapProjAnimV5) {
         scriptVarType("id", ScriptVarType.SPOTANIM, message.id)
         int("starttime", message.startTime)
         int("endtime", message.endTime)

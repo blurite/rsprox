@@ -29,7 +29,7 @@ internal object GameServerProtId {
     const val MIDI_SWAP = 25
     const val NPC_SPOTANIM_SPECIFIC = 26
     const val VARP_SMALL = 27
-    const val MAP_PROJANIM_V1 = 28
+    const val MAP_PROJANIM_V4 = 28
     const val CAM_ROTATETO_COORDINATE_V1 = 29
     const val CAM_SHAKE = 30
     const val REBUILD_REGION = 31

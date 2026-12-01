@@ -81,7 +81,7 @@ internal object GameServerProtId {
     const val VARP_SYNC = 77
     const val SITE_SETTINGS = 78
     const val CAM_ROTATEBY = 79
-    const val MAP_PROJANIM_V1 = 80
+    const val MAP_PROJANIM_V4 = 80
     const val NPC_SPOTANIM_SPECIFIC = 81
     const val REBUILD_WORLDENTITY_V3 = 82
     const val HIDELOCOPS = 83

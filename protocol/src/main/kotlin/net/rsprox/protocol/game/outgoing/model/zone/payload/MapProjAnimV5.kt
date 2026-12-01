@@ -50,7 +50,7 @@ import net.rsprox.protocol.game.outgoing.model.zone.payload.util.CoordInZone
  * @property end the end coordinate where the projectile will arrive at when not locked onto a target.
  */
 @Suppress("DuplicatedCode")
-public class MapProjAnimV2 private constructor(
+public class MapProjAnimV5 private constructor(
     private val _id: UShort,
     private val _startHeight: UShort,
     private val _endHeight: UShort,
@@ -111,13 +111,13 @@ public class MapProjAnimV2 private constructor(
     public val coordInZonePacked: Int
         get() = coordInZone.packed.toInt()
 
-    override val protId: Int = OldSchoolZoneProt.MAP_PROJANIM_V2
+    override val protId: Int = OldSchoolZoneProt.MAP_PROJANIM_V5
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as MapProjAnimV2
+        other as MapProjAnimV5
 
         if (_id != other._id) return false
         if (_startHeight != other._startHeight) return false
@@ -150,7 +150,7 @@ public class MapProjAnimV2 private constructor(
     }
 
     override fun toString(): String =
-        "MapProjAnimV2(" +
+        "MapProjAnimV5(" +
             "id=$id, " +
             "startHeight=$startHeight, " +
             "endHeight=$endHeight, " +

@@ -44,7 +44,7 @@ import net.rsprox.protocol.game.outgoing.model.zone.payload.util.CoordInZone
  * relative to the starting position.
  */
 @Suppress("DuplicatedCode")
-public class MapProjAnimV1 private constructor(
+public class MapProjAnimV4 private constructor(
     private val _id: UShort,
     private val _startTime: UShort,
     private val _endTime: UShort,
@@ -145,13 +145,13 @@ public class MapProjAnimV1 private constructor(
 
     public val coordInZonePacked: Int
         get() = coordInZone.packed.toInt()
-    override val protId: Int = OldSchoolZoneProt.MAP_PROJANIM_V1
+    override val protId: Int = OldSchoolZoneProt.MAP_PROJANIM_V4
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as MapProjAnimV1
+        other as MapProjAnimV4
 
         if (_id != other._id) return false
         if (_startTime != other._startTime) return false
@@ -180,7 +180,7 @@ public class MapProjAnimV1 private constructor(
     }
 
     override fun toString(): String {
-        return "MapProjAnimV1(" +
+        return "MapProjAnimV4(" +
             "id=$id, " +
             "startHeight=$startHeight, " +
             "endHeight=$endHeight, " +

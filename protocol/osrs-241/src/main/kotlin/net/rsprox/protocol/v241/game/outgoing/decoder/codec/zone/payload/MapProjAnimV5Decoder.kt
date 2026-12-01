@@ -1,33 +1,33 @@
-package net.rsprox.protocol.v243.game.outgoing.decoder.codec.zone.payload
+package net.rsprox.protocol.v241.game.outgoing.decoder.codec.zone.payload
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.common.CoordGrid
-import net.rsprox.protocol.game.outgoing.model.zone.payload.MapProjAnimV2
+import net.rsprox.protocol.game.outgoing.model.zone.payload.MapProjAnimV5
 import net.rsprox.protocol.game.outgoing.model.zone.payload.util.CoordInZone
 import net.rsprox.protocol.session.Session
-import net.rsprox.protocol.v243.game.outgoing.decoder.prot.GameServerProt
+import net.rsprox.protocol.v241.game.outgoing.decoder.prot.GameServerProt
 
-internal class MapProjAnimV2Decoder : ProxyMessageDecoder<MapProjAnimV2> {
-    override val prot: ClientProt = GameServerProt.MAP_PROJANIM_V2
+internal class MapProjAnimV5Decoder : ProxyMessageDecoder<MapProjAnimV5> {
+    override val prot: ClientProt = GameServerProt.MAP_PROJANIM_V5
 
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): MapProjAnimV2 {
-        val endTime = buffer.g2()
-        val angle = buffer.g1Alt3()
-        val end = CoordGrid(buffer.g4())
+    ): MapProjAnimV5 {
+        val angle = buffer.g1Alt2()
+        val id = buffer.g2()
+        val sourceIndex = buffer.g3sAlt3()
+        val startTime = buffer.g2Alt3()
+        val startHeight = buffer.g2Alt1()
         val coordInZone = CoordInZone(buffer.g1Alt1())
-        val startTime = buffer.g2Alt1()
         val endHeight = buffer.g2Alt2()
         val progress = buffer.g2Alt2()
-        val startHeight = buffer.g2()
-        val id = buffer.g2Alt3()
-        val targetIndex = buffer.g3sAlt1()
-        val sourceIndex = buffer.g3sAlt1()
-        return MapProjAnimV2(
+        val targetIndex = buffer.g3sAlt2()
+        val endTime = buffer.g2Alt2()
+        val end = CoordGrid(buffer.g4Alt3())
+        return MapProjAnimV5(
             id,
             startHeight,
             endHeight,

@@ -3,31 +3,31 @@ package net.rsprox.protocol.v231.game.outgoing.decoder.codec.zone.payload
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
-import net.rsprox.protocol.common.CoordGrid
-import net.rsprox.protocol.game.outgoing.model.zone.payload.MapProjAnimV2
+import net.rsprox.protocol.game.outgoing.model.zone.payload.MapProjAnimV4
 import net.rsprox.protocol.game.outgoing.model.zone.payload.util.CoordInZone
 import net.rsprox.protocol.session.Session
 import net.rsprox.protocol.v231.game.outgoing.decoder.prot.GameServerProt
 
-internal class MapProjAnimV2Decoder : ProxyMessageDecoder<MapProjAnimV2> {
-    override val prot: ClientProt = GameServerProt.MAP_PROJANIM_V2
+internal class MapProjAnimV4Decoder : ProxyMessageDecoder<MapProjAnimV4> {
+    override val prot: ClientProt = GameServerProt.MAP_PROJANIM_V4
 
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): MapProjAnimV2 {
-        val endHeight = buffer.g2Alt2()
-        val end = CoordGrid(buffer.g4())
-        val startHeight = buffer.g2Alt1()
+    ): MapProjAnimV4 {
+        val coordInZone = CoordInZone(buffer.g1())
+        val deltaX = buffer.g1sAlt2()
+        val startHeight = buffer.g1()
         val id = buffer.g2()
-        val coordInZone = CoordInZone(buffer.g1Alt3())
-        val startTime = buffer.g2Alt2()
-        val targetIndex = buffer.g3sAlt2()
+        val angle = buffer.g1Alt1()
+        val progress = buffer.g2()
+        val endHeight = buffer.g1Alt1()
+        val deltaZ = buffer.g1sAlt1()
+        val targetIndex = buffer.g3sAlt3()
+        val startTime = buffer.g2()
         val endTime = buffer.g2Alt2()
-        val angle = buffer.g1()
-        val progress = buffer.g2Alt3()
         val sourceIndex = buffer.g3sAlt1()
-        return MapProjAnimV2(
+        return MapProjAnimV4(
             id,
             startHeight,
             endHeight,
@@ -38,7 +38,8 @@ internal class MapProjAnimV2Decoder : ProxyMessageDecoder<MapProjAnimV2> {
             sourceIndex,
             targetIndex,
             coordInZone,
-            end,
+            deltaX,
+            deltaZ,
         )
     }
 }
