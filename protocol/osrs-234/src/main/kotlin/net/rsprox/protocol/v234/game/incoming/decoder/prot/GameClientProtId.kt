@@ -12,7 +12,7 @@ internal object GameClientProtId {
     const val UPDATE_PLAYER_MODEL_V2 = 8
     const val IF_SUBOP = 9
     const val OPWORLDENTITY6 = 10
-    const val OPOBJT = 11
+    const val OPOBJT_V2 = 11
     const val REFLECTION_CHECK_REPLY = 12
     const val EVENT_NATIVE_MOUSE_MOVE = 13
     const val EVENT_CAMERA_POSITION = 14

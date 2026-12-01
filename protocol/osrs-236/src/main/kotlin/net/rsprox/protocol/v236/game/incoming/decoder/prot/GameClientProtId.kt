@@ -27,7 +27,7 @@ internal object GameClientProtId {
     const val OPLOC1 = 23
     const val MESSAGE_PRIVATE = 24
     const val OPLOC2 = 25
-    const val OPOBJT = 26
+    const val OPOBJT_V2 = 26
     const val OPPLAYER4 = 27
     const val RESUME_PAUSEBUTTON = 28
     const val FRIENDCHAT_SETRANK = 29

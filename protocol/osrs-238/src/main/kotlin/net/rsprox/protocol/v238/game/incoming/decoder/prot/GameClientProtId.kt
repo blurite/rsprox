@@ -63,7 +63,7 @@ internal object GameClientProtId {
     const val OPLOC3_V2 = 70
     const val RESUME_P_LONGDIALOG = 72
     const val NO_TIMEOUT = 73
-    const val OPOBJT = 74
+    const val OPOBJT_V2 = 74
     const val SOUND_JINGLEEND = 76
     const val EVENT_MOUSE_CLICK_V1 = 77
     const val OPOBJU = 78

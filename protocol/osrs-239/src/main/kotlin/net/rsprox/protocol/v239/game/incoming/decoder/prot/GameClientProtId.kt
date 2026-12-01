@@ -66,7 +66,7 @@ internal object GameClientProtId {
     const val OPLOC1_V2 = 73
     const val OPOBJ2_V2 = 74
     const val RESUME_P_COUNTDIALOG = 75
-    const val OPOBJT = 76
+    const val OPOBJT_V2 = 76
     const val UPDATE_PLAYER_MODEL_V2 = 77
     const val EXAMINE_LOC = 78
     const val OPPLAYERT_V2 = 79

@@ -23,7 +23,7 @@ internal object GameClientProtId {
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 19
     const val FRIENDCHAT_SETRANK = 20
     const val EXAMINE_OBJ_V2 = 21
-    const val OPOBJT = 22
+    const val OPOBJT_V2 = 22
     const val OPPLAYERU = 23
     const val IF_BUTTONT = 24
     const val OPNPC4 = 25

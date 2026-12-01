@@ -30,7 +30,7 @@ internal object GameClientProtId {
     const val FRIENDCHAT_SETRANK = 26
     const val MESSAGE_PRIVATE = 27
     const val IF_BUTTON = 28
-    const val OPOBJT = 29
+    const val OPOBJT_V2 = 29
     const val FRIENDCHAT_JOIN_LEAVE = 30
     const val UPDATE_PLAYER_MODEL_V2 = 31
     const val BUG_REPORT = 32

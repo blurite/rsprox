@@ -7,7 +7,7 @@ import net.rsprot.protocol.util.CombinedId
 import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
 
 /**
- * OpObjT messages are fired whenever an interface component is targeted
+ * OpObjTV2 messages are fired whenever an interface component is targeted
  * on an obj on the ground, which, as of revision 204, includes using items from
  * the player's inventory on objs - the OpObjU message was deprecated.
  * @property id the id of the obj the component was used on
@@ -21,7 +21,7 @@ import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
  * @property selectedObj the obj on the selected subcomponent, or -1 if none exists
  */
 @Suppress("DuplicatedCode", "MemberVisibilityCanBePrivate")
-public class OpObjT private constructor(
+public class OpObjTV2 private constructor(
     private val _id: UShort,
     private val _x: UShort,
     private val _z: UShort,
@@ -71,7 +71,7 @@ public class OpObjT private constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as OpObjT
+        other as OpObjTV2
 
         if (_id != other._id) return false
         if (_x != other._x) return false
@@ -96,7 +96,7 @@ public class OpObjT private constructor(
     }
 
     override fun toString(): String =
-        "OpObjT(" +
+        "OpObjTV2(" +
             "id=$id, " +
             "x=$x, " +
             "z=$z, " +

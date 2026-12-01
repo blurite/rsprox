@@ -95,7 +95,7 @@ internal object GameClientProtId {
     const val RESUME_P_STRINGDIALOG = 91
     const val OPPLAYER8 = 92
     const val EVENT_MOUSE_SCROLL = 93
-    const val OPOBJT = 94
+    const val OPOBJT_V2 = 94
     const val EVENT_KEYBOARD = 95
     const val DETECT_MODIFIED_CLIENT = 96
     const val OPLOCU = 97

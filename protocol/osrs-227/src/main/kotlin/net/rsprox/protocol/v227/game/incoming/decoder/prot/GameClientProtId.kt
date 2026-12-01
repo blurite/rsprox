@@ -55,7 +55,7 @@ internal object GameClientProtId {
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 51
     const val OPLOC3 = 52
     const val OPPLAYER2 = 53
-    const val OPOBJT = 54
+    const val OPOBJT_V2 = 54
     const val OPPLAYERU = 55
     const val RESUME_P_OBJDIALOG = 56
     const val IF_BUTTON3 = 57

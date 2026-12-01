@@ -47,7 +47,7 @@ internal object GameClientProtId {
     const val OPNPC5 = 43
     const val IDLE = 44
     const val IF_CRMVIEW_OP = 45
-    const val OPOBJT = 46
+    const val OPOBJT_V2 = 46
     const val SET_CHATFILTERSETTINGS = 47
     const val OPPLAYER8 = 48
     const val EVENT_CAMERA_POSITION = 49

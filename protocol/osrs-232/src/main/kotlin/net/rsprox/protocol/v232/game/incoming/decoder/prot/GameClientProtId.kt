@@ -77,7 +77,7 @@ internal object GameClientProtId {
     const val FRIENDLIST_ADD = 73
     const val IF_SCRIPT_TRIGGER = 74
     const val CLOSE_MODAL = 75
-    const val OPOBJT = 76
+    const val OPOBJT_V2 = 76
     const val OPNPCT_V2 = 77
     const val IF_SUBOP = 78
     const val REFLECTION_CHECK_REPLY = 79

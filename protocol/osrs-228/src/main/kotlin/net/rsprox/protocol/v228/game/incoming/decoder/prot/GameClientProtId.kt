@@ -87,7 +87,7 @@ internal object GameClientProtId {
     const val IGNORELIST_DEL = 83
     const val RESUME_P_OBJDIALOG = 84
     const val OPPLAYER2 = 85
-    const val OPOBJT = 86
+    const val OPOBJT_V2 = 86
     const val FRIENDLIST_DEL = 87
     const val OPLOCT_V2 = 88
     const val NO_TIMEOUT = 89

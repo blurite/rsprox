@@ -69,12 +69,12 @@ public enum class GameClientProt(
     OPOBJ4_V2(GameClientProtId.OPOBJ4_V2, 8),
     OPOBJ5_V2(GameClientProtId.OPOBJ5_V2, 8),
     EXAMINE_OBJ_V2(GameClientProtId.EXAMINE_OBJ_V2, 6),
-    OPOBJT(GameClientProtId.OPOBJT, 15),
+    OPOBJT_V2(GameClientProtId.OPOBJT_V2, 15),
 
     @Deprecated(
         "Deprecated since inventory rework in revision 204, " +
-            "all usagesgo through OPOBJT now.",
-        replaceWith = ReplaceWith("OPOBJT"),
+            "all usagesgo through OPOBJT_V2 now.",
+        replaceWith = ReplaceWith("OPOBJT_V2"),
     )
     OPOBJU(GameClientProtId.OPOBJU, 15),
 

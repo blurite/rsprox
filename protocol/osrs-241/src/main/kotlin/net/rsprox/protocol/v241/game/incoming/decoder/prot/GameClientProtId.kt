@@ -94,7 +94,7 @@ internal object GameClientProtId {
     const val OPWORLDENTITYT = 91
     const val OPNPC1_V2 = 92
     const val RSEVEN_STATUS = 93
-    const val OPOBJT = 94
+    const val OPOBJT_V2 = 94
     const val OPPLAYER7 = 95
     const val OPOBJU = 96
     const val EVENT_APPLET_FOCUS = 97

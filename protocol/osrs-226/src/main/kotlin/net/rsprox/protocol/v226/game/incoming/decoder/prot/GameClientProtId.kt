@@ -89,7 +89,7 @@ internal object GameClientProtId {
     const val CLANCHANNEL_KICKUSER = 85
     const val IGNORELIST_DEL = 86
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 87
-    const val OPOBJT = 88
+    const val OPOBJT_V2 = 88
     const val OPOBJU = 89
     const val FRIENDCHAT_KICK = 90
     const val TELEPORT = 91

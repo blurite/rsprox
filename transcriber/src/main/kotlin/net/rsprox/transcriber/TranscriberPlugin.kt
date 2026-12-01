@@ -328,7 +328,7 @@ public class TranscriberPlugin(
             GameClientProt.OPOBJ4_V2 -> pass(message, Transcriber::opObjV2)
             GameClientProt.OPOBJ5_V2 -> pass(message, Transcriber::opObjV2)
             GameClientProt.EXAMINE_OBJ_V2 -> pass(message, Transcriber::examineObjV2)
-            GameClientProt.OPOBJT -> pass(message, Transcriber::opObjT)
+            GameClientProt.OPOBJT_V2 -> pass(message, Transcriber::opObjTV2)
             GameClientProt.OPOBJU -> throw IllegalArgumentException("Unimplemented packet: $message")
             GameClientProt.OPPLAYER1 -> pass(message, Transcriber::opPlayer)
             GameClientProt.OPPLAYER2 -> pass(message, Transcriber::opPlayer)

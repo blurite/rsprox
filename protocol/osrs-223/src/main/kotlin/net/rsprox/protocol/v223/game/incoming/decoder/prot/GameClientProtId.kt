@@ -11,7 +11,7 @@ internal object GameClientProtId {
     const val CLIENT_CHEAT = 7
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 8
     const val OPOBJ3 = 9
-    const val OPOBJT = 10
+    const val OPOBJT_V2 = 10
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 11
     const val REFLECTION_CHECK_REPLY = 12
     const val FRIENDLIST_DEL = 13

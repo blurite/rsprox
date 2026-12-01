@@ -70,7 +70,7 @@ internal object GameClientProtId {
     const val OPPLAYERT_V2 = 66
     const val EVENT_CAMERA_POSITION = 67
     const val CLANCHANNEL_FULL_REQUEST = 68
-    const val OPOBJT = 69
+    const val OPOBJT_V2 = 69
     const val EVENT_MOUSE_SCROLL = 70
     const val RESUME_P_OBJDIALOG = 71
     const val EVENT_KEYBOARD = 72

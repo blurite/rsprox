@@ -91,7 +91,7 @@ internal object GameClientProtId {
     const val OPNPC6 = 88
     const val EVENT_NATIVE_MOUSE_MOVE = 89
     const val SET_HEADING = 90
-    const val OPOBJT = 91
+    const val OPOBJT_V2 = 91
     const val OPLOC4_V3 = 92
     const val OPNPC2_V2 = 93
     const val IF_SUBOP = 94
