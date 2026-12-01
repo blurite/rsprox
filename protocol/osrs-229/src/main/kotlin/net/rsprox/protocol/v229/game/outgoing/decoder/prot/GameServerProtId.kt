@@ -51,7 +51,7 @@ internal object GameServerProtId {
     const val SEND_PING = 47
     const val SYNTH_SOUND = 48
     const val OCULUS_SYNC = 49
-    const val CAM_MOVETO_ARC_V1 = 50
+    const val CAM_MOVETO_ARC = 50
     const val IF_SETPLAYERMODEL_BASECOLOUR = 51
     const val IF_CLEARINV = 52
     const val IF_SETTEXT = 53

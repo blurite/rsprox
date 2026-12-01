@@ -86,7 +86,7 @@ internal object GameServerProtId {
     const val UPDATE_IGNORELIST = 82
     const val ANIM_SPECIFIC = 83
     const val URL_OPEN = 84
-    const val CAM_MOVETO_ARC_V1 = 85
+    const val CAM_MOVETO_ARC = 85
     const val MESSAGE_GAME = 86
     const val IF_SETEVENTS = 87
     const val CLANSETTINGS_DELTA = 88

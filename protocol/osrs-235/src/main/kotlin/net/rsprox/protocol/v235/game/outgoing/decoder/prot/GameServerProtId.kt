@@ -109,7 +109,7 @@ internal object GameServerProtId {
     const val UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER = 105
     const val CAM_MOVETO_CYCLES = 106
     const val LOGOUT_TRANSFER = 107
-    const val CAM_MOVETO_ARC_V1 = 108
+    const val CAM_MOVETO_ARC = 108
     const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 109
     const val IF_SETPLAYERMODEL_OBJ = 110
     const val CAM_MOVETO = 111

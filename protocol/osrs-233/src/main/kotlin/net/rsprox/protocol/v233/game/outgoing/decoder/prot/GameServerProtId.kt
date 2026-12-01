@@ -72,7 +72,7 @@ internal object GameServerProtId {
     const val IF_CLEARINV = 68
     const val IF_OPENTOP = 69
     const val OCULUS_SYNC = 70
-    const val CAM_MOVETO_ARC_V1 = 71
+    const val CAM_MOVETO_ARC = 71
     const val VARCLAN_DISABLE = 72
     const val LOC_ADD_CHANGE_V3 = 73
     const val CHAT_FILTER_SETTINGS_PRIVATECHAT = 74

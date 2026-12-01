@@ -105,7 +105,7 @@ internal object GameServerProtId {
     const val UPDATE_IGNORELIST = 101
     const val MAP_ANIM = 102
     const val CAM_ROTATETO = 103
-    const val CAM_MOVETO_ARC_V1 = 104
+    const val CAM_MOVETO_ARC = 104
     const val IF_SETPLAYERMODEL_SELF = 105
     const val MIDI_SONG_V2 = 106
     const val RESET_ANIMS = 107

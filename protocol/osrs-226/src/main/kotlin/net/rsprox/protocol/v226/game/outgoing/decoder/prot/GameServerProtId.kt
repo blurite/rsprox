@@ -5,7 +5,7 @@ internal object GameServerProtId {
     const val CLANSETTINGS_DELTA = 1
     const val OBJ_CUSTOMISE = 2
     const val IF_SETPLAYERMODEL_BASECOLOUR = 3
-    const val CAM_MOVETO_ARC_V1 = 4
+    const val CAM_MOVETO_ARC = 4
     const val UPDATE_REBOOT_TIMER_V1 = 5
     const val MIDI_SONG_V2 = 6
     const val ANIM_SPECIFIC = 7

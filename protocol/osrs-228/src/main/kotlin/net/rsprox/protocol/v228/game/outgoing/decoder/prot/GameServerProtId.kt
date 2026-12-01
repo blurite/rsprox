@@ -51,7 +51,7 @@ internal object GameServerProtId {
     const val LOGOUT = 47
     const val MESSAGE_CLANCHANNEL = 48
     const val UPDATE_RUNWEIGHT = 49
-    const val CAM_MOVETO_ARC_V1 = 50
+    const val CAM_MOVETO_ARC = 50
     const val IF_SETSCROLLPOS = 51
     const val PLAYER_SPOTANIM_SPECIFIC_V2 = 52
     const val UNKNOWN_STRING = 53

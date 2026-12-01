@@ -113,7 +113,7 @@ public enum class GameServerProt(
     CAM_MOVETO_V2(GameServerProtId.CAM_MOVETO_V2, 8),
     CAM_MOVETO_CYCLES(GameServerProtId.CAM_MOVETO_CYCLES, 8),
     CAM_MOVETO_CYCLES_V2(GameServerProtId.CAM_MOVETO_CYCLES_V2, 10),
-    CAM_MOVETO_ARC_V1(GameServerProtId.CAM_MOVETO_ARC_V1, 10),
+    CAM_MOVETO_ARC(GameServerProtId.CAM_MOVETO_ARC, 10),
     CAM_MOVETO_ARC_V2(GameServerProtId.CAM_MOVETO_ARC_V2, 14),
     CAM_LOOKAT(GameServerProtId.CAM_LOOKAT, 6),
     CAM_LOOKAT_V2(GameServerProtId.CAM_LOOKAT_V2, 8),

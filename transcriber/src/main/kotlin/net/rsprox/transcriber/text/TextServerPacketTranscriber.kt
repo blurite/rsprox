@@ -427,7 +427,7 @@ public class TextServerPacketTranscriber(
         root.boolean("heightrelative", message.heightRelative)
     }
 
-    override fun camMoveToArcV1(message: CamMoveToArcV1) {
+    override fun camMoveToArc(message: CamMoveToArc) {
         if (!filters[PropertyFilter.CAM_MOVETO]) return omit()
         root.coordGrid("centercoord", buildAreaCoordGrid(message.centerXInBuildArea, message.centerZInBuildArea))
         val coordInBuildArea = CoordInBuildArea(message.destinationXInBuildArea, message.destinationZInBuildArea)

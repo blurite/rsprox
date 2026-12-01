@@ -33,7 +33,7 @@ internal object GameServerProtId {
     const val UPDATE_STAT_V2 = 29
     const val OBJ_COUNT_V2 = 30
     const val IF_SETROTATESPEED = 31
-    const val CAM_MOVETO_ARC_V1 = 32
+    const val CAM_MOVETO_ARC = 32
     const val CAM_RESET = 33
     const val HIDENPCOPS = 34
     const val SEND_PING = 35

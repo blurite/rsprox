@@ -92,7 +92,7 @@ internal object GameServerProtId {
     const val VARP_SYNC = 88
     const val MAP_ANIM_SPECIFIC = 89
     const val MESSAGE_GAME = 90
-    const val CAM_MOVETO_ARC_V1 = 91
+    const val CAM_MOVETO_ARC = 91
     const val OCULUS_SYNC = 92
     const val IF_SETSCROLLPOS = 93
     const val IF_SETTEXT = 94
