@@ -14,7 +14,7 @@ internal object GameServerProtId {
     const val NPC_INFO_SMALL_V5 = 10
     const val PROJANIM_SPECIFIC_V4 = 11
     const val URL_OPEN = 12
-    const val UPDATE_STOCKMARKET_SLOT_V1 = 13
+    const val UPDATE_STOCKMARKET_SLOT = 13
     const val CHAT_FILTER_SETTINGS_PRIVATECHAT = 14
     const val MESSAGE_FRIENDCHANNEL = 15
     const val CAM_ROTATETO_COORDINATE = 16

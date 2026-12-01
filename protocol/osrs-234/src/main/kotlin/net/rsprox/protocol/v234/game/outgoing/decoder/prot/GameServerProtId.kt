@@ -108,7 +108,7 @@ internal object GameServerProtId {
     const val IF_SETPLAYERMODEL_BASECOLOUR = 104
     const val MAP_ANIM_SPECIFIC = 105
     const val CAM_RESET = 106
-    const val UPDATE_STOCKMARKET_SLOT_V1 = 107
+    const val UPDATE_STOCKMARKET_SLOT = 107
     const val IF_RESYNC_V2 = 108
     const val IF_SETTEXT = 109
     const val RESET_INTERACTION_MODE = 110

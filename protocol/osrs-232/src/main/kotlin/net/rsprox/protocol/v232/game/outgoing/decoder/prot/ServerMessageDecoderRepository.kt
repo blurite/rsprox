@@ -98,7 +98,7 @@ import net.rsprox.protocol.v232.game.outgoing.decoder.codec.misc.player.TriggerO
 import net.rsprox.protocol.v232.game.outgoing.decoder.codec.misc.player.UpdateRunEnergyV2Decoder
 import net.rsprox.protocol.v232.game.outgoing.decoder.codec.misc.player.UpdateRunWeightDecoder
 import net.rsprox.protocol.v232.game.outgoing.decoder.codec.misc.player.UpdateStatV2Decoder
-import net.rsprox.protocol.v232.game.outgoing.decoder.codec.misc.player.UpdateStockMarketSlotV1Decoder
+import net.rsprox.protocol.v232.game.outgoing.decoder.codec.misc.player.UpdateStockMarketSlotDecoder
 import net.rsprox.protocol.v232.game.outgoing.decoder.codec.misc.player.UpdateTradingPostV1Decoder
 import net.rsprox.protocol.v232.game.outgoing.decoder.codec.social.FriendListLoadedDecoder
 import net.rsprox.protocol.v232.game.outgoing.decoder.codec.social.MessagePrivateDecoder
@@ -256,7 +256,7 @@ internal object ServerMessageDecoderRepository {
                 bind(UpdateRunEnergyV2Decoder())
                 bind(UpdateRunWeightDecoder())
                 bind(UpdateStatV2Decoder())
-                bind(UpdateStockMarketSlotV1Decoder())
+                bind(UpdateStockMarketSlotDecoder())
                 bind(UpdateTradingPostV1Decoder())
 
                 bind(FriendListLoadedDecoder())

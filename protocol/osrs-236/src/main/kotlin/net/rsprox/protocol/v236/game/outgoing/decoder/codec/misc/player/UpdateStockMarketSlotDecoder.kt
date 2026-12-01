@@ -1,28 +1,28 @@
-package net.rsprox.protocol.v232.game.outgoing.decoder.codec.misc.player
+package net.rsprox.protocol.v236.game.outgoing.decoder.codec.misc.player
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlotV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlot
 import net.rsprox.protocol.session.Session
-import net.rsprox.protocol.v232.game.outgoing.decoder.prot.GameServerProt
+import net.rsprox.protocol.v236.game.outgoing.decoder.prot.GameServerProt
 
 @Consistent
-internal class UpdateStockMarketSlotV1Decoder : ProxyMessageDecoder<UpdateStockMarketSlotV1> {
-    override val prot: ClientProt = GameServerProt.UPDATE_STOCKMARKET_SLOT_V1
+internal class UpdateStockMarketSlotDecoder : ProxyMessageDecoder<UpdateStockMarketSlot> {
+    override val prot: ClientProt = GameServerProt.UPDATE_STOCKMARKET_SLOT
 
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): UpdateStockMarketSlotV1 {
+    ): UpdateStockMarketSlot {
         val slot = buffer.g1()
         return when (val status = buffer.g1()) {
             0 -> {
                 buffer.skipRead(18)
-                UpdateStockMarketSlotV1(
+                UpdateStockMarketSlot(
                     slot,
-                    UpdateStockMarketSlotV1.ResetStockMarketSlot,
+                    UpdateStockMarketSlot.ResetStockMarketSlot,
                 )
             }
             else -> {
@@ -31,9 +31,9 @@ internal class UpdateStockMarketSlotV1Decoder : ProxyMessageDecoder<UpdateStockM
                 val count = buffer.g4()
                 val completedCount = buffer.g4()
                 val completedGold = buffer.g4()
-                UpdateStockMarketSlotV1(
+                UpdateStockMarketSlot(
                     slot,
-                    UpdateStockMarketSlotV1.SetStockMarketSlot(
+                    UpdateStockMarketSlot.SetStockMarketSlot(
                         status,
                         obj,
                         price,

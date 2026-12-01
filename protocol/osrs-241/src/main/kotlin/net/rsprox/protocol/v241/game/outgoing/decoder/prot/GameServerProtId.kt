@@ -71,7 +71,7 @@ internal object GameServerProtId {
     const val IF_SETPLAYERHEAD = 67
     const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 68
     const val SYNTH_SOUND = 69
-    const val UPDATE_STOCKMARKET_SLOT_V1 = 70
+    const val UPDATE_STOCKMARKET_SLOT = 70
     const val RESET_ANIMS = 71
     const val MINIMAP_TOGGLE = 72
     const val IF_SETNPCHEAD = 73

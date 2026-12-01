@@ -57,7 +57,7 @@ internal object GameServerProtId {
     const val IF_CLEARINV = 53
     const val LOC_MERGE = 54
     const val SYNTH_SOUND = 55
-    const val UPDATE_STOCKMARKET_SLOT_V1 = 56
+    const val UPDATE_STOCKMARKET_SLOT = 56
     const val UPDATE_UID192 = 57
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 58
     const val IF_SETPLAYERMODEL_BODYTYPE = 59

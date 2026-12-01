@@ -79,7 +79,7 @@ internal object GameServerProtId {
     const val MIDI_SWAP = 75
     const val HINT_ARROW = 76
     const val LOC_DEL = 77
-    const val UPDATE_STOCKMARKET_SLOT_V1 = 78
+    const val UPDATE_STOCKMARKET_SLOT = 78
     const val REBUILD_NORMAL_V2 = 79
     const val IF_SETPLAYERMODEL_BASECOLOUR = 80
     const val MESSAGE_CLANCHANNEL_SYSTEM = 81

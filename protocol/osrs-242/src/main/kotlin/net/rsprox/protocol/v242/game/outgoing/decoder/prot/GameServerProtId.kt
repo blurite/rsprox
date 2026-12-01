@@ -38,7 +38,7 @@ internal object GameServerProtId {
     const val PACKET_GROUP_START = 34
     const val IF_CLEARINV = 35
     const val CAM_TARGET_V4 = 36
-    const val UPDATE_STOCKMARKET_SLOT_V1 = 37
+    const val UPDATE_STOCKMARKET_SLOT = 37
     const val HIDEOBJOPS = 38
     const val LOC_ADD_CHANGE_V3 = 39
     const val SITE_SETTINGS = 40

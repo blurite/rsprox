@@ -86,7 +86,7 @@ internal object GameServerProtId {
     const val CHAT_FILTER_SETTINGS_PRIVATECHAT = 82
     const val MESSAGE_PRIVATE = 83
     const val MIDI_SONG = 84
-    const val UPDATE_STOCKMARKET_SLOT_V1 = 85
+    const val UPDATE_STOCKMARKET_SLOT = 85
     const val IF_SETCOLOUR = 86
     const val LOC_DEL = 87
     const val MESSAGE_CLANCHANNEL_SYSTEM = 88

@@ -44,7 +44,7 @@ import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateRunEnergyV2
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateRunWeight
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStat
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStatV2
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlotV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlot
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlotV2
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPostV1
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPostV2
@@ -339,7 +339,7 @@ public interface ServerPacketTranscriber {
 
     public fun updateStat(message: UpdateStat)
 
-    public fun updateStockMarketSlotV1(message: UpdateStockMarketSlotV1)
+    public fun updateStockMarketSlot(message: UpdateStockMarketSlot)
 
     public fun accountFlags(message: AccountFlags)
 

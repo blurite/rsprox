@@ -9,7 +9,7 @@ import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
  * @property update the update type to perform, either
  * [ResetStockMarketSlot] or [SetStockMarketSlot].
  */
-public class UpdateStockMarketSlotV1 private constructor(
+public class UpdateStockMarketSlot private constructor(
     private val _slot: UByte,
     public val update: StockMarketUpdateType,
 ) : IncomingServerGameMessage {
@@ -28,7 +28,7 @@ public class UpdateStockMarketSlotV1 private constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as UpdateStockMarketSlotV1
+        other as UpdateStockMarketSlot
 
         return update == other.update
     }
@@ -38,7 +38,7 @@ public class UpdateStockMarketSlotV1 private constructor(
     }
 
     override fun toString(): String {
-        return "UpdateStockMarketSlotV1(" +
+        return "UpdateStockMarketSlot(" +
             "slot=$slot, " +
             "update=$update" +
             ")"

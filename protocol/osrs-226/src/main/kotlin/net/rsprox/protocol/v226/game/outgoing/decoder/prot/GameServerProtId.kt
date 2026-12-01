@@ -56,7 +56,7 @@ internal object GameServerProtId {
     const val PROJANIM_SPECIFIC_V2 = 52
     const val LOC_ANIM_SPECIFIC = 53
     const val UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER = 54
-    const val UPDATE_STOCKMARKET_SLOT_V1 = 55
+    const val UPDATE_STOCKMARKET_SLOT = 55
     const val MIDI_JINGLE = 56
     const val IF_SETHIDE = 57
     const val IF_SETCOLOUR = 58

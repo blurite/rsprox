@@ -29,7 +29,7 @@ internal object GameServerProtId {
     const val UPDATE_INV_FULL = 25
     const val ANIM_SPECIFIC = 26
     const val SYNTH_SOUND = 27
-    const val UPDATE_STOCKMARKET_SLOT_V1 = 28
+    const val UPDATE_STOCKMARKET_SLOT = 28
     const val UPDATE_STAT_V2 = 29
     const val OBJ_COUNT_V2 = 30
     const val IF_SETROTATESPEED = 31

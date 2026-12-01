@@ -222,7 +222,7 @@ public class TranscriberPlugin(
             GameServerProt.CHAT_FILTER_SETTINGS -> pass(message, Transcriber::chatFilterSettings)
             GameServerProt.CHAT_FILTER_SETTINGS_PRIVATECHAT -> pass(message, Transcriber::chatFilterSettingsPrivateChat)
             GameServerProt.UPDATE_TRADINGPOST_V1 -> pass(message, Transcriber::updateTradingPostV1)
-            GameServerProt.UPDATE_STOCKMARKET_SLOT_V1 -> pass(message, Transcriber::updateStockMarketSlotV1)
+            GameServerProt.UPDATE_STOCKMARKET_SLOT -> pass(message, Transcriber::updateStockMarketSlot)
             GameServerProt.HINT_ARROW -> pass(message, Transcriber::hintArrow)
             GameServerProt.RESET_ANIMS -> pass(message, Transcriber::resetAnims)
             GameServerProt.UPDATE_REBOOT_TIMER -> pass(message, Transcriber::updateRebootTimer)

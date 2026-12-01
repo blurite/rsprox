@@ -211,7 +211,7 @@ public enum class GameServerProt : Prot {
     CHAT_FILTER_SETTINGS,
     CHAT_FILTER_SETTINGS_PRIVATECHAT,
     UPDATE_TRADINGPOST_V1,
-    UPDATE_STOCKMARKET_SLOT_V1,
+    UPDATE_STOCKMARKET_SLOT,
     ACCOUNT_FLAGS,
 
     // Misc. client state packets

@@ -104,7 +104,7 @@ internal object GameServerProtId {
     const val VARP_SYNC = 100
     const val NPC_SPOTANIM_SPECIFIC_V2 = 101
     const val ANIM_SPECIFIC = 102
-    const val UPDATE_STOCKMARKET_SLOT_V1 = 103
+    const val UPDATE_STOCKMARKET_SLOT = 103
     const val VARCLAN_ENABLE = 104
     const val IF_SETROTATESPEED = 105
     const val IF_SETEVENTS_V2 = 106

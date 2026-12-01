@@ -120,7 +120,7 @@ internal object GameServerProtId {
     const val MAP_PROJANIM_V4 = 116
     const val IF_CLEARINV = 117
     const val MAP_ANIM_SPECIFIC = 118
-    const val UPDATE_STOCKMARKET_SLOT_V1 = 119
+    const val UPDATE_STOCKMARKET_SLOT = 119
     const val LOC_ANIM_SPECIFIC = 120
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 121
     const val MIDI_SONG_WITHSECONDARY = 122

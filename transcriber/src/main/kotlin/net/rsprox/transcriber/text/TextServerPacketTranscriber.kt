@@ -82,7 +82,7 @@ import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateRunEnergyV2
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateRunWeight
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStat
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStatV2
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlotV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlot
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlotV2
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPostV1
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPostV2
@@ -2704,12 +2704,12 @@ public class TextServerPacketTranscriber(
         root.formattedInt("experience", message.experience - (oldXp ?: 0))
     }
 
-    override fun updateStockMarketSlotV1(message: UpdateStockMarketSlotV1) {
+    override fun updateStockMarketSlot(message: UpdateStockMarketSlot) {
         if (!filters[PropertyFilter.UPDATE_STOCKMARKET_SLOT]) return omit()
         root.int("slot", message.slot)
         when (val update = message.update) {
-            UpdateStockMarketSlotV1.ResetStockMarketSlot -> {}
-            is UpdateStockMarketSlotV1.SetStockMarketSlot -> {
+            UpdateStockMarketSlot.ResetStockMarketSlot -> {}
+            is UpdateStockMarketSlot.SetStockMarketSlot -> {
                 root.int("status", update.status)
                 root.scriptVarType("id", ScriptVarType.OBJ, update.obj)
                 root.formattedInt("price", update.price)

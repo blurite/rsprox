@@ -104,7 +104,7 @@ internal object GameServerProtId {
     const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 100
     const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 101
     const val CLANCHANNEL_DELTA = 102
-    const val UPDATE_STOCKMARKET_SLOT_V1 = 103
+    const val UPDATE_STOCKMARKET_SLOT = 103
     const val CAM_LOOKAT = 104
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 105
     const val IF_SETPLAYERMODEL_BODYTYPE = 106

@@ -59,7 +59,7 @@ internal object GameServerProtId {
     const val UPDATE_TRADINGPOST_V1 = 55
     const val NPC_INFO_SMALL_V5 = 56
     const val IF_CLOSESUB = 57
-    const val UPDATE_STOCKMARKET_SLOT_V1 = 58
+    const val UPDATE_STOCKMARKET_SLOT = 58
     const val IF_SETMODEL = 59
     const val RESET_INTERACTION_MODE = 60
     const val IF_SETROTATESPEED = 61

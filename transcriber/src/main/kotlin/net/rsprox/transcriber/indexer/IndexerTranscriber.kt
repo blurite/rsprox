@@ -136,7 +136,7 @@ import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateRunEnergyV2
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateRunWeight
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStat
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStatV2
-import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlotV1
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlot
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStockMarketSlotV2
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPostV1
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPostV2
@@ -1111,7 +1111,7 @@ public class IndexerTranscriber(
     override fun updateStat(message: UpdateStat) {
     }
 
-    override fun updateStockMarketSlotV1(message: UpdateStockMarketSlotV1) {
+    override fun updateStockMarketSlot(message: UpdateStockMarketSlot) {
     }
 
     override fun accountFlags(message: AccountFlags) {
