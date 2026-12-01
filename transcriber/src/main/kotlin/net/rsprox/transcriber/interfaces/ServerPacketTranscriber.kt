@@ -446,7 +446,7 @@ public interface ServerPacketTranscriber {
 
     public fun scriptedProjChange(message: ScriptedProjChange)
 
-    public fun objAdd(message: ObjAdd)
+    public fun objAddV3(message: ObjAddV3)
 
     public fun objCount(message: ObjCount)
 

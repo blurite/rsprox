@@ -35,7 +35,7 @@ import net.rsprox.protocol.game.outgoing.model.zone.payload.util.CoordInZone
  * This property is only used on the c++-based clients.
  */
 @Suppress("DuplicatedCode")
-public class ObjAdd private constructor(
+public class ObjAddV3 private constructor(
     private val _id: UShort,
     public val quantity: Int,
     private val coordInZone: CoordInZone,
@@ -124,13 +124,13 @@ public class ObjAdd private constructor(
 
     public val coordInZonePacked: Int
         get() = coordInZone.packed.toInt()
-    override val protId: Int = OldSchoolZoneProt.OBJ_ADD
+    override val protId: Int = OldSchoolZoneProt.OBJ_ADD_V3
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as ObjAdd
+        other as ObjAddV3
 
         if (_id != other._id) return false
         if (quantity != other.quantity) return false
@@ -157,7 +157,7 @@ public class ObjAdd private constructor(
     }
 
     override fun toString(): String {
-        return "ObjAdd(" +
+        return "ObjAddV3(" +
             "id=$id, " +
             "quantity=$quantity, " +
             "xInZone=$xInZone, " +

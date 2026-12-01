@@ -111,7 +111,7 @@ internal object GameServerProtId {
     const val CAM_MODE = 107
     const val REBUILD_REGION = 108
     const val NPC_HEADICON_SPECIFIC = 109
-    const val OBJ_ADD = 110
+    const val OBJ_ADD_V3 = 110
     const val LOC_DEL = 111
     const val TRIGGER_ONDIALOGABORT = 112
     const val IF_SETANGLE = 113

@@ -1,5 +1,10 @@
 package net.rsprox.transcriber.text
 
+import java.text.DecimalFormat
+import java.text.NumberFormat
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.concurrent.TimeUnit
 import net.rsprot.crypto.xtea.XteaKey
 import net.rsprox.cache.api.Cache
 import net.rsprox.cache.api.type.VarBitType
@@ -53,11 +58,11 @@ import net.rsprox.protocol.game.outgoing.model.misc.client.PacketGroupStart
 import net.rsprox.protocol.game.outgoing.model.misc.client.ReflectionChecker
 import net.rsprox.protocol.game.outgoing.model.misc.client.ResetAnims
 import net.rsprox.protocol.game.outgoing.model.misc.client.ResetInteractionMode
-import net.rsprox.protocol.game.outgoing.model.misc.client.SetWebsiteToken
 import net.rsprox.protocol.game.outgoing.model.misc.client.SendPing
 import net.rsprox.protocol.game.outgoing.model.misc.client.ServerTickEnd
 import net.rsprox.protocol.game.outgoing.model.misc.client.SetHeatmapEnabled
 import net.rsprox.protocol.game.outgoing.model.misc.client.SetInteractionMode
+import net.rsprox.protocol.game.outgoing.model.misc.client.SetWebsiteToken
 import net.rsprox.protocol.game.outgoing.model.misc.client.SiteSettings
 import net.rsprox.protocol.game.outgoing.model.misc.client.UpdateRebootTimerV1
 import net.rsprox.protocol.game.outgoing.model.misc.client.UpdateRebootTimerV2
@@ -130,11 +135,6 @@ import net.rsprox.transcriber.interfaces.ServerPacketTranscriber
 import net.rsprox.transcriber.maxUShortToMinusOne
 import net.rsprox.transcriber.state.SessionState
 import net.rsprox.transcriber.toFullBinaryString
-import java.text.DecimalFormat
-import java.text.NumberFormat
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.concurrent.TimeUnit
 
 @Suppress("SpellCheckingInspection", "DuplicatedCode")
 public class TextServerPacketTranscriber(
@@ -3308,10 +3308,10 @@ public class TextServerPacketTranscriber(
                     val root = sessionState.createFakeServerRoot("SCRIPTEDPROJ_CHANGE")
                     root.buildScriptedProjChange(event)
                 }
-                is ObjAdd -> {
+                is ObjAddV3 -> {
                     if (!filters[PropertyFilter.OBJ_ADD]) continue
-                    val root = sessionState.createFakeServerRoot("OBJ_ADD")
-                    root.buildObjAdd(event)
+                    val root = sessionState.createFakeServerRoot("OBJ_ADD_V3")
+                    root.buildObjAddV3(event)
                 }
                 is ObjCount -> {
                     if (!filters[PropertyFilter.OBJ_COUNT]) continue
@@ -3420,10 +3420,10 @@ public class TextServerPacketTranscriber(
                             buildScriptedProjChange(event)
                         }
                     }
-                    is ObjAdd -> {
+                    is ObjAddV3 -> {
                         if (!filters[PropertyFilter.OBJ_ADD]) continue
-                        group("OBJ_ADD") {
-                            buildObjAdd(event)
+                        group("OBJ_ADD_V3") {
+                            buildObjAddV3(event)
                         }
                     }
                     is ObjCount -> {
@@ -3527,9 +3527,9 @@ public class TextServerPacketTranscriber(
         root.buildScriptedProjChange(message)
     }
 
-    override fun objAdd(message: ObjAdd) {
+    override fun objAddV3(message: ObjAddV3) {
         if (!filters[PropertyFilter.OBJ_ADD]) return omit()
-        root.buildObjAdd(message)
+        root.buildObjAddV3(message)
     }
 
     override fun objCount(message: ObjCount) {
@@ -3769,7 +3769,7 @@ public class TextServerPacketTranscriber(
         }
     }
 
-    private fun Property.buildObjAdd(message: ObjAdd) {
+    private fun Property.buildObjAddV3(message: ObjAddV3) {
         scriptVarType("id", ScriptVarType.OBJ, message.id)
         formattedInt("count", message.quantity)
         filteredAny("opflags", "0b" + message.opFlags.value.toString(2), "0b11111")

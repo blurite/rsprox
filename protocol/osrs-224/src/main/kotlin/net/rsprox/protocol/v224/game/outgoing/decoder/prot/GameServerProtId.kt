@@ -57,7 +57,7 @@ internal object GameServerProtId {
     const val IF_SETPOSITION = 53
     const val UPDATE_ZONE_PARTIAL_FOLLOWS = 54
     const val CAM_MOVETO_ARC_V1 = 55
-    const val OBJ_ADD = 56
+    const val OBJ_ADD_V3 = 56
     const val SERVER_TICK_END = 57
     const val MAP_PROJANIM_V1 = 58
     const val CLANSETTINGS_FULL = 59

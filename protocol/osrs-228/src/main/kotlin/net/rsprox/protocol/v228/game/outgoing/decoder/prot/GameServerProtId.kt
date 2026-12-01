@@ -20,7 +20,7 @@ internal object GameServerProtId {
     const val VARCLAN_DISABLE = 16
     const val UPDATE_ZONE_PARTIAL_ENCLOSED = 17
     const val IF_OPENTOP = 18
-    const val OBJ_ADD = 19
+    const val OBJ_ADD_V3 = 19
     const val OBJ_DEL = 20
     const val REBUILD_WORLDENTITY_V2 = 21
     const val LOGOUT_WITHREASON = 22

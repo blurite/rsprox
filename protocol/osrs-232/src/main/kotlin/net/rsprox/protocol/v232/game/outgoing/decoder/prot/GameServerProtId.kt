@@ -122,7 +122,7 @@ internal object GameServerProtId {
     const val SET_NPC_UPDATE_ORIGIN = 118
     const val RUNCLIENTSCRIPT = 119
     const val NPC_SPOTANIM_SPECIFIC = 120
-    const val OBJ_ADD = 121
+    const val OBJ_ADD_V3 = 121
     const val HIDEOBJOPS = 122
     const val CLANCHANNEL_FULL = 123
     const val TRIGGER_ONDIALOGABORT = 124

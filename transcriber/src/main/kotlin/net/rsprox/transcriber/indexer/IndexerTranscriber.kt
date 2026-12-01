@@ -1309,7 +1309,7 @@ public class IndexerTranscriber(
                 }
                 is ScriptedProjChange -> {
                 }
-                is ObjAdd -> {
+                is ObjAddV3 -> {
                     binaryIndex.increment(IndexedType.OBJ, update.id)
                 }
                 is ObjCount -> {
@@ -1376,7 +1376,7 @@ public class IndexerTranscriber(
     override fun scriptedProjChange(message: ScriptedProjChange) {
     }
 
-    override fun objAdd(message: ObjAdd) {
+    override fun objAddV3(message: ObjAddV3) {
         binaryIndex.increment(IndexedType.OBJ, message.id)
     }
 

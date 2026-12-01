@@ -75,7 +75,7 @@ internal object GameServerProtId {
     const val MESSAGE_CLANCHANNEL = 71
     const val LOC_ANIM = 72
     const val MINIMAP_TOGGLE = 73
-    const val OBJ_ADD = 74
+    const val OBJ_ADD_V3 = 74
     const val SET_PLAYER_OP = 75
     const val HINT_ARROW = 76
     const val UPDATE_RUNENERGY = 77

@@ -74,7 +74,7 @@ internal object GameServerProtId {
     const val IF_SETMODEL = 70
     const val SITE_SETTINGS = 71
     const val SET_HEATMAP_ENABLED = 72
-    const val OBJ_ADD = 73
+    const val OBJ_ADD_V3 = 73
     const val MIDI_SWAP = 74
     const val SET_PLAYER_OP = 75
     const val SET_NPC_UPDATE_ORIGIN = 76

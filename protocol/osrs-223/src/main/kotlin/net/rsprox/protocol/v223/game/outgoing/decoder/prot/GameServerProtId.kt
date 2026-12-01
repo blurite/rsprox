@@ -39,7 +39,7 @@ internal object GameServerProtId {
     const val IF_MOVESUB = 35
     const val CAM_ROTATETO_COORDINATE_V1 = 36
     const val NPC_HEADICON_SPECIFIC = 37
-    const val OBJ_ADD = 38
+    const val OBJ_ADD_V3 = 38
     const val CAM_SHAKE = 39
     const val MESSAGE_CLANCHANNEL = 40
     const val CAM_ROTATEBY = 41

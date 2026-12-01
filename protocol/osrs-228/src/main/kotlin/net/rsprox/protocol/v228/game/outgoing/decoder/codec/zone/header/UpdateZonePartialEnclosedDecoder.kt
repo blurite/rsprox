@@ -13,7 +13,7 @@ import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.payload.LocDelD
 import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.payload.LocMergeDecoder
 import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.payload.MapAnimDecoder
 import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.payload.MapProjAnimV1Decoder
-import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.payload.ObjAddDecoder
+import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.payload.ObjAddV3Decoder
 import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.payload.ObjCountDecoder
 import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.payload.ObjCustomiseDecoder
 import net.rsprox.protocol.v228.game.outgoing.decoder.codec.zone.payload.ObjDelDecoder
@@ -53,7 +53,7 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
     ) {
         OBJ_DEL(ObjDelDecoder()),
         OBJ_ENABLED_OPS(ObjEnabledOpsDecoder()),
-        OBJ_ADD(ObjAddDecoder()),
+        OBJ_ADD_V3(ObjAddV3Decoder()),
         LOC_DEL(LocDelDecoder()),
         LOC_ADD_CHANGE_V1(LocAddChangeV1Decoder()),
         OBJ_UNCUSTOMISE(ObjUncustomiseDecoder()),

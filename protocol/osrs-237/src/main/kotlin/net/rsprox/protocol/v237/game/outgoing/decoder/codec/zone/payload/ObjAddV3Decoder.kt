@@ -1,30 +1,30 @@
-package net.rsprox.protocol.v236.game.outgoing.decoder.codec.zone.payload
+package net.rsprox.protocol.v237.game.outgoing.decoder.codec.zone.payload
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.game.outgoing.model.util.OpFlags
-import net.rsprox.protocol.game.outgoing.model.zone.payload.ObjAdd
+import net.rsprox.protocol.game.outgoing.model.zone.payload.ObjAddV3
 import net.rsprox.protocol.game.outgoing.model.zone.payload.util.CoordInZone
 import net.rsprox.protocol.session.Session
-import net.rsprox.protocol.v236.game.outgoing.decoder.prot.GameServerProt
+import net.rsprox.protocol.v237.game.outgoing.decoder.prot.GameServerProt
 
-internal class ObjAddDecoder : ProxyMessageDecoder<ObjAdd> {
-    override val prot: ClientProt = GameServerProt.OBJ_ADD
+internal class ObjAddV3Decoder : ProxyMessageDecoder<ObjAddV3> {
+    override val prot: ClientProt = GameServerProt.OBJ_ADD_V3
 
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): ObjAdd {
-        val opFlags = OpFlags(buffer.g1Alt3())
-        val id = buffer.g2()
-        val timeUntilPublic = buffer.g2Alt1()
-        val neverBecomesPublic = buffer.g1Alt2() == 1
-        val quantity = buffer.g4Alt1()
-        val timeUntilDespawn = buffer.g2Alt1()
+    ): ObjAddV3 {
+        val opFlags = OpFlags(buffer.g1Alt1())
+        val id = buffer.g2Alt2()
+        val neverBecomesPublic = buffer.g1() == 1
+        val timeUntilDespawn = buffer.g2Alt3()
         val ownershipType = buffer.g1Alt1()
         val coordInZone = CoordInZone(buffer.g1Alt3())
-        return ObjAdd(
+        val quantity = buffer.g4Alt3()
+        val timeUntilPublic = buffer.g2Alt2()
+        return ObjAddV3(
             id,
             quantity,
             coordInZone,

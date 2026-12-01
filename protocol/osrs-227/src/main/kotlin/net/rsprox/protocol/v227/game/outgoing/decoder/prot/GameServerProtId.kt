@@ -6,7 +6,7 @@ internal object GameServerProtId {
     const val CLANSETTINGS_FULL = 2
     const val MINIMAP_TOGGLE = 3
     const val CAM_SHAKE = 4
-    const val OBJ_ADD = 5
+    const val OBJ_ADD_V3 = 5
     const val SET_ACTIVE_WORLD_V1 = 6
     const val IF_SETCOLOUR = 7
     const val IF_SETHIDE = 8
