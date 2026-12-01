@@ -12,6 +12,7 @@ public data class ProxyTargetConfig(
     public val runeliteGamepackUrl: String?,
     public val binaryFolder: String?,
     public val gameServerPort: Int = DEFAULT_GAME_SERVER_PORT,
+    public val supportsJagexAccounts: Boolean = false,
 ) {
     public companion object {
         public const val DEFAULT_GAME_SERVER_PORT: Int = 43594

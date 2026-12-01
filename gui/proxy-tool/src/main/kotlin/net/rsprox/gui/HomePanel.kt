@@ -103,7 +103,22 @@ public class HomePanel(
             title = "Quick Launch",
             subtitle = "Start a session with the selected settings.",
             action = { launchBar.launchConfiguration() },
-        )
+        ).apply {
+            fun updateAvailability() {
+                val reason = launchBar.launchUnavailableReason
+                isEnabled = reason == null
+                toolTipText = reason
+                cursor = Cursor.getPredefinedCursor(if (isEnabled) Cursor.HAND_CURSOR else Cursor.DEFAULT_CURSOR)
+                if (!isEnabled) useStyleClass(STYLE_HOME_CARD)
+                components.filterIsInstance<FlatLabel>().forEach { label ->
+                    label.isEnabled = isEnabled
+                    label.cursor = cursor
+                    label.toolTipText = reason
+                }
+            }
+            updateAvailability()
+            launchBar.addPropertyChangeListener("launchUnavailableReason") { updateAvailability() }
+        }
     }
 
     private fun createSessionDatabasePanel(): JPanel {
@@ -319,12 +334,14 @@ public class HomePanel(
         val listener =
             object : MouseAdapter() {
                 override fun mouseClicked(e: MouseEvent) {
-                    action()
+                    if (panel.isEnabled) action()
                 }
 
                 override fun mouseEntered(e: MouseEvent) {
-                    panel.useStyleClass(hoverStyleClass)
-                    panel.repaint()
+                    if (panel.isEnabled) {
+                        panel.useStyleClass(hoverStyleClass)
+                        panel.repaint()
+                    }
                 }
 
                 override fun mouseExited(e: MouseEvent) {

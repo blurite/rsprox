@@ -149,7 +149,7 @@ public class ProxyService(
     private var rspsModulus: String? = null
     public lateinit var proxyTargets: List<ProxyTargetConfig>
         private set
-    private val currentProxyTarget: ProxyTargetConfig
+    public val currentProxyTarget: ProxyTargetConfig
         get() = proxyTargets[getSelectedProxyTarget()]
 
     public fun start(
@@ -261,6 +261,7 @@ public class ProxyService(
                 runeliteGamepackUrl = null,
                 binaryFolder = "Old School RuneScape",
                 gameServerPort = ProxyTargetConfig.DEFAULT_GAME_SERVER_PORT,
+                supportsJagexAccounts = overriddenJavConfig == null,
             )
         try {
             val path = if (PROXY_TARGETS_FILE.exists()) PROXY_TARGETS_FILE else ALT_PROXY_TARGETS_FILE
@@ -913,12 +914,17 @@ public class ProxyService(
         return port - this.initialPort
     }
 
-    public fun initializeHttpServer(port: Int): ProxyTarget {
+    public fun initializeHttpServer(port: Int): ProxyTarget = initializeHttpServer(port, currentProxyTarget)
+
+    public fun initializeHttpServer(
+        port: Int,
+        config: ProxyTargetConfig,
+    ): ProxyTarget {
         val sessionId = portOffset(port)
         val target =
             ProxyTarget(
-                currentProxyTarget,
-                GamePackProvider(currentProxyTarget.runeliteGamepackUrl),
+                config,
+                GamePackProvider(config.runeliteGamepackUrl),
                 sessionId,
             )
         target.load(properties, bootstrapFactory)
@@ -945,6 +951,7 @@ public class ProxyService(
                 runeliteGamepackUrl = getGamepackUrl(revision),
                 binaryFolder = null,
                 javConfigUrl = "https://cdn.rsprox.net/jav_config.ws",
+                supportsJagexAccounts = false,
             )
         val target =
             ProxyTarget(
@@ -1386,6 +1393,7 @@ public class ProxyService(
             path = result.outputPath,
             operatingSystem = os,
             character = character,
+            useStoredCredentials = target.config.supportsJagexAccounts,
             onProcessExit = onProcessExit,
         )
     }
@@ -1534,6 +1542,7 @@ public class ProxyService(
         operatingSystem: OperatingSystem,
         character: JagexCharacter?,
         args: List<String> = emptyList(),
+        useStoredCredentials: Boolean = true,
         onProcessExit: (() -> Unit)? = null,
         onProcessStart: ((ProcessHandle) -> Unit)? = null,
     ) {
@@ -1551,6 +1560,7 @@ public class ProxyService(
                         operatingSystem,
                         ClientType.Native,
                         proton = operatingSystem == OperatingSystem.UNIX && usingProton(),
+                        useStoredCredentials = useStoredCredentials,
                         onProcessExit = onProcessExit,
                         onProcessStart = onProcessStart,
                     )
@@ -1575,6 +1585,7 @@ public class ProxyService(
                     character,
                     operatingSystem,
                     ClientType.Native,
+                    useStoredCredentials = useStoredCredentials,
                     onProcessExit = onProcessExit,
                     onProcessStart = onProcessStart,
                 )
@@ -1616,13 +1627,20 @@ public class ProxyService(
                 System.getProperty("user.home ") + "/.steam/steam"
             builder.environment()["STEAM_COMPAT_DATA_PATH"] = pfxFolder
         }
+        val allowStoredCredentials = useStoredCredentials && target?.config?.supportsJagexAccounts != false
+        if (!allowStoredCredentials) {
+            val environment = builder.environment()
+            for (name in environment.keys.toList()) {
+                if (name.startsWith("JX_", ignoreCase = true)) environment.remove(name)
+            }
+        }
         if (useFakeJagexAccount) {
             builder.environment()["JX_CHARACTER_ID"] = FAKE_REPLAY_CHARACTER_ID
             builder.environment()["JX_SESSION_ID"] = FAKE_REPLAY_SESSION_ID
             builder.environment()["JX_REFRESH_TOKEN"] = ""
             builder.environment()["JX_DISPLAY_NAME"] = FAKE_REPLAY_DISPLAY_NAME
             builder.environment()["JX_ACCESS_TOKEN"] = ""
-        } else if (useStoredCredentials && character != null) {
+        } else if (allowStoredCredentials && character != null) {
             val account = jagexAccountStore.accounts.firstOrNull { it.characters.contains(character) }
             if (account != null) {
                 builder.environment()["JX_CHARACTER_ID"] = character.accountId.toString()
@@ -1631,7 +1649,7 @@ public class ProxyService(
                 builder.environment()["JX_DISPLAY_NAME"] = character.displayName ?: ""
                 builder.environment()["JX_ACCESS_TOKEN"] = ""
             }
-        } else if (useStoredCredentials && target != null && target.config.id == 0) {
+        } else if (allowStoredCredentials && target?.config?.supportsJagexAccounts == true) {
             builder.environment().putAll(
                 Properties().let { props ->
                     val runeliteCreds =

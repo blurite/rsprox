@@ -5,6 +5,7 @@ import com.formdev.flatlaf.extras.components.FlatButton
 import com.formdev.flatlaf.extras.components.FlatTabbedPane
 import net.rsprox.gui.App
 import net.rsprox.gui.AppIcons
+import net.rsprox.proxy.target.ProxyTargetConfig
 import net.rsprox.shared.account.JagexCharacter
 import java.awt.BorderLayout
 import java.awt.Component
@@ -80,10 +81,11 @@ public class SessionsPanel(
         type: SessionType,
         character: JagexCharacter?,
         rs3Beta: Boolean = false,
+        proxyTarget: ProxyTargetConfig = App.service.currentProxyTarget,
     ) {
         if (type.isRs3 && !rs3LaunchWarning.confirm(this)) return
 
-        val session = SessionPanel(type, this, character, rs3Beta = type.isRs3 && rs3Beta)
+        val session = SessionPanel(type, this, character, rs3Beta = type.isRs3 && rs3Beta, proxyTarget = proxyTarget)
         addTab("Session ${++counter}", type.icon, session, "")
         selectedComponent = session
         setTabCloseCallback(tabCount - 1) { tabbedPane, tabIndex ->

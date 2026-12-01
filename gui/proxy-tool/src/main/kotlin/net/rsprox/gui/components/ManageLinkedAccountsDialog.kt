@@ -13,31 +13,22 @@ import net.rsprox.gui.auth.AuthHttpServer
 import net.rsprox.gui.auth.EmbeddedJagexSignIn
 import net.rsprox.gui.auth.JagexAuthenticator
 import net.rsprox.gui.sessions.SessionsPanel
+import net.rsprox.gui.util.showFocusForKeyboardNavigation
 import net.rsprox.shared.account.JagexAccount
 import org.jdesktop.swingx.JXBusyLabel
 import org.jdesktop.swingx.JXPanel
-import java.awt.AWTEvent
 import java.awt.CardLayout
 import java.awt.Color
-import java.awt.Component
 import java.awt.Dimension
-import java.awt.EventQueue
 import java.awt.Font
 import java.awt.Insets
-import java.awt.KeyboardFocusManager
-import java.awt.Toolkit
-import java.awt.Window
-import java.awt.event.AWTEventListener
-import java.awt.event.FocusEvent
 import java.awt.event.KeyEvent
-import java.awt.event.MouseEvent
 import java.awt.event.WindowAdapter
 import java.awt.event.WindowEvent
 import java.net.BindException
 import java.util.concurrent.CancellationException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionException
-import java.util.function.Predicate
 import javax.swing.BorderFactory
 import javax.swing.JButton
 import javax.swing.JComponent
@@ -72,9 +63,6 @@ public class ManageLinkedAccountsDialog(
     private val removeButtons = mutableListOf<JButton>()
     private val accountPages = JPanel(CardLayout())
     private var browserRequest: CompletableFuture<AuthHttpServer.OAuth2Response>? = null
-    private var keyboardFocusVisible = EventQueue.getCurrentEvent() is KeyEvent
-    private val keyboardFocusOwner = Predicate<JComponent> { keyboardFocusVisible && it.isEnabled && it.hasFocus() }
-    private val focusIndicatorListener = AWTEventListener(::updateFocusIndicator)
     private val addAccent = UIManager.getColor("Button.focusedBorderColor")
     private val addForeground = if (ColorFunctions.luma(addAccent) >= 0.22f) Color(0x171717) else Color.WHITE
     private val addButtonStyle =
@@ -124,6 +112,7 @@ public class ManageLinkedAccountsDialog(
         addActionListener { browserRequest?.cancel(false) }
     }
     init {
+        showFocusForKeyboardNavigation()
         defaultCloseOperation = DISPOSE_ON_CLOSE
         contentPane = JPanel(MigLayout("insets 18 20 14 20, fill, wrap 1", "[grow, fill]", "[grow, fill]12[]"))
         val listPadding = UIScale.scale(4)
@@ -181,43 +170,6 @@ public class ManageLinkedAccountsDialog(
         setLocationRelativeTo(sessionsPanel)
     }
 
-    override fun addNotify() {
-        super.addNotify()
-        Toolkit.getDefaultToolkit().addAWTEventListener(focusIndicatorListener, AWTEvent.FOCUS_EVENT_MASK or AWTEvent.MOUSE_EVENT_MASK)
-    }
-
-    override fun removeNotify() {
-        Toolkit.getDefaultToolkit().removeAWTEventListener(focusIndicatorListener)
-        super.removeNotify()
-    }
-
-    private fun updateFocusIndicator(event: AWTEvent) {
-        if (event.id != MouseEvent.MOUSE_PRESSED && event.id != FocusEvent.FOCUS_GAINED) return
-        val component = event.source as? Component ?: return
-        val window = (component as? Window) ?: SwingUtilities.getWindowAncestor(component)
-        if (generateSequence(window) { it.owner }.none { it === this }) return
-
-        when (event) {
-            is MouseEvent -> {
-                keyboardFocusVisible = false
-                KeyboardFocusManager.getCurrentKeyboardFocusManager().focusOwner?.repaint()
-            }
-            is FocusEvent -> {
-                when (event.cause) {
-                    FocusEvent.Cause.TRAVERSAL,
-                    FocusEvent.Cause.TRAVERSAL_FORWARD,
-                    FocusEvent.Cause.TRAVERSAL_BACKWARD,
-                    FocusEvent.Cause.TRAVERSAL_UP,
-                    FocusEvent.Cause.TRAVERSAL_DOWN,
-                    -> keyboardFocusVisible = true
-                    else -> Unit
-                }
-                (component as? JComponent)?.putClientProperty(FlatClientProperties.COMPONENT_FOCUS_OWNER, keyboardFocusOwner)
-                component.repaint()
-            }
-        }
-    }
-
     private fun showAddOptions() {
         JPopupMenu().apply {
             border = FlatLineBorder(Insets(3, 3, 3, 3), UIManager.getColor("Separator.foreground"), 1f, 8)
@@ -229,6 +181,13 @@ public class ManageLinkedAccountsDialog(
             )
             show(addOptionsButton, addOptionsButton.width - preferredSize.width, addOptionsButton.height)
         }
+    }
+
+    internal fun showForAddingAccount() {
+        SwingUtilities.invokeLater {
+            if (isShowing) addAccount(SignInMethod.EMBEDDED)
+        }
+        isVisible = true
     }
 
     private fun addAccount(method: SignInMethod) {
