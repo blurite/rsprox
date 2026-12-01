@@ -92,7 +92,7 @@ internal object GameServerProtId {
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 88
     const val OBJ_UNCUSTOMISE_SPECIFIC = 89
     const val MAP_ANIM_SPECIFIC = 90
-    const val PLAYER_INFO = 91
+    const val PLAYER_INFO_V2 = 91
     const val SERVER_TICK_END = 92
     const val NPC_INFO_LARGE_V5 = 93
     const val VARP_LARGE = 94

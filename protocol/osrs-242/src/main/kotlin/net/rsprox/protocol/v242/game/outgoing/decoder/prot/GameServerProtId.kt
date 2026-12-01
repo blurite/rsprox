@@ -109,7 +109,7 @@ internal object GameServerProtId {
     const val CHAT_FILTER_SETTINGS = 105
     const val OBJ_DEL_SPECIFIC = 106
     const val IF_SETCOLOUR = 107
-    const val PLAYER_INFO = 108
+    const val PLAYER_INFO_V2 = 108
     const val MIDI_SONG_STOP = 109
     const val MIDI_SONG_WITHSECONDARY = 110
     const val HIDENPCOPS = 111

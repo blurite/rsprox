@@ -97,7 +97,7 @@ internal object GameServerProtId {
     const val UPDATE_INV_STOPTRANSMIT = 93
     const val FRIENDLIST_LOADED = 94
     const val IF_CLOSESUB = 95
-    const val PLAYER_INFO = 96
+    const val PLAYER_INFO_V2 = 96
     const val UPDATE_STAT_V2 = 97
     const val PROJANIM_SPECIFIC_V4 = 98
     const val IF_SETNPCHEAD_ACTIVE = 99

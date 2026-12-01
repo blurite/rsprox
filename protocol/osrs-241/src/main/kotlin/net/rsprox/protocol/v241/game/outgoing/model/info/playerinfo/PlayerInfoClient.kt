@@ -8,8 +8,8 @@ import net.rsprot.buffer.bitbuffer.toBitBuf
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprot.compression.HuffmanCodec
 import net.rsprox.protocol.common.CoordGrid
-import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfo
-import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfoDecoder
+import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfoV2
+import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfoV2Decoder
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerUpdateType
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.AppearanceExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.ChatExtendedInfo
@@ -40,7 +40,7 @@ import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.Transpar
 internal class PlayerInfoClient(
     private val localIndex: Int,
     private val huffmanCodec: HuffmanCodec,
-) : PlayerInfoDecoder {
+) : PlayerInfoV2Decoder {
     private var extendedInfoCount: Int = 0
     private val extendedInfoIndices: IntArray = IntArray(2048)
     private var highResolutionCount: Int = 0
@@ -86,7 +86,7 @@ internal class PlayerInfoClient(
         lowResolutionIndices.fill(0)
     }
 
-    override fun decode(buffer: ByteBuf): PlayerInfo {
+    override fun decode(buffer: ByteBuf): PlayerInfoV2 {
         extendedInfoCount = 0
         updateTypes.fill(UpdateType.LOW_RESOLUTION_IDLE)
         for (player in cachedPlayers) {
@@ -150,7 +150,7 @@ internal class PlayerInfoClient(
                 }
             }
         }
-        return PlayerInfo(updates)
+        return PlayerInfoV2(updates)
     }
 
     private fun setUpdateType(

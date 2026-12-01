@@ -51,7 +51,7 @@ internal object GameServerProtId {
     const val IF_OPENSUB = 47
     const val UPDATE_RUNENERGY = 48
     const val IF_SETEVENTS_V1 = 49
-    const val PLAYER_INFO = 50
+    const val PLAYER_INFO_V2 = 50
     const val IF_SETANGLE = 51
     const val SITE_SETTINGS = 52
     const val IF_SETPOSITION = 53

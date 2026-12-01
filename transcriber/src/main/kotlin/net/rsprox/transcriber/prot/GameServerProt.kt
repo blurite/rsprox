@@ -87,7 +87,7 @@ public enum class GameServerProt : Prot {
     OBJ_CUSTOMISE_SPECIFIC_V2,
 
     // Info packets
-    PLAYER_INFO,
+    PLAYER_INFO_V2,
     NPC_INFO_SMALL_V6,
     NPC_INFO_LARGE_V6,
     NPC_INFO_SMALL_V5,

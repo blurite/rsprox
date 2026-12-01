@@ -65,7 +65,7 @@ internal object GameServerProtId {
     const val MAP_ANIM_SPECIFIC = 61
     const val MAP_ANIM = 62
     const val SYNTH_SOUND = 63
-    const val PLAYER_INFO = 64
+    const val PLAYER_INFO_V2 = 64
     const val LOGOUT = 65
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 66
     const val IF_RESYNC_V2 = 67

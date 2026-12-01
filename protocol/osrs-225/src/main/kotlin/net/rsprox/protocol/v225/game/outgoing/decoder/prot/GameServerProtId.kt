@@ -3,7 +3,7 @@ package net.rsprox.protocol.v225.game.outgoing.decoder.prot
 internal object GameServerProtId {
     const val UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER = 0
     const val SET_PLAYER_OP = 1
-    const val PLAYER_INFO = 2
+    const val PLAYER_INFO_V2 = 2
     const val MIDI_SONG_STOP = 3
     const val IF_CLEARINV = 4
     const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 5

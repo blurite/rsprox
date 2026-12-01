@@ -91,7 +91,7 @@ import net.rsprox.protocol.game.outgoing.model.info.npcinfo.extendedinfo.HeadIco
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.extendedinfo.NameChangeExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.extendedinfo.OldSpotanimExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.extendedinfo.TransformationExtendedInfo
-import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfo
+import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfoV2
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerUpdateType
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.AppearanceExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.ChatExtendedInfo
@@ -1437,7 +1437,7 @@ public class IndexerTranscriber(
     override fun resetInteractionMode(message: ResetInteractionMode) {
     }
 
-    override fun playerInfo(message: PlayerInfo) {
+    override fun playerInfoV2(message: PlayerInfoV2) {
         for ((_, update) in message.updates) {
             when (update) {
                 is PlayerUpdateType.LowResolutionToHighResolution -> {

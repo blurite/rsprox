@@ -46,7 +46,7 @@ internal object GameServerProtId {
     const val FRIENDLIST_LOADED = 42
     const val LOC_MERGE = 43
     const val VARP_LARGE = 44
-    const val PLAYER_INFO = 45
+    const val PLAYER_INFO_V2 = 45
     const val LOC_ANIM_SPECIFIC = 46
     const val CAM_ROTATETO = 47
     const val IF_RESYNC_V1 = 48

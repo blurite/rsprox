@@ -34,7 +34,7 @@ import net.rsprox.protocol.v223.game.outgoing.decoder.codec.friendchat.UpdateFri
 import net.rsprox.protocol.v223.game.outgoing.decoder.codec.friendchat.UpdateFriendChatChannelSingleUserDecoder
 import net.rsprox.protocol.v223.game.outgoing.decoder.codec.info.NpcInfoLargeDecoder
 import net.rsprox.protocol.v223.game.outgoing.decoder.codec.info.NpcInfoSmallDecoder
-import net.rsprox.protocol.v223.game.outgoing.decoder.codec.info.PlayerInfoDecoder
+import net.rsprox.protocol.v223.game.outgoing.decoder.codec.info.PlayerInfoV2Decoder
 import net.rsprox.protocol.v223.game.outgoing.decoder.codec.info.SetNpcUpdateOriginDecoder
 import net.rsprox.protocol.v223.game.outgoing.decoder.codec.info.WorldEntityInfoV1Decoder
 import net.rsprox.protocol.v223.game.outgoing.decoder.codec.interfaces.IfClearInvDecoder
@@ -181,7 +181,7 @@ internal object ServerMessageDecoderRepository {
                 bind(UpdateFriendChatChannelFullV2Decoder())
                 bind(UpdateFriendChatChannelSingleUserDecoder())
 
-                bind(PlayerInfoDecoder())
+                bind(PlayerInfoV2Decoder())
                 bind(NpcInfoSmallDecoder())
                 bind(NpcInfoLargeDecoder())
                 bind(SetNpcUpdateOriginDecoder())

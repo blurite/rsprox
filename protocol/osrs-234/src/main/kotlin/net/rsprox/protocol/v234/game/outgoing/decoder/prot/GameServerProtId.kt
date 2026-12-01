@@ -85,7 +85,7 @@ internal object GameServerProtId {
     const val MESSAGE_CLANCHANNEL_SYSTEM = 81
     const val REBUILD_NORMAL_V2 = 82
     const val SET_NPC_UPDATE_ORIGIN = 83
-    const val PLAYER_INFO = 84
+    const val PLAYER_INFO_V2 = 84
     const val NPC_SPOTANIM_SPECIFIC = 85
     const val UPDATE_RUNENERGY = 86
     const val UPDATE_INV_STOPTRANSMIT = 87

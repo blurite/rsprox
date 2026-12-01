@@ -33,7 +33,7 @@ internal object GameServerProtId {
     const val UPDATE_FRIENDLIST = 29
     const val UPDATE_STOCKMARKET_SLOT_V2 = 30
     const val ANIM_SPECIFIC = 31
-    const val PLAYER_INFO = 32
+    const val PLAYER_INFO_V2 = 32
     const val MINIMAP_TOGGLE = 33
     const val IF_SETANIM = 34
     const val MIDI_SONG_V2 = 35

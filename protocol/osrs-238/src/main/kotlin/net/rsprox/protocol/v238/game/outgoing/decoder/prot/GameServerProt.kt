@@ -85,7 +85,7 @@ public enum class GameServerProt(
     OBJ_CUSTOMISE_SPECIFIC_V1(GameServerProtId.OBJ_CUSTOMISE_SPECIFIC_V1, 20),
 
     // Info packets
-    PLAYER_INFO(GameServerProtId.PLAYER_INFO, Prot.VAR_SHORT),
+    PLAYER_INFO_V2(GameServerProtId.PLAYER_INFO_V2, Prot.VAR_SHORT),
     NPC_INFO_SMALL_V5(GameServerProtId.NPC_INFO_SMALL_V5, Prot.VAR_SHORT),
     NPC_INFO_LARGE_V5(GameServerProtId.NPC_INFO_LARGE_V5, Prot.VAR_SHORT),
 

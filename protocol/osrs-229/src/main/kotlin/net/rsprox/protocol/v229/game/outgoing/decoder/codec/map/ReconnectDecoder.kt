@@ -37,7 +37,7 @@ internal class ReconnectDecoder : ProxyMessageDecoder<Reconnect> {
                     )
                 }
 
-        val info = session.getWorld(session.getActiveWorld()).playerInfo
+        val info = session.getWorld(session.getActiveWorld()).playerInfoV2
         info.reset()
         info.gpiInit(playerInfoInitBlock)
         return Reconnect(playerInfoInitBlock)

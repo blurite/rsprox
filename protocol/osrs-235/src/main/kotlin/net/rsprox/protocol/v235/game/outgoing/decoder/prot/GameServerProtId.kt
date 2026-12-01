@@ -98,7 +98,7 @@ internal object GameServerProtId {
     const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 94
     const val CAM_SMOOTHRESET = 95
     const val CAM_SHAKE = 96
-    const val PLAYER_INFO = 97
+    const val PLAYER_INFO_V2 = 97
     const val CAM_RESET = 98
     const val NPC_HEADICON_SPECIFIC = 99
     const val SET_NPC_UPDATE_ORIGIN = 100

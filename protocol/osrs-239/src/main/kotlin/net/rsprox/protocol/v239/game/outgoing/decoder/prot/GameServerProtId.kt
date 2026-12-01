@@ -29,7 +29,7 @@ internal object GameServerProtId {
     const val IF_RESYNC_V2 = 25
     const val SET_HEATMAP_ENABLED = 26
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 27
-    const val PLAYER_INFO = 28
+    const val PLAYER_INFO_V2 = 28
     const val CAM_SMOOTHRESET = 29
     const val LOC_ANIM_SPECIFIC = 30
     const val UPDATE_RUNWEIGHT = 31

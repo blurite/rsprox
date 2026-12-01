@@ -47,7 +47,7 @@ internal object GameServerProtId {
     const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 43
     const val CLANCHANNEL_FULL = 44
     const val VARP_SMALL = 45
-    const val PLAYER_INFO = 46
+    const val PLAYER_INFO_V2 = 46
     const val LOC_DEL = 47
     const val UPDATE_RUNWEIGHT = 48
     const val IF_SETANGLE = 49

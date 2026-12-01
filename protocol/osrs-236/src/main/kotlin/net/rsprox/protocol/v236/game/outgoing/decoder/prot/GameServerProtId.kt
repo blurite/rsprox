@@ -55,7 +55,7 @@ internal object GameServerProtId {
     const val IF_CLEARINV = 51
     const val CAM_MOVETO_V1 = 52
     const val CHAT_FILTER_SETTINGS = 53
-    const val PLAYER_INFO = 54
+    const val PLAYER_INFO_V2 = 54
     const val MIDI_SWAP = 55
     const val VARP_SMALL = 56
     const val CAM_SMOOTHRESET = 57

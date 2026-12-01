@@ -7,7 +7,7 @@ import net.rsprox.protocol.common.CoordGrid
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.NpcInfo
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.NpcUpdateType
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.extendedinfo.TransformationExtendedInfo
-import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfo
+import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfoV2
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerUpdateType
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.AppearanceExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.MoveSpeedExtendedInfo
@@ -296,7 +296,7 @@ public class SessionTracker(
                     }
                 }
             }
-            is PlayerInfo -> {
+            is PlayerInfoV2 -> {
                 sessionState.clearTempMoveSpeeds()
                 for ((index, update) in message.updates) {
                     when (update) {
@@ -484,7 +484,7 @@ public class SessionTracker(
             is Reconnect -> {
                 sessionState.lastConnection = sessionState.cycle
             }
-            is PlayerInfo -> {
+            is PlayerInfoV2 -> {
                 for ((index, update) in message.updates) {
                     when (update) {
                         is PlayerUpdateType.LowResolutionToHighResolution -> {

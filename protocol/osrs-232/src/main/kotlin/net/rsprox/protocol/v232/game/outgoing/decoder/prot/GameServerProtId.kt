@@ -127,7 +127,7 @@ internal object GameServerProtId {
     const val CLANCHANNEL_FULL = 123
     const val TRIGGER_ONDIALOGABORT = 124
     const val SITE_SETTINGS = 125
-    const val PLAYER_INFO = 126
+    const val PLAYER_INFO_V2 = 126
     const val CLANSETTINGS_DELTA = 127
     const val OBJ_UNCUSTOMISE_SPECIFIC = 128
     const val PACKET_GROUP_START = 129

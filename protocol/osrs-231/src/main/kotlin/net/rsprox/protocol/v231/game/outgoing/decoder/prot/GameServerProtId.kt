@@ -115,7 +115,7 @@ internal object GameServerProtId {
     const val LOGOUT_WITHREASON = 111
     const val NPC_HEADICON_SPECIFIC = 112
     const val VARCLAN = 113
-    const val PLAYER_INFO = 114
+    const val PLAYER_INFO_V2 = 114
     const val CAM_MODE = 115
     const val MAP_PROJANIM_V4 = 116
     const val IF_CLEARINV = 117

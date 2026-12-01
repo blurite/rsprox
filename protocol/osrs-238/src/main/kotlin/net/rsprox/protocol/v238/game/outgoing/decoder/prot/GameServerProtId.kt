@@ -92,7 +92,7 @@ internal object GameServerProtId {
     const val UPDATE_STOCKMARKET_SLOT_V1 = 88
     const val CAM_ROTATETO = 89
     const val VARP_SMALL = 90
-    const val PLAYER_INFO = 91
+    const val PLAYER_INFO_V2 = 91
     const val LOC_DEL = 92
     const val CAM_TARGET_V3 = 93
     const val UPDATE_INV_STOPTRANSMIT = 94

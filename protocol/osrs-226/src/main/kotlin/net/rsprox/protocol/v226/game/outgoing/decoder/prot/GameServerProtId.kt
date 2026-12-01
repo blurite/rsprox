@@ -64,7 +64,7 @@ internal object GameServerProtId {
     const val CAM_SHAKE = 60
     const val UPDATE_UID192 = 61
     const val RESET_ANIMS = 62
-    const val PLAYER_INFO = 63
+    const val PLAYER_INFO_V2 = 63
     const val OBJ_UNCUSTOMISE = 64
     const val NPC_INFO_LARGE_V4 = 65
     const val IF_SETEVENTS_V1 = 66

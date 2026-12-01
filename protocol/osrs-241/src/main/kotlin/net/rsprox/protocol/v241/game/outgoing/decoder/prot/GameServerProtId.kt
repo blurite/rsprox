@@ -28,7 +28,7 @@ internal object GameServerProtId {
     const val VARP_LONG = 24
     const val HISCORE_REPLY = 25
     const val CAM_SHAKE = 26
-    const val PLAYER_INFO = 27
+    const val PLAYER_INFO_V2 = 27
     const val UPDATE_INV_PARTIAL = 28
     const val MIDI_SONG_V2 = 29
     const val VARP_RESET = 30

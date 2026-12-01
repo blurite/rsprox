@@ -88,7 +88,7 @@ internal class StaticRebuildDecoder(
                 )
             world.baseX = (zoneX - 6) * 8
             world.baseZ = (zoneZ - 6) * 8
-            world.playerInfo.gpiInit(playerInfoInitBlock)
+            world.playerInfoV2.gpiInit(playerInfoInitBlock)
             message
         } else {
             val world = session.getWorld(-1)

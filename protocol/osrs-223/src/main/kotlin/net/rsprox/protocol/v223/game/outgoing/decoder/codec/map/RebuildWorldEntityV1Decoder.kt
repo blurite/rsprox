@@ -65,7 +65,7 @@ internal class RebuildWorldEntityV1Decoder : ProxyMessageDecoder<RebuildWorldEnt
         val world = session.getWorld(index)
         world.baseX = (baseX - 6) * 8
         world.baseZ = (baseZ - 6) * 8
-        world.playerInfo.gpiInit(playerInfoInitBlock)
+        world.playerInfoV2.gpiInit(playerInfoInitBlock)
         return RebuildWorldEntityV1(
             index,
             baseX,
