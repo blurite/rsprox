@@ -20,7 +20,7 @@ internal object GameServerProtId {
     const val IF_SETPLAYERMODEL_OBJ = 16
     const val REFLECTION_CHECKER = 17
     const val CLANCHANNEL_FULL = 18
-    const val NPC_SPOTANIM_SPECIFIC = 19
+    const val NPC_SPOTANIM_SPECIFIC_V2 = 19
     const val RESET_ANIMS = 20
     const val IF_OPENSUB = 21
     const val MESSAGE_PRIVATE = 22

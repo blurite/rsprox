@@ -109,7 +109,7 @@ internal object GameServerProtId {
     const val TRIGGER_ONDIALOGABORT = 105
     const val IF_SETPLAYERMODEL_SELF = 106
     const val SET_NPC_UPDATE_ORIGIN = 107
-    const val NPC_SPOTANIM_SPECIFIC = 108
+    const val NPC_SPOTANIM_SPECIFIC_V2 = 108
     const val MESSAGE_PRIVATE_ECHO = 109
     const val FRIENDLIST_LOADED = 110
     const val IF_SETANIM = 111

@@ -120,7 +120,7 @@ internal object GameServerProtId {
     const val PLAYER_SPOTANIM_SPECIFIC = 116
     const val IF_MOVESUB = 117
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 118
-    const val NPC_SPOTANIM_SPECIFIC = 119
+    const val NPC_SPOTANIM_SPECIFIC_V2 = 119
     const val MIDI_SWAP = 120
     const val SITE_SETTINGS = 121
     const val LOGOUT_TRANSFER = 122

@@ -45,7 +45,7 @@ internal object GameServerProtId {
     const val IF_SETNPCHEAD = 41
     const val IF_RESYNC_V1 = 42
     const val IF_SETTEXT = 43
-    const val NPC_SPOTANIM_SPECIFIC = 44
+    const val NPC_SPOTANIM_SPECIFIC_V2 = 44
     const val NPC_ANIM_SPECIFIC = 45
     const val CHAT_FILTER_SETTINGS_PRIVATECHAT = 46
     const val REBUILD_WORLDENTITY_V3 = 47

@@ -116,7 +116,7 @@ internal object GameServerProtId {
     const val VARCLAN = 112
     const val CHAT_FILTER_SETTINGS_PRIVATECHAT = 113
     const val CHAT_FILTER_SETTINGS = 114
-    const val NPC_SPOTANIM_SPECIFIC = 115
+    const val NPC_SPOTANIM_SPECIFIC_V2 = 115
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V1 = 116
     const val UPDATE_INV_STOPTRANSMIT = 117
     const val MIDI_SONG_V2 = 118

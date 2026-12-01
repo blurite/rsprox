@@ -105,7 +105,7 @@ internal object GameServerProtId {
     const val HIDENPCOPS = 101
     const val UPDATE_STOCKMARKET_SLOT_V2 = 102
     const val SET_ACTIVE_WORLD_V2 = 103
-    const val NPC_SPOTANIM_SPECIFIC = 104
+    const val NPC_SPOTANIM_SPECIFIC_V2 = 104
     const val MAP_ANIM = 105
     const val SOUND_AREA_V2 = 106
     const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 107

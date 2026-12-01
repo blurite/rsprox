@@ -12,7 +12,7 @@ import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
  * @property delay the delay of the spotanim in client cycles (20ms/cc)
  */
 @Suppress("DuplicatedCode")
-public class NpcSpotAnimSpecific private constructor(
+public class NpcSpotAnimSpecificV2 private constructor(
     private val _index: UShort,
     private val _id: UShort,
     private val _slot: UByte,
@@ -48,7 +48,7 @@ public class NpcSpotAnimSpecific private constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as NpcSpotAnimSpecific
+        other as NpcSpotAnimSpecificV2
 
         if (_index != other._index) return false
         if (_id != other._id) return false
@@ -69,7 +69,7 @@ public class NpcSpotAnimSpecific private constructor(
     }
 
     override fun toString(): String {
-        return "NpcSpotAnimSpecific(" +
+        return "NpcSpotAnimSpecificV2(" +
             "index=$index, " +
             "id=$id, " +
             "slot=$slot, " +

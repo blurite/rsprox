@@ -84,7 +84,7 @@ internal object GameServerProtId {
     const val LOC_ANIM = 80
     const val NPC_ANIM_SPECIFIC = 81
     const val CHAT_FILTER_SETTINGS_PRIVATECHAT = 82
-    const val NPC_SPOTANIM_SPECIFIC = 83
+    const val NPC_SPOTANIM_SPECIFIC_V2 = 83
     const val MIDI_SONG_V1 = 84
     const val FRIENDLIST_LOADED = 85
     const val MESSAGE_CLANCHANNEL_SYSTEM = 86

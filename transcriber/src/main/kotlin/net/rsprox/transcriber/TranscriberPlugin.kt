@@ -104,7 +104,7 @@ public class TranscriberPlugin(
             GameServerProt.MAP_ANIM_SPECIFIC -> pass(message, Transcriber::mapAnimSpecific)
             GameServerProt.LOC_ANIM_SPECIFIC -> pass(message, Transcriber::locAnimSpecific)
             GameServerProt.NPC_HEADICON_SPECIFIC -> pass(message, Transcriber::npcHeadIconSpecific)
-            GameServerProt.NPC_SPOTANIM_SPECIFIC -> pass(message, Transcriber::npcSpotAnimSpecific)
+            GameServerProt.NPC_SPOTANIM_SPECIFIC_V2 -> pass(message, Transcriber::npcSpotAnimSpecificV2)
             GameServerProt.NPC_ANIM_SPECIFIC -> pass(message, Transcriber::npcAnimSpecific)
             GameServerProt.ANIM_SPECIFIC -> pass(message, Transcriber::animSpecific)
             GameServerProt.PLAYER_SPOTANIM_SPECIFIC -> pass(message, Transcriber::playerSpotAnimSpecific)

@@ -2945,7 +2945,7 @@ public class TextServerPacketTranscriber(
         root.filteredInt("graphicindex", message.spriteIndex, 0)
     }
 
-    override fun npcSpotAnimSpecific(message: NpcSpotAnimSpecific) {
+    override fun npcSpotAnimSpecificV2(message: NpcSpotAnimSpecificV2) {
         if (!filters[PropertyFilter.NPC_SPOTANIM_SPECIFIC]) return omit()
         root.npc(message.index)
         root.int("slot", message.slot)

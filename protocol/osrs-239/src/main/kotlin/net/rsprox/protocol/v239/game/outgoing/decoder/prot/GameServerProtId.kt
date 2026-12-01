@@ -102,7 +102,7 @@ internal object GameServerProtId {
     const val IF_SETPLAYERMODEL_OBJ = 98
     const val MIDI_SONG_WITHSECONDARY = 99
     const val IF_SETPLAYERMODEL_BODYTYPE = 100
-    const val NPC_SPOTANIM_SPECIFIC = 101
+    const val NPC_SPOTANIM_SPECIFIC_V2 = 101
     const val IF_SETPOSITION = 102
     const val CAM_SHAKE = 103
     const val OBJ_UNCUSTOMISE_SPECIFIC = 104

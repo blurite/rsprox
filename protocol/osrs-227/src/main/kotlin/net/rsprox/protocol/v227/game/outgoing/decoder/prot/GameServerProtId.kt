@@ -98,7 +98,7 @@ internal object GameServerProtId {
     const val CAM_ROTATEBY = 94
     const val SET_MAP_FLAG_V1 = 95
     const val CHAT_FILTER_SETTINGS = 96
-    const val NPC_SPOTANIM_SPECIFIC = 97
+    const val NPC_SPOTANIM_SPECIFIC_V2 = 97
     const val IF_SETPLAYERHEAD = 98
     const val IF_OPENTOP = 99
     const val OCULUS_SYNC = 100

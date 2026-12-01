@@ -127,7 +127,7 @@ internal object GameServerProtId {
     const val UPDATE_INV_PARTIAL = 123
     const val IF_SETNPCHEAD = 124
     const val MIDI_JINGLE = 125
-    const val NPC_SPOTANIM_SPECIFIC = 126
+    const val NPC_SPOTANIM_SPECIFIC_V2 = 126
     const val REFLECTION_CHECKER = 127
     const val IF_SETMODEL_V2 = 128
     const val OBJ_UNCUSTOMISE_SPECIFIC = 129

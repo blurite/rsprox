@@ -116,7 +116,7 @@ internal object GameServerProtId {
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 112
     const val LOGOUT_TRANSFER = 113
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V1 = 114
-    const val NPC_SPOTANIM_SPECIFIC = 115
+    const val NPC_SPOTANIM_SPECIFIC_V2 = 115
     const val PLAYER_SPOTANIM_SPECIFIC = 116
     const val ANIM_SPECIFIC = 117
     const val PROJANIM_SPECIFIC_V3 = 118

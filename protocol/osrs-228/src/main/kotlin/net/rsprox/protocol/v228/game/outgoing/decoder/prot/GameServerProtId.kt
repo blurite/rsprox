@@ -27,7 +27,7 @@ internal object GameServerProtId {
     const val OCULUS_SYNC = 23
     const val IF_RESYNC_V1 = 24
     const val MIDI_SWAP = 25
-    const val NPC_SPOTANIM_SPECIFIC = 26
+    const val NPC_SPOTANIM_SPECIFIC_V2 = 26
     const val VARP_SMALL = 27
     const val MAP_PROJANIM_V4 = 28
     const val CAM_ROTATETO_COORDINATE_V1 = 29

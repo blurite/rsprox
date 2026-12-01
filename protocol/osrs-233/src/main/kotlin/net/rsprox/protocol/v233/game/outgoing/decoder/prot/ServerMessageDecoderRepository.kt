@@ -119,7 +119,7 @@ import net.rsprox.protocol.v233.game.outgoing.decoder.codec.specific.LocAnimSpec
 import net.rsprox.protocol.v233.game.outgoing.decoder.codec.specific.MapAnimSpecificDecoder
 import net.rsprox.protocol.v233.game.outgoing.decoder.codec.specific.NpcAnimSpecificDecoder
 import net.rsprox.protocol.v233.game.outgoing.decoder.codec.specific.NpcHeadIconSpecificDecoder
-import net.rsprox.protocol.v233.game.outgoing.decoder.codec.specific.NpcSpotAnimSpecificDecoder
+import net.rsprox.protocol.v233.game.outgoing.decoder.codec.specific.NpcSpotAnimSpecificV2Decoder
 import net.rsprox.protocol.v233.game.outgoing.decoder.codec.specific.ObjAddSpecificDecoder
 import net.rsprox.protocol.v233.game.outgoing.decoder.codec.specific.PlayerSpotAnimSpecificDecoder
 import net.rsprox.protocol.v233.game.outgoing.decoder.codec.specific.ProjAnimSpecificV5Decoder
@@ -280,7 +280,7 @@ internal object ServerMessageDecoderRepository {
                 bind(MapAnimSpecificDecoder())
                 bind(NpcAnimSpecificDecoder())
                 bind(NpcHeadIconSpecificDecoder())
-                bind(NpcSpotAnimSpecificDecoder())
+                bind(NpcSpotAnimSpecificV2Decoder())
                 bind(AnimSpecificDecoder())
                 bind(PlayerSpotAnimSpecificDecoder())
                 bind(ProjAnimSpecificV5Decoder())

@@ -106,7 +106,7 @@ internal object GameServerProtId {
     const val UPDATE_REBOOT_TIMER_V2 = 102
     const val UNKNOWN_STRING = 103
     const val IF_SETANGLE = 104
-    const val NPC_SPOTANIM_SPECIFIC = 105
+    const val NPC_SPOTANIM_SPECIFIC_V2 = 105
     const val OBJ_COUNT_SPECIFIC = 106
     const val VARCLAN_DISABLE = 107
     const val OBJ_CUSTOMISE_SPECIFIC_V1 = 108

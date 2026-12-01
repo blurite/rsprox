@@ -381,7 +381,7 @@ public interface ServerPacketTranscriber {
 
     public fun npcHeadIconSpecific(message: NpcHeadIconSpecific)
 
-    public fun npcSpotAnimSpecific(message: NpcSpotAnimSpecific)
+    public fun npcSpotAnimSpecificV2(message: NpcSpotAnimSpecificV2)
 
     public fun animSpecific(message: AnimSpecific)
 

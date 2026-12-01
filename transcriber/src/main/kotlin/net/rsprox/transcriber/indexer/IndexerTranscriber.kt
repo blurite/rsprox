@@ -1188,7 +1188,7 @@ public class IndexerTranscriber(
         binaryIndex.increment(IndexedType.NPC, npc.id)
     }
 
-    override fun npcSpotAnimSpecific(message: NpcSpotAnimSpecific) {
+    override fun npcSpotAnimSpecificV2(message: NpcSpotAnimSpecificV2) {
         appendCheckedSpotanim(message.id)
         val npc = getNpcInAnyWorld(message.index) ?: return
         binaryIndex.increment(IndexedType.NPC, npc.id)

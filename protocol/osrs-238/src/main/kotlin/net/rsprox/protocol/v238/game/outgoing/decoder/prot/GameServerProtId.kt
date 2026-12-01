@@ -75,7 +75,7 @@ internal object GameServerProtId {
     const val CLANCHANNEL_DELTA = 71
     const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 72
     const val CLANCHANNEL_FULL = 73
-    const val NPC_SPOTANIM_SPECIFIC = 74
+    const val NPC_SPOTANIM_SPECIFIC_V2 = 74
     const val HISCORE_REPLY = 75
     const val NPC_ANIM_SPECIFIC = 76
     const val VARCLAN_ENABLE = 77

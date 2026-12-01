@@ -9,7 +9,7 @@ internal object GameServerProtId {
     const val IF_CLEARINV = 5
     const val IF_OPENSUB = 6
     const val VARP_RESET = 7
-    const val NPC_SPOTANIM_SPECIFIC = 8
+    const val NPC_SPOTANIM_SPECIFIC_V2 = 8
     const val SET_HEATMAP_ENABLED = 9
     const val UPDATE_INV_FULL = 10
     const val IF_SETANIM = 11
