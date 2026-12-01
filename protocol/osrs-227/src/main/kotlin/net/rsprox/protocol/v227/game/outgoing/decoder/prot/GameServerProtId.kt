@@ -56,7 +56,7 @@ internal object GameServerProtId {
     const val CAM_ROTATETO = 52
     const val SOUND_AREA_V2 = 53
     const val UPDATE_STOCKMARKET_SLOT_V1 = 54
-    const val CAM_MOVETO_V1 = 55
+    const val CAM_MOVETO = 55
     const val MAP_PROJANIM_V4 = 56
     const val SET_NPC_UPDATE_ORIGIN = 57
     const val SET_PLAYER_OP = 58

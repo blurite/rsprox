@@ -128,7 +128,7 @@ public enum class GameServerProt : Prot {
     CAM_SHAKE,
     CAM_RESET,
     CAM_SMOOTHRESET,
-    CAM_MOVETO_V1,
+    CAM_MOVETO,
     CAM_MOVETO_V2,
     CAM_MOVETO_V3,
     CAM_MOVETO_CYCLES_V1,

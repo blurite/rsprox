@@ -79,7 +79,7 @@ internal object GameServerProtId {
     const val SET_PLAYER_OP = 75
     const val SET_NPC_UPDATE_ORIGIN = 76
     const val NPC_INFO_LARGE_V5 = 77
-    const val CAM_MOVETO_V1 = 78
+    const val CAM_MOVETO = 78
     const val IF_SETEVENTS = 79
     const val IF_OPENTOP = 80
     const val IF_SETHIDE = 81

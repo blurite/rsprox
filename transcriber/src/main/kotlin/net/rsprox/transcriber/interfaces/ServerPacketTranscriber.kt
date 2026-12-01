@@ -95,7 +95,7 @@ public interface ServerPacketTranscriber {
 
     public fun camMode(message: CamMode)
 
-    public fun camMoveToV1(message: CamMoveToV1)
+    public fun camMoveTo(message: CamMoveTo)
 
     public fun camMoveToV2(message: CamMoveToV2)
 

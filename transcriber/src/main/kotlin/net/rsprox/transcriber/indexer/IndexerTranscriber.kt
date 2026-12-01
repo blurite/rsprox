@@ -506,7 +506,7 @@ public class IndexerTranscriber(
     override fun camMode(message: CamMode) {
     }
 
-    override fun camMoveToV1(message: CamMoveToV1) {
+    override fun camMoveTo(message: CamMoveTo) {
     }
 
     override fun camMoveToV2(message: CamMoveToV2) {

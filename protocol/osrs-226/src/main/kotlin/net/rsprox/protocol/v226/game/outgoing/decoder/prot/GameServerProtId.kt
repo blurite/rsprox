@@ -105,7 +105,7 @@ internal object GameServerProtId {
     const val VARP_SMALL = 101
     const val SERVER_TICK_END = 102
     const val LOGOUT_TRANSFER = 103
-    const val CAM_MOVETO_V1 = 104
+    const val CAM_MOVETO = 104
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 105
     const val IF_CLEARINV = 106
     const val IF_SETANIM = 107

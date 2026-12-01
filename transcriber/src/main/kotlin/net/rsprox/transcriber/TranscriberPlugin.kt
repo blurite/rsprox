@@ -149,7 +149,7 @@ public class TranscriberPlugin(
             GameServerProt.CAM_SHAKE -> pass(message, Transcriber::camShake)
             GameServerProt.CAM_RESET -> pass(message, Transcriber::camReset)
             GameServerProt.CAM_SMOOTHRESET -> pass(message, Transcriber::camSmoothReset)
-            GameServerProt.CAM_MOVETO_V1 -> pass(message, Transcriber::camMoveToV1)
+            GameServerProt.CAM_MOVETO -> pass(message, Transcriber::camMoveTo)
             GameServerProt.CAM_MOVETO_V2 -> pass(message, Transcriber::camMoveToV2)
             GameServerProt.CAM_MOVETO_V3 -> pass(message, Transcriber::camMoveToV3)
             GameServerProt.CAM_MOVETO_CYCLES_V1 -> pass(message, Transcriber::camMoveToCyclesV1)

@@ -109,7 +109,7 @@ public enum class GameServerProt(
     CAM_SHAKE(GameServerProtId.CAM_SHAKE, 4),
     CAM_RESET(GameServerProtId.CAM_RESET, 0),
     CAM_SMOOTHRESET(GameServerProtId.CAM_SMOOTHRESET, 4),
-    CAM_MOVETO_V1(GameServerProtId.CAM_MOVETO_V1, 6),
+    CAM_MOVETO(GameServerProtId.CAM_MOVETO, 6),
     CAM_MOVETO_V2(GameServerProtId.CAM_MOVETO_V2, 8),
     CAM_MOVETO_CYCLES_V1(GameServerProtId.CAM_MOVETO_CYCLES_V1, 8),
     CAM_MOVETO_CYCLES_V2(GameServerProtId.CAM_MOVETO_CYCLES_V2, 10),

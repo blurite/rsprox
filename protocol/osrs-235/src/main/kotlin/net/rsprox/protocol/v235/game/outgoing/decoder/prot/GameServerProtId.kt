@@ -112,7 +112,7 @@ internal object GameServerProtId {
     const val CAM_MOVETO_ARC_V1 = 108
     const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 109
     const val IF_SETPLAYERMODEL_OBJ = 110
-    const val CAM_MOVETO_V1 = 111
+    const val CAM_MOVETO = 111
     const val UPDATE_RUNWEIGHT = 112
     const val SEND_PING = 113
     const val IF_SETPLAYERHEAD = 114

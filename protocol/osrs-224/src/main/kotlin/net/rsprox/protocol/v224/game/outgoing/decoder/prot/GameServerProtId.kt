@@ -111,7 +111,7 @@ internal object GameServerProtId {
     const val CAM_ROTATEBY = 107
     const val CAM_ROTATETO = 108
     const val HINT_ARROW = 109
-    const val CAM_MOVETO_V1 = 110
+    const val CAM_MOVETO = 110
     const val SOUND_AREA_V2 = 111
     const val VARCLAN = 112
     const val CHAT_FILTER_SETTINGS_PRIVATECHAT = 113

@@ -53,7 +53,7 @@ internal object GameServerProtId {
     const val LOGOUT_TRANSFER = 49
     const val UPDATE_STAT_V2 = 50
     const val IF_CLEARINV = 51
-    const val CAM_MOVETO_V1 = 52
+    const val CAM_MOVETO = 52
     const val CHAT_FILTER_SETTINGS = 53
     const val PLAYER_INFO_V2 = 54
     const val MIDI_SWAP = 55

@@ -391,7 +391,7 @@ public class TextServerPacketTranscriber(
         root.int("mode", message.mode)
     }
 
-    override fun camMoveToV1(message: CamMoveToV1) {
+    override fun camMoveTo(message: CamMoveTo) {
         if (!filters[PropertyFilter.CAM_MOVETO]) return omit()
         val coordInBuildArea = CoordInBuildArea(message.destinationXInBuildArea, message.destinationZInBuildArea)
         if (coordInBuildArea.invalid()) {

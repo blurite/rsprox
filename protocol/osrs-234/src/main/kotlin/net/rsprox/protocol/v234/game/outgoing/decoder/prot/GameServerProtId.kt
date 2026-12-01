@@ -55,7 +55,7 @@ internal object GameServerProtId {
     const val IF_SETNPCHEAD = 51
     const val IF_CLOSESUB = 52
     const val IF_SETNPCHEAD_ACTIVE = 53
-    const val CAM_MOVETO_V1 = 54
+    const val CAM_MOVETO = 54
     const val MIDI_SONG_STOP = 55
     const val IF_SETPLAYERHEAD = 56
     const val IF_MOVESUB = 57

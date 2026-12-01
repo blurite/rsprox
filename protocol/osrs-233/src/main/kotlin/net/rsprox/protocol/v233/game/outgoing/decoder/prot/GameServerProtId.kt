@@ -11,7 +11,7 @@ internal object GameServerProtId {
     const val CAM_LOOKAT_V1 = 7
     const val UPDATE_REBOOT_TIMER_V1 = 8
     const val UPDATE_STOCKMARKET_SLOT_V1 = 9
-    const val CAM_MOVETO_V1 = 10
+    const val CAM_MOVETO = 10
     const val IF_SETOBJECT = 11
     const val IF_SETPOSITION = 12
     const val IF_SETROTATESPEED = 13

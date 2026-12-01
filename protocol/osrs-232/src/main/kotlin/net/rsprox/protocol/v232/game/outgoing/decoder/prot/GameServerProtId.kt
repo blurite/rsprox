@@ -72,7 +72,7 @@ internal object GameServerProtId {
     const val CHAT_FILTER_SETTINGS = 68
     const val MINIMAP_TOGGLE = 69
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 70
-    const val CAM_MOVETO_V1 = 71
+    const val CAM_MOVETO = 71
     const val IF_SETPLAYERMODEL_OBJ = 72
     const val IF_OPENTOP = 73
     const val IF_CLOSESUB = 74

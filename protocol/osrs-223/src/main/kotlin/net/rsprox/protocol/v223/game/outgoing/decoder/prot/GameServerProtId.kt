@@ -69,7 +69,7 @@ internal object GameServerProtId {
     const val SITE_SETTINGS = 65
     const val MAP_PROJANIM_V4 = 66
     const val OBJ_ENABLED_OPS = 67
-    const val CAM_MOVETO_V1 = 68
+    const val CAM_MOVETO = 68
     const val LOGOUT_WITHREASON = 69
     const val VARCLAN = 70
     const val CAM_MODE = 71

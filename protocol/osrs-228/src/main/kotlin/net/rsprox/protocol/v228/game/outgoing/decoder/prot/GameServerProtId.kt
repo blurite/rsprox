@@ -81,7 +81,7 @@ internal object GameServerProtId {
     const val HINT_ARROW = 77
     const val ANIM_SPECIFIC = 78
     const val IF_SETROTATESPEED = 79
-    const val CAM_MOVETO_V1 = 80
+    const val CAM_MOVETO = 80
     const val NPC_HEADICON_SPECIFIC = 81
     const val MAP_ANIM = 82
     const val LOC_ADD_CHANGE_V3 = 83

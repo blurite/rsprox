@@ -24,7 +24,7 @@ internal object GameServerProtId {
     const val MESSAGE_PRIVATE = 20
     const val PROJANIM_SPECIFIC_V3 = 21
     const val CHAT_FILTER_SETTINGS = 22
-    const val CAM_MOVETO_V1 = 23
+    const val CAM_MOVETO = 23
     const val CAM_ROTATEBY = 24
     const val VARP_SMALL = 25
     const val UPDATE_INV_FULL = 26
