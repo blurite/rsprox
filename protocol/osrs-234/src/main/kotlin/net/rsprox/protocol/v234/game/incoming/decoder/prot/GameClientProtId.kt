@@ -39,7 +39,7 @@ internal object GameClientProtId {
     const val RESUME_PAUSEBUTTON = 35
     const val IF_BUTTOND = 36
     const val TELEPORT = 37
-    const val OPOBJ6 = 38
+    const val EXAMINE_OBJ_V2 = 38
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 39
     const val EVENT_MOUSE_CLICK_V2 = 40
     const val OPOBJU = 41

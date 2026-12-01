@@ -24,7 +24,7 @@ internal object GameClientProtId {
     const val MOVE_MINIMAPCLICK = 20
     const val CLANCHANNEL_FULL_REQUEST = 21
     const val DETECT_MODIFIED_CLIENT = 22
-    const val OPOBJ6 = 23
+    const val EXAMINE_OBJ_V2 = 23
     const val BUG_REPORT = 24
     const val OPPLAYERU = 25
     const val RESUME_PAUSEBUTTON = 26

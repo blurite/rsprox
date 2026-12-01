@@ -1,5 +1,8 @@
 package net.rsprox.transcriber.text
 
+import java.awt.event.KeyEvent
+import java.text.DecimalFormat
+import java.text.NumberFormat
 import net.rsprox.cache.api.Cache
 import net.rsprox.protocol.common.CoordGrid
 import net.rsprox.protocol.game.incoming.model.buttons.*
@@ -40,7 +43,7 @@ import net.rsprox.protocol.game.incoming.model.npcs.OpNpc6
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcT
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcV1
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcV2
-import net.rsprox.protocol.game.incoming.model.objs.OpObj6
+import net.rsprox.protocol.game.incoming.model.objs.ExamineObjV2
 import net.rsprox.protocol.game.incoming.model.objs.OpObjT
 import net.rsprox.protocol.game.incoming.model.objs.OpObjV1
 import net.rsprox.protocol.game.incoming.model.objs.OpObjV2
@@ -98,9 +101,6 @@ import net.rsprox.shared.settings.SettingSet
 import net.rsprox.shared.settings.SettingSetStore
 import net.rsprox.transcriber.interfaces.ClientPacketTranscriber
 import net.rsprox.transcriber.state.SessionState
-import java.awt.event.KeyEvent
-import java.text.DecimalFormat
-import java.text.NumberFormat
 
 @Suppress("SpellCheckingInspection", "DuplicatedCode")
 public open class TextClientPacketTranscriber(
@@ -860,7 +860,7 @@ public open class TextClientPacketTranscriber(
         root.filteredInt("subop", message.subop, 0)
     }
 
-    override fun opObj6(message: OpObj6) {
+    override fun examineObjV2(message: ExamineObjV2) {
         if (!filters[PropertyFilter.OPOBJ]) return omit()
         root.scriptVarType("id", ScriptVarType.OBJ, message.id)
         root.coordGrid(sessionState.level(), message.x, message.z)

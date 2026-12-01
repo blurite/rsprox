@@ -91,7 +91,7 @@ internal object GameClientProtId {
     const val EVENT_CAMERA_POSITION = 87
     const val OPOBJ4 = 88
     const val RSEVEN_STATUS = 89
-    const val OPOBJ6 = 90
+    const val EXAMINE_OBJ_V2 = 90
     const val IF_BUTTONX = 91
     const val OPWORLDENTITY2 = 92
     const val OPNPC6 = 93

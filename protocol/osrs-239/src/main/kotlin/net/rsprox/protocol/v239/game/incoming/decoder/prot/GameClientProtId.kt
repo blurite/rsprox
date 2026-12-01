@@ -50,7 +50,7 @@ internal object GameClientProtId {
     const val FRIENDCHAT_SETRANK = 55
     const val IF_SCRIPT_TRIGGER = 56
     const val OPPLAYER5 = 57
-    const val OPOBJ6 = 58
+    const val EXAMINE_OBJ_V2 = 58
     const val SET_CHATFILTERSETTINGS = 59
     const val SEND_SNAPSHOT = 60
     const val MEMBERSHIP_PROMOTION_ELIGIBILITY = 61

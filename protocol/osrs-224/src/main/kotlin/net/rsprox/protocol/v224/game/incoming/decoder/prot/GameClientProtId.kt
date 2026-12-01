@@ -93,7 +93,7 @@ internal object GameClientProtId {
     const val IF_BUTTON6 = 89
     const val UPDATE_PLAYER_MODEL_V1 = 90
     const val OPNPC6 = 91
-    const val OPOBJ6 = 92
+    const val EXAMINE_OBJ_V2 = 92
     const val MESSAGE_PRIVATE = 93
     const val OPPLAYERT = 94
     const val OPOBJ2 = 95

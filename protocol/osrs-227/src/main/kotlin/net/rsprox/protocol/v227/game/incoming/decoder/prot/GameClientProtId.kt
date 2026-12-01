@@ -1,7 +1,7 @@
 package net.rsprox.protocol.v227.game.incoming.decoder.prot
 
 internal object GameClientProtId {
-    const val OPOBJ6 = 0
+    const val EXAMINE_OBJ_V2 = 0
     const val FRIENDCHAT_SETRANK = 1
     const val RESUME_P_COUNTDIALOG = 2
     const val OPNPC6 = 3

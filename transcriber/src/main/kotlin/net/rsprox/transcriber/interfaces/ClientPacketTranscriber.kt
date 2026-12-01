@@ -38,7 +38,7 @@ import net.rsprox.protocol.game.incoming.model.npcs.OpNpc6
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcT
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcV1
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcV2
-import net.rsprox.protocol.game.incoming.model.objs.OpObj6
+import net.rsprox.protocol.game.incoming.model.objs.ExamineObjV2
 import net.rsprox.protocol.game.incoming.model.objs.OpObjT
 import net.rsprox.protocol.game.incoming.model.objs.OpObjV1
 import net.rsprox.protocol.game.incoming.model.objs.OpObjV2
@@ -180,7 +180,7 @@ public interface ClientPacketTranscriber {
 
     public fun opObjV2(message: OpObjV2)
 
-    public fun opObj6(message: OpObj6)
+    public fun examineObjV2(message: ExamineObjV2)
 
     public fun opObjT(message: OpObjT)
 

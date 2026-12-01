@@ -56,7 +56,7 @@ internal object GameClientProtId {
     const val IF_SCRIPT_TRIGGER = 52
     const val OPLOCU_V1 = 53
     const val EVENT_NATIVE_MOUSE_CLICK = 54
-    const val OPOBJ6 = 55
+    const val EXAMINE_OBJ_V2 = 55
     const val OPWORLDENTITY5 = 56
     const val RESUME_P_LONGDIALOG = 57
     const val RESUME_P_COUNTDIALOG = 58

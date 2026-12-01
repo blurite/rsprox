@@ -8,7 +8,7 @@ internal object GameClientProtId {
     const val OPPLAYER6 = 4
     const val IDLE = 7
     const val OPLOC3_V2 = 8
-    const val OPOBJ6 = 9
+    const val EXAMINE_OBJ_V2 = 9
     const val OPWORLDENTITYT = 10
     const val IF_BUTTON = 11
     const val REFLECTION_CHECK_REPLY = 12

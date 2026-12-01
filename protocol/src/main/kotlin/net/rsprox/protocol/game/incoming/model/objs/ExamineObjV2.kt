@@ -5,12 +5,12 @@ import net.rsprot.protocol.message.IncomingGameMessage
 import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
 
 /**
- * OpObj6 messages are fired whenever a player examines an obj on the ground.
+ * ExamineObjV2 messages are fired whenever a player examines an obj on the ground.
  * @property id the id of the obj examined
  * @property x the absolute x coordinate of the obj on the ground
  * @property z the absolute z coordinate of the obj on the ground
  */
-public class OpObj6 private constructor(
+public class ExamineObjV2 private constructor(
     private val _id: UShort,
     private val _x: UShort,
     private val _z: UShort,
@@ -38,7 +38,7 @@ public class OpObj6 private constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as OpObj6
+        other as ExamineObjV2
 
         if (_id != other._id) return false
         if (_x != other._x) return false
@@ -55,7 +55,7 @@ public class OpObj6 private constructor(
     }
 
     override fun toString(): String =
-        "OpObj6(" +
+        "ExamineObjV2(" +
             "id=$id, " +
             "x=$x, " +
             "z=$z" +

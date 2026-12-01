@@ -42,7 +42,7 @@ import net.rsprox.protocol.game.incoming.model.npcs.OpNpc6
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcT
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcV1
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcV2
-import net.rsprox.protocol.game.incoming.model.objs.OpObj6
+import net.rsprox.protocol.game.incoming.model.objs.ExamineObjV2
 import net.rsprox.protocol.game.incoming.model.objs.OpObjT
 import net.rsprox.protocol.game.incoming.model.objs.OpObjV1
 import net.rsprox.protocol.game.incoming.model.objs.OpObjV2
@@ -422,7 +422,7 @@ public class IndexerTranscriber(
         binaryIndex.increment(IndexedType.OBJ, message.id)
     }
 
-    override fun opObj6(message: OpObj6) {
+    override fun examineObjV2(message: ExamineObjV2) {
         binaryIndex.increment(IndexedType.OBJ, message.id)
     }
 

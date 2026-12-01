@@ -43,7 +43,7 @@ internal object GameClientProtId {
     const val CLANCHANNEL_FULL_REQUEST = 40
     const val OPWORLDENTITY6 = 41
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 42
-    const val OPOBJ6 = 43
+    const val EXAMINE_OBJ_V2 = 43
     const val OPNPC5_V2 = 44
     const val SEND_SNAPSHOT = 45
     const val OPLOC2_V3 = 46

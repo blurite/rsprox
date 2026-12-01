@@ -28,7 +28,7 @@ internal object GameClientProtId {
     const val OPNPC3_V1 = 24
     const val OPOBJU = 25
     const val IGNORELIST_ADD = 26
-    const val OPOBJ6 = 27
+    const val EXAMINE_OBJ_V2 = 27
     const val MESSAGE_PUBLIC = 28
     const val OPWORLDENTITYU = 29
     const val CLOSE_MODAL = 30

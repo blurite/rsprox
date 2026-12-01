@@ -78,7 +78,7 @@ internal object GameClientProtId {
     const val SET_CHATFILTERSETTINGS = 74
     const val IGNORELIST_ADD = 75
     const val NO_TIMEOUT = 76
-    const val OPOBJ6 = 77
+    const val EXAMINE_OBJ_V2 = 77
     const val TELEPORT = 78
     const val FRIENDCHAT_KICK = 79
     const val IF_BUTTON1 = 80

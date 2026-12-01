@@ -70,7 +70,7 @@ internal object GameClientProtId {
     const val OPPLAYER5 = 66
     const val OPPLAYER1 = 67
     const val OPOBJ1 = 68
-    const val OPOBJ6 = 69
+    const val EXAMINE_OBJ_V2 = 69
     const val MAP_BUILD_COMPLETE = 70
     const val SEND_SNAPSHOT = 71
     const val FRIENDLIST_ADD = 72

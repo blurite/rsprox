@@ -62,7 +62,7 @@ internal object GameClientProtId {
     const val FRIENDLIST_ADD = 58
     const val IF_BUTTOND = 59
     const val IF_BUTTON3 = 60
-    const val OPOBJ6 = 61
+    const val EXAMINE_OBJ_V2 = 61
     const val MOVE_GAMECLICK = 62
     const val FRIENDCHAT_SETRANK = 63
     const val OPPLAYER1 = 64

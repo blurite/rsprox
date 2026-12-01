@@ -67,7 +67,7 @@ public enum class GameClientProt(
     OPOBJ3_V2(GameClientProtId.OPOBJ3_V2, 8),
     OPOBJ4_V2(GameClientProtId.OPOBJ4_V2, 8),
     OPOBJ5_V2(GameClientProtId.OPOBJ5_V2, 8),
-    OPOBJ6(GameClientProtId.OPOBJ6, 6),
+    EXAMINE_OBJ_V2(GameClientProtId.EXAMINE_OBJ_V2, 6),
     OPOBJT(GameClientProtId.OPOBJT, 15),
 
     @Deprecated(
