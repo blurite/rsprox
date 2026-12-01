@@ -23,7 +23,7 @@ public enum class GameClientProt : Prot {
     OPNPC1,
     OPNPC2,
     OPNPC3,
-    OPNPC4_V1,
+    OPNPC4,
     OPNPC5_V1,
     OPNPC1_V2,
     OPNPC2_V2,
