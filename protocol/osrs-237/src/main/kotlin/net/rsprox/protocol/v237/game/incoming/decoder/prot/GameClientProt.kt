@@ -60,7 +60,7 @@ public enum class GameClientProt(
     // Op obj
     OPOBJ1(GameClientProtId.OPOBJ1, 7),
     OPOBJ2(GameClientProtId.OPOBJ2, 7),
-    OPOBJ3_V1(GameClientProtId.OPOBJ3_V1, 7),
+    OPOBJ3(GameClientProtId.OPOBJ3, 7),
     OPOBJ4_V1(GameClientProtId.OPOBJ4_V1, 7),
     OPOBJ5_V1(GameClientProtId.OPOBJ5_V1, 7),
     OPOBJ1_V2(GameClientProtId.OPOBJ1_V2, 8),

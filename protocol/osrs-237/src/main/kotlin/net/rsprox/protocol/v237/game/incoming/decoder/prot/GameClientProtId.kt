@@ -108,7 +108,7 @@ internal object GameClientProtId {
     const val IF_BUTTONX = 104
     const val IF_SUBOP = 105
     const val OPOBJ3_V2 = 106
-    const val OPOBJ3_V1 = 107
+    const val OPOBJ3 = 107
     const val HISCORE_REQUEST = 108
     const val OPNPC3_V2 = 109
     const val OPNPC1 = 110
