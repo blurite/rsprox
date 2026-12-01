@@ -320,7 +320,7 @@ public class TranscriberPlugin(
             GameClientProt.OPOBJ1 -> pass(message, Transcriber::opObj)
             GameClientProt.OPOBJ2 -> pass(message, Transcriber::opObj)
             GameClientProt.OPOBJ3 -> pass(message, Transcriber::opObj)
-            GameClientProt.OPOBJ4_V1 -> pass(message, Transcriber::opObj)
+            GameClientProt.OPOBJ4 -> pass(message, Transcriber::opObj)
             GameClientProt.OPOBJ5_V1 -> pass(message, Transcriber::opObj)
             GameClientProt.OPOBJ1_V2 -> pass(message, Transcriber::opObjV2)
             GameClientProt.OPOBJ2_V2 -> pass(message, Transcriber::opObjV2)

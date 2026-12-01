@@ -9,7 +9,7 @@ internal object GameClientProtId {
     const val EVENT_NATIVE_MOUSE_CLICK_V1 = 5
     const val MOVE_GAMECLICK = 6
     const val RESUME_P_NAMEDIALOG = 7
-    const val OPOBJ4_V1 = 8
+    const val OPOBJ4 = 8
     const val OPNPC2_V2 = 9
     const val WINDOW_STATUS = 10
     const val FRIENDCHAT_KICK = 11

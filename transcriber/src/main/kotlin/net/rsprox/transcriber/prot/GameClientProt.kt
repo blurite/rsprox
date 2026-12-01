@@ -61,7 +61,7 @@ public enum class GameClientProt : Prot {
     OPOBJ1,
     OPOBJ2,
     OPOBJ3,
-    OPOBJ4_V1,
+    OPOBJ4,
     OPOBJ5_V1,
     OPOBJ1_V2,
     OPOBJ2_V2,
