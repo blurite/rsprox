@@ -78,7 +78,7 @@ internal object GameClientProtId {
     const val IF_SCRIPT_TRIGGER = 74
     const val CLOSE_MODAL = 75
     const val OPOBJT = 76
-    const val OPNPCT = 77
+    const val OPNPCT_V2 = 77
     const val IF_SUBOP = 78
     const val REFLECTION_CHECK_REPLY = 79
     const val IF_CRMVIEW_OP = 80

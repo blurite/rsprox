@@ -40,7 +40,7 @@ import net.rsprox.protocol.game.incoming.model.misc.user.SetHeading
 import net.rsprox.protocol.game.incoming.model.misc.user.Teleport
 import net.rsprox.protocol.game.incoming.model.misc.user.UpdatePlayerModelV1
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpc6
-import net.rsprox.protocol.game.incoming.model.npcs.OpNpcT
+import net.rsprox.protocol.game.incoming.model.npcs.OpNpcTV2
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcV1
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcV2
 import net.rsprox.protocol.game.incoming.model.objs.ExamineObjV2
@@ -836,7 +836,7 @@ public open class TextClientPacketTranscriber(
         root.scriptVarType("id", ScriptVarType.NPC, message.id)
     }
 
-    override fun opNpcT(message: OpNpcT) {
+    override fun opNpcTV2(message: OpNpcTV2) {
         if (!filters[PropertyFilter.OPNPCT]) return omit()
         root.npc(message.index)
         root.filteredBoolean("ctrl", message.controlKey)

@@ -52,7 +52,7 @@ internal object GameClientProtId {
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 60
     const val MOVE_MINIMAPCLICK = 61
     const val RESUME_P_COUNTDIALOG = 62
-    const val OPNPCT = 63
+    const val OPNPCT_V2 = 63
     const val OPPLAYER4 = 64
     const val OPOBJ4_V2 = 65
     const val FRIENDCHAT_SETRANK = 66

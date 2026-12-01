@@ -39,7 +39,7 @@ import net.rsprox.protocol.game.incoming.model.misc.user.SetHeading
 import net.rsprox.protocol.game.incoming.model.misc.user.Teleport
 import net.rsprox.protocol.game.incoming.model.misc.user.UpdatePlayerModelV1
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpc6
-import net.rsprox.protocol.game.incoming.model.npcs.OpNpcT
+import net.rsprox.protocol.game.incoming.model.npcs.OpNpcTV2
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcV1
 import net.rsprox.protocol.game.incoming.model.npcs.OpNpcV2
 import net.rsprox.protocol.game.incoming.model.objs.ExamineObjV2
@@ -409,7 +409,7 @@ public class IndexerTranscriber(
         binaryIndex.increment(IndexedType.NPC, message.id)
     }
 
-    override fun opNpcT(message: OpNpcT) {
+    override fun opNpcTV2(message: OpNpcTV2) {
         val npc = getNpcInAnyWorld(message.index) ?: return
         binaryIndex.increment(IndexedType.NPC, npc.id)
     }

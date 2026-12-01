@@ -22,12 +22,12 @@ public enum class GameClientProt(
     OPNPC4_V2(GameClientProtId.OPNPC4_V2, 4),
     OPNPC5_V2(GameClientProtId.OPNPC5_V2, 4),
     OPNPC6(GameClientProtId.OPNPC6, 2),
-    OPNPCT(GameClientProtId.OPNPCT, 11),
+    OPNPCT_V2(GameClientProtId.OPNPCT_V2, 11),
 
     @Deprecated(
         "Deprecated since inventory rework in revision 204, " +
-            "all usagesgo through OPNPCT now.",
-        replaceWith = ReplaceWith("OPNPCT"),
+            "all usagesgo through OPNPCT_V2 now.",
+        replaceWith = ReplaceWith("OPNPCT_V2"),
     )
     OPNPCU(GameClientProtId.OPNPCU, 11),
 

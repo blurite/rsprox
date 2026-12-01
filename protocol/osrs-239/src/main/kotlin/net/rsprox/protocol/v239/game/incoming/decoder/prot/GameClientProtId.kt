@@ -75,7 +75,7 @@ internal object GameClientProtId {
     const val OPWORLDENTITY4 = 83
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 84
     const val OPNPC5_V2 = 85
-    const val OPNPCT = 86
+    const val OPNPCT_V2 = 86
     const val OPPLAYERU = 87
     const val NO_TIMEOUT = 89
     const val OPWORLDENTITYU = 90

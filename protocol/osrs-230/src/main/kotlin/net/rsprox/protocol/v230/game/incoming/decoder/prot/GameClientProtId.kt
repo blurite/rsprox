@@ -72,7 +72,7 @@ internal object GameClientProtId {
     const val CLIENT_CHEAT = 68
     const val IGNORELIST_DEL = 69
     const val RESUME_P_COUNTDIALOG = 70
-    const val OPNPCT = 71
+    const val OPNPCT_V2 = 71
     const val OPPLAYER2 = 72
     const val OPPLAYER1 = 73
     const val OPPLAYER6 = 74

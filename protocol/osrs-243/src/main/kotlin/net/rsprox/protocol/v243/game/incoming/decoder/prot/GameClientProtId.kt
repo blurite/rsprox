@@ -84,7 +84,7 @@ internal object GameClientProtId {
     const val OPWORLDENTITY3 = 80
     const val WINDOW_STATUS = 81
     const val IF_SUBOP = 82
-    const val OPNPCT = 83
+    const val OPNPCT_V2 = 83
     const val OPPLAYERU = 84
     const val OPNPCU = 85
     const val OPPLAYER3 = 86

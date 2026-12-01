@@ -32,7 +32,7 @@ internal object GameClientProtId {
     const val SEND_SNAPSHOT = 28
     const val CLOSE_MODAL = 29
     const val OPOBJ5 = 30
-    const val OPNPCT = 31
+    const val OPNPCT_V2 = 31
     const val CLIENT_CHEAT = 32
     const val IF_SUBOP = 33
     const val OPNPC3 = 34

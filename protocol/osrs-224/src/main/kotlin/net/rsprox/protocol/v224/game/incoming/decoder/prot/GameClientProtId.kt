@@ -62,7 +62,7 @@ internal object GameClientProtId {
     const val RESUME_P_NAMEDIALOG = 58
     const val OPLOCT_V2 = 59
     const val IF_BUTTONT = 60
-    const val OPNPCT = 61
+    const val OPNPCT_V2 = 61
     const val OPOBJ5 = 62
     const val MAP_BUILD_COMPLETE = 63
     const val OPLOC2 = 64

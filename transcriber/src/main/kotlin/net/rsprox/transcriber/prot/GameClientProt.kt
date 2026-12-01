@@ -31,7 +31,7 @@ public enum class GameClientProt : Prot {
     OPNPC4_V2,
     OPNPC5_V2,
     OPNPC6,
-    OPNPCT,
+    OPNPCT_V2,
     OPNPCU,
 
     // Op loc

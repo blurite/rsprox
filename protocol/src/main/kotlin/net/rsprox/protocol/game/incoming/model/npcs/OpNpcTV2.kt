@@ -7,7 +7,7 @@ import net.rsprot.protocol.util.CombinedId
 import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
 
 /**
- * OpNpcT messages are fired whenever an interface component is targeted
+ * OpNpcTV2 messages are fired whenever an interface component is targeted
  * on a NPC, which, as of revision 204, includes using items from
  * the player's inventory on NPCs - the OpNpcU message was deprecated.
  * @property index the index of the npc the component was used on
@@ -19,7 +19,7 @@ import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
  * @property selectedObj the obj on the selected subcomponent, or -1 if none exists
  */
 @Suppress("DuplicatedCode", "MemberVisibilityCanBePrivate")
-public class OpNpcT private constructor(
+public class OpNpcTV2 private constructor(
     private val _index: UShort,
     public val controlKey: Boolean,
     private val _selectedCombinedId: CombinedId,
@@ -59,7 +59,7 @@ public class OpNpcT private constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as OpNpcT
+        other as OpNpcTV2
 
         if (_index != other._index) return false
         if (controlKey != other.controlKey) return false
@@ -80,7 +80,7 @@ public class OpNpcT private constructor(
     }
 
     override fun toString(): String =
-        "OpNpcT(" +
+        "OpNpcTV2(" +
             "index=$index, " +
             "controlKey=$controlKey, " +
             "selectedInterfaceId=$selectedInterfaceId, " +

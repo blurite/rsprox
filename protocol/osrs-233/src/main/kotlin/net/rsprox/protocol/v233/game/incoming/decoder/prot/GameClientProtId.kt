@@ -58,7 +58,7 @@ internal object GameClientProtId {
     const val SEND_SNAPSHOT = 54
     const val OPWORLDENTITY2 = 55
     const val OPLOC5 = 56
-    const val OPNPCT = 57
+    const val OPNPCT_V2 = 57
     const val OPLOC4 = 58
     const val FRIENDLIST_ADD = 59
     const val OPWORLDENTITYU = 60

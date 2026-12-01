@@ -60,7 +60,7 @@ internal object GameClientProtId {
     const val OPNPCU = 56
     const val EVENT_NATIVE_MOUSE_MOVE = 57
     const val RESUME_P_STRINGDIALOG = 58
-    const val OPNPCT = 59
+    const val OPNPCT_V2 = 59
     const val OPOBJ2_V2 = 60
     const val FRIENDCHAT_SETRANK = 61
     const val OPPLAYER7 = 62

@@ -78,7 +78,7 @@ internal object GameClientProtId {
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 74
     const val IF_SCRIPT_TRIGGER = 75
     const val OPLOC3 = 76
-    const val OPNPCT = 77
+    const val OPNPCT_V2 = 77
     const val OPPLAYER5 = 78
     const val OPPLAYER3 = 79
     const val MAP_BUILD_COMPLETE = 80

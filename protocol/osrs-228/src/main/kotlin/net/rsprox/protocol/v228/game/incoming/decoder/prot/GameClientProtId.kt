@@ -7,7 +7,7 @@ internal object GameClientProtId {
     const val CONNECTION_TELEMETRY = 3
     const val EVENT_MOUSE_MOVE = 4
     const val OPPLAYER4 = 5
-    const val OPNPCT = 6
+    const val OPNPCT_V2 = 6
     const val IF_BUTTON1 = 7
     const val DETECT_MODIFIED_CLIENT = 8
     const val OPPLAYER7 = 9

@@ -62,7 +62,7 @@ internal object GameClientProtId {
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 59
     const val EVENT_NATIVE_MOUSE_MOVE = 60
     const val OPPLAYERT = 61
-    const val OPNPCT = 62
+    const val OPNPCT_V2 = 62
     const val OPOBJ4_V2 = 63
     const val OPPLAYER6 = 64
     const val OPOBJ3_V2 = 65

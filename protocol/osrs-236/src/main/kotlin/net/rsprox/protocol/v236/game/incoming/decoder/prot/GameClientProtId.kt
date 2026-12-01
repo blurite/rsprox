@@ -54,7 +54,7 @@ internal object GameClientProtId {
     const val OPLOCT_V2 = 50
     const val TELEPORT = 51
     const val OPWORLDENTITYU = 52
-    const val OPNPCT = 53
+    const val OPNPCT_V2 = 53
     const val MOVE_GAMECLICK = 54
     const val IF_BUTTONT = 55
     const val EXAMINE_LOC = 56

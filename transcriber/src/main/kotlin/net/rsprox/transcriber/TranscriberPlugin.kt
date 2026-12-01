@@ -293,7 +293,7 @@ public class TranscriberPlugin(
             GameClientProt.OPNPC4_V2 -> pass(message, Transcriber::opNpcV2)
             GameClientProt.OPNPC5_V2 -> pass(message, Transcriber::opNpcV2)
             GameClientProt.OPNPC6 -> pass(message, Transcriber::opNpc6)
-            GameClientProt.OPNPCT -> pass(message, Transcriber::opNpcT)
+            GameClientProt.OPNPCT_V2 -> pass(message, Transcriber::opNpcTV2)
             GameClientProt.OPNPCU -> throw IllegalArgumentException("Unimplemented packet: $message")
             GameClientProt.OPLOC1 -> pass(message, Transcriber::opLoc)
             GameClientProt.OPLOC2 -> pass(message, Transcriber::opLoc)

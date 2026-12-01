@@ -3,7 +3,7 @@ package net.rsprox.protocol.v238.game.incoming.decoder.prot
 internal object GameClientProtId {
     const val EVENT_CAMERA_POSITION = 1
     const val CLANCHANNEL_FULL_REQUEST = 2
-    const val OPNPCT = 3
+    const val OPNPCT_V2 = 3
     const val TELEPORT = 4
     const val OPNPC5_V2 = 5
     const val IF_CRMVIEW_OP = 6

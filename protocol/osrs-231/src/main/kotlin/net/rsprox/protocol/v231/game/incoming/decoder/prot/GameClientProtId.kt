@@ -28,7 +28,7 @@ internal object GameClientProtId {
     const val IF_BUTTON10 = 24
     const val CLANCHANNEL_FULL_REQUEST = 25
     const val IF_SUBOP = 26
-    const val OPNPCT = 27
+    const val OPNPCT_V2 = 27
     const val OPLOC5 = 28
     const val OPLOC3 = 29
     const val EVENT_CAMERA_POSITION = 30
