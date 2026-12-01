@@ -16,7 +16,7 @@ import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamMoveToDeco
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamMoveToV2Decoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamResetDecoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamRotateBy
-import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamRotateToCoordinateV1Decoder
+import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamRotateToCoordinateDecoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamRotateToCoordinateV2Decoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamRotateToDecoder
 import net.rsprox.protocol.v236.game.outgoing.decoder.codec.camera.CamShakeDecoder
@@ -160,7 +160,7 @@ internal object ServerMessageDecoderRepository {
             ).apply {
                 bind(CamRotateToDecoder())
                 bind(CamRotateBy())
-                bind(CamRotateToCoordinateV1Decoder())
+                bind(CamRotateToCoordinateDecoder())
                 bind(CamRotateToCoordinateV2Decoder())
                 bind(CamLookAtDecoder())
                 bind(CamLookAtV2Decoder())

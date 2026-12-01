@@ -349,7 +349,7 @@ public class TextServerPacketTranscriber(
         root.boolean("heightrelative", message.heightRelative)
     }
 
-    override fun camRotateToCoordinateV1(message: CamRotateToCoordinateV1) {
+    override fun camRotateToCoordinate(message: CamRotateToCoordinate) {
         if (!filters[PropertyFilter.CAM_LOOKAT]) return omit()
         val coordInBuildArea = CoordInBuildArea(message.destinationXInBuildArea, message.destinationZInBuildArea)
         if (coordInBuildArea.invalid()) {

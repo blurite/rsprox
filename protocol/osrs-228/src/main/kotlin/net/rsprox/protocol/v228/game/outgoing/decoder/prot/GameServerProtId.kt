@@ -30,7 +30,7 @@ internal object GameServerProtId {
     const val NPC_SPOTANIM_SPECIFIC_V2 = 26
     const val VARP_SMALL = 27
     const val MAP_PROJANIM_V4 = 28
-    const val CAM_ROTATETO_COORDINATE_V1 = 29
+    const val CAM_ROTATETO_COORDINATE = 29
     const val CAM_SHAKE = 30
     const val REBUILD_REGION = 31
     const val IF_CLEARINV = 32

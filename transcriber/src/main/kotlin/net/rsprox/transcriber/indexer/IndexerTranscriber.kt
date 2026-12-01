@@ -494,7 +494,7 @@ public class IndexerTranscriber(
     override fun camLookAtCycles(message: CamLookAtCycles) {
     }
 
-    override fun camRotateToCoordinateV1(message: CamRotateToCoordinateV1) {
+    override fun camRotateToCoordinate(message: CamRotateToCoordinate) {
     }
 
     override fun camRotateToCoordinateV2(message: CamRotateToCoordinateV2) {

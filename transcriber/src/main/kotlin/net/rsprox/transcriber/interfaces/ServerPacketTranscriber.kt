@@ -87,7 +87,7 @@ public interface ServerPacketTranscriber {
 
     public fun camLookAtCycles(message: CamLookAtCycles)
 
-    public fun camRotateToCoordinateV1(message: CamRotateToCoordinateV1)
+    public fun camRotateToCoordinate(message: CamRotateToCoordinate)
 
     public fun camRotateToCoordinateV2(message: CamRotateToCoordinateV2)
 
