@@ -10,7 +10,7 @@ import net.rsprox.protocol.session.getNpcInfoBaseCoord
 import net.rsprox.protocol.session.getWorld
 import net.rsprox.protocol.v223.game.outgoing.decoder.prot.GameServerProt
 
-internal class NpcInfoSmallDecoder : ProxyMessageDecoder<NpcInfo> {
+internal class NpcInfoSmallV4Decoder : ProxyMessageDecoder<NpcInfo> {
     override val prot: ClientProt = GameServerProt.NPC_INFO_SMALL_V4
 
     override fun decode(
