@@ -11,6 +11,7 @@ import net.rsprox.cache.api.rs3.Rs3Gamevals
 import net.rsprox.cache.api.type.ClientScriptDefinitionProvider
 import net.rsprox.gui.App
 import net.rsprox.gui.AppIcons
+import net.rsprox.gui.components.SpecialCharacterHighlighter
 import net.rsprox.proxy.binary.BinaryHeader
 import net.rsprox.proxy.downloader.JagexNativeClientDownloader
 import net.rsprox.proxy.rs3.Rs3SessionMonitor
@@ -105,6 +106,7 @@ public class SessionPanel(
 
         val highlighter = ColorHighlighter(HighlightPredicate.ODD, getOddRowColor(), null)
         treeTable.addHighlighter(highlighter)
+        treeTable.addHighlighter(SpecialCharacterHighlighter())
 
         treeTable.addPropertyChangeListener { evt ->
             if ("UI" == evt.propertyName) {

@@ -2,6 +2,7 @@ package net.rsprox.gui.diagnostics
 
 import com.formdev.flatlaf.FlatClientProperties
 import com.formdev.flatlaf.util.UIScale
+import net.rsprox.gui.components.SpecialCharacterTextArea
 import java.awt.BorderLayout
 import java.awt.Dimension
 import java.awt.FlowLayout
@@ -13,7 +14,6 @@ import javax.swing.JComponent
 import javax.swing.JDialog
 import javax.swing.JPanel
 import javax.swing.JScrollPane
-import javax.swing.JTextArea
 import javax.swing.KeyStroke
 import javax.swing.Timer
 import javax.swing.UIManager
@@ -25,8 +25,7 @@ internal class ConsoleDialog(
     private val output: ConsoleOutput,
 ) : JDialog(owner, "RSProx Console", ModalityType.MODELESS) {
     private val text =
-        JTextArea().apply {
-            isEditable = false
+        SpecialCharacterTextArea().apply {
             font = UIManager.getFont("monospaced.font") ?: font
             val inset = UIScale.scale(8)
             border = BorderFactory.createEmptyBorder(inset, inset, inset, inset)
@@ -99,10 +98,9 @@ internal class ConsoleDialog(
     private fun refresh() {
         val update = output.readAfter(endOffset)
         if (update.startOffset == startOffset && update.endOffset == endOffset) return
-        val document = text.document
-        val removed = (update.startOffset - startOffset).coerceIn(0L, document.length.toLong()).toInt()
-        if (removed > 0) document.remove(0, removed)
-        text.append(update.text)
+        val removed = (update.startOffset - startOffset).coerceIn(0L, endOffset - startOffset).toInt()
+        if (removed > 0) text.removeOriginalPrefix(removed)
+        text.appendOriginalText(update.text)
         startOffset = update.startOffset
         endOffset = update.endOffset
         if (follow.isSelected) scrollToEnd()

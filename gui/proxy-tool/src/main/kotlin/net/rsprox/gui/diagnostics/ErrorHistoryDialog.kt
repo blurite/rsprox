@@ -2,6 +2,8 @@ package net.rsprox.gui.diagnostics
 
 import com.formdev.flatlaf.FlatClientProperties
 import com.formdev.flatlaf.util.UIScale
+import net.rsprox.gui.components.SpecialCharacterTextArea
+import net.rsprox.gui.components.outlineSpecialCharacters
 import java.awt.BorderLayout
 import java.awt.Component
 import java.awt.Dimension
@@ -18,7 +20,6 @@ import javax.swing.JList
 import javax.swing.JPanel
 import javax.swing.JScrollPane
 import javax.swing.JSplitPane
-import javax.swing.JTextArea
 import javax.swing.KeyStroke
 import javax.swing.ListCellRenderer
 import javax.swing.ListSelectionModel
@@ -32,8 +33,7 @@ internal class ErrorHistoryDialog(
 ) : JDialog(owner, title, ModalityType.MODELESS) {
     private val errorList = JList<ErrorHistory.Entry>()
     private val details =
-        JTextArea().apply {
-            isEditable = false
+        SpecialCharacterTextArea().apply {
             lineWrap = true
             wrapStyleWord = true
             border =
@@ -68,6 +68,8 @@ internal class ErrorHistoryDialog(
                 val count = if (entry.occurrences > 1) " · ${entry.occurrences}×" else ""
                 val label = "${TIME.format(entry.lastSeen)}  ${entry.details.level}  $message$count"
                 renderer.getListCellRendererComponent(list, label, index, selected, focused)
+                renderer.outlineSpecialCharacters()
+                renderer
             }
         errorList.addListSelectionListener {
             if (!it.valueIsAdjusting) showDetails(errorList.selectedValue)
@@ -148,7 +150,7 @@ internal class ErrorHistoryDialog(
 
     private fun showDetails(entry: ErrorHistory.Entry?) {
         copyButton.isEnabled = entry != null
-        details.text =
+        details.replaceOriginalText(
             if (entry == null) {
                 "No errors recorded."
             } else {
@@ -166,7 +168,8 @@ internal class ErrorHistoryDialog(
                         append(it)
                     }
                 }
-            }
+            },
+        )
         details.caretPosition = 0
     }
 

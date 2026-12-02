@@ -16,6 +16,7 @@ import net.rsprox.cache.store.LocalReplayDiskCacheStore
 import net.rsprox.cache.store.ReplayCacheMatch
 import net.rsprox.cache.store.ReplayDiskCacheStore
 import net.rsprox.gui.components.SessionTypeCellRenderer
+import net.rsprox.gui.components.SpecialCharacterHighlighter
 import net.rsprox.gui.sessions.SessionType
 import net.rsprox.proxy.binary.BinaryHeader
 import net.rsprox.proxy.config.BINARY_PATH
@@ -514,6 +515,7 @@ public class ReplayPanel(
             )
         replayTree.addHighlighter(highlighter)
         replayTree.addHighlighter(currentTickHighlighter)
+        replayTree.addHighlighter(SpecialCharacterHighlighter())
         replayTree.addPropertyChangeListener { evt ->
             if ("UI" == evt.propertyName) {
                 highlighter.background = getOddRowColor()
