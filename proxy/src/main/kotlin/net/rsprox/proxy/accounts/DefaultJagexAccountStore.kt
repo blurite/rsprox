@@ -27,6 +27,7 @@ public class DefaultJagexAccountStore(
     private var backingSelectedCharacterId: Int? = null
     override var selectedCharacterId: Int?
         get() = backingSelectedCharacterId
+
         @Synchronized
         set(value) {
             if (value == backingSelectedCharacterId) return
@@ -42,7 +43,10 @@ public class DefaultJagexAccountStore(
         val loadedAllCharacters = ForkJoinPool.commonPool().invokeAll(jobs).all { it.get() }
 
         val selected = selectedCharacterId
-        if (loadedAllCharacters && selected != null && accounts.none { account -> account.characters.any { it.accountId == selected } }) {
+        if (loadedAllCharacters &&
+            selected != null &&
+            accounts.none { account -> account.characters.any { it.accountId == selected } }
+        ) {
             logger.warn { "Selected character id $selected is invalid, resetting" }
             selectedCharacterId = null
         }
@@ -51,22 +55,25 @@ public class DefaultJagexAccountStore(
     override fun add(account: JagexAccount) {
         val subject = requireNotNull(account.subject) { "Jagex ID token is missing its account ID." }
         if (account.sessionId == null) {
-            account.sessionId = checkNotNull(requestSessionId(account.idToken)) { "Jagex did not return a game session." }
+            account.sessionId =
+                checkNotNull(requestSessionId(account.idToken)) { "Jagex did not return a game session." }
         }
-        val characters = checkNotNull(fetchCharacters(checkNotNull(account.sessionId))) { "Unable to load Jagex characters." }
+        val characters =
+            checkNotNull(fetchCharacters(checkNotNull(account.sessionId))) { "Unable to load Jagex characters." }
         account.updateCharacters(characters)
         synchronized(this) {
             val firstMatch = accounts.indexOfFirst { it.subject == subject }
-            val updated = buildList {
-                for ((index, existing) in accounts.withIndex()) {
-                    if (index == firstMatch) {
-                        add(account)
-                    } else if (existing.subject != subject) {
-                        add(existing)
+            val updated =
+                buildList {
+                    for ((index, existing) in accounts.withIndex()) {
+                        if (index == firstMatch) {
+                            add(account)
+                        } else if (existing.subject != subject) {
+                            add(existing)
+                        }
                     }
+                    if (firstMatch == -1) add(account)
                 }
-                if (firstMatch == -1) add(account)
-            }
             write(updated, selectedCharacterId)
             accounts = updated
         }
@@ -89,7 +96,10 @@ public class DefaultJagexAccountStore(
         this.backingSelectedCharacterId = selectedCharacterId
     }
 
-    private fun write(accounts: List<JagexAccount>, selectedCharacterId: Int?) {
+    private fun write(
+        accounts: List<JagexAccount>,
+        selectedCharacterId: Int?,
+    ) {
         file.write(
             buildString {
                 for (account in accounts) {

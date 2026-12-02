@@ -12,7 +12,8 @@ val jagexBrowsers by configurations.creating {
     isTransitive = false
 }
 val swtVersion = libs.versions.swt.get()
-val swtPlatforms = listOf("win32.win32.x86_64", "gtk.linux.x86_64", "gtk.linux.aarch64", "cocoa.macosx.x86_64", "cocoa.macosx.aarch64")
+val swtPlatforms =
+    listOf("win32.win32.x86_64", "gtk.linux.x86_64", "gtk.linux.aarch64", "cocoa.macosx.x86_64", "cocoa.macosx.aarch64")
 
 dependencies {
     implementation(projects.gui.splashScreen)

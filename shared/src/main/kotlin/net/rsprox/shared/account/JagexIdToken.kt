@@ -15,7 +15,11 @@ public class JagexIdToken private constructor(
                 val claims = JWT.decode(token)
                 JagexIdToken(
                     claims.subject?.takeIf(String::isNotBlank),
-                    claims.getClaim("nickname").asString()?.trim()?.takeIf(String::isNotEmpty),
+                    claims
+                        .getClaim("nickname")
+                        .asString()
+                        ?.trim()
+                        ?.takeIf(String::isNotEmpty),
                     claims.getClaim("nonce").asString(),
                 )
             } catch (_: JWTDecodeException) {

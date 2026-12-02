@@ -374,8 +374,12 @@ public class LaunchBar(
             if (favourites.size < 3) {
                 favourites += character.accountId
             } else {
-                val characters = App.service.jagexAccountStore.accounts.flatMap { it.characters }.associateBy { it.accountId }
-                val options = favourites.map { characters[it]?.safeDisplayName ?: "Unavailable character ($it)" } + "Cancel"
+                val characters =
+                    App.service.jagexAccountStore.accounts
+                        .flatMap { it.characters }
+                        .associateBy { it.accountId }
+                val options =
+                    favourites.map { characters[it]?.safeDisplayName ?: "Unavailable character ($it)" } + "Cancel"
                 val choice =
                     JOptionPane.showOptionDialog(
                         this,
@@ -404,7 +408,12 @@ public class LaunchBar(
             } else {
                 null
             }
-        sessionsPanel.createSession(sessionType, character, rs3Beta = sessionType.isRs3 && rs3BetaToggle.isSelected, proxyTarget = proxyTarget)
+        sessionsPanel.createSession(
+            sessionType,
+            character,
+            rs3Beta = sessionType.isRs3 && rs3BetaToggle.isSelected,
+            proxyTarget = proxyTarget,
+        )
     }
 
     private fun importProxyTargets() {
@@ -645,7 +654,13 @@ public class LaunchBar(
 
             var showFocus = true
             var openedWithMouse = false
-            putClientProperty(FlatClientProperties.COMPONENT_FOCUS_OWNER, Predicate<JComponent> { showFocus && it.hasFocus() })
+            putClientProperty(
+                FlatClientProperties.COMPONENT_FOCUS_OWNER,
+                Predicate<JComponent> {
+                    showFocus &&
+                        it.hasFocus()
+                },
+            )
             addPopupMenuListener(
                 object : PopupMenuListener {
                     override fun popupMenuWillBecomeVisible(event: PopupMenuEvent) {

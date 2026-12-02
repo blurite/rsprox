@@ -11,9 +11,14 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 
 internal object EmbeddedJagexSignIn {
-    class StartupFailure(message: String) : IOException(message)
+    class StartupFailure(
+        message: String,
+    ) : IOException(message)
 
-    fun requestCallback(authorizationUri: URI, state: String): URI? {
+    fun requestCallback(
+        authorizationUri: URI,
+        state: String,
+    ): URI? {
         val os = getOperatingSystem()
         val platform =
             when (os) {
@@ -42,13 +47,14 @@ internal object EmbeddedJagexSignIn {
             helper.openStream().use { Files.copy(it, helperPath, StandardCopyOption.REPLACE_EXISTING) }
             val javaCommand = if (os == OperatingSystem.WINDOWS) "javaw.exe" else "java"
             val java = Path.of(System.getProperty("java.home"), "bin", javaCommand)
-            val command = buildList {
-                add(java.toString())
-                if (os == OperatingSystem.MAC) add("-XstartOnFirstThread")
-                add("-cp")
-                add("$helperPath${File.pathSeparator}$browserPath")
-                add("net.rsprox.gui.auth.JagexSignInWindow")
-            }
+            val command =
+                buildList {
+                    add(java.toString())
+                    if (os == OperatingSystem.MAC) add("-XstartOnFirstThread")
+                    add("-cp")
+                    add("$helperPath${File.pathSeparator}$browserPath")
+                    add("net.rsprox.gui.auth.JagexSignInWindow")
+                }
             val process = ProcessBuilder(command).redirectError(ProcessBuilder.Redirect.DISCARD).start()
             try {
                 process.outputStream.bufferedWriter().use { writer ->
@@ -57,9 +63,10 @@ internal object EmbeddedJagexSignIn {
                     writer.write(state)
                     writer.newLine()
                 }
-                val callback = process.inputStream.bufferedReader().useLines { lines ->
-                    lines.lastOrNull { it.startsWith("callback:") }?.removePrefix("callback:")
-                }
+                val callback =
+                    process.inputStream.bufferedReader().useLines { lines ->
+                        lines.lastOrNull { it.startsWith("callback:") }?.removePrefix("callback:")
+                    }
                 return when (val exitCode = process.waitFor()) {
                     0 -> URI(checkNotNull(callback) { "Missing Jagex sign-in callback" })
                     2 -> null

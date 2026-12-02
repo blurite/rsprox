@@ -51,7 +51,12 @@ public class ManageLinkedAccountsDialog(
     sessionsPanel: SessionsPanel,
 ) : JDialog(SwingUtilities.getWindowAncestor(sessionsPanel), "Jagex Accounts", ModalityType.APPLICATION_MODAL) {
     private val store = App.service.jagexAccountStore
-    private val listBackground = ColorFunctions.mix(UIManager.getColor("Panel.background"), UIManager.getColor("Label.foreground"), 0.96f)
+    private val listBackground =
+        ColorFunctions.mix(
+            UIManager.getColor("Panel.background"),
+            UIManager.getColor("Label.foreground"),
+            0.96f,
+        )
     private val rows =
         JXPanel().apply {
             layout = MigLayout("insets 0, gap 0, fillx, wrap 1", "[grow, fill]", "[]")
@@ -71,54 +76,62 @@ public class ManageLinkedAccountsDialog(
             "toolbar.pressedBackground" to ColorFunctions.shade(addAccent, 0.12f),
             "toolbar.focusColor" to addForeground,
         )
-    private val addButton = FlatButton().apply {
-        text = "Add account"
-        foreground = addForeground
-        buttonType = FlatButton.ButtonType.toolBarButton
-        toolTipText = "Add a Jagex account in RSProx"
-        putClientProperty(FlatClientProperties.STYLE, addButtonStyle + ("toolbar.margin" to Insets(0, 10, 0, 10)))
-        addActionListener { addAccount(SignInMethod.EMBEDDED) }
-    }
-    private val addOptionsButton = FlatButton().apply {
-        icon = AppIcons.Expand.derive(14, 14).setColorFilter(FlatSVGIcon.ColorFilter { _ -> addForeground })
-        buttonType = FlatButton.ButtonType.toolBarButton
-        toolTipText = "Other sign-in options"
-        getAccessibleContext().accessibleName = toolTipText
-        putClientProperty(FlatClientProperties.STYLE, addButtonStyle + ("toolbar.margin" to Insets(0, 0, 0, 0)))
-        addActionListener { showAddOptions() }
-    }
-    private val addControls = JPanel(MigLayout("insets 0, gap 0, novisualpadding", "[][][]", "[]")).apply {
-        background = addAccent
-        border = FlatLineBorder(Insets(1, 1, 1, 1), UIManager.getColor("Separator.foreground"), 1f, 8)
-        add(addButton, "h 30!")
-        add(JSeparator(SwingConstants.VERTICAL), "w 1!, h 16!")
-        add(addOptionsButton, "w 28!, h 30!")
-    }
-    private val progress = JXBusyLabel(UIScale.scale(Dimension(16, 16))).apply {
-        busyPainter.baseColor = UIManager.getColor("Separator.foreground")
-        busyPainter.highlightColor = UIManager.getColor("Label.foreground")
-    }
-    private val statusText = JTextArea().apply {
-        font = UIManager.getFont("Label.font")
-        isEditable = false
-        isFocusable = false
-        isOpaque = false
-        lineWrap = true
-        wrapStyleWord = true
-    }
-    private val cancelButton = FlatButton().apply {
-        text = "Cancel"
-        addActionListener { browserRequest?.cancel(false) }
-    }
+    private val addButton =
+        FlatButton().apply {
+            text = "Add account"
+            foreground = addForeground
+            buttonType = FlatButton.ButtonType.toolBarButton
+            toolTipText = "Add a Jagex account in RSProx"
+            putClientProperty(FlatClientProperties.STYLE, addButtonStyle + ("toolbar.margin" to Insets(0, 10, 0, 10)))
+            addActionListener { addAccount(SignInMethod.EMBEDDED) }
+        }
+    private val addOptionsButton =
+        FlatButton().apply {
+            icon = AppIcons.Expand.derive(14, 14).setColorFilter(FlatSVGIcon.ColorFilter { _ -> addForeground })
+            buttonType = FlatButton.ButtonType.toolBarButton
+            toolTipText = "Other sign-in options"
+            getAccessibleContext().accessibleName = toolTipText
+            putClientProperty(FlatClientProperties.STYLE, addButtonStyle + ("toolbar.margin" to Insets(0, 0, 0, 0)))
+            addActionListener { showAddOptions() }
+        }
+    private val addControls =
+        JPanel(MigLayout("insets 0, gap 0, novisualpadding", "[][][]", "[]")).apply {
+            background = addAccent
+            border = FlatLineBorder(Insets(1, 1, 1, 1), UIManager.getColor("Separator.foreground"), 1f, 8)
+            add(addButton, "h 30!")
+            add(JSeparator(SwingConstants.VERTICAL), "w 1!, h 16!")
+            add(addOptionsButton, "w 28!, h 30!")
+        }
+    private val progress =
+        JXBusyLabel(UIScale.scale(Dimension(16, 16))).apply {
+            busyPainter.baseColor = UIManager.getColor("Separator.foreground")
+            busyPainter.highlightColor = UIManager.getColor("Label.foreground")
+        }
+    private val statusText =
+        JTextArea().apply {
+            font = UIManager.getFont("Label.font")
+            isEditable = false
+            isFocusable = false
+            isOpaque = false
+            lineWrap = true
+            wrapStyleWord = true
+        }
+    private val cancelButton =
+        FlatButton().apply {
+            text = "Cancel"
+            addActionListener { browserRequest?.cancel(false) }
+        }
+
     init {
         showFocusForKeyboardNavigation()
         defaultCloseOperation = DISPOSE_ON_CLOSE
         contentPane = JPanel(MigLayout("insets 18 20 14 20, fill, wrap 1", "[grow, fill]", "[grow, fill]12[]"))
         val listPadding = UIScale.scale(4)
-        accountPages.border = BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(UIManager.getColor("Separator.foreground")),
-            BorderFactory.createEmptyBorder(listPadding, listPadding, listPadding, listPadding),
-        )
+        accountPages.border =
+            BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(UIManager.getColor("Separator.foreground")),
+                BorderFactory.createEmptyBorder(listPadding, listPadding, listPadding, listPadding),
+            )
         accountPages.background = listBackground
         accountPages.add(
             JPanel(MigLayout("insets 0, fill", "[grow, center]", "[grow, center]")).apply {
@@ -138,7 +151,9 @@ public class ManageLinkedAccountsDialog(
         )
         contentPane.add(accountPages, "w 0:480, h 0:172, grow")
         contentPane.add(
-            JPanel(MigLayout("insets 0, gapx 8, fillx, hidemode 3, novisualpadding", "[][grow, fill][]12[]", "[]")).apply {
+            JPanel(
+                MigLayout("insets 0, gapx 8, fillx, hidemode 3, novisualpadding", "[][grow, fill][]12[]", "[]"),
+            ).apply {
                 add(progress, "cell 0 0")
                 // The text should wrap within the space left by the buttons.
                 add(statusText, "cell 1 0, w 0:0, growx")
@@ -156,8 +171,11 @@ public class ManageLinkedAccountsDialog(
         )
         rootPane.registerKeyboardAction(
             {
-                if (cancelButton.isShowing) browserRequest?.cancel(false)
-                else if (addButton.isEnabled) dispose()
+                if (cancelButton.isShowing) {
+                    browserRequest?.cancel(false)
+                } else if (addButton.isEnabled) {
+                    dispose()
+                }
             },
             KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
             JComponent.WHEN_IN_FOCUSED_WINDOW,
@@ -212,15 +230,16 @@ public class ManageLinkedAccountsDialog(
                 finishAddingAccount(method, null, failure)
                 return
             }
-        account.thenApplyAsync { linked ->
-            if (linked != null) {
-                SwingUtilities.invokeLater { showStatus("Adding account…", working = true) }
-                store.add(linked)
+        account
+            .thenApplyAsync { linked ->
+                if (linked != null) {
+                    SwingUtilities.invokeLater { showStatus("Adding account…", working = true) }
+                    store.add(linked)
+                }
+                linked
+            }.whenComplete { linked, failure ->
+                SwingUtilities.invokeLater { finishAddingAccount(method, linked, failure) }
             }
-            linked
-        }.whenComplete { linked, failure ->
-            SwingUtilities.invokeLater { finishAddingAccount(method, linked, failure) }
-        }
     }
 
     private fun finishAddingAccount(
@@ -296,7 +315,9 @@ public class ManageLinkedAccountsDialog(
                 addActionListener { removeAccount(account, name) }
             }
         removeButtons.add(removeButton)
-        return JPanel(MigLayout("insets 12 10 12 10, gapy 4, fillx, novisualpadding", "[grow, fill]14[]", "[][]")).apply {
+        return JPanel(
+            MigLayout("insets 12 10 12 10, gapy 4, fillx, novisualpadding", "[grow, fill]14[]", "[][]"),
+        ).apply {
             isOpaque = false
             add(
                 JLabel().apply {
@@ -307,7 +328,9 @@ public class ManageLinkedAccountsDialog(
             )
             add(removeButton, "spany 2, aligny top, h 28!, wrap")
             add(
-                JTextArea(account.characters.joinToString(", ") { it.safeDisplayName }.ifEmpty { "No characters available" }).apply {
+                JTextArea(
+                    account.characters.joinToString(", ") { it.safeDisplayName }.ifEmpty { "No characters available" },
+                ).apply {
                     font = UIManager.getFont("Label.font")
                     isEditable = false
                     isFocusable = false

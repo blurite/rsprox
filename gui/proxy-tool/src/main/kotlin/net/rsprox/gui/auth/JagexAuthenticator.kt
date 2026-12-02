@@ -25,7 +25,14 @@ public class JagexAuthenticator {
                     desktop.browse(url)
                 } else if (System.getProperty("os.name").contains("Linux")) {
                     val user = System.getenv("SUDO_USER")
-                    val command = if (user.isNullOrBlank()) listOf("xdg-open") else listOf("sudo", "--user", user, "xdg-open")
+                    val command =
+                        if (user.isNullOrBlank()) {
+                            listOf(
+                                "xdg-open",
+                            )
+                        } else {
+                            listOf("sudo", "--user", user, "xdg-open")
+                        }
                     ProcessBuilder(command + url.toASCIIString()).start()
                 } else {
                     error("Unsupported OS for opening browser")
@@ -66,19 +73,29 @@ public class JagexAuthenticator {
         private const val CLIENT_ID = "1fddee4e-b100-4f4e-b2b0-097f9088f9d2"
         private val random = SecureRandom()
 
-        fun validateResponse(parameters: Map<String, List<String>>, state: String, nonce: String): String {
+        fun validateResponse(
+            parameters: Map<String, List<String>>,
+            state: String,
+            nonce: String,
+        ): String {
             check(parameters["error"] == null) { "Jagex declined the sign-in" }
             check(parameters["state"]?.singleOrNull() == state) { "Invalid Jagex sign-in state" }
             check(!parameters["code"]?.singleOrNull().isNullOrBlank()) { "Missing Jagex authorization code" }
             val idToken =
-                checkNotNull(parameters["id_token"]?.singleOrNull()?.takeIf(String::isNotBlank)) { "Missing Jagex ID token" }
+                checkNotNull(
+                    parameters["id_token"]?.singleOrNull()?.takeIf(String::isNotBlank),
+                ) { "Missing Jagex ID token" }
             check(JagexIdToken.decode(idToken)?.nonce == nonce) { "Invalid Jagex sign-in nonce" }
             return idToken
         }
 
-        private fun randomParameter(): String = Base64.getUrlEncoder().withoutPadding().encodeToString(ByteArray(32).also(random::nextBytes))
+        private fun randomParameter(): String =
+            Base64.getUrlEncoder().withoutPadding().encodeToString(ByteArray(32).also(random::nextBytes))
 
-        private fun authorizationUri(state: String, nonce: String): URI =
+        private fun authorizationUri(
+            state: String,
+            nonce: String,
+        ): URI =
             URI(
                 "$AUTH_ENDPOINT?response_type=id_token+code" +
                     "&client_id=$CLIENT_ID" +

@@ -19,31 +19,35 @@ import javax.swing.SwingUtilities
 internal fun Component.showFocusForKeyboardNavigation() {
     var keyboardFocusVisible = EventQueue.getCurrentEvent() is KeyEvent
     val keyboardFocusOwner = Predicate<JComponent> { keyboardFocusVisible && it.isEnabled && it.hasFocus() }
-    val listener = AWTEventListener { event ->
-        if (event.id != MouseEvent.MOUSE_PRESSED && event.id != FocusEvent.FOCUS_GAINED) return@AWTEventListener
-        val source = event.source as? Component ?: return@AWTEventListener
-        if (!source.belongsTo(this)) return@AWTEventListener
+    val listener =
+        AWTEventListener { event ->
+            if (event.id != MouseEvent.MOUSE_PRESSED && event.id != FocusEvent.FOCUS_GAINED) return@AWTEventListener
+            val source = event.source as? Component ?: return@AWTEventListener
+            if (!source.belongsTo(this)) return@AWTEventListener
 
-        when (event) {
-            is MouseEvent -> {
-                keyboardFocusVisible = false
-                KeyboardFocusManager.getCurrentKeyboardFocusManager().focusOwner?.repaint()
-            }
-            is FocusEvent -> {
-                when (event.cause) {
-                    FocusEvent.Cause.TRAVERSAL,
-                    FocusEvent.Cause.TRAVERSAL_FORWARD,
-                    FocusEvent.Cause.TRAVERSAL_BACKWARD,
-                    FocusEvent.Cause.TRAVERSAL_UP,
-                    FocusEvent.Cause.TRAVERSAL_DOWN,
-                    -> keyboardFocusVisible = true
-                    else -> Unit
+            when (event) {
+                is MouseEvent -> {
+                    keyboardFocusVisible = false
+                    KeyboardFocusManager.getCurrentKeyboardFocusManager().focusOwner?.repaint()
                 }
-                (source as? JComponent)?.putClientProperty(FlatClientProperties.COMPONENT_FOCUS_OWNER, keyboardFocusOwner)
-                source.repaint()
+                is FocusEvent -> {
+                    when (event.cause) {
+                        FocusEvent.Cause.TRAVERSAL,
+                        FocusEvent.Cause.TRAVERSAL_FORWARD,
+                        FocusEvent.Cause.TRAVERSAL_BACKWARD,
+                        FocusEvent.Cause.TRAVERSAL_UP,
+                        FocusEvent.Cause.TRAVERSAL_DOWN,
+                        -> keyboardFocusVisible = true
+                        else -> Unit
+                    }
+                    (source as? JComponent)?.putClientProperty(
+                        FlatClientProperties.COMPONENT_FOCUS_OWNER,
+                        keyboardFocusOwner,
+                    )
+                    source.repaint()
+                }
             }
         }
-    }
     addHierarchyListener { event ->
         if (event.changeFlags and HierarchyEvent.DISPLAYABILITY_CHANGED.toLong() == 0L) return@addHierarchyListener
         if (isDisplayable) {

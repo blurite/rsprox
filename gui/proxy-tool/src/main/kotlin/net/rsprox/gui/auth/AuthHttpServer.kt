@@ -64,7 +64,10 @@ public class AuthHttpServer {
     }
 
     @Synchronized
-    public fun waitForResponse(state: String, nonce: String): CompletableFuture<String> {
+    public fun waitForResponse(
+        state: String,
+        nonce: String,
+    ): CompletableFuture<String> {
         check(state !in pending) { "A sign-in attempt already uses this state" }
         if (pending.isEmpty()) {
             // Windows can keep the port bound until the closed socket is deregistered from the selector.
@@ -100,15 +103,16 @@ public class AuthHttpServer {
         val state = parameters["state"]?.singleOrNull() ?: return false
         val request = pending[state] ?: return false
         val declined = parameters["error"]?.singleOrNull() != null
-        val idToken = try {
-            if (declined) {
-                null
-            } else {
-                JagexAuthenticator.validateResponse(parameters, state, request.nonce)
+        val idToken =
+            try {
+                if (declined) {
+                    null
+                } else {
+                    JagexAuthenticator.validateResponse(parameters, state, request.nonce)
+                }
+            } catch (_: IllegalStateException) {
+                return false
             }
-        } catch (_: IllegalStateException) {
-            return false
-        }
         pending.remove(state)
         if (pending.isEmpty()) {
             val listener = checkNotNull(listener)
@@ -171,7 +175,8 @@ public class AuthHttpServer {
                 val accepted =
                     try {
                         val fragment = QueryStringDecoder(form, false).parameters()["response"]?.singleOrNull()
-                        fragment != null && acceptResponse(QueryStringDecoder(fragment, false).parameters(), ctx.channel())
+                        fragment != null &&
+                            acceptResponse(QueryStringDecoder(fragment, false).parameters(), ctx.channel())
                     } catch (_: IllegalArgumentException) {
                         false
                     }
@@ -221,7 +226,10 @@ public class AuthHttpServer {
             ctx.writeAndFlush(response).addListener { ctx.close() }
         }
 
-        private fun createSignInPage(title: String, body: String): String =
+        private fun createSignInPage(
+            title: String,
+            body: String,
+        ): String =
             """
             <!DOCTYPE html>
             <html lang="en">
