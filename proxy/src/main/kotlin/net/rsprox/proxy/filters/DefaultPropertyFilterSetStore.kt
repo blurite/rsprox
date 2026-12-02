@@ -8,51 +8,61 @@ public class DefaultPropertyFilterSetStore(
     private val rootPath: Path,
     private val filterSets: MutableList<PropertyFilterSet> = mutableListOf(),
 ) : PropertyFilterSetStore {
+    @Volatile
+    private var activeSet = findActiveSet()
+
+    @get:Synchronized
     override val size: Int
         get() = filterSets.size
 
+    @Synchronized
     override fun create(name: String): PropertyFilterSet {
-        for (filter in filterSets) {
-            if (filter is DefaultPropertyFilterSet) {
-                filter.setActive(false)
+        try {
+            for (filter in filterSets) {
+                if (filter is DefaultPropertyFilterSet) {
+                    filter.setActive(false)
+                }
             }
+            return DefaultPropertyFilterSet.create(rootPath, name).also { filterSets += it }
+        } finally {
+            activeSet = findActiveSet()
         }
-        val filter = DefaultPropertyFilterSet.create(rootPath, name)
-        filterSets += filter
-        return filter
     }
 
+    @Synchronized
     override fun delete(index: Int): PropertyFilterSet? {
         if (index == 0) throw IllegalArgumentException("Element at index 0 cannot be deleted.")
         val element = filterSets.getOrNull(index) ?: return null
         element.deleteBackingFile()
         filterSets.removeAt(index)
+        activeSet = findActiveSet()
         return element
     }
 
+    @Synchronized
     override fun get(index: Int): PropertyFilterSet? {
         return filterSets.getOrNull(index)
     }
 
-    override fun getActive(): PropertyFilterSet {
-        val activeFilter =
-            filterSets
-                .filterIsInstance<DefaultPropertyFilterSet>()
-                .find { it.isActive() }
-        return activeFilter ?: filterSets.first()
+    override fun getActive(): PropertyFilterSet = activeSet ?: throw NoSuchElementException("List is empty.")
+
+    @Synchronized
+    override fun setActive(index: Int) {
+        val selected = filterSets.getOrNull(index)
+        try {
+            for (filter in filterSets) {
+                if (filter is DefaultPropertyFilterSet && filter !== selected) {
+                    filter.setActive(false)
+                }
+            }
+            (selected as? DefaultPropertyFilterSet)?.setActive(true)
+        } finally {
+            activeSet = findActiveSet()
+        }
     }
 
-    override fun setActive(index: Int) {
-        for (filter in filterSets) {
-            if (filter is DefaultPropertyFilterSet) {
-                filter.setActive(false)
-            }
-        }
-        val filterSet = filterSets.getOrNull(index) ?: return
-        if (filterSet is DefaultPropertyFilterSet) {
-            filterSet.setActive(true)
-        }
-    }
+    private fun findActiveSet(): PropertyFilterSet? =
+        filterSets.firstOrNull { it is DefaultPropertyFilterSet && it.isActive() } ?: filterSets.firstOrNull()
 
     public companion object {
         public fun load(path: Path): PropertyFilterSetStore {

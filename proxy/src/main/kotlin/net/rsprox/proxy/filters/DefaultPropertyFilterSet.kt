@@ -19,6 +19,9 @@ public class DefaultPropertyFilterSet(
     private val filters: MutableMap<String, Boolean>,
     private val regexFilters: MutableList<RegexFilter>,
 ) : PropertyFilterSet {
+    @Volatile
+    private var enabledFilters = readEnabledFilters()
+
     override fun getCreationTime(): Long {
         return creationTime
     }
@@ -35,18 +38,18 @@ public class DefaultPropertyFilterSet(
         path.deleteIfExists()
     }
 
-    override fun get(filter: PropertyFilter): Boolean {
-        return filters[filter.name] ?: filter.enabled
-    }
+    override fun get(filter: PropertyFilter): Boolean = enabledFilters[filter.ordinal]
 
+    @Synchronized
     override fun set(
         filter: PropertyFilter,
         enabled: Boolean,
     ) {
         filters[filter.name] = enabled
-        save()
+        saveFilters()
     }
 
+    @Synchronized
     override fun set(
         category: ProtCategory,
         enabled: Boolean,
@@ -56,9 +59,10 @@ public class DefaultPropertyFilterSet(
                 filters[filter.name] = enabled
             }
         }
-        save()
+        saveFilters()
     }
 
+    @Synchronized
     override fun set(
         streamDirection: StreamDirection,
         enabled: Boolean,
@@ -68,37 +72,42 @@ public class DefaultPropertyFilterSet(
                 filters[filter.name] = enabled
             }
         }
-        save()
+        saveFilters()
     }
 
+    @Synchronized
     override fun setAll(enabled: Boolean) {
         for (filter in PropertyFilter.entries) {
             filters[filter.name] = enabled
         }
-        save()
+        saveFilters()
     }
 
+    @Synchronized
     override fun setDefaults() {
         for (filter in PropertyFilter.entries) {
             filters[filter.name] = filter.enabled
         }
-        save()
+        saveFilters()
     }
 
     override fun getRegexFilters(): List<RegexFilter> {
         return this.regexFilters
     }
 
+    @Synchronized
     override fun addRegexFilter(regexFilter: RegexFilter) {
         regexFilters += regexFilter
         save()
     }
 
+    @Synchronized
     override fun removeRegexFilter(regexFilter: RegexFilter) {
         regexFilters -= regexFilter
         save()
     }
 
+    @Synchronized
     override fun replaceRegexFilter(
         oldRegexFilter: RegexFilter,
         newRegexFilter: RegexFilter,
@@ -109,6 +118,7 @@ public class DefaultPropertyFilterSet(
         save()
     }
 
+    @Synchronized
     override fun clearRegexFilters() {
         regexFilters.clear()
         save()
@@ -118,9 +128,21 @@ public class DefaultPropertyFilterSet(
         return this.active
     }
 
+    @Synchronized
     public fun setActive(active: Boolean) {
         if (this.active == active) return
         this.active = active
+        save()
+    }
+
+    private fun readEnabledFilters(): BooleanArray =
+        BooleanArray(PropertyFilter.entries.size) { index ->
+            val filter = PropertyFilter.entries[index]
+            filters[filter.name] ?: filter.enabled
+        }
+
+    private fun saveFilters() {
+        enabledFilters = readEnabledFilters()
         save()
     }
 

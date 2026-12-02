@@ -17,6 +17,9 @@ public class DefaultSettingSet(
     private var active: Boolean,
     private val filters: MutableMap<String, Boolean>,
 ) : SettingSet {
+    @Volatile
+    private var enabledSettings = readEnabledSettings()
+
     override fun getCreationTime(): Long {
         return creationTime
     }
@@ -33,18 +36,18 @@ public class DefaultSettingSet(
         path.deleteIfExists()
     }
 
-    override fun get(setting: Setting): Boolean {
-        return filters[setting.name] ?: setting.enabled
-    }
+    override fun get(setting: Setting): Boolean = enabledSettings[setting.ordinal]
 
+    @Synchronized
     override fun set(
         setting: Setting,
         enabled: Boolean,
     ) {
         filters[setting.name] = enabled
-        save()
+        saveSettings()
     }
 
+    @Synchronized
     override fun set(
         category: SettingCategory,
         enabled: Boolean,
@@ -54,9 +57,10 @@ public class DefaultSettingSet(
                 filters[filter.name] = enabled
             }
         }
-        save()
+        saveSettings()
     }
 
+    @Synchronized
     override fun set(
         group: SettingGroup,
         enabled: Boolean,
@@ -66,30 +70,44 @@ public class DefaultSettingSet(
                 filters[filter.name] = enabled
             }
         }
-        save()
+        saveSettings()
     }
 
+    @Synchronized
     override fun setAll(enabled: Boolean) {
         for (filter in Setting.entries) {
             filters[filter.name] = enabled
         }
-        save()
+        saveSettings()
     }
 
+    @Synchronized
     override fun setDefaults() {
         for (filter in Setting.entries) {
             filters[filter.name] = filter.enabled
         }
-        save()
+        saveSettings()
     }
 
     public fun isActive(): Boolean {
         return this.active
     }
 
+    @Synchronized
     public fun setActive(active: Boolean) {
         if (this.active == active) return
         this.active = active
+        save()
+    }
+
+    private fun readEnabledSettings(): BooleanArray =
+        BooleanArray(Setting.entries.size) { index ->
+            val setting = Setting.entries[index]
+            filters[setting.name] ?: setting.enabled
+        }
+
+    private fun saveSettings() {
+        enabledSettings = readEnabledSettings()
         save()
     }
 
