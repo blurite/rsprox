@@ -15,10 +15,10 @@ internal class OpLocDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): OpLoc {
-        val x = buffer.g2Alt1()
+        val x = buffer.g2()
+        val run = (buffer.g1Alt1() and 1) != 0
         val y = buffer.g2Alt1()
-        val run = (buffer.g1() and 1) != 0
-        val locId = buffer.g4()
+        val locId = buffer.g4Alt2()
         return OpLoc(locId, x, y, op, run)
     }
 

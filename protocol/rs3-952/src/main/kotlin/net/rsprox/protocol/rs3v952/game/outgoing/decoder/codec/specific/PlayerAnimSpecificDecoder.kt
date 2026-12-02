@@ -14,11 +14,11 @@ internal class PlayerAnimSpecificDecoder : ProxyMessageDecoder<PlayerAnimSpecifi
         buffer: JagByteBuf,
         session: Session,
     ): PlayerAnimSpecific {
-        val animation0 = buffer.g4Alt1()
-        val animation1 = buffer.g4Alt1()
-        val animation2 = buffer.g4Alt1()
-        val animation3 = buffer.g4Alt1()
-        val delay = buffer.g1()
+        val animation0 = buffer.g4Alt3()
+        val animation1 = buffer.g4Alt3()
+        val animation2 = buffer.g4Alt3()
+        val animation3 = buffer.g4Alt3()
+        val delay = buffer.g1Alt1()
         return PlayerAnimSpecific(
             delay,
             animation0,

@@ -14,7 +14,7 @@ internal class IfSetTextDecoder : ProxyMessageDecoder<IfSetText> {
         buffer: JagByteBuf,
         session: Session,
     ): IfSetText {
-        val componentHash = buffer.g4Alt2().toLong() and 0xFFFFFFFFL
+        val componentHash = buffer.g4Alt1().toLong() and 0xFFFFFFFFL
         val text = buffer.gjstr()
         return IfSetText(
             componentHash,

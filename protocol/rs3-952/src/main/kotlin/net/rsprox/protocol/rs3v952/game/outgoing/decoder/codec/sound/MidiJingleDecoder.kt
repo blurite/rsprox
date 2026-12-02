@@ -14,7 +14,7 @@ internal class MidiJingleDecoder : ProxyMessageDecoder<MidiJingle> {
         buffer: JagByteBuf,
         session: Session,
     ): MidiJingle {
-        val song = buffer.g4Alt2()
+        val song = buffer.g4Alt1()
         val volume = buffer.g1Alt3()
         return MidiJingle(
             song = song,

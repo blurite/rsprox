@@ -13,9 +13,9 @@ internal class MoveScriptedDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): MoveScripted {
-        val x = buffer.g2Alt3()
-        val z = buffer.g2()
-        val mode = buffer.g1Alt3()
+        val z = buffer.g2Alt1()
+        val mode = buffer.g1Alt2()
+        val x = buffer.g2Alt1()
         return MoveScripted(
             z,
             x,

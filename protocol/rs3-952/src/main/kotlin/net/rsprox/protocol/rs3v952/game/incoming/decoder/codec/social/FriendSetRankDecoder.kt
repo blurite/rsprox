@@ -15,7 +15,7 @@ internal class FriendSetRankDecoder(
         session: Session,
     ): FriendSetRank {
         val name = buffer.readNativeString()
-        val rank = buffer.g1Alt3()
+        val rank = buffer.g1Alt1()
         return FriendSetRank(
             name,
             rank,

@@ -15,7 +15,7 @@ internal class PointLightShadowDecoder : ProxyMessageDecoder<PointLightShadow> {
         session: Session,
     ): PointLightShadow {
         val encodedControl = buffer.g1Alt2()
-        val id = buffer.g2Alt1().toShort().toInt()
+        val id = buffer.g2().toShort().toInt()
         return PointLightShadow(id, encodedControl, encodedControl and 0xF)
     }
 }

@@ -14,9 +14,9 @@ internal class IfTextChangeDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): IfTextChange {
-        val combinedId = buffer.g4Alt1()
-        val sub = buffer.g2()
+        val combinedId = buffer.g4Alt2()
         val text = buffer.readNativeString()
+        val sub = buffer.g2Alt1()
         return IfTextChange(
             combinedId,
             sub,

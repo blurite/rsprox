@@ -15,9 +15,9 @@ internal class If3ButtonDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): If3Button {
-        val obj = buffer.g3Alt3()
         val combinedId = buffer.gCombinedId()
-        val slot = buffer.g2Alt2()
+        val slot = buffer.g2Alt3()
+        val obj = buffer.g3()
         return If3Button(
             combinedId,
             obj,

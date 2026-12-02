@@ -13,9 +13,9 @@ internal class EventNativeMouseClickDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): EventNativeMouseClick {
-        val packedPosition = buffer.g4Alt3()
+        val packedPosition = buffer.g4()
+        val code = buffer.g1Alt2()
         val lastTransmittedMouseClick = buffer.g2Alt3()
-        val code = buffer.g1()
         val x = packedPosition and 0xFFFF
         val y = packedPosition ushr 16
         return EventNativeMouseClick(

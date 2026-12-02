@@ -14,8 +14,8 @@ internal class IfSetPlayerHeadOtherDecoder : ProxyMessageDecoder<IfSetPlayerHead
         buffer: JagByteBuf,
         session: Session,
     ): IfSetPlayerHeadOther {
-        val componentHash = buffer.g4Alt3().toLong() and 0xFFFF_FFFFL
-        val appearanceHash = buffer.g4Alt3()
+        val appearanceHash = buffer.g4Alt2()
+        val componentHash = buffer.g4Alt2().toLong() and 0xFFFF_FFFFL
         val playerIndex = buffer.g2Alt3()
         return IfSetPlayerHeadOther(
             appearanceHash,

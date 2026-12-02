@@ -14,10 +14,10 @@ internal class IfSetTargetParamDecoder : ProxyMessageDecoder<IfSetTargetParam> {
         buffer: JagByteBuf,
         session: Session,
     ): IfSetTargetParam {
-        val fromSlot = buffer.g2Alt1().let { if (it == 65535) -1 else it }
-        val targetParam = buffer.g2Alt3()
-        val toSlot = buffer.g2().let { if (it == 65535) -1 else it }
-        val componentHash = buffer.g4Alt3().toLong() and 0xFFFF_FFFFL
+        val componentHash = buffer.g4Alt1().toLong() and 0xFFFF_FFFFL
+        val toSlot = buffer.g2Alt3().let { if (it == 65535) -1 else it }
+        val targetParam = buffer.g2()
+        val fromSlot = buffer.g2Alt3().let { if (it == 65535) -1 else it }
         return IfSetTargetParam(
             componentHash,
             targetParam,

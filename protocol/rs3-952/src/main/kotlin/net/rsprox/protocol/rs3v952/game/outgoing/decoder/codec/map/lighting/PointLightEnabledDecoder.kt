@@ -14,8 +14,8 @@ internal class PointLightEnabledDecoder : ProxyMessageDecoder<PointLightEnabled>
         buffer: JagByteBuf,
         session: Session,
     ): PointLightEnabled {
+        val id = buffer.g2Alt1().toShort().toInt()
         val encodedControl = buffer.g1()
-        val id = buffer.g2().toShort().toInt()
         return PointLightEnabled(encodedControl, id, encodedControl and 0xF, encodedControl and 0x10 != 0)
     }
 }

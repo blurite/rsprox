@@ -14,9 +14,9 @@ internal class LocSelectAddDecoder : ProxyMessageDecoder<LocSelectAdd> {
         buffer: JagByteBuf,
         session: Session,
     ): LocSelectAdd {
-        val id = buffer.g4Alt3()
+        val id = buffer.g4()
         val shapeRotation = buffer.g1()
-        val coordinate = buffer.g2Alt3()
+        val coordinate = buffer.g2()
         val transform =
             if (shapeRotation and 0x80 != 0) {
                 val flags = buffer.g1()

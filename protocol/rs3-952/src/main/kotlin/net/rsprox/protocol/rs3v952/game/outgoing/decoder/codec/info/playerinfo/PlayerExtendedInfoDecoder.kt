@@ -8,36 +8,36 @@ import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.extendedinfo.
 import net.rsprox.protocol.rs3v952.buffer.readNativeString
 import net.rsprox.protocol.rs3v952.game.outgoing.decoder.codec.info.readSpotanimRemovals
 
-/** Revision-951 native mask order and getter selectors. */
+/** Revision-952 native mask order and getter selectors. */
 internal object PlayerExtendedInfoDecoder {
     private val order =
         intArrayOf(
-            5,
-            2,
-            25,
-            20,
-            22,
-            10,
-            13,
-            1,
-            26,
             27,
-            3,
-            23,
-            11,
-            16,
-            8,
-            19,
-            14,
-            15,
-            17,
-            4,
-            0,
-            21,
-            24,
+            10,
             6,
+            0,
+            5,
+            9,
+            3,
+            17,
+            23,
+            18,
+            7,
+            13,
+            19,
+            8,
+            24,
+            16,
+            15,
+            20,
+            1,
+            14,
+            25,
+            26,
+            4,
+            21,
         )
-    private val continuationBits = intArrayOf(7, 12, 18)
+    private val continuationBits = intArrayOf(2, 11, 22)
     private val knownBits = (order.toList() + continuationBits.toList()).fold(0) { mask, bit -> mask or (1 shl bit) }
 
     fun decode(
@@ -69,66 +69,23 @@ internal object PlayerExtendedInfoDecoder {
                 val additions =
                     List(buffer.g1()) {
                         PlayerExtendedInfo.Spotanim(
-                            buffer.g1Alt1(),
+                            buffer.g1Alt3(),
                             buffer.g2Alt3(),
                             buffer.g4Alt3(),
                             buffer.g1(),
-                            buffer.g3(),
+                            buffer.g3Alt2(),
                         )
                     }
                 PlayerExtendedInfo.Spotanims(removals, additions)
             }
-            // Note(revision): the client reads/discards these fields; their bit numbers are revision-specific.
-            8 -> PlayerExtendedInfo.UnusedFields(bit, listOf(buffer.g1Alt2(), buffer.g1Alt2(), buffer.g2()))
-            24 -> PlayerExtendedInfo.UnusedFields(bit, listOf(buffer.g2Alt3(), buffer.g4Alt1(), buffer.g1Alt3()))
-            3 -> PlayerExtendedInfo.UnusedFields(bit, listOf(buffer.g2Alt2(), buffer.g4Alt3(), buffer.g1Alt3()))
-            10 -> PlayerExtendedInfo.UnusedFields(bit, listOf(buffer.g2Alt3(), buffer.g4Alt1(), buffer.g1Alt3()))
-            14 -> PlayerExtendedInfo.UnusedFields(bit, listOf(buffer.g2Alt1(), buffer.g4Alt3(), buffer.g1Alt2()))
-            17 -> PlayerExtendedInfo.UnusedFields(bit, listOf(buffer.g2Alt2(), buffer.g4Alt2(), buffer.g1Alt1()))
-            19 ->
-                PlayerExtendedInfo.UnusedFields(
-                    bit,
-                    listOf(buffer.g1Alt1(), buffer.g2Alt1(), buffer.g2Alt1(), buffer.g2Alt2()),
-                )
+            10 -> PlayerExtendedInfo.PlayerStatus(buffer.g1())
+            6 -> PlayerHitMaskDecoder.decode(buffer, wide = false)
             0 -> PlayerExtendedInfo.Sequence(List(4) { buffer.readNullableSmart() }, buffer.g1Alt2())
-            20 -> PlayerExtendedInfo.ClanMember(buffer.g1() == 1)
-            1 -> PlayerExtendedInfo.FaceEntity(buffer.g3Alt2())
-            23 -> PlayerVariableMaskDecoder.decode(buffer, full = false)
-            5 -> PlayerHitMaskDecoder.decode(buffer, wide = false)
-            13 -> decodeHeadIcons(buffer)
-            22 -> PlayerExtendedInfo.SayV2(buffer.readNativeString(), buffer.g1() and 1 != 0)
-            6 ->
-                PlayerExtendedInfo.ExactMove(
-                    deltaX1 = buffer.g1().toByte().toInt(),
-                    deltaZ1 = buffer.g1Alt2().toByte().toInt(),
-                    deltaX2 = buffer.g1Alt2().toByte().toInt(),
-                    deltaZ2 = buffer.g1Alt1().toByte().toInt(),
-                    deltaLevel1 = buffer.g1Alt1().toByte().toInt(),
-                    deltaLevel2 = buffer.g1Alt3().toByte().toInt(),
-                    delay1 = buffer.g2Alt3(),
-                    delay2 = buffer.g2(),
-                    angle = buffer.g2Alt1(),
-                )
-            21 ->
-                PlayerExtendedInfo.Tinting(
-                    hue = buffer.g1Alt3(),
-                    saturation = buffer.g1Alt3(),
-                    lightness = buffer.g1(),
-                    weight = buffer.g1Alt2(),
-                    start = buffer.g2Alt3(),
-                    end = buffer.g2(),
-                )
-            16 -> PlayerVariableMaskDecoder.decode(buffer, full = true)
-            26 -> PlayerHitMaskDecoder.decode(buffer, wide = true)
-            25 -> PlayerAttachmentMaskDecoder.decode(buffer)
-            11 -> PlayerExtendedInfo.PlayerStatus(buffer.g1Alt2())
-            15 -> PlayerExtendedInfo.SayV1(buffer.readNativeString())
-            4 -> PlayerExtendedInfo.FaceAngle(buffer.g2())
-            2 -> {
-                val length = buffer.g1Alt3()
+            5 -> {
+                val length = buffer.g1()
                 require(length <= buffer.readableBytes()) { "Truncated player appearance: $length bytes required" }
                 val payload = ByteArray(length)
-                for (index in payload.indices) payload[index] = buffer.g1().toByte()
+                for (index in payload.indices.reversed()) payload[index] = buffer.g1().toByte()
                 if (definitions == null) {
                     PlayerExtendedInfo.UndecodedAppearance(payload)
                 } else {
@@ -144,6 +101,44 @@ internal object PlayerExtendedInfoDecoder {
                     }
                 }
             }
+            9 -> PlayerExtendedInfo.SayV1(buffer.readNativeString())
+            3 -> PlayerExtendedInfo.FaceEntity(buffer.g3Alt2())
+            17 -> PlayerExtendedInfo.UnusedFields(bit, listOf(buffer.g2Alt3(), buffer.g4Alt2(), buffer.g1Alt3()))
+            23 -> PlayerVariableMaskDecoder.decode(buffer, full = true)
+            18 -> PlayerExtendedInfo.ClanMember(buffer.g1Alt3() == 1)
+            7 -> PlayerExtendedInfo.FaceAngle(buffer.g2Alt1())
+            13 -> PlayerExtendedInfo.UnusedFields(bit, listOf(buffer.g2Alt1(), buffer.g4Alt1(), buffer.g1Alt3()))
+            19 -> PlayerVariableMaskDecoder.decode(buffer, full = false)
+            8 -> PlayerExtendedInfo.UnusedFields(bit, listOf(buffer.g2Alt1(), buffer.g4Alt3(), buffer.g1Alt3()))
+            24 -> PlayerHitMaskDecoder.decode(buffer, wide = true)
+            16 ->
+                PlayerExtendedInfo.Tinting(
+                    hue = buffer.g1Alt3(),
+                    saturation = buffer.g1Alt2(),
+                    lightness = buffer.g1Alt2(),
+                    weight = buffer.g1Alt3(),
+                    start = buffer.g2(),
+                    end = buffer.g2(),
+                )
+            15 -> decodeHeadIcons(buffer)
+            20 -> PlayerExtendedInfo.UnusedFields(bit, listOf(buffer.g1Alt3(), buffer.g2(), buffer.g2(), buffer.g2Alt1()))
+            1 ->
+                PlayerExtendedInfo.ExactMove(
+                    deltaX1 = buffer.g1Alt1().toByte().toInt(),
+                    deltaZ1 = buffer.g1Alt1().toByte().toInt(),
+                    deltaX2 = buffer.g1Alt1().toByte().toInt(),
+                    deltaZ2 = buffer.g1Alt1().toByte().toInt(),
+                    deltaLevel1 = buffer.g1().toByte().toInt(),
+                    deltaLevel2 = buffer.g1Alt3().toByte().toInt(),
+                    delay1 = buffer.g2Alt3(),
+                    delay2 = buffer.g2Alt2(),
+                    angle = buffer.g2(),
+                )
+            14 -> PlayerExtendedInfo.UnusedFields(bit, listOf(buffer.g1Alt2(), buffer.g1Alt3(), buffer.g2Alt3()))
+            25 -> PlayerExtendedInfo.UnusedFields(bit, listOf(buffer.g2(), buffer.g4Alt2(), buffer.g1Alt3()))
+            26 -> PlayerAttachmentMaskDecoder.decode(buffer)
+            4 -> PlayerExtendedInfo.UnusedFields(bit, listOf(buffer.g2Alt1(), buffer.g4(), buffer.g1Alt2()))
+            21 -> PlayerExtendedInfo.SayV2(buffer.readNativeString(), buffer.g1() and 1 != 0)
             else -> error("Unregistered player mask $bit")
         }
 

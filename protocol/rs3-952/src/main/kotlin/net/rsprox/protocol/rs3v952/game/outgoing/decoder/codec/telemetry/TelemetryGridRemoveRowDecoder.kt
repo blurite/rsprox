@@ -14,8 +14,8 @@ internal class TelemetryGridRemoveRowDecoder : ProxyMessageDecoder<TelemetryGrid
         buffer: JagByteBuf,
         session: Session,
     ): TelemetryGridRemoveRow {
-        val row = buffer.g1()
         val group = buffer.g1Alt3()
+        val row = buffer.g1Alt2()
         return TelemetryGridRemoveRow(
             group,
             row,

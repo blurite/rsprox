@@ -14,12 +14,12 @@ internal class SpotanimSpecificDecoder : ProxyMessageDecoder<SpotanimSpecific> {
         buffer: JagByteBuf,
         session: Session,
     ): SpotanimSpecific {
-        val rotationFlags = buffer.g1()
-        val height = buffer.g2sAlt2()
-        val slot = buffer.g1Alt2()
-        val target = buffer.g4Alt2()
+        val slot = buffer.g1()
+        val packedDelay = buffer.g2()
         val id = buffer.g2Alt3().let { if (it == 65535) -1 else it }
-        val packedDelay = buffer.g2Alt2()
+        val rotationFlags = buffer.g1Alt2()
+        val target = buffer.g4Alt3()
+        val height = buffer.g2sAlt3()
         return SpotanimSpecific(
             height,
             packedDelay,

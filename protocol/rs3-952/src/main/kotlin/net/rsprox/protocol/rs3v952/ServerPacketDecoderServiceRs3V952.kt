@@ -24,9 +24,9 @@ public class ServerPacketDecoderServiceRs3V952(
         val inactiveReason =
             when (opcode) {
                 GameServerProt.CUTSCENE.opcode ->
-                    "Inactive native 951 handler: no payload fields are read; no format is claimed"
+                    "Inactive native 952 handler: no payload fields are read; no format is claimed"
                 GameServerProt.VORBIS_PRELOAD_SOUND_GROUP.opcode ->
-                    "Inactive native 951 handler: cursor skips two bytes without reading a value"
+                    "Inactive native 952 handler: cursor skips two bytes without reading a value"
                 else -> null
             }
         if (inactiveReason != null) throw UnsupportedOperationException(inactiveReason)
