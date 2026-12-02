@@ -9,10 +9,26 @@ public class JagexAccount(
     public val nickname: String? get() = claims?.nickname
 
     @Volatile
-    public var characters: List<JagexCharacter> = emptyList()
-        private set
+    private var characterState = CharacterState(emptyList(), null)
+
+    public val characters: List<JagexCharacter> get() = characterState.characters
+    public val characterLoadFailure: CharacterLoadFailure? get() = characterState.failure
 
     public fun updateCharacters(characters: List<JagexCharacter>) {
-        this.characters = characters.toList()
+        characterState = CharacterState(characters.toList(), null)
     }
+
+    public fun failCharacterLoad(failure: CharacterLoadFailure) {
+        characterState = CharacterState(emptyList(), failure)
+    }
+
+    public enum class CharacterLoadFailure {
+        SIGN_IN_REQUIRED,
+        UNAVAILABLE,
+    }
+
+    private data class CharacterState(
+        val characters: List<JagexCharacter>,
+        val failure: CharacterLoadFailure?,
+    )
 }

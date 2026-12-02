@@ -14,6 +14,7 @@ import net.rsprox.gui.auth.JagexAuthenticator
 import net.rsprox.gui.sessions.SessionsPanel
 import net.rsprox.gui.util.showFocusForKeyboardNavigation
 import net.rsprox.shared.account.JagexAccount
+import net.rsprox.shared.account.JagexAccount.CharacterLoadFailure
 import org.jdesktop.swingx.JXBusyLabel
 import org.jdesktop.swingx.JXPanel
 import java.awt.CardLayout
@@ -308,6 +309,13 @@ public class ManageLinkedAccountsDialog(
         account: JagexAccount,
         name: String,
     ): JPanel {
+        val loadFailure = account.characterLoadFailure
+        val accountDetails =
+            when (loadFailure) {
+                CharacterLoadFailure.SIGN_IN_REQUIRED -> "Jagex rejected this session. Use Add account to sign in again."
+                CharacterLoadFailure.UNAVAILABLE -> "Couldn't load characters. Restart RSProx to retry."
+                null -> account.characters.joinToString(", ") { it.safeDisplayName }.ifEmpty { "No characters available" }
+            }
         val removeButton =
             FlatButton().apply {
                 text = "Remove…"
@@ -328,10 +336,9 @@ public class ManageLinkedAccountsDialog(
             )
             add(removeButton, "spany 2, aligny top, h 28!, wrap")
             add(
-                JTextArea(
-                    account.characters.joinToString(", ") { it.safeDisplayName }.ifEmpty { "No characters available" },
-                ).apply {
+                JTextArea(accountDetails).apply {
                     font = UIManager.getFont("Label.font")
+                    if (loadFailure != null) foreground = UIManager.getColor("Button.focusedBorderColor")
                     isEditable = false
                     isFocusable = false
                     isOpaque = false

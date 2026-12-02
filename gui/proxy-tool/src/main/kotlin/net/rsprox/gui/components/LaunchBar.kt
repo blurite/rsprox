@@ -14,6 +14,7 @@ import net.rsprox.gui.util.showFocusForKeyboardNavigation
 import net.rsprox.proxy.target.ProxyTargetConfig
 import net.rsprox.proxy.target.ProxyTargetImportResult
 import net.rsprox.proxy.util.OperatingSystem
+import net.rsprox.shared.account.JagexAccount.CharacterLoadFailure
 import net.rsprox.shared.account.JagexCharacter
 import java.awt.Component
 import java.awt.Dimension
@@ -42,6 +43,7 @@ import javax.swing.MenuSelectionManager
 import javax.swing.ScrollPaneConstants
 import javax.swing.SwingConstants
 import javax.swing.SwingUtilities
+import javax.swing.UIManager
 import javax.swing.event.PopupMenuEvent
 import javax.swing.event.PopupMenuListener
 import javax.swing.plaf.basic.BasicComboPopup
@@ -77,11 +79,16 @@ public class LaunchBar(
             renderer = JagexCharacterCellRenderer()
             configureComboBox()
         }
+    private val accountStatus =
+        JLabel().apply {
+            foreground = UIManager.getColor("Button.focusedBorderColor")
+            isVisible = false
+        }
     private val addAccountButton =
         FlatButton().apply {
             text = "Add Jagex account…"
             horizontalAlignment = SwingConstants.LEFT
-            addActionListener { showManageLinkedAccounts(startSignIn = true) }
+            addActionListener { showManageLinkedAccounts(startSignIn = !accountStatus.isVisible) }
         }
     private val manageAccountsButton =
         FlatButton().apply {
@@ -270,6 +277,7 @@ public class LaunchBar(
             "growx, wmin 0, h $CONTROL_HEIGHT!, aligny center",
         )
         add(clientTypeDropdown, "growx, h $CONTROL_HEIGHT!, aligny center, wrap")
+        add(accountStatus, "spanx 2, growx, wrap")
         add(favouritesRow, "spanx 2, growx, h 26!, wrap")
         add(proxyTargetLabel, "spanx 2, growx, gaptop 4, wrap")
         add(proxyTargetDropdown, "growx, h $CONTROL_HEIGHT!, spanx 2, split 2")
@@ -292,7 +300,17 @@ public class LaunchBar(
         }
         val usesJagexAccounts = usesJagexAccounts()
         val store = App.service.jagexAccountStore
-        val characters = if (usesJagexAccounts) store.accounts.flatMap { it.characters } else emptyList()
+        val accounts = if (usesJagexAccounts) store.accounts else emptyList()
+        val characters = accounts.flatMap { it.characters }
+        val loadFailures = accounts.mapNotNull { it.characterLoadFailure }.toSet()
+        accountStatus.text =
+            when {
+                loadFailures.size > 1 -> "Some saved Jagex accounts need attention."
+                CharacterLoadFailure.SIGN_IN_REQUIRED in loadFailures -> "Sign in again to load your Jagex characters."
+                CharacterLoadFailure.UNAVAILABLE in loadFailures -> "Couldn't load characters from a saved Jagex account."
+                else -> ""
+            }
+        accountStatus.isVisible = loadFailures.isNotEmpty()
         val selected = characters.find { it.accountId == store.selectedCharacterId } ?: characters.singleOrNull()
         refreshingCharacters = true
         try {
@@ -308,7 +326,9 @@ public class LaunchBar(
         characterDropdown.isVisible = usesJagexAccounts && characters.isNotEmpty()
         favouriteButton.isVisible = characterDropdown.isVisible
         addAccountButton.isVisible = usesJagexAccounts && characters.isEmpty()
-        manageAccountsButton.isVisible = usesJagexAccounts
+        val reviewAccounts = addAccountButton.isVisible && accountStatus.isVisible
+        addAccountButton.text = if (reviewAccounts) "Review Jagex accounts…" else "Add Jagex account…"
+        manageAccountsButton.isVisible = usesJagexAccounts && !reviewAccounts
         passwordLoginDropdown.isVisible = !usesJagexAccounts
         refreshFavouriteCharacters()
         updateLaunchAvailability()
@@ -318,7 +338,7 @@ public class LaunchBar(
         launchUnavailableReason =
             when {
                 !usesJagexAccounts() || charactersModel.selectedItem != null -> null
-                charactersModel.size == 0 -> "Add a Jagex account to launch."
+                charactersModel.size == 0 -> accountStatus.text.ifEmpty { "Add a Jagex account to launch." }
                 else -> "Select a Jagex character to launch."
             }
         launchButton.isEnabled = launchUnavailableReason == null

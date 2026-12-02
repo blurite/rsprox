@@ -4,12 +4,15 @@ import com.github.michaelbull.logging.InlineLogger
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import net.rsprox.shared.account.JagexAccount
+import net.rsprox.shared.account.JagexAccount.CharacterLoadFailure
 import net.rsprox.shared.account.JagexAccountStore
 import net.rsprox.shared.account.JagexCharacter
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.IOException
+import java.net.HttpURLConnection.HTTP_UNAUTHORIZED
 import java.nio.file.Path
 import java.util.concurrent.Callable
 import java.util.concurrent.ForkJoinPool
@@ -121,8 +124,7 @@ public class DefaultJagexAccountStore(
                 .build()
         return httpClient.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {
-                logger.error { "Failed to retrieve session id (HTTP ${response.code})" }
-                return@use null
+                throw JagexHttpException("Could not retrieve a Jagex session", response.code)
             }
             val body = response.body?.string() ?: return@use null
             gson.fromJson(body, CreateSessionResponse::class.java)?.sessionId?.takeIf(String::isNotBlank)
@@ -131,7 +133,8 @@ public class DefaultJagexAccountStore(
 
     private fun refreshCharacters(account: JagexAccount): Boolean {
         try {
-            val sessionId = account.sessionId ?: requestSessionId(account.idToken) ?: return false
+            val sessionId =
+                account.sessionId ?: checkNotNull(requestSessionId(account.idToken)) { "Jagex did not return a game session." }
             if (account.sessionId == null) {
                 synchronized(this) {
                     account.sessionId = sessionId
@@ -143,10 +146,17 @@ public class DefaultJagexAccountStore(
                     }
                 }
             }
-            val characters = fetchCharacters(sessionId) ?: return false
+            val characters = checkNotNull(fetchCharacters(sessionId)) { "Jagex did not return a character list." }
             account.updateCharacters(characters)
             return true
+        } catch (e: JagexHttpException) {
+            val failure =
+                if (e.statusCode == HTTP_UNAUTHORIZED) CharacterLoadFailure.SIGN_IN_REQUIRED else CharacterLoadFailure.UNAVAILABLE
+            account.failCharacterLoad(failure)
+            logger.warn { e.message.orEmpty() }
+            return false
         } catch (e: Exception) {
+            account.failCharacterLoad(CharacterLoadFailure.UNAVAILABLE)
             logger.error(e) {
                 "Unable to load characters for a Jagex account."
             }
@@ -165,8 +175,7 @@ public class DefaultJagexAccountStore(
                 .build()
         return httpClient.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {
-                logger.error { "Failed to retrieve Jagex characters (HTTP ${response.code})" }
-                return@use null
+                throw JagexHttpException("Could not load Jagex characters", response.code)
             }
             val body = response.body?.string() ?: return@use null
             gson.fromJson<List<JagexCharacter>>(body, object : TypeToken<List<JagexCharacter>>() {}.type)
@@ -212,4 +221,9 @@ public class DefaultJagexAccountStore(
     private data class CreateSessionResponse(
         val sessionId: String?,
     )
+
+    private class JagexHttpException(
+        operation: String,
+        val statusCode: Int,
+    ) : IOException("$operation (HTTP $statusCode)")
 }
