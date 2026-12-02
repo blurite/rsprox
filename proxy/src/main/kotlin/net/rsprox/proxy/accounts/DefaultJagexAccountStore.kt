@@ -3,7 +3,6 @@ package net.rsprox.proxy.accounts
 import com.github.michaelbull.logging.InlineLogger
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import net.rsprox.proxy.rsa.Rsa.useAtomicBufferedWriter
 import net.rsprox.shared.account.JagexAccount
 import net.rsprox.shared.account.JagexAccountStore
 import net.rsprox.shared.account.JagexCharacter
@@ -14,12 +13,12 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.nio.file.Path
 import java.util.concurrent.Callable
 import java.util.concurrent.ForkJoinPool
-import kotlin.io.path.exists
-import kotlin.io.path.useLines
 
 public class DefaultJagexAccountStore(
-    private val path: Path,
+    path: Path,
 ) : JagexAccountStore {
+    private val file = JagexAccountFile(path)
+
     @Volatile
     override var accounts: List<JagexAccount> = emptyList()
         private set
@@ -91,17 +90,16 @@ public class DefaultJagexAccountStore(
     }
 
     private fun write(accounts: List<JagexAccount>, selectedCharacterId: Int?) {
-        path.toAbsolutePath().useAtomicBufferedWriter { writer ->
-            for (account in accounts) {
-                writer.append("account=,").append(account.idToken)
-                account.sessionId?.let { writer.append(',').append(it) }
-                writer.newLine()
-            }
-            if (selectedCharacterId != null) {
-                writer.append("selectedCharacterId=").append(selectedCharacterId.toString())
-                writer.newLine()
-            }
-        }
+        file.write(
+            buildString {
+                for (account in accounts) {
+                    append("account=,").append(account.idToken)
+                    account.sessionId?.let { append(',').append(it) }
+                    appendLine()
+                }
+                if (selectedCharacterId != null) appendLine("selectedCharacterId=$selectedCharacterId")
+            },
+        )
     }
 
     private fun requestSessionId(idToken: String): String? {
@@ -174,26 +172,23 @@ public class DefaultJagexAccountStore(
 
         public fun load(path: Path): DefaultJagexAccountStore {
             val store = DefaultJagexAccountStore(path)
-            if (path.exists()) {
+            val contents = store.file.read()
+            if (contents != null) {
                 val accountList = mutableListOf<JagexAccount>()
                 var selectedCharacterId: Int? = null
-                var hasStoredCodes = false
-                path.useLines { lines ->
-                    for (line in lines) {
-                        if (line.startsWith("account=")) {
-                            val parts = line.substringAfter("account=").split(",", limit = 3)
-                            if (parts[0].isNotEmpty()) hasStoredCodes = true
-                            val idToken = parts[1]
-                            val sessionId = parts.getOrNull(2)?.takeIf(String::isNotBlank)
-                            accountList += JagexAccount(idToken, sessionId)
-                        }
-                        if (line.startsWith("selectedCharacterId=")) {
-                            selectedCharacterId = line.substringAfter("selectedCharacterId=").toInt()
-                        }
+                for (line in contents.text.lineSequence()) {
+                    if (line.startsWith("account=")) {
+                        val parts = line.substringAfter("account=").split(",", limit = 3)
+                        val idToken = parts[1]
+                        val sessionId = parts.getOrNull(2)?.takeIf(String::isNotBlank)
+                        accountList += JagexAccount(idToken, sessionId)
+                    }
+                    if (line.startsWith("selectedCharacterId=")) {
+                        selectedCharacterId = line.substringAfter("selectedCharacterId=").toInt()
                     }
                 }
                 store.populate(accountList, selectedCharacterId)
-                if (hasStoredCodes) store.write(store.accounts, selectedCharacterId)
+                if (contents.legacy) store.write(store.accounts, selectedCharacterId)
             }
             store.init()
             return store
