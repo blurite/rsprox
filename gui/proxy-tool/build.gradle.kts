@@ -41,11 +41,6 @@ dependencies {
 }
 
 tasks.processResources {
-    filesMatching("**/rsprox.properties") {
-        expand(
-            "version" to project.version,
-        )
-    }
     from(jagexSignInHelper) {
         into("net/rsprox/gui/auth/browser")
         // Keep these as resources when Shadow assembles the application JAR.

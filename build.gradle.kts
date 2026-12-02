@@ -7,6 +7,7 @@ import kotlinx.coroutines.runBlocking
 import org.jetbrains.kotlin.daemon.common.toHexString
 import org.jetbrains.kotlin.gradle.plugin.KotlinPluginWrapper
 import java.security.MessageDigest
+import java.util.Properties
 import kotlin.io.path.fileSize
 
 val guiMainClass = "net.rsprox.gui.ProxyToolGuiKt"
@@ -17,11 +18,21 @@ plugins {
     `maven-publish`
 }
 
+val versionResource = layout.projectDirectory.file("gui/proxy-tool/src/main/resources/rsprox.properties")
+val applicationVersion =
+    providers
+        .fileContents(versionResource)
+        .asText
+        .map { text ->
+            val properties = Properties().apply { load(text.reader()) }
+            requireNotNull(properties.getProperty("app.version")) { "Missing app.version in $versionResource" }
+        }.get()
+
 allprojects {
     apply(plugin = "maven-publish")
 
     group = "net.rsprox"
-    version = "1.0.5"
+    version = applicationVersion
 
     repositories {
         mavenCentral()
