@@ -32,6 +32,7 @@ import net.rsprox.proxy.config.FAKE_CERTIFICATE_FILE
 import net.rsprox.proxy.config.FILTERS_DIRECTORY
 import net.rsprox.proxy.config.JAGEX_ACCOUNTS_FILE
 import net.rsprox.proxy.config.JavConfig
+import net.rsprox.proxy.config.PROPERTIES_FILE
 import net.rsprox.proxy.config.ProxyProperties
 import net.rsprox.proxy.config.ProxyProperty.Companion.APP_HEIGHT
 import net.rsprox.proxy.config.ProxyProperty.Companion.APP_MAXIMIZED
@@ -1849,7 +1850,6 @@ public class ProxyService(
     public companion object {
         private val logger = InlineLogger()
         private const val REPLAY_PROXY_TARGET_ID = LocalAddressRanges.REPLAY_TARGET_ID
-        private val PROPERTIES_FILE = CONFIGURATION_PATH.resolve("proxy.properties")
         private const val FAKE_REPLAY_CHARACTER_ID = "0"
         private const val FAKE_REPLAY_SESSION_ID = "JX_REPLAY_SESSION"
         private const val FAKE_REPLAY_DISPLAY_NAME = "Replay Session"

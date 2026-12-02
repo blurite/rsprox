@@ -5,6 +5,7 @@ import java.nio.file.Path
 import kotlin.io.path.Path
 
 internal val CONFIGURATION_PATH: Path = Path(System.getProperty("user.home"), ".rsprox")
+public val INSTANCE_LOCK_PATH: Path = CONFIGURATION_PATH.resolve("instance.lock")
 public val BINARY_PATH: Path = CONFIGURATION_PATH.resolve("binary")
 public val ERROR_LOGS_PATH: Path = CONFIGURATION_PATH.resolve("logs")
 internal val CLIENTS_DIRECTORY: Path = CONFIGURATION_PATH.resolve("clients")

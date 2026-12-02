@@ -1,5 +1,9 @@
 package net.rsprox.gui
 
+import net.rsprox.gui.dialogs.Dialogs
+import net.rsprox.proxy.config.INSTANCE_LOCK_PATH
+import net.rsprox.proxy.config.readSavedAppTheme
+import java.io.IOException
 import java.util.Locale
 import javax.swing.ImageIcon
 import javax.swing.SwingUtilities
@@ -18,6 +22,8 @@ public fun main(args: Array<String>) {
             "Missing ENV variable: RSPS_JAVCONFIG_URL",
         )
     }
+
+    if (!acquireInstanceLock()) return
 
     if (args.isNotEmpty()) {
         System.setProperty("net.rsprox.gui.args", args.joinToString("|"))
@@ -52,5 +58,46 @@ public fun main(args: Array<String>) {
         } finally {
             SplashScreen.stop()
         }
+    }
+}
+
+private fun acquireInstanceLock(): Boolean {
+    val acquired =
+        try {
+            AppInstanceLock.tryAcquire(INSTANCE_LOCK_PATH)
+        } catch (e: IOException) {
+            showStartupError(
+                title = "Unable to start RSProx",
+                message = "RSProx couldn't open its instance lock.\n${e.message}",
+            )
+            return false
+        }
+
+    if (!acquired) {
+        showStartupError(
+            title = "RSProx is already running",
+            message = "Close the existing RSProx window and try again.",
+        )
+    }
+    return acquired
+}
+
+private fun showStartupError(
+    title: String,
+    message: String,
+) {
+    val theme =
+        try {
+            readSavedAppTheme()
+        } catch (_: IOException) {
+            null
+        } catch (_: IllegalArgumentException) {
+            null
+        } catch (_: SecurityException) {
+            null
+        }
+    SwingUtilities.invokeLater {
+        AppThemes.applyThemeEdt(theme, updateWindows = false)
+        Dialogs.showStartupError(title = title, message = message)
     }
 }

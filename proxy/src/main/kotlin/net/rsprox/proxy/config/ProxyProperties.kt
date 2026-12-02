@@ -14,7 +14,16 @@ import java.nio.charset.Charset
 import java.nio.file.Path
 import java.util.Properties
 import kotlin.io.path.exists
+import kotlin.io.path.inputStream
 import kotlin.io.path.readText
+
+internal val PROPERTIES_FILE: Path = CONFIGURATION_PATH.resolve("proxy.properties")
+
+public fun readSavedAppTheme(): String? {
+    return PROPERTIES_FILE.inputStream().use { input ->
+        Properties().apply { load(input) }.getValueOrNull(APP_THEME)
+    }
+}
 
 @JvmInline
 public value class ProxyProperties private constructor(

@@ -10,7 +10,7 @@ import javax.swing.UIManager
 import javax.swing.UIManager.LookAndFeelInfo
 
 public object AppThemes {
-    private val log = InlineLogger()
+    private val log by lazy { InlineLogger() }
 
     public val THEMES: List<LookAndFeelInfo> =
         buildList {
@@ -28,7 +28,7 @@ public object AppThemes {
     }
 
     public fun applyThemeEdt(
-        name: String,
+        name: String?,
         updateWindows: Boolean = true,
     ) {
         check(EventQueue.isDispatchThread()) { "Must be called on the EDT" }
