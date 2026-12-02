@@ -114,12 +114,6 @@ public class LaunchBar(
             addActionListener { launchConfiguration() }
         }
     private var refreshingCharacters = false
-    internal var launchUnavailableReason: String? = null
-        private set(value) {
-            val previous = field
-            field = value
-            firePropertyChange("launchUnavailableReason", previous, value)
-        }
     private val favouriteCharacterButtons = linkedMapOf<Int, JToggleButton>()
     private val favouriteCharactersPanel =
         JPanel(MigLayout("ins 0, gap 6!, alignx left", "[128!, fill][128!, fill][128!, fill]", "[]")).apply {
@@ -336,7 +330,7 @@ public class LaunchBar(
     }
 
     private fun updateLaunchAvailability() {
-        launchUnavailableReason =
+        val launchUnavailableReason =
             when {
                 !usesJagexAccounts() || charactersModel.selectedItem != null -> null
                 charactersModel.size == 0 -> accountStatus.text.ifEmpty { "Add a Jagex account to launch." }

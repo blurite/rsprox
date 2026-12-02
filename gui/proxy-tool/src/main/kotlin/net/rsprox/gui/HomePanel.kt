@@ -6,6 +6,9 @@ import com.formdev.flatlaf.extras.components.FlatSeparator
 import net.miginfocom.swing.MigLayout
 import net.rsprox.gui.components.LaunchBar
 import net.rsprox.gui.components.SponsorButton
+import net.rsprox.gui.sessions.SessionType
+import net.rsprox.proxy.config.LiveGameRevisions
+import net.rsprox.proxy.rs3.Rs3ProtocolRevision
 import java.awt.Component
 import java.awt.Cursor
 import java.awt.Desktop
@@ -23,15 +26,27 @@ import javax.swing.JScrollPane
 import javax.swing.ScrollPaneConstants
 import javax.swing.SwingConstants
 import javax.swing.SwingUtilities
+import javax.swing.SwingWorker
+import javax.swing.Timer
 
 public class HomePanel(
     private val launchBar: LaunchBar,
+    private val osrsRevisions: List<Int>,
     private val onReplay: () -> Unit,
     private val onReplayDump: (Path) -> Unit,
     private val onOpenLogs: () -> Unit,
     private val onReportBug: () -> Unit,
 ) : JPanel() {
     private var recentDumpRowsPanel: JPanel? = null
+    private val osrsVersionWarning = versionWarningBadge()
+    private val rs3VersionWarning = versionWarningBadge()
+    private val rs3LiveRevisions =
+        Rs3ProtocolRevision.supportedRevisions
+            .filter {
+                it.obfuscationVersion == 0
+            }.map { it.wireRevision }
+    private val versionCheckTimer = Timer(10 * 60 * 1000) { checkLiveVersions() }
+    private var versionCheck: SwingWorker<LiveGameRevisions, Void>? = null
 
     init {
         layout = MigLayout("ins 0, gap 0, fill", "[fill, grow]", "[fill, grow]")
@@ -42,11 +57,10 @@ public class HomePanel(
                 MigLayout(
                     "ins 38 0 42 0, gap 18, fill",
                     "push[870!, fill]push",
-                    "[][][]",
+                    "[][]",
                 ),
             ).apply {
                 add(createHeader(), "growx, wrap")
-                add(createTopActionsRow(), "growx, wrap")
                 add(createBodyColumns(), "growx, top")
             }
 
@@ -58,6 +72,39 @@ public class HomePanel(
             },
             "grow",
         )
+    }
+
+    override fun addNotify() {
+        super.addNotify()
+        checkLiveVersions()
+        versionCheckTimer.start()
+    }
+
+    override fun removeNotify() {
+        versionCheckTimer.stop()
+        versionCheck?.cancel(true)
+        versionCheck = null
+        super.removeNotify()
+    }
+
+    private fun checkLiveVersions() {
+        if (versionCheck != null) return
+        versionCheck =
+            object : SwingWorker<LiveGameRevisions, Void>() {
+                override fun doInBackground(): LiveGameRevisions = LiveGameRevisions.fetch()
+
+                override fun done() {
+                    if (versionCheck !== this) return
+                    versionCheck = null
+                    runCatching { get() }.getOrNull()?.let(::updateLiveVersions)
+                }
+            }
+        versionCheck?.execute()
+    }
+
+    internal fun updateLiveVersions(versions: LiveGameRevisions) {
+        osrsVersionWarning.showNewVersion(versions.oldSchool, osrsRevisions.maxOrNull())
+        rs3VersionWarning.showNewVersion(versions.runeScape, rs3LiveRevisions.maxOrNull())
     }
 
     public fun refreshRecentDumps() {
@@ -98,29 +145,6 @@ public class HomePanel(
         }
     }
 
-    private fun createQuickLaunchPanel(): JPanel {
-        return createActionPanel(
-            title = "Quick Launch",
-            subtitle = "Start a session with the selected settings.",
-            action = { launchBar.launchConfiguration() },
-        ).apply {
-            fun updateAvailability() {
-                val reason = launchBar.launchUnavailableReason
-                isEnabled = reason == null
-                toolTipText = reason
-                cursor = Cursor.getPredefinedCursor(if (isEnabled) Cursor.HAND_CURSOR else Cursor.DEFAULT_CURSOR)
-                if (!isEnabled) useStyleClass(STYLE_HOME_CARD)
-                components.filterIsInstance<FlatLabel>().forEach { label ->
-                    label.isEnabled = isEnabled
-                    label.cursor = cursor
-                    label.toolTipText = reason
-                }
-            }
-            updateAvailability()
-            launchBar.addPropertyChangeListener("launchUnavailableReason") { updateAvailability() }
-        }
-    }
-
     private fun createSessionDatabasePanel(): JPanel {
         return createActionPanel(
             title = "Replay & Dumps",
@@ -129,30 +153,24 @@ public class HomePanel(
         )
     }
 
-    private fun createTopActionsRow(): JPanel {
-        return JPanel(MigLayout("ins 0, gap 18, fillx", "[500!, fill][352!, fill]", "[]")).apply {
-            isOpaque = false
-            add(createQuickLaunchPanel(), "w 500!, growx")
-            add(createSessionDatabasePanel(), "w 352!, growx")
-        }
-    }
-
     private fun createBodyColumns(): JPanel {
         return JPanel(MigLayout("ins 0, gap 18, fillx", "[500!, fill][352!, fill]", "[]")).apply {
             isOpaque = false
             add(
-                JPanel(MigLayout("ins 0, gapy 18, fillx", "[fill, grow]", "[][]")).apply {
+                JPanel(MigLayout("ins 0, gapy 18, fillx", "[fill, grow]", "[][][]")).apply {
                     isOpaque = false
                     minimumSize = Dimension(0, 0)
                     add(createLaunchSection(), "growx, top, wrap")
+                    add(createSupportedRevisionsSection(), "growx, top, wrap")
                     add(createSponsorSection(), "growx, top, hmin 156")
                 },
                 "w 500!, growx, top",
             )
             add(
-                JPanel(MigLayout("ins 0, gapy 18, fillx", "[fill, grow]", "[][]")).apply {
+                JPanel(MigLayout("ins 0, gapy 18, fillx", "[fill, grow]", "[][][]")).apply {
                     isOpaque = false
                     minimumSize = Dimension(0, 0)
+                    add(createSessionDatabasePanel(), "growx, top, wrap")
                     add(createRecentDumpsSection(), "growx, top, wrap")
                     add(createQuickLinksSection(), "growx, top")
                 },
@@ -164,6 +182,110 @@ public class HomePanel(
     private fun createLaunchSection(): JPanel {
         return createPanel("New Session", "Configure and launch a capture.").apply {
             add(launchBar, "growx, gaptop 18, wrap")
+        }
+    }
+
+    private fun createSupportedRevisionsSection(): JPanel =
+        createPanel("Supported Versions").apply {
+            val rs3Beta =
+                Rs3ProtocolRevision.supportedRevisions
+                    .filter { it.obfuscationVersion != 0 }
+                    .map { it.wireRevision }
+            val games =
+                JPanel(MigLayout("ins 0, gapx 7, gapy 8, fillx, wrap 2", "[grow, fill][]", "[center][center]")).apply {
+                    isOpaque = false
+                    add(
+                        FlatLabel().apply {
+                            text = "Old School RuneScape"
+                            icon = SessionType.Native.icon
+                        },
+                    )
+                    add(versionBadgeRow(revisionBadge(osrsRevisions), osrsVersionWarning), "alignx right")
+                    add(
+                        FlatLabel().apply {
+                            text = "RuneScape 3"
+                            icon = SessionType.RS3.icon
+                        },
+                    )
+                    add(
+                        versionBadgeRow(
+                            rs3Beta.takeIf { it.isNotEmpty() }?.let { revisionBadge(it, beta = true) },
+                            revisionBadge(rs3LiveRevisions),
+                            rs3VersionWarning,
+                        ),
+                        "alignx right",
+                    )
+                }
+            add(games, "growx, gaptop 6")
+        }
+
+    private fun versionBadgeRow(vararg badges: FlatLabel?): JPanel =
+        JPanel(MigLayout("ins 0, gapx 7, hidemode 3", "", "[center]")).apply {
+            isOpaque = false
+            badges.filterNotNull().forEach { add(it) }
+        }
+
+    private fun revisionBadge(
+        revisions: List<Int>,
+        beta: Boolean = false,
+    ): FlatLabel {
+        val range = formatRevisionRanges(revisions)
+        val channel = if (beta) "Beta" else "Live"
+        val accent =
+            if (beta) {
+                "contrast(\$Panel.background,#6639ba,#d2a8ff)"
+            } else {
+                "contrast(\$Panel.background,#116329,#7ee787)"
+            }
+        return versionBadge(accent).apply {
+            text = range
+            toolTipText = channel
+            accessibleContext.accessibleName = "$channel versions $range"
+        }
+    }
+
+    private fun versionWarningBadge(): FlatLabel =
+        versionBadge("contrast(\$Panel.background,#b4232d,#ff7b83)").apply {
+            isVisible = false
+        }
+
+    private fun FlatLabel.showNewVersion(
+        current: Int?,
+        latestSupported: Int?,
+    ) {
+        if (current == null || latestSupported == null || current <= latestSupported) {
+            isVisible = false
+            return
+        }
+        text = "$current unsupported"
+        toolTipText =
+            "The official live game is on version $current. This RSProx build supports up to $latestSupported."
+        accessibleContext.accessibleName = toolTipText
+        isVisible = true
+    }
+
+    private fun versionBadge(accent: String): FlatLabel =
+        FlatLabel().apply {
+            isOpaque = true
+            putClientProperty(
+                FlatClientProperties.STYLE,
+                "arc: 22; font: bold; foreground: $accent; background: mix(\$Panel.background,$accent,86%); " +
+                    "border: 3,9,3,9,mix(\$Panel.background,$accent,60%),1,22",
+            )
+        }
+
+    private fun formatRevisionRanges(revisions: List<Int>): String {
+        val ranges = mutableListOf<IntRange>()
+        for (revision in revisions.distinct().sorted()) {
+            val last = ranges.lastOrNull()
+            if (last != null && revision == last.last + 1) {
+                ranges[ranges.lastIndex] = last.first..revision
+            } else {
+                ranges += revision..revision
+            }
+        }
+        return ranges.joinToString { range ->
+            if (range.first == range.last) "${range.first}" else "${range.first}–${range.last}"
         }
     }
 
@@ -202,7 +324,7 @@ public class HomePanel(
 
     private fun createPanel(
         title: String,
-        subtitle: String,
+        subtitle: String? = null,
         titleSizeDelta: Float = 4f,
         action: (() -> Unit)? = null,
     ): JPanel {
@@ -218,14 +340,16 @@ public class HomePanel(
                 },
                 "growx, wrap",
             )
-            add(
-                FlatLabel().apply {
-                    text = subtitle
-                    useStyleClass(STYLE_MUTED_LABEL)
-                    horizontalAlignment = SwingConstants.LEFT
-                },
-                "growx, wrap",
-            )
+            if (subtitle != null) {
+                add(
+                    FlatLabel().apply {
+                        text = subtitle
+                        useStyleClass(STYLE_MUTED_LABEL)
+                        horizontalAlignment = SwingConstants.LEFT
+                    },
+                    "growx, wrap",
+                )
+            }
             action?.let { installHoverAction(this, STYLE_HOME_CARD, STYLE_HOME_CARD_HOVER, it) }
         }
     }

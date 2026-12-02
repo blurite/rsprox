@@ -91,7 +91,9 @@ public value class JavConfig(
         return line.substring(prefix.length)
     }
 
-    private companion object {
+    public companion object {
+        public const val OFFICIAL_URL: String = "https://oldschool.config.runescape.com/jav_config.ws"
+
         private const val MEMBERS_PARAM: Int = 3
         private const val WORLD_PROPERTIES_PARAM: Int = 5
         private const val REVISION_PARAM: Int = 25

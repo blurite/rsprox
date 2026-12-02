@@ -30,12 +30,13 @@ public value class Rs3ProtocolRevision(
         public const val BETA_950_1: Int = 950 or (1 shl 16)
         public const val BETA_951_1: Int = 951 or (1 shl 16)
 
-        public fun supported(value: Int): Rs3ProtocolRevision {
-            require(value in LIVE_950..LIVE_952 || value == BETA_950_1 || value == BETA_951_1) {
+        public val supportedRevisions: List<Rs3ProtocolRevision> =
+            listOf(LIVE_950, LIVE_951, LIVE_952, BETA_950_1, BETA_951_1).map(::Rs3ProtocolRevision)
+
+        public fun supported(value: Int): Rs3ProtocolRevision =
+            requireNotNull(supportedRevisions.firstOrNull { it.value == value }) {
                 "Unsupported RS3 protocol revision key: $value"
             }
-            return Rs3ProtocolRevision(value)
-        }
 
         public fun of(
             wireRevision: Int,

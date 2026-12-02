@@ -295,6 +295,7 @@ public class App {
         homePanel =
             HomePanel(
                 launchBar = launchBar,
+                osrsRevisions = service.decoderLoader.supportedRevisions,
                 onReplay = { openReplayPanel() },
                 onReplayDump = { openReplayDump(it) },
                 onOpenLogs = { openBinaryLogsFolder() },

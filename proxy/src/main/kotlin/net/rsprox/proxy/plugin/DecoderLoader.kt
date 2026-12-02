@@ -114,6 +114,33 @@ public class DecoderLoader {
 
     private val decoders: MutableMap<RevisionKey, RevisionDecoder> = mutableMapOf()
 
+    private val revisionLoaders: Map<Int, (HuffmanCodec, CacheProvider) -> RevisionDecoder> =
+        mapOf(
+            223 to ::loadRevision223,
+            224 to ::loadRevision224,
+            225 to ::loadRevision225,
+            226 to ::loadRevision226,
+            227 to ::loadRevision227,
+            228 to ::loadRevision228,
+            229 to ::loadRevision229,
+            230 to ::loadRevision230,
+            231 to ::loadRevision231,
+            232 to ::loadRevision232,
+            233 to ::loadRevision233,
+            234 to ::loadRevision234,
+            235 to ::loadRevision235,
+            236 to ::loadRevision236,
+            237 to ::loadRevision237,
+            238 to ::loadRevision238,
+            239 to ::loadRevision239,
+            240 to ::loadRevision240,
+            241 to ::loadRevision241,
+            242 to ::loadRevision242,
+            243 to ::loadRevision243,
+        )
+
+    public val supportedRevisions: List<Int> = revisionLoaders.keys.sorted()
+
     @Synchronized
     public fun load(
         cache: CacheProvider,
@@ -124,25 +151,20 @@ public class DecoderLoader {
             return
         }
         val huffmanCodec = HuffmanProvider.get()
-        val pool = ForkJoinPool.commonPool()
-        val tasks = mutableListOf<Callable<RevisionDecoder>>()
         // Load the classes in parallel here to speed up the process, especially over time as we
         // get more and more modules; there are about 230 classes per module, and our JDK supports
         // parallel class-loading, so it significantly speeds the process up.
-        val loadJobs = buildLoadJobs(huffmanCodec, cache)
-        if (revision == null) {
-            val missingJobs =
-                loadJobs.filter {
-                    key(it.key, cache) !in decoders
-                }
-            tasks += missingJobs.values
-        } else {
-            tasks += loadJobs[revision] ?: error("Revision $revision decoder not found!")
-        }
-        if (tasks.isEmpty()) return
+        val loaders =
+            if (revision == null) {
+                revisionLoaders.filterKeys { key(it, cache) !in decoders }.values
+            } else {
+                listOf(revisionLoaders[revision] ?: error("Revision $revision decoder not found!"))
+            }
+        if (loaders.isEmpty()) return
+        val tasks = loaders.map { loader -> Callable { loader(huffmanCodec, cache) } }
         val (results, time) =
             measureTimedValue {
-                pool.invokeAll(tasks)
+                ForkJoinPool.commonPool().invokeAll(tasks)
             }
         logger.debug { "Finished loading decoders in $time" }
         for (result in results) {
@@ -199,35 +221,6 @@ public class DecoderLoader {
         } catch (_: IllegalArgumentException) {
             return null
         }
-    }
-
-    private fun buildLoadJobs(
-        huffmanCodec: HuffmanCodec,
-        cache: CacheProvider,
-    ): Map<Int, Callable<RevisionDecoder>> {
-        return mapOf(
-            223 to Callable { loadRevision223(huffmanCodec, cache) },
-            224 to Callable { loadRevision224(huffmanCodec, cache) },
-            225 to Callable { loadRevision225(huffmanCodec, cache) },
-            226 to Callable { loadRevision226(huffmanCodec, cache) },
-            227 to Callable { loadRevision227(huffmanCodec, cache) },
-            228 to Callable { loadRevision228(huffmanCodec, cache) },
-            229 to Callable { loadRevision229(huffmanCodec, cache) },
-            230 to Callable { loadRevision230(huffmanCodec, cache) },
-            231 to Callable { loadRevision231(huffmanCodec, cache) },
-            232 to Callable { loadRevision232(huffmanCodec, cache) },
-            233 to Callable { loadRevision233(huffmanCodec, cache) },
-            234 to Callable { loadRevision234(huffmanCodec, cache) },
-            235 to Callable { loadRevision235(huffmanCodec, cache) },
-            236 to Callable { loadRevision236(huffmanCodec, cache) },
-            237 to Callable { loadRevision237(huffmanCodec, cache) },
-            238 to Callable { loadRevision238(huffmanCodec, cache) },
-            239 to Callable { loadRevision239(huffmanCodec, cache) },
-            240 to Callable { loadRevision240(huffmanCodec, cache) },
-            241 to Callable { loadRevision241(huffmanCodec, cache) },
-            242 to Callable { loadRevision242(huffmanCodec, cache) },
-            243 to Callable { loadRevision243(huffmanCodec, cache) },
-        )
     }
 
     private fun loadRevision223(
