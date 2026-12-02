@@ -9,7 +9,6 @@ import com.formdev.flatlaf.util.UIScale
 import net.miginfocom.swing.MigLayout
 import net.rsprox.gui.App
 import net.rsprox.gui.AppIcons
-import net.rsprox.gui.auth.AuthHttpServer
 import net.rsprox.gui.auth.EmbeddedJagexSignIn
 import net.rsprox.gui.auth.JagexAuthenticator
 import net.rsprox.gui.sessions.SessionsPanel
@@ -62,7 +61,7 @@ public class ManageLinkedAccountsDialog(
         }
     private val removeButtons = mutableListOf<JButton>()
     private val accountPages = JPanel(CardLayout())
-    private var browserRequest: CompletableFuture<AuthHttpServer.OAuth2Response>? = null
+    private var browserRequest: CompletableFuture<String>? = null
     private val addAccent = UIManager.getColor("Button.focusedBorderColor")
     private val addForeground = if (ColorFunctions.luma(addAccent) >= 0.22f) Color(0x171717) else Color.WHITE
     private val addButtonStyle =
@@ -204,10 +203,10 @@ public class ManageLinkedAccountsDialog(
                 when (method) {
                     SignInMethod.EMBEDDED ->
                         CompletableFuture.supplyAsync {
-                            jagexAuthenticator.requestEmbeddedOAuth2()?.let { JagexAccount(it.code, it.idToken) }
+                            jagexAuthenticator.requestEmbeddedOAuth2()?.let { JagexAccount(it) }
                         }
                     SignInMethod.BROWSER ->
-                        jagexAuthenticator.requestOAuth2().also { browserRequest = it }.thenApply { JagexAccount(it.code, it.idToken) }
+                        jagexAuthenticator.requestOAuth2().also { browserRequest = it }.thenApply { JagexAccount(it) }
                 }
             } catch (failure: Exception) {
                 finishAddingAccount(method, null, failure)
@@ -278,7 +277,7 @@ public class ManageLinkedAccountsDialog(
         removeButtons.clear()
         store.accounts.forEachIndexed { index, account ->
             if (index > 0) rows.add(JSeparator())
-            val name = jagexAuthenticator.accountNickname(account.idToken) ?: "Jagex account ${index + 1}"
+            val name = account.nickname ?: "Jagex account ${index + 1}"
             rows.add(accountRow(account, name))
         }
         (accountPages.layout as CardLayout).show(accountPages, if (store.accounts.isEmpty()) "empty" else "accounts")

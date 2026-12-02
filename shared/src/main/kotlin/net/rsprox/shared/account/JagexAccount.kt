@@ -1,15 +1,18 @@
 package net.rsprox.shared.account
 
-public data class JagexAccount(
-    public val code: String? = null,
+public class JagexAccount(
     public val idToken: String,
     public var sessionId: String? = null,
 ) {
-    val characters: List<JagexCharacter> = arrayListOf<JagexCharacter>()
+    private val claims = JagexIdToken.decode(idToken)
+    public val subject: String? get() = claims?.subject
+    public val nickname: String? get() = claims?.nickname
+
+    @Volatile
+    public var characters: List<JagexCharacter> = emptyList()
+        private set
 
     public fun updateCharacters(characters: List<JagexCharacter>) {
-        val stored = this.characters as ArrayList<JagexCharacter>
-        stored.clear()
-        stored.addAll(characters)
+        this.characters = characters.toList()
     }
 }

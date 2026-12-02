@@ -3,7 +3,7 @@ package net.rsprox.proxy.accounts
 import com.github.michaelbull.logging.InlineLogger
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import net.rsprox.cache.util.atomicWrite
+import net.rsprox.proxy.rsa.Rsa.useAtomicBufferedWriter
 import net.rsprox.shared.account.JagexAccount
 import net.rsprox.shared.account.JagexAccountStore
 import net.rsprox.shared.account.JagexCharacter
@@ -13,23 +13,26 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.nio.file.Path
 import java.util.concurrent.Callable
-import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.ForkJoinPool
 import kotlin.io.path.exists
-import kotlin.io.path.readText
+import kotlin.io.path.useLines
 
 public class DefaultJagexAccountStore(
     private val path: Path,
 ) : JagexAccountStore {
-    override val accounts: MutableList<JagexAccount> = CopyOnWriteArrayList()
+    @Volatile
+    override var accounts: List<JagexAccount> = emptyList()
+        private set
+
     @Volatile
     private var backingSelectedCharacterId: Int? = null
     override var selectedCharacterId: Int?
         get() = backingSelectedCharacterId
         @Synchronized
         set(value) {
+            if (value == backingSelectedCharacterId) return
+            write(accounts, value)
             backingSelectedCharacterId = value
-            write()
         }
 
     private fun init() {
@@ -37,34 +40,45 @@ public class DefaultJagexAccountStore(
             accounts.map {
                 Callable { refreshCharacters(it) }
             }
-        ForkJoinPool.commonPool().invokeAll(jobs)
+        val loadedAllCharacters = ForkJoinPool.commonPool().invokeAll(jobs).all { it.get() }
 
-        val characters = accounts.flatMap { it.characters }
-        if (selectedCharacterId != null) {
-            if (characters.none { it.accountId == selectedCharacterId }) {
-                logger.warn { "Selected character id $selectedCharacterId is invalid, resetting" }
-                selectedCharacterId = null
-            }
+        val selected = selectedCharacterId
+        if (loadedAllCharacters && selected != null && accounts.none { account -> account.characters.any { it.accountId == selected } }) {
+            logger.warn { "Selected character id $selected is invalid, resetting" }
+            selectedCharacterId = null
         }
     }
 
     override fun add(account: JagexAccount) {
+        val subject = requireNotNull(account.subject) { "Jagex ID token is missing its account ID." }
         if (account.sessionId == null) {
             account.sessionId = checkNotNull(requestSessionId(account.idToken)) { "Jagex did not return a game session." }
         }
-        refreshCharacters(account)
+        val characters = checkNotNull(fetchCharacters(checkNotNull(account.sessionId))) { "Unable to load Jagex characters." }
+        account.updateCharacters(characters)
         synchronized(this) {
-            check(accounts.none { it.idToken == account.idToken }) { "Account already exists" }
-            accounts.add(account)
-            write()
+            val firstMatch = accounts.indexOfFirst { it.subject == subject }
+            val updated = buildList {
+                for ((index, existing) in accounts.withIndex()) {
+                    if (index == firstMatch) {
+                        add(account)
+                    } else if (existing.subject != subject) {
+                        add(existing)
+                    }
+                }
+                if (firstMatch == -1) add(account)
+            }
+            write(updated, selectedCharacterId)
+            accounts = updated
         }
     }
 
     @Synchronized
     override fun delete(account: JagexAccount) {
         check(accounts.contains(account)) { "Account not found" }
-        accounts.remove(account)
-        write()
+        val updated = accounts - account
+        write(updated, selectedCharacterId)
+        accounts = updated
     }
 
     @Synchronized
@@ -72,21 +86,22 @@ public class DefaultJagexAccountStore(
         accounts: List<JagexAccount>,
         selectedCharacterId: Int?,
     ) {
-        for (account in accounts) {
-            this.accounts.add(account)
-        }
+        this.accounts = this.accounts + accounts
         this.backingSelectedCharacterId = selectedCharacterId
     }
 
-    @Synchronized
-    private fun write() {
-        path.atomicWrite(buildString(this))
-    }
-
-    public fun refreshSessionId(jagexAccount: JagexAccount) {
-        val sessionId = requestSessionId(jagexAccount.idToken) ?: return
-        jagexAccount.sessionId = sessionId
-        write()
+    private fun write(accounts: List<JagexAccount>, selectedCharacterId: Int?) {
+        path.toAbsolutePath().useAtomicBufferedWriter { writer ->
+            for (account in accounts) {
+                writer.append("account=,").append(account.idToken)
+                account.sessionId?.let { writer.append(',').append(it) }
+                writer.newLine()
+            }
+            if (selectedCharacterId != null) {
+                writer.append("selectedCharacterId=").append(selectedCharacterId.toString())
+                writer.newLine()
+            }
+        }
     }
 
     private fun requestSessionId(idToken: String): String? {
@@ -106,41 +121,47 @@ public class DefaultJagexAccountStore(
         }
     }
 
-    public fun refreshCharacters(jagexAccount: JagexAccount) {
-        if (jagexAccount.sessionId == null) {
-            refreshSessionId(jagexAccount)
+    private fun refreshCharacters(account: JagexAccount): Boolean {
+        try {
+            val sessionId = account.sessionId ?: requestSessionId(account.idToken) ?: return false
+            if (account.sessionId == null) {
+                synchronized(this) {
+                    account.sessionId = sessionId
+                    try {
+                        write(accounts, selectedCharacterId)
+                    } catch (failure: Exception) {
+                        account.sessionId = null
+                        throw failure
+                    }
+                }
+            }
+            val characters = fetchCharacters(sessionId) ?: return false
+            account.updateCharacters(characters)
+            return true
+        } catch (e: Exception) {
+            logger.error(e) {
+                "Unable to load characters for a Jagex account."
+            }
+            return false
         }
-        if (jagexAccount.sessionId == null) {
-            logger.error { "Failed to refresh characters list for jagex account, no session id is stored" }
-            return
-        }
+    }
+
+    private fun fetchCharacters(sessionId: String): List<JagexCharacter>? {
         val request =
             Request
                 .Builder()
                 .url("$AUTH_GAME_SESSION_BASE/accounts")
-                .header("Authorization", "Bearer ${jagexAccount.sessionId}")
+                .header("Authorization", "Bearer $sessionId")
                 .header("Content-Type", "application/json")
                 .get()
                 .build()
-
-        try {
-            val characters =
-                httpClient.newCall(request).execute().use { response ->
-                    val body = response.body!!.string()
-                    if (!response.isSuccessful) {
-                        logger.error { "Failed to retrieve session id: $body" }
-                        null
-                    } else {
-                        gson.fromJson<List<JagexCharacter>>(body, object : TypeToken<List<JagexCharacter>>() {}.type)
-                    }
-                }
-            if (characters != null) {
-                jagexAccount.updateCharacters(characters)
+        return httpClient.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) {
+                logger.error { "Failed to retrieve Jagex characters (HTTP ${response.code})" }
+                return@use null
             }
-        } catch (e: Exception) {
-            logger.error(e) {
-                "Unable to load Jagex Account; continuing without."
-            }
+            val body = response.body?.string() ?: return@use null
+            gson.fromJson<List<JagexCharacter>>(body, object : TypeToken<List<JagexCharacter>>() {}.type)
         }
     }
 
@@ -154,43 +175,28 @@ public class DefaultJagexAccountStore(
         public fun load(path: Path): DefaultJagexAccountStore {
             val store = DefaultJagexAccountStore(path)
             if (path.exists()) {
-                val text = path.readText()
                 val accountList = mutableListOf<JagexAccount>()
                 var selectedCharacterId: Int? = null
-                for (line in text.lineSequence()) {
-                    if (line.startsWith("account=")) {
-                        val parts = line.substringAfter("account=").split(",", limit = 3)
-                        val code = parts[0].ifEmpty { null }
-                        val idToken = parts[1]
-                        val sessionId = parts.getOrNull(2)
-                        val account = JagexAccount(code, idToken, sessionId)
-                        accountList += account
-                    }
-                    if (line.startsWith("selectedCharacterId=")) {
-                        selectedCharacterId = line.substringAfter("selectedCharacterId=").toInt()
+                var hasStoredCodes = false
+                path.useLines { lines ->
+                    for (line in lines) {
+                        if (line.startsWith("account=")) {
+                            val parts = line.substringAfter("account=").split(",", limit = 3)
+                            if (parts[0].isNotEmpty()) hasStoredCodes = true
+                            val idToken = parts[1]
+                            val sessionId = parts.getOrNull(2)?.takeIf(String::isNotBlank)
+                            accountList += JagexAccount(idToken, sessionId)
+                        }
+                        if (line.startsWith("selectedCharacterId=")) {
+                            selectedCharacterId = line.substringAfter("selectedCharacterId=").toInt()
+                        }
                     }
                 }
                 store.populate(accountList, selectedCharacterId)
+                if (hasStoredCodes) store.write(store.accounts, selectedCharacterId)
             }
             store.init()
             return store
-        }
-
-        private fun buildString(store: DefaultJagexAccountStore): String {
-            return buildString {
-                for (account in store.accounts) {
-                    append("account=${account.code.orEmpty()},${account.idToken}")
-                    if (account.sessionId != null) {
-                        append(",${account.sessionId}")
-                    }
-                    appendLine()
-                }
-
-                if (store.selectedCharacterId != null) {
-                    append("selectedCharacterId=${store.selectedCharacterId}")
-                    appendLine()
-                }
-            }
         }
     }
 

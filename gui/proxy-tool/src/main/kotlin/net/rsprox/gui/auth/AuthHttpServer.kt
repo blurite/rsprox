@@ -1,6 +1,5 @@
 package net.rsprox.gui.auth
 
-import com.github.michaelbull.logging.InlineLogger
 import io.netty.bootstrap.ServerBootstrap
 import io.netty.channel.Channel
 import io.netty.channel.ChannelHandlerContext
@@ -20,15 +19,14 @@ import io.netty.handler.codec.http.HttpResponseStatus
 import io.netty.handler.codec.http.HttpServerCodec
 import io.netty.handler.codec.http.HttpVersion
 import io.netty.handler.codec.http.QueryStringDecoder
-import io.netty.handler.logging.LogLevel
-import io.netty.handler.logging.LoggingHandler
 import io.netty.util.CharsetUtil
+import java.net.InetAddress
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
 public class AuthHttpServer {
     private var listener: Listener? = null
-    private val futures = mutableMapOf<Int, CompletableFuture<OAuth2Response>>()
+    private val pending = mutableMapOf<String, PendingRequest>()
 
     private fun group(numThreads: Int): EventLoopGroup {
         return MultiThreadIoEventLoopGroup(numThreads, NioIoHandler.newFactory())
@@ -45,8 +43,7 @@ public class AuthHttpServer {
                     object : ChannelInitializer<NioSocketChannel>() {
                         override fun initChannel(ch: NioSocketChannel) {
                             ch.pipeline().addLast(HttpServerCodec())
-                            ch.pipeline().addLast(HttpObjectAggregator(2048))
-                            ch.pipeline().addLast(LoggingHandler(LogLevel.INFO))
+                            ch.pipeline().addLast(HttpObjectAggregator(16 * 1024))
                             ch.pipeline().addLast(AuthHttpServerHandler())
                         }
                     },
@@ -54,7 +51,7 @@ public class AuthHttpServer {
             }
         var bound = false
         try {
-            val channel = bootstrap.bind(80).syncUninterruptibly().channel()
+            val channel = bootstrap.bind(InetAddress.getLoopbackAddress(), 80).syncUninterruptibly().channel()
             bound = true
             return Listener(channel, bossGroup, workerGroup)
         } finally {
@@ -66,26 +63,28 @@ public class AuthHttpServer {
     }
 
     @Synchronized
-    public fun waitForResponse(state: Int): CompletableFuture<OAuth2Response> {
-        if (futures.isEmpty()) {
+    public fun waitForResponse(state: String, nonce: String): CompletableFuture<String> {
+        check(state !in pending) { "A sign-in attempt already uses this state" }
+        if (pending.isEmpty()) {
             // Windows can keep the port bound until the closed socket is deregistered from the selector.
             listener?.boss?.terminationFuture()?.syncUninterruptibly()
             listener = start()
         }
-        val future = CompletableFuture<OAuth2Response>()
-        futures[state] = future
+        val future = CompletableFuture<String>()
+        val request = PendingRequest(nonce, future)
+        pending[state] = request
         future.whenComplete { _, failure ->
-            if (failure != null) removeFailedRequest(state, future)
+            if (failure != null) removeFailedRequest(state, request)
         }
         return future
     }
 
     @Synchronized
     private fun removeFailedRequest(
-        state: Int,
-        future: CompletableFuture<OAuth2Response>,
+        state: String,
+        request: PendingRequest,
     ) {
-        if (futures.remove(state, future) && futures.isEmpty()) {
+        if (pending.remove(state, request) && pending.isEmpty()) {
             val listener = checkNotNull(listener)
             listener.stopAccepting()
             listener.workers.shutdownGracefully()
@@ -93,12 +92,24 @@ public class AuthHttpServer {
     }
 
     @Synchronized
-    private fun takeResponse(
-        state: Int,
+    private fun acceptResponse(
+        parameters: Map<String, List<String>>,
         connection: Channel,
-    ): CompletableFuture<OAuth2Response>? {
-        val future = futures.remove(state) ?: return null
-        if (futures.isEmpty()) {
+    ): Boolean {
+        val state = parameters["state"]?.singleOrNull() ?: return false
+        val request = pending[state] ?: return false
+        val declined = parameters["error"]?.singleOrNull() != null
+        val idToken = try {
+            if (declined) {
+                null
+            } else {
+                JagexAuthenticator.validateResponse(parameters, state, request.nonce)
+            }
+        } catch (_: IllegalStateException) {
+            return false
+        }
+        pending.remove(state)
+        if (pending.isEmpty()) {
             val listener = checkNotNull(listener)
             listener.stopAccepting()
             // Keep the accepted connection alive until its browser response has been sent.
@@ -106,8 +117,15 @@ public class AuthHttpServer {
                 listener.workers.shutdownGracefully()
             }
         }
-        return future
+        if (idToken != null) return request.future.complete(idToken)
+        request.future.completeExceptionally(IllegalStateException("Jagex declined the sign-in"))
+        return false
     }
+
+    private data class PendingRequest(
+        val nonce: String,
+        val future: CompletableFuture<String>,
+    )
 
     private data class Listener(
         val channel: Channel,
@@ -125,46 +143,43 @@ public class AuthHttpServer {
             ctx: ChannelHandlerContext,
             request: FullHttpRequest,
         ) {
-            if (request.method() != HttpMethod.GET) {
-                sendErrorResponse(ctx, HttpResponseStatus.METHOD_NOT_ALLOWED)
-                return
-            }
-            val query = QueryStringDecoder(request.uri(), CharsetUtil.UTF_8)
-            val params = query.parameters()
-            val error = params["error"]?.firstOrNull()
-            val description = params["error_description"]?.firstOrNull()
-            val path = query.path()
-            if (error != null) {
-                logger.error { "Received error from OAuth2 server: $error: $description" }
-                sendErrorResponse(ctx, HttpResponseStatus.BAD_REQUEST)
-            } else if (path == "/") {
+            if (request.uri() == "/" && request.method() == HttpMethod.GET) {
                 val content =
                     createBasicHtmlPage(
                         """
-                        const url = window.location.href;
-                        if (url.includes("localhost/#")) {
-                            window.location.href = url.replace("localhost/#", "localhost/capture?");
-                        } else {
-                            alert("Something went wrong");
-                        }
+                        window.addEventListener("DOMContentLoaded", () => {
+                            const fragment = window.location.hash.slice(1);
+                            history.replaceState(null, "", "/");
+                            if (!fragment) {
+                                document.body.textContent = "No Jagex sign-in response was received.";
+                                return;
+                            }
+                            const form = document.getElementById("capture");
+                            form.elements.namedItem("response").value = fragment;
+                            form.submit();
+                        });
                         """.trimIndent(),
-                        "Redirecting..",
+                        """
+                        <form id="capture" method="post" action="/capture">
+                            <input type="hidden" name="response">
+                        </form>
+                        Finishing Jagex sign-in…
+                        """.trimIndent(),
                     )
                 sendHtmlResponse(ctx, content)
-            } else if (path == "/capture") {
-                val code = params["code"]?.firstOrNull()
-                val idToken = params["id_token"]?.firstOrNull()
-                val state = params["state"]?.firstOrNull()?.toIntOrNull()
-                if (code == null || idToken == null || state == null) {
+            } else if (request.uri() == "/capture" && request.method() == HttpMethod.POST) {
+                val form = request.content().toString(CharsetUtil.UTF_8)
+                val accepted =
+                    try {
+                        val fragment = QueryStringDecoder(form, false).parameters()["response"]?.singleOrNull()
+                        fragment != null && acceptResponse(QueryStringDecoder(fragment, false).parameters(), ctx.channel())
+                    } catch (_: IllegalArgumentException) {
+                        false
+                    }
+                if (!accepted) {
                     sendErrorResponse(ctx, HttpResponseStatus.BAD_REQUEST)
                     return
                 }
-                val future = takeResponse(state, ctx.channel())
-                if (future == null) {
-                    sendErrorResponse(ctx, HttpResponseStatus.BAD_REQUEST)
-                    return
-                }
-                future.complete(OAuth2Response(code, idToken))
                 sendHtmlResponse(
                     ctx,
                     createSuccessHtmlPage(
@@ -192,20 +207,15 @@ public class AuthHttpServer {
         }
     }
 
-    public data class OAuth2Response(
-        val code: String,
-        val idToken: String,
-    )
-
     private companion object {
-        private val logger = InlineLogger()
-
         private fun sendHtmlResponse(
             ctx: ChannelHandlerContext,
             content: String,
         ) {
             val response = DefaultFullHttpResponse(HttpVersion.HTTP_1_1, HttpResponseStatus.OK)
             response.headers().set(HttpHeaderNames.CONTENT_TYPE, "text/html; charset=UTF-8")
+            response.headers().set(HttpHeaderNames.CACHE_CONTROL, "no-store")
+            response.headers().set("Referrer-Policy", "no-referrer")
             response.content().writeBytes(content.toByteArray(CharsetUtil.UTF_8))
             response.headers().set(HttpHeaderNames.CONTENT_LENGTH, response.content().readableBytes())
             ctx.writeAndFlush(response).addListener { ctx.close() }
