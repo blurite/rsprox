@@ -1,5 +1,6 @@
 package net.rsprox.gui
 
+import net.rsprox.gui.diagnostics.ApplicationConsole
 import net.rsprox.gui.diagnostics.ApplicationErrors
 import net.rsprox.gui.diagnostics.ErrorHistoryDialog
 import net.rsprox.gui.dialogs.Dialogs
@@ -18,6 +19,7 @@ import kotlin.system.exitProcess
 public fun main(args: Array<String>) {
     if (!acquireInstanceLock()) return
 
+    ApplicationConsole.install()
     ApplicationErrors.install()
     if (args.isNotEmpty()) {
         System.setProperty("net.rsprox.gui.args", args.joinToString("|"))

@@ -1,12 +1,15 @@
 package net.rsprox.gui
 
 import com.formdev.flatlaf.extras.FlatSVGUtils
+import com.formdev.flatlaf.extras.components.FlatButton
 import com.formdev.flatlaf.extras.components.FlatMenuBar
 import com.formdev.flatlaf.util.SystemFileChooser
 import com.formdev.flatlaf.util.UIScale
 import io.netty.buffer.ByteBufAllocator
 import net.miginfocom.swing.MigLayout
 import net.rsprox.gui.components.LaunchBar
+import net.rsprox.gui.diagnostics.ApplicationConsole
+import net.rsprox.gui.diagnostics.ConsoleDialog
 import net.rsprox.gui.dialogs.AboutDialog
 import net.rsprox.gui.dialogs.SponsorshipDialog
 import net.rsprox.gui.sessions.SessionsPanel
@@ -45,6 +48,7 @@ public class App {
     private val replayPanel: ReplayPanel = ReplayPanel { path -> recordRecentReplayDump(path) }
     private val transcriptionManager: TranscriptionManager = TranscriptionManager()
     public val statusBar: StatusBar = StatusBar(transcriptionManager)
+    private var consoleDialog: ConsoleDialog? = null
     private lateinit var sideBar: SideBar
     private lateinit var homePanel: HomePanel
 
@@ -166,7 +170,24 @@ public class App {
         menuBar.createFileMenu()
         menuBar.createThemes()
         menuBar.createHelpItems()
+        menuBar.add(
+            FlatButton().apply {
+                text = "Console"
+                buttonType = FlatButton.ButtonType.toolBarButton
+                addActionListener { showConsole() }
+            },
+        )
         frame.jMenuBar = menuBar
+    }
+
+    private fun showConsole() {
+        consoleDialog?.takeIf { it.isDisplayable }?.let {
+            it.toFront()
+            return
+        }
+        val dialog = ConsoleDialog(frame, ApplicationConsole.output)
+        consoleDialog = dialog
+        dialog.isVisible = true
     }
 
     private fun FlatMenuBar.createFileMenu() {
@@ -373,7 +394,7 @@ public class App {
     }
 
     public companion object {
-        public val service: ProxyService = ProxyService(ByteBufAllocator.DEFAULT)
+        public val service: ProxyService = ProxyService(ByteBufAllocator.DEFAULT, ApplicationConsole::forwardChild)
         private val BUG_REPORT_URI: URI = URI("https://github.com/blurite/rsprox/issues/new")
         private const val SESSIONS_VIEW: String = "sessions"
     }

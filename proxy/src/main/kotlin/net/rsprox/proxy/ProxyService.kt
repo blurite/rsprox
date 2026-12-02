@@ -114,7 +114,9 @@ import net.rsprox.proxy.util.ConnectionInfo
 import net.rsprox.proxy.util.OperatingSystem
 import net.rsprox.proxy.util.ProgressCallback
 import net.rsprox.proxy.util.UserUid
+import net.rsprox.proxy.util.copyProcessOutput
 import net.rsprox.proxy.util.getOperatingSystem
+import net.rsprox.proxy.util.startWithConsoleOutput
 import net.rsprox.proxy.worlds.LocalAddressRanges
 import net.rsprox.shared.SessionMonitor
 import net.rsprox.shared.account.JagexAccountStore
@@ -127,6 +129,7 @@ import org.newsclub.net.unix.AFUNIXServerSocket
 import org.newsclub.net.unix.AFUNIXSocketAddress
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.math.BigInteger
 import java.net.URI
 import java.net.URL
@@ -164,7 +167,10 @@ import kotlin.system.exitProcess
 @Suppress("DuplicatedCode")
 public class ProxyService(
     private val allocator: ByteBufAllocator,
+    private val forwardProcessOutput: (InputStream, Boolean) -> Unit,
 ) {
+    public constructor(allocator: ByteBufAllocator) : this(allocator, ::copyProcessOutput)
+
     public val decoderLoader: DecoderLoader = DecoderLoader()
     private lateinit var bootstrapFactory: BootstrapFactory
     private lateinit var serverBootstrap: ServerBootstrap
@@ -1683,10 +1689,7 @@ public class ProxyService(
         onProcessStart: ((ProcessHandle) -> Unit)? = null,
     ) {
         logger.debug { "Attempting to create process $command" }
-        val builder =
-            ProcessBuilder()
-                .inheritIO()
-                .command(command)
+        val builder = ProcessBuilder(command)
         if (directory != null) {
             builder.directory(directory)
         }
@@ -1740,7 +1743,7 @@ public class ProxyService(
                 },
             )
         }
-        val process = builder.start()
+        val process = builder.startWithConsoleOutput(forwardProcessOutput)
         // Wait for up to half a second for the process to launch, after which we can determine if it's still alive
         process.waitFor(500, TimeUnit.MILLISECONDS)
         // If the process encountered an error during the launching (e.g. exe couldn't be launched), the failure
