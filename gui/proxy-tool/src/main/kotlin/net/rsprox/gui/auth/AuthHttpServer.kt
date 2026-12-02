@@ -21,6 +21,7 @@ import io.netty.handler.codec.http.HttpVersion
 import io.netty.handler.codec.http.QueryStringDecoder
 import io.netty.util.CharsetUtil
 import java.net.InetAddress
+import java.util.Base64
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
@@ -145,25 +146,23 @@ public class AuthHttpServer {
         ) {
             if (request.uri() == "/" && request.method() == HttpMethod.GET) {
                 val content =
-                    createBasicHtmlPage(
+                    createSignInPage(
+                        "Finishing Jagex sign-in…",
                         """
-                        window.addEventListener("DOMContentLoaded", () => {
+                        <form id="capture" method="post" action="/capture" hidden>
+                            <input type="hidden" name="response">
+                        </form>
+                        <script>
                             const fragment = window.location.hash.slice(1);
                             history.replaceState(null, "", "/");
                             if (!fragment) {
-                                document.body.textContent = "No Jagex sign-in response was received.";
-                                return;
+                                document.getElementById("sign-in-title").textContent = "No Jagex sign-in response was received.";
+                            } else {
+                                const form = document.getElementById("capture");
+                                form.elements.namedItem("response").value = fragment;
+                                form.submit();
                             }
-                            const form = document.getElementById("capture");
-                            form.elements.namedItem("response").value = fragment;
-                            form.submit();
-                        });
-                        """.trimIndent(),
-                        """
-                        <form id="capture" method="post" action="/capture">
-                            <input type="hidden" name="response">
-                        </form>
-                        Finishing Jagex sign-in…
+                        </script>
                         """.trimIndent(),
                     )
                 sendHtmlResponse(ctx, content)
@@ -182,15 +181,9 @@ public class AuthHttpServer {
                 }
                 sendHtmlResponse(
                     ctx,
-                    createSuccessHtmlPage(
-                        js = "",
-                        body =
-                            """
-                            <div class="container">
-                                <h1>Jagex sign-in complete</h1>
-                                <p>You can close this window and return to RSProx.</p>
-                            </div>
-                            """.trimIndent(),
+                    createSignInPage(
+                        "Jagex sign-in complete",
+                        "<p>You can close this window and return to RSProx.</p>",
                     ),
                 )
             } else {
@@ -208,6 +201,13 @@ public class AuthHttpServer {
     }
 
     private companion object {
+        private val iconUrl by lazy {
+            val resource = checkNotNull(AuthHttpServer::class.java.getResourceAsStream("/favicon.svg"))
+            resource.use {
+                "data:image/svg+xml;base64,${Base64.getEncoder().encodeToString(it.readBytes())}"
+            }
+        }
+
         private fun sendHtmlResponse(
             ctx: ChannelHandlerContext,
             content: String,
@@ -221,58 +221,67 @@ public class AuthHttpServer {
             ctx.writeAndFlush(response).addListener { ctx.close() }
         }
 
-        private fun createBasicHtmlPage(
-            js: String,
-            body: String,
-        ): String {
-            return "<html><head><script>$js</script></head><body>$body</body></html>"
-        }
-
-        private fun createSuccessHtmlPage(
-            js: String,
-            body: String,
-        ): String {
-            return """
-                <!DOCTYPE html>
-                <html lang="en">
-                <head>
-                    <meta charset="UTF-8" />
-                    <title>Jagex sign-in complete</title>
-                    <style>
-                        body {
-                            background-color: #f9fafb;
-                            font-family: Arial, sans-serif;
-                            color: #111827;
-                            display: flex;
-                            justify-content: center;
-                            align-items: center;
-                            height: 100vh;
-                            margin: 0;
-                        }
-                        .container {
-                            background: #ffffff;
-                            border: 1px solid #e5e7eb;
-                            border-radius: 12px;
-                            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-                            padding: 2rem 3rem;
-                            text-align: center;
-                        }
-                        h1 {
-                            font-size: 1.75rem;
-                            color: #16a34a; /* green */
-                            margin-bottom: 0.75rem;
-                        }
-                        p {
-                            margin: 0.5rem 0;
-                        }
-                    </style>
-                    <script>$js</script>
-                </head>
-                <body>
+        private fun createSignInPage(title: String, body: String): String =
+            """
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1">
+                <meta name="color-scheme" content="dark">
+                <title>$title · RSProx</title>
+                <link rel="icon" type="image/svg+xml" href="$iconUrl">
+                <style>
+                    :root {
+                        color-scheme: dark;
+                        background: #1a1a1a;
+                        color: #f0f0f0;
+                        font: 16px/1.5 system-ui, sans-serif;
+                    }
+                    body {
+                        box-sizing: border-box;
+                        display: grid;
+                        place-items: center;
+                        min-height: 100vh;
+                        margin: 0;
+                        padding: 1.25rem;
+                    }
+                    main {
+                        box-sizing: border-box;
+                        width: min(100%, 28rem);
+                        padding: 2rem clamp(1.25rem, 5vw, 2.75rem);
+                        background: #252525;
+                        border: 1px solid #3b3b3b;
+                        border-radius: 12px;
+                        box-shadow: 0 12px 32px rgb(0 0 0 / 24%);
+                        text-align: center;
+                    }
+                    img {
+                        display: block;
+                        margin: 0 auto 0.875rem;
+                    }
+                    h1 {
+                        margin: 0;
+                        color: #ffb13b;
+                        font-size: 1.375rem;
+                        line-height: 1.3;
+                        font-weight: 650;
+                    }
+                    p {
+                        margin: 0.5rem 0 0;
+                        color: #c6c6c6;
+                        font-size: 0.9375rem;
+                    }
+                </style>
+            </head>
+            <body>
+                <main aria-labelledby="sign-in-title">
+                    <img src="$iconUrl" alt="RSProx" width="56" height="56">
+                    <h1 id="sign-in-title">$title</h1>
                     $body
-                </body>
-                </html>
-                """.trimIndent()
-        }
+                </main>
+            </body>
+            </html>
+            """.trimIndent()
     }
 }
