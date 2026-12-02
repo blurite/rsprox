@@ -1,10 +1,19 @@
 package net.rsprox.gui
 
+import com.formdev.flatlaf.extras.components.FlatButton
 import com.formdev.flatlaf.extras.components.FlatLabel
 import com.formdev.flatlaf.extras.components.FlatSeparator
+import com.formdev.flatlaf.icons.FlatAbstractIcon
 import net.miginfocom.swing.MigLayout
+import net.rsprox.gui.diagnostics.ApplicationErrors
+import net.rsprox.gui.diagnostics.ErrorHistoryDialog
+import java.awt.Color
+import java.awt.Component
+import java.awt.Graphics2D
 import javax.swing.Icon
 import javax.swing.JPanel
+import javax.swing.SwingUtilities
+import javax.swing.UIManager
 
 public class StatusBar(
     transcriptionManager: TranscriptionManager,
@@ -19,31 +28,72 @@ public class StatusBar(
         FlatLabel().apply {
             horizontalAlignment = FlatLabel.RIGHT
         }
+    private val errorButton =
+        FlatButton().apply {
+            buttonType = FlatButton.ButtonType.toolBarButton
+            toolTipText = "Show error history"
+            isVisible = false
+            icon =
+                object : FlatAbstractIcon(12, 12, null) {
+                    override fun paintIcon(
+                        c: Component,
+                        g: Graphics2D,
+                    ) {
+                        g.color = UIManager.getColor("Actions.Red") ?: Color(0xD94C4C)
+                        g.fillOval(2, 2, 8, 8)
+                    }
+                }
+            addActionListener { showErrorHistory() }
+        }
+    private var errorDialog: ErrorHistoryDialog? = null
+    private var errorSubscription: AutoCloseable? = null
 
     init {
         layout =
             MigLayout(
-                "ins 0 n n n",
-                "[fill][fill]push[fill][fill][fill]",
+                "ins 0 n n n, hidemode 3",
+                "[fill][fill]push[fill][fill][fill][]",
                 "[bottom][]",
             )
 
-        add(FlatSeparator(), "spanx 4, wrap")
+        add(FlatSeparator(), "spanx, growx, wrap")
 
         add(userLabel)
         add(worldLabel)
-        // Always pin it to be just left of the normal panel (assuming open)
-        add(
-            TranscriptionStatusBarPanel(transcriptionManager),
-            "pos (container.w-275)-pref (container.h - pref) (container.w-275) (container.h)",
-        )
+        add(TranscriptionStatusBarPanel(transcriptionManager))
         add(bandInLabel)
         add(bandOutLabel)
+        add(errorButton)
 
         updateUser("")
         updateWorld("")
         updateBandIn("")
         updateBandOut("")
+    }
+
+    override fun addNotify() {
+        super.addNotify()
+        errorSubscription =
+            ApplicationErrors.history.subscribe { snapshot ->
+                errorButton.text = if (snapshot.total == 1L) "1 error" else "${snapshot.total} errors"
+                errorButton.isVisible = snapshot.total > 0
+            }
+    }
+
+    override fun removeNotify() {
+        errorSubscription?.close()
+        errorSubscription = null
+        super.removeNotify()
+    }
+
+    private fun showErrorHistory() {
+        errorDialog?.takeIf { it.isDisplayable }?.let {
+            it.toFront()
+            return
+        }
+        val dialog = ErrorHistoryDialog(SwingUtilities.getWindowAncestor(this), ApplicationErrors.history)
+        errorDialog = dialog
+        dialog.isVisible = true
     }
 
     public fun updateUser(text: String) {

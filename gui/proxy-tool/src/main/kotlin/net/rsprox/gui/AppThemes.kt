@@ -5,6 +5,7 @@ import com.formdev.flatlaf.IntelliJTheme
 import com.formdev.flatlaf.extras.FlatAnimatedLafChange
 import com.formdev.flatlaf.intellijthemes.FlatAllIJThemes
 import com.github.michaelbull.logging.InlineLogger
+import net.rsprox.gui.util.KeyboardFocusIndicator
 import java.awt.EventQueue
 import javax.swing.UIManager
 import javax.swing.UIManager.LookAndFeelInfo
@@ -52,6 +53,7 @@ public object AppThemes {
                     ),
                 )
             }
+            KeyboardFocusIndicator.install()
             installRsproxStyles()
             if (updateWindows) {
                 FlatLaf.updateUI()

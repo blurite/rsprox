@@ -12,7 +12,6 @@ import net.rsprox.gui.AppIcons
 import net.rsprox.gui.auth.EmbeddedJagexSignIn
 import net.rsprox.gui.auth.JagexAuthenticator
 import net.rsprox.gui.sessions.SessionsPanel
-import net.rsprox.gui.util.showFocusForKeyboardNavigation
 import net.rsprox.shared.account.JagexAccount
 import net.rsprox.shared.account.JagexAccount.CharacterLoadFailure
 import org.jdesktop.swingx.JXBusyLabel
@@ -124,7 +123,6 @@ public class ManageLinkedAccountsDialog(
         }
 
     init {
-        showFocusForKeyboardNavigation()
         defaultCloseOperation = DISPOSE_ON_CLOSE
         contentPane = JPanel(MigLayout("insets 18 20 14 20, fill, wrap 1", "[grow, fill]", "[grow, fill]12[]"))
         val listPadding = UIScale.scale(4)
@@ -312,9 +310,12 @@ public class ManageLinkedAccountsDialog(
         val loadFailure = account.characterLoadFailure
         val accountDetails =
             when (loadFailure) {
-                CharacterLoadFailure.SIGN_IN_REQUIRED -> "Jagex rejected this session. Use Add account to sign in again."
+                CharacterLoadFailure.SIGN_IN_REQUIRED ->
+                    "Jagex rejected this session. Use Add account to sign in again."
                 CharacterLoadFailure.UNAVAILABLE -> "Couldn't load characters. Restart RSProx to retry."
-                null -> account.characters.joinToString(", ") { it.safeDisplayName }.ifEmpty { "No characters available" }
+                null -> {
+                    account.characters.joinToString(", ") { it.safeDisplayName }.ifEmpty { "No characters available" }
+                }
             }
         val removeButton =
             FlatButton().apply {

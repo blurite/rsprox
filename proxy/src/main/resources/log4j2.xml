@@ -11,7 +11,7 @@
 		<RollingFile name="roll-by-time-and-size"
 					 fileName="${sys:user.home}/.rsprox/logs/all.log"
 					 filePattern="${sys:user.home}/.rsprox/logs/all-%d{dd-MM-yyyy-HH-mm}-%i.log"
-					 ignoreExceptions="false">
+					 ignoreExceptions="true">
 			<PatternLayout>
 				<Pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread]: %logger{1}.%M:%L - %msg%n</Pattern>
 			</PatternLayout>

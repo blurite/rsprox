@@ -100,34 +100,27 @@ public class TranscribeCommand : CliktCommand(name = "transcribe") {
             cachedCaches: CachedCaches,
             callback: TranscribeCallback,
         ) {
-            try {
-                val path = file.toPath()
-                val filters = proxyService.filterSetStore
-                val settings = proxyService.settingsStore
-                val decoderLoader = proxyService.decoderLoader
-                callback.indeterminate("Decoding header...")
-                val binary = BinaryBlob.decode(path, filters, settings)
-                val provider = StatefulCacheProvider(cachedCaches)
-                callback.indeterminate("Initializing decoder...")
-                val time =
-                    measureTime {
-                        fileTranscribe(
-                            path,
-                            binary,
-                            decoderLoader,
-                            provider,
-                            filters,
-                            settings,
-                            callback,
-                        )
-                    }
-                logger.debug { "$file took $time to transcribe." }
-            } catch (e: Exception) {
-                logger.error(e) {
-                    "Unable to transcribe $file"
+            val path = file.toPath()
+            val filters = proxyService.filterSetStore
+            val settings = proxyService.settingsStore
+            val decoderLoader = proxyService.decoderLoader
+            callback.indeterminate("Decoding header...")
+            val binary = BinaryBlob.decode(path, filters, settings)
+            val provider = StatefulCacheProvider(cachedCaches)
+            callback.indeterminate("Initializing decoder...")
+            val time =
+                measureTime {
+                    fileTranscribe(
+                        path,
+                        binary,
+                        decoderLoader,
+                        provider,
+                        filters,
+                        settings,
+                        callback,
+                    )
                 }
-                throw e
-            }
+            logger.debug { "$file took $time to transcribe." }
         }
 
         private fun fileTranscribe(

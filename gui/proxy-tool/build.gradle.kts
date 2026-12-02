@@ -23,6 +23,8 @@ dependencies {
     implementation(projects.proxy)
     implementation(projects.transcriber)
     implementation(libs.inline.logger)
+    implementation(platform(rootProject.libs.log4j.bom))
+    implementation(rootProject.libs.log4j.core)
     implementation(platform(rootProject.libs.netty.bom))
     implementation(rootProject.libs.netty.buffer)
     implementation(projects.shared)

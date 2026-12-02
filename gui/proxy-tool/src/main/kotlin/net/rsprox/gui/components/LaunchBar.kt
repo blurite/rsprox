@@ -10,7 +10,6 @@ import net.rsprox.gui.AppIcons
 import net.rsprox.gui.auth.JagexAuthenticator
 import net.rsprox.gui.sessions.SessionType
 import net.rsprox.gui.sessions.SessionsPanel
-import net.rsprox.gui.util.showFocusForKeyboardNavigation
 import net.rsprox.proxy.target.ProxyTargetConfig
 import net.rsprox.proxy.target.ProxyTargetImportResult
 import net.rsprox.proxy.util.OperatingSystem
@@ -95,7 +94,6 @@ public class LaunchBar(
             text = "Manage accounts…"
             buttonType = FlatButton.ButtonType.toolBarButton
             isRequestFocusEnabled = false
-            showFocusForKeyboardNavigation()
             accessibleContext.accessibleName = "Manage Jagex Accounts"
             putClientProperty(
                 FlatClientProperties.STYLE,

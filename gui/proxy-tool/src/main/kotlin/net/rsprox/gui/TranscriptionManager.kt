@@ -1,16 +1,53 @@
 package net.rsprox.gui
 
-import java.awt.*
-import java.awt.event.*
+import net.rsprox.gui.diagnostics.ApplicationErrors
+import java.awt.BorderLayout
+import java.awt.Color
+import java.awt.Component
+import java.awt.Cursor
+import java.awt.Dimension
+import java.awt.FlowLayout
+import java.awt.Graphics
+import java.awt.Graphics2D
+import java.awt.Insets
+import java.awt.Point
+import java.awt.Rectangle
+import java.awt.RenderingHints
+import java.awt.Window
+import java.awt.event.ActionEvent
+import java.awt.event.KeyEvent
+import java.awt.event.MouseAdapter
+import java.awt.event.MouseEvent
+import java.awt.event.MouseMotionAdapter
+import java.awt.event.WindowAdapter
+import java.awt.event.WindowEvent
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.concurrent.*
-import javax.swing.*
+import java.util.concurrent.CancellationException
+import java.util.concurrent.ForkJoinPool
+import java.util.concurrent.ForkJoinWorkerThread
+import java.util.concurrent.Future
+import javax.swing.AbstractAction
+import javax.swing.AbstractCellEditor
 import javax.swing.DefaultListModel
+import javax.swing.JButton
+import javax.swing.JComponent
+import javax.swing.JDialog
+import javax.swing.JMenuItem
+import javax.swing.JPanel
+import javax.swing.JPopupMenu
+import javax.swing.JProgressBar
+import javax.swing.JScrollPane
+import javax.swing.JTable
+import javax.swing.KeyStroke
+import javax.swing.ListSelectionModel
+import javax.swing.SwingConstants
 import javax.swing.SwingUtilities
+import javax.swing.Timer
+import javax.swing.UIManager
 import javax.swing.border.EmptyBorder
 import javax.swing.table.AbstractTableModel
 import javax.swing.table.DefaultTableCellRenderer
@@ -23,7 +60,6 @@ private inline fun onEdt(crossinline run: () -> Unit) {
 
 private fun defaultForkJoinPool(): ForkJoinPool {
     val parallelism = (Runtime.getRuntime().availableProcessors() - 1).coerceAtLeast(2)
-    val handler = Thread.UncaughtExceptionHandler { _, ex -> ex.printStackTrace() }
     val factory =
         ForkJoinPool.ForkJoinWorkerThreadFactory { pool ->
             object : ForkJoinWorkerThread(pool) {
@@ -33,7 +69,7 @@ private fun defaultForkJoinPool(): ForkJoinPool {
                 }
             }
         }
-    return ForkJoinPool(parallelism, factory, handler, true)
+    return ForkJoinPool(parallelism, factory, null, true)
 }
 
 public class TranscriptionManager(
@@ -196,7 +232,10 @@ public class TrackedTranscriptionTask(
                 try {
                     task.runTask()
                 } catch (t: Throwable) {
-                    _error = t
+                    if (!task.isCanceled() || (t !is CancellationException && t !is InterruptedException)) {
+                        _error = t
+                        ApplicationErrors.report("Transcription task failed for $name", t)
+                    }
                 } finally {
                     _finishedAt = Instant.now()
                     onEdt { notifyChanged() }

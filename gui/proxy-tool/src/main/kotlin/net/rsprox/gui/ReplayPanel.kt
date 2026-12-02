@@ -221,6 +221,7 @@ public class ReplayPanel(
                     refreshControls()
                 }
             } catch (t: Throwable) {
+                logger.error(t) { "Unable to load replay" }
                 session?.close()
                 SwingUtilities.invokeLater {
                     if (generation != loadGeneration) {
@@ -254,6 +255,7 @@ public class ReplayPanel(
             try {
                 store.open()
             } catch (error: Exception) {
+                logger.error(error) { "Unable to open the selected replay cache" }
                 store.close()
                 recentReplayCaches.remove(path)
                 onEventDispatchThread {
@@ -760,6 +762,7 @@ public class ReplayPanel(
                     refreshControls()
                 }
             } catch (t: Throwable) {
+                logger.error(t) { "Unable to retranscribe replay" }
                 SwingUtilities.invokeLater {
                     if (generation != loadGeneration || replaySession !== session) {
                         return@invokeLater

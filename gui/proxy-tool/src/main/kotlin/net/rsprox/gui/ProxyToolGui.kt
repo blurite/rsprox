@@ -1,43 +1,44 @@
 package net.rsprox.gui
 
+import net.rsprox.gui.diagnostics.ApplicationErrors
+import net.rsprox.gui.diagnostics.ErrorHistoryDialog
 import net.rsprox.gui.dialogs.Dialogs
 import net.rsprox.proxy.config.INSTANCE_LOCK_PATH
 import net.rsprox.proxy.config.readSavedAppTheme
+import java.awt.GraphicsEnvironment
+import java.awt.event.WindowAdapter
+import java.awt.event.WindowEvent
 import java.io.IOException
 import java.util.Locale
 import javax.swing.ImageIcon
 import javax.swing.SwingUtilities
 import javax.swing.UIManager
+import kotlin.system.exitProcess
 
 public fun main(args: Array<String>) {
-    val rspsJavConfigUrl = System.getenv("RSPS_JAVCONFIG_URL")
-    val rspsModulus = System.getenv("RSPS_RSA")
-
-    when {
-        rspsModulus == null && rspsJavConfigUrl != null -> throw IllegalArgumentException(
-            "Missing ENV variable: RSPS_RSA",
-        )
-
-        rspsModulus != null && rspsJavConfigUrl == null -> throw IllegalArgumentException(
-            "Missing ENV variable: RSPS_JAVCONFIG_URL",
-        )
-    }
-
     if (!acquireInstanceLock()) return
 
+    ApplicationErrors.install()
     if (args.isNotEmpty()) {
         System.setProperty("net.rsprox.gui.args", args.joinToString("|"))
     }
     Locale.setDefault(Locale.US)
-    SplashScreen.stage(0.0, "Preparing", "Setting up environment")
-    SplashScreen.initAsync()
     try {
+        val rspsJavConfigUrl = System.getenv("RSPS_JAVCONFIG_URL")
+        val rspsModulus = System.getenv("RSPS_RSA")
+        if (rspsJavConfigUrl != null) {
+            requireNotNull(rspsModulus) { "Missing RSPS_RSA environment variable" }
+        } else {
+            require(rspsModulus == null) { "Missing RSPS_JAVCONFIG_URL environment variable" }
+        }
+        SplashScreen.stage(0.0, "Preparing", "Setting up environment")
+        SplashScreen.initAsync()
         App.service.start(rspsJavConfigUrl, rspsModulus) { percentage, actionText, subActionText, progressText ->
             SplashScreen.stage(percentage, actionText, subActionText, progressText)
         }
     } catch (error: Throwable) {
-        SplashScreen.stop()
-        throw error
+        showStartupFailure(error)
+        return
     }
     SwingUtilities.invokeLater {
         try {
@@ -55,6 +56,8 @@ public fun main(args: Array<String>) {
             val app = App()
             app.init()
             app.start()
+        } catch (error: Throwable) {
+            showStartupFailure(error)
         } finally {
             SplashScreen.stop()
         }
@@ -86,18 +89,43 @@ private fun showStartupError(
     title: String,
     message: String,
 ) {
-    val theme =
-        try {
-            readSavedAppTheme()
-        } catch (_: IOException) {
-            null
-        } catch (_: IllegalArgumentException) {
-            null
-        } catch (_: SecurityException) {
-            null
-        }
     SwingUtilities.invokeLater {
-        AppThemes.applyThemeEdt(theme, updateWindows = false)
+        AppThemes.applyThemeEdt(startupTheme(), updateWindows = false)
         Dialogs.showStartupError(title = title, message = message)
     }
 }
+
+private fun showStartupFailure(error: Throwable) {
+    ApplicationErrors.report("RSProx failed to start", error)
+    SplashScreen.stop()
+    if (GraphicsEnvironment.isHeadless()) exitProcess(1)
+    SwingUtilities.invokeLater {
+        try {
+            AppThemes.applyThemeEdt(startupTheme(), updateWindows = false)
+            ErrorHistoryDialog(null, ApplicationErrors.history, "Unable to start RSProx").apply {
+                addWindowListener(
+                    object : WindowAdapter() {
+                        override fun windowClosed(e: WindowEvent) {
+                            exitProcess(1)
+                        }
+                    },
+                )
+                isVisible = true
+            }
+        } catch (dialogError: Throwable) {
+            ApplicationErrors.report("Unable to display the startup error", dialogError)
+            exitProcess(1)
+        }
+    }
+}
+
+private fun startupTheme(): String? =
+    try {
+        readSavedAppTheme()
+    } catch (_: IOException) {
+        null
+    } catch (_: IllegalArgumentException) {
+        null
+    } catch (_: SecurityException) {
+        null
+    }

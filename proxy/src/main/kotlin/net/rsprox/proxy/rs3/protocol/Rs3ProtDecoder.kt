@@ -1,5 +1,6 @@
 package net.rsprox.proxy.rs3.protocol
 
+import com.github.michaelbull.logging.InlineLogger
 import net.rsprot.crypto.cipher.StreamCipher
 
 public class Rs3ProtDecoder(
@@ -123,7 +124,7 @@ public class Rs3ProtDecoder(
                     try {
                         onPacket(currentOpcode, payload)
                     } catch (e: Exception) {
-                        e.printStackTrace()
+                        logger.error(e) { "Unable to handle RS3 packet opcode $currentOpcode" }
                     }
 
                     val extraDraws = extraCipherDraws[currentOpcode] ?: 0
@@ -139,6 +140,7 @@ public class Rs3ProtDecoder(
     }
 
     private companion object {
+        private val logger = InlineLogger()
         private const val MAX_PLAUSIBLE_PAYLOAD = 65_535
     }
 }

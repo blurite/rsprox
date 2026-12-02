@@ -1,5 +1,6 @@
 package net.rsprox.proxy.replay
 
+import com.github.michaelbull.logging.InlineLogger
 import io.netty.buffer.ByteBuf
 import io.netty.buffer.Unpooled
 import net.rsprot.buffer.extensions.p2
@@ -89,6 +90,7 @@ public class ReplayTranscriber(
         val tracker = SessionTracker(sessionState, cacheProvider.get(), monitor)
         val protocolSession = Session(session.timeline.header.localPlayerIndex, AttributeMap())
         var failures = 0
+        val loggedFailures = mutableSetOf<Pair<String, Class<out Throwable>>>()
         val packetList = mutableListOf<Packet>()
         for (frame in session.timeline.frames) {
             try {
@@ -98,13 +100,20 @@ public class ReplayTranscriber(
                 val transcriberPackets = packets.map { Packet(it.direction, it.prot, it.message) }
                 packetList += transcriberPackets
                 if (transcriberPackets.any { it.prot.toString() == "SERVER_TICK_END" }) {
-                    executeRunner(runner, tracker, packetList, session.timeline.header.revision)
-                    packetList.clear()
+                    try {
+                        executeRunner(runner, tracker, packetList, session.timeline.header.revision)
+                    } finally {
+                        packetList.clear()
+                    }
                 }
             } catch (_: NotImplementedError) {
                 failures++
-            } catch (_: Throwable) {
+            } catch (error: Throwable) {
+                if (error is VirtualMachineError || error is ThreadDeath) throw error
                 failures++
+                if (loggedFailures.add(frame.prot.toString() to error.javaClass)) {
+                    logger.error(error) { "Unable to transcribe replay packet ${frame.prot} at tick ${frame.tick}" }
+                }
             }
         }
         if (packetList.isNotEmpty()) {
@@ -199,6 +208,10 @@ public class ReplayTranscriber(
     ): RevisionDecoder {
         decoderLoader.load(cacheProvider, session.timeline.header.revision)
         return decoderLoader.getDecoder(session.timeline.header.revision, cacheProvider)
+    }
+
+    private companion object {
+        private val logger = InlineLogger()
     }
 
     internal class TranscriptMonitor(
