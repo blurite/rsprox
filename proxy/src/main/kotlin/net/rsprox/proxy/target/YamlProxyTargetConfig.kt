@@ -4,10 +4,11 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
-import com.fasterxml.jackson.module.kotlin.registerKotlinModule
 import java.io.InputStream
 import java.nio.file.Path
 import kotlin.io.path.exists
+
+internal val proxyTargetYamlReader: ObjectMapper = ObjectMapper(YAMLFactory())
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public data class YamlProxyTargetConfig(
@@ -40,20 +41,15 @@ public data class YamlProxyTargetConfig(
         public const val DEFAULT_NAME: String = "Old School RuneScape"
         public const val DEFAULT_VARP_COUNT: Int = 5000
 
-        private val objectMapper =
-            ObjectMapper(YAMLFactory())
-                .registerKotlinModule()
-                .findAndRegisterModules()
-
         public fun load(path: Path): YamlProxyTargetConfigList {
             if (!path.exists()) return YamlProxyTargetConfigList(emptyList())
-            val root = objectMapper.readTree(path.toFile())
+            val root = proxyTargetYamlReader.readTree(path.toFile())
             return YamlProxyTargetConfigList.fromNode(root)
         }
 
         public fun parse(inputStream: InputStream): YamlProxyTargetConfigList {
             inputStream.use { stream ->
-                val root = objectMapper.readTree(stream)
+                val root = proxyTargetYamlReader.readTree(stream)
                 return YamlProxyTargetConfigList.fromNode(root)
             }
         }

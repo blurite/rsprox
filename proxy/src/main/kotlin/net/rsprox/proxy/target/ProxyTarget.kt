@@ -87,7 +87,14 @@ public class ProxyTarget(
         properties: ProxyProperties,
         bootstrapFactory: BootstrapFactory,
     ) {
-        val javConfig = loadJavConfig(config.javConfigUrl)
+        load(properties, bootstrapFactory, loadJavConfig(config.javConfigUrl))
+    }
+
+    internal fun load(
+        properties: ProxyProperties,
+        bootstrapFactory: BootstrapFactory,
+        javConfig: JavConfig,
+    ) {
         this.worldListProvider =
             if (rewriteJagexAuth) {
                 loadReplayWorldListProvider()

@@ -40,6 +40,7 @@ import java.awt.FlowLayout
 import java.text.SimpleDateFormat
 import java.util.concurrent.ForkJoinPool
 import javax.swing.BorderFactory
+import javax.swing.JOptionPane
 import javax.swing.JPanel
 import javax.swing.SwingUtilities
 import javax.swing.tree.TreePath
@@ -287,6 +288,18 @@ public class SessionPanel(
                             "Unable to launch $type client"
                         }
                         launchProgress?.finish(success = false, failure = e.message)
+                        if (!type.isRs3 && proxyTarget.id != 0) {
+                            SwingUtilities.invokeLater {
+                                if (sessionsPanel.indexOfComponent(this@SessionPanel) >= 0) {
+                                    JOptionPane.showMessageDialog(
+                                        this@SessionPanel,
+                                        e.message ?: "Unable to launch ${proxyTarget.name}.",
+                                        "Unable to launch client",
+                                        JOptionPane.ERROR_MESSAGE,
+                                    )
+                                }
+                            }
+                        }
                         return@submit
                     }
                 }

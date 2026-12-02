@@ -33,6 +33,7 @@ import javax.swing.JPanel
 import javax.swing.KeyStroke
 import javax.swing.SwingUtilities
 import javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE
+import kotlin.concurrent.thread
 import kotlin.system.exitProcess
 
 public class App {
@@ -140,6 +141,11 @@ public class App {
 
     public fun start() {
         frame.isVisible = true
+        thread(isDaemon = true, name = "proxy-target-refresh") {
+            if (service.refreshProxyTargetSources()) {
+                SwingUtilities.invokeLater { launchBar.reloadProxyTargets() }
+            }
+        }
         SwingUtilities.invokeLater {
             if (frame.isShowing && !service.hasSeenSponsorshipMessage()) {
                 val dialog = SponsorshipDialog(frame)

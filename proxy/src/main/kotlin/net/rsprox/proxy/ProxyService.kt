@@ -23,7 +23,16 @@ import net.rsprox.proxy.binary.credentials.BinaryCredentialsStore
 import net.rsprox.proxy.binary.isOldSchoolRuneScape
 import net.rsprox.proxy.binary.isRuneScape3
 import net.rsprox.proxy.bootstrap.BootstrapFactory
-import net.rsprox.proxy.config.*
+import net.rsprox.proxy.config.BINARY_CREDENTIALS_FOLDER
+import net.rsprox.proxy.config.BINARY_PATH
+import net.rsprox.proxy.config.CACHES_DIRECTORY
+import net.rsprox.proxy.config.CLIENTS_DIRECTORY
+import net.rsprox.proxy.config.CONFIGURATION_PATH
+import net.rsprox.proxy.config.FAKE_CERTIFICATE_FILE
+import net.rsprox.proxy.config.FILTERS_DIRECTORY
+import net.rsprox.proxy.config.JAGEX_ACCOUNTS_FILE
+import net.rsprox.proxy.config.JavConfig
+import net.rsprox.proxy.config.ProxyProperties
 import net.rsprox.proxy.config.ProxyProperty.Companion.APP_HEIGHT
 import net.rsprox.proxy.config.ProxyProperty.Companion.APP_MAXIMIZED
 import net.rsprox.proxy.config.ProxyProperty.Companion.APP_POSITION_X
@@ -42,6 +51,13 @@ import net.rsprox.proxy.config.ProxyProperty.Companion.SELECTED_CLIENT
 import net.rsprox.proxy.config.ProxyProperty.Companion.SELECTED_PROXY_TARGET
 import net.rsprox.proxy.config.ProxyProperty.Companion.SELECTED_RS3_BETA
 import net.rsprox.proxy.config.ProxyProperty.Companion.WORLDLIST_ENDPOINT
+import net.rsprox.proxy.config.RUNELITE_LAUNCHER_REPO_DIRECTORY
+import net.rsprox.proxy.config.SETTINGS_DIRECTORY
+import net.rsprox.proxy.config.SIGN_KEY_DIRECTORY
+import net.rsprox.proxy.config.SOCKETS_DIRECTORY
+import net.rsprox.proxy.config.TEMP_CLIENTS_DIRECTORY
+import net.rsprox.proxy.config.registerConnection
+import net.rsprox.proxy.config.removeConnection
 import net.rsprox.proxy.connection.ClientTypeDictionary
 import net.rsprox.proxy.connection.ProxyConnectionContainer
 import net.rsprox.proxy.downloader.JagexNativeClientDownloader
@@ -90,8 +106,14 @@ import net.rsprox.proxy.target.ProxyTargetImportResult
 import net.rsprox.proxy.target.ProxyTargetImporter
 import net.rsprox.proxy.target.ProxyTargetSourceRegistry
 import net.rsprox.proxy.target.YamlProxyTargetConfig
+import net.rsprox.proxy.target.openProxyTargetStream
 import net.rsprox.proxy.unix.UnixSocketConnection
-import net.rsprox.proxy.util.*
+import net.rsprox.proxy.util.ClientType
+import net.rsprox.proxy.util.ConnectionInfo
+import net.rsprox.proxy.util.OperatingSystem
+import net.rsprox.proxy.util.ProgressCallback
+import net.rsprox.proxy.util.UserUid
+import net.rsprox.proxy.util.getOperatingSystem
 import net.rsprox.proxy.worlds.LocalAddressRanges
 import net.rsprox.shared.SessionMonitor
 import net.rsprox.shared.account.JagexAccountStore
@@ -111,7 +133,7 @@ import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.time.Instant
-import java.util.*
+import java.util.Properties
 import java.util.concurrent.Callable
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ForkJoinPool
@@ -119,7 +141,21 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.stream.Collectors
 import kotlin.concurrent.thread
-import kotlin.io.path.*
+import kotlin.io.path.Path
+import kotlin.io.path.absolutePathString
+import kotlin.io.path.copyTo
+import kotlin.io.path.createDirectories
+import kotlin.io.path.createDirectory
+import kotlin.io.path.exists
+import kotlin.io.path.extension
+import kotlin.io.path.isRegularFile
+import kotlin.io.path.moveTo
+import kotlin.io.path.nameWithoutExtension
+import kotlin.io.path.notExists
+import kotlin.io.path.readBytes
+import kotlin.io.path.readText
+import kotlin.io.path.walk
+import kotlin.io.path.writeBytes
 import kotlin.properties.Delegates
 import kotlin.system.exitProcess
 
@@ -147,6 +183,9 @@ public class ProxyService(
     private val connections: ProxyConnectionContainer = ProxyConnectionContainer()
     private lateinit var credentials: BinaryCredentialsStore
     private var rspsModulus: String? = null
+    private val proxyTargetFilesLock = Any()
+
+    @Volatile
     public lateinit var proxyTargets: List<ProxyTargetConfig>
         private set
     public val currentProxyTarget: ProxyTargetConfig
@@ -177,21 +216,24 @@ public class ProxyService(
         this.initialPort = availablePort
         this.bootstrapFactory = BootstrapFactory(allocator, properties)
         progressCallback.update(0.15, "Proxy", "Loading RSProx (3/15)")
+        val savedTargets =
+            try {
+                readSavedProxyTargets()
+            } catch (e: Exception) {
+                logger.error(e) { "Unable to load proxy target configs" }
+                emptyList()
+            }
         try {
-            ProxyTargetSourceRegistry.syncFromExistingConfig()
+            ProxyTargetSourceRegistry.syncFromExistingConfig(savedTargets)
         } catch (t: Throwable) {
             logger.error(t) {
                 "Unable to synchronize proxy target sources from configuration"
             }
         }
-        try {
-            refreshProxyTargetsFromSources()
-        } catch (t: Throwable) {
-            logger.error(t) {
-                "Unable to refresh proxy targets from stored sources"
+        proxyTargets = listOf(defaultProxyTarget(rspsJavConfigUrl)) +
+            savedTargets.mapIndexed { index, target ->
+                target.toProxyTargetConfig(index)
             }
-        }
-        this.proxyTargets = loadProxyTargetConfigs(rspsJavConfigUrl)
         val jobs = mutableListOf<Callable<Boolean>>()
         jobs += createJob(progressCallback) { HuffmanProvider.load() }
         jobs += createJob(progressCallback) { this.rsa = loadRsa() }
@@ -247,80 +289,73 @@ public class ProxyService(
         }
     }
 
-    private fun loadProxyTargetConfigs(overriddenJavConfig: String?): List<ProxyTargetConfig> {
-        val oldschool =
-            ProxyTargetConfig(
-                id = 0,
-                name = YamlProxyTargetConfig.DEFAULT_NAME,
-                javConfigUrl = overriddenJavConfig ?: "https://oldschool.config.runescape.com/jav_config.ws",
-                modulus = null,
-                varpCount = YamlProxyTargetConfig.DEFAULT_VARP_COUNT,
-                revision = "latest_supported",
-                runeliteBootstrapUrl = null,
-                runeliteBootstrapCommitHash = null,
-                runeliteGamepackUrl = null,
-                binaryFolder = "Old School RuneScape",
-                gameServerPort = ProxyTargetConfig.DEFAULT_GAME_SERVER_PORT,
-                supportsJagexAccounts = overriddenJavConfig == null,
-            )
+    private fun defaultProxyTarget(overriddenJavConfig: String?): ProxyTargetConfig =
+        ProxyTargetConfig(
+            id = 0,
+            name = YamlProxyTargetConfig.DEFAULT_NAME,
+            javConfigUrl = overriddenJavConfig ?: "https://oldschool.config.runescape.com/jav_config.ws",
+            modulus = null,
+            varpCount = YamlProxyTargetConfig.DEFAULT_VARP_COUNT,
+            revision = "latest_supported",
+            runeliteBootstrapUrl = null,
+            runeliteBootstrapCommitHash = null,
+            runeliteGamepackUrl = null,
+            binaryFolder = "Old School RuneScape",
+            gameServerPort = ProxyTargetConfig.DEFAULT_GAME_SERVER_PORT,
+            supportsJagexAccounts = overriddenJavConfig == null,
+        )
+
+    private fun readSavedProxyTargets(): List<YamlProxyTargetConfig> {
+        val path = if (PROXY_TARGETS_FILE.exists()) PROXY_TARGETS_FILE else ALT_PROXY_TARGETS_FILE
+        return YamlProxyTargetConfig.load(path).entries
+    }
+
+    public fun reloadProxyTargets() {
         try {
-            val path = if (PROXY_TARGETS_FILE.exists()) PROXY_TARGETS_FILE else ALT_PROXY_TARGETS_FILE
-            val yamlTargets = YamlProxyTargetConfig.load(path)
-            val customTargets =
-                yamlTargets.entries.mapIndexedNotNull { index, yaml ->
-                    yaml.mapToProxyTargetConfig(index)
+            val savedTargets = synchronized(proxyTargetFilesLock) { readSavedProxyTargets() }
+            proxyTargets = listOf(proxyTargets.first()) +
+                savedTargets.mapIndexed { index, target ->
+                    target.toProxyTargetConfig(index)
                 }
-            return listOf(oldschool) + customTargets
         } catch (e: Exception) {
-            logger.error(e) {
-                "Unable to load proxy target configs"
-            }
-            return listOf(oldschool)
+            logger.error(e) { "Unable to reload proxy target configs" }
         }
     }
 
-    private fun refreshProxyTargetsFromSources() {
-        val entries = ProxyTargetSourceRegistry.entries()
-        if (entries.isEmpty()) {
-            return
-        }
-
+    public fun refreshProxyTargetSources(): Boolean {
+        val entries =
+            try {
+                synchronized(proxyTargetFilesLock) { ProxyTargetSourceRegistry.entries() }
+            } catch (e: Exception) {
+                logger.error(e) { "Unable to read stored proxy target sources" }
+                return false
+            }
         val importer = ProxyTargetImporter()
-        val groupedByUrl = entries.entries.groupBy { it.value }
+        val groupedByUrl = entries.entries.groupBy({ it.value }, { it.key })
+        var refreshSucceeded = false
         for ((url, associatedNames) in groupedByUrl) {
             try {
-                val result = importer.import(URL(url))
-                ProxyTargetSourceRegistry.replaceForUrl(url, result.importedTargets)
-            } catch (t: Throwable) {
-                val namesDescription = associatedNames.joinToString(", ") { it.key }
-                logger.error(t) {
+                val imported = importer.readSource(URL(url))
+                synchronized(proxyTargetFilesLock) {
+                    val currentNames = ProxyTargetSourceRegistry.entries().filterValues { it == url }.keys
+                    if (currentNames != associatedNames.toSet()) return@synchronized
+                    val result = importer.merge(imported, url)
+                    if (result.importedTargets.isNotEmpty()) {
+                        refreshSucceeded = true
+                        ProxyTargetSourceRegistry.replaceForUrl(url, result.importedTargets)
+                    }
+                }
+            } catch (e: Exception) {
+                val namesDescription = associatedNames.joinToString(", ")
+                logger.error(e) {
                     "Unable to refresh proxy targets from $url ($namesDescription)"
                 }
             }
         }
+        return refreshSucceeded
     }
 
-    private fun YamlProxyTargetConfig.mapToProxyTargetConfig(index: Int): ProxyTargetConfig? {
-        val config =
-            try {
-                JavConfig(URL(this.javConfigUrl))
-            } catch (e: Exception) {
-                logger.error(e) {
-                    "Unable to load proxy target ${this.name}"
-                }
-                return null
-            }
-        val revision = config.getRevision()
-        val commitHash =
-            this.runeliteBootstrapCommitHash
-                ?: getBootstrapCommitHash(revision)
-        val gamepackUrl = this.runeliteGamepackUrl ?: getGamepackUrl(revision)
-        val revisionString = this.revision?.substringBefore('.')
-        if (revisionString != null) {
-            check(revisionString.toInt() == revision) {
-                "Revision in jav-config mismatches with supplied revision: $revision vs $revisionString"
-            }
-        }
+    private fun YamlProxyTargetConfig.toProxyTargetConfig(index: Int): ProxyTargetConfig {
         val binaryFolder =
             if (!exportBinaries) {
                 null
@@ -335,8 +370,8 @@ public class ProxyService(
             varpCount = this.varpCount,
             revision = this.revision,
             runeliteBootstrapUrl = runeliteBootstrapUrl,
-            runeliteBootstrapCommitHash = commitHash,
-            runeliteGamepackUrl = gamepackUrl,
+            runeliteBootstrapCommitHash = runeliteBootstrapCommitHash,
+            runeliteGamepackUrl = runeliteGamepackUrl,
             binaryFolder = binaryFolder,
             gameServerPort = this.gameServerPort,
         )
@@ -573,21 +608,25 @@ public class ProxyService(
     }
 
     public fun importProxyTargets(path: Path): ProxyTargetImportResult {
-        val importer = ProxyTargetImporter()
-        val result = importer.import(path)
-        if (result.importedTargets.isNotEmpty()) {
-            ProxyTargetSourceRegistry.remove(result.importedTargets)
+        return synchronized(proxyTargetFilesLock) {
+            val result = ProxyTargetImporter().import(path)
+            if (result.importedTargets.isNotEmpty()) {
+                ProxyTargetSourceRegistry.remove(result.importedTargets)
+            }
+            result
         }
-        return result
     }
 
     public fun importProxyTargets(url: URL): ProxyTargetImportResult {
         val importer = ProxyTargetImporter()
-        val result = importer.import(url)
-        if (result.importedTargets.isNotEmpty()) {
-            ProxyTargetSourceRegistry.replaceForUrl(url.toString(), result.importedTargets)
+        val imported = importer.readSource(url)
+        return synchronized(proxyTargetFilesLock) {
+            val result = importer.merge(imported, url.toString())
+            if (result.importedTargets.isNotEmpty()) {
+                ProxyTargetSourceRegistry.replaceForUrl(url.toString(), result.importedTargets)
+            }
+            result
         }
-        return result
     }
 
     public fun setAppSize(
@@ -921,15 +960,46 @@ public class ProxyService(
         config: ProxyTargetConfig,
     ): ProxyTarget {
         val sessionId = portOffset(port)
+        val javConfig =
+            if (config.id == 0) {
+                null
+            } else {
+                try {
+                    val text = URL(config.javConfigUrl).openProxyTargetStream().bufferedReader().use { it.readText() }
+                    JavConfig(text)
+                } catch (e: Exception) {
+                    throw IllegalStateException("Unable to load jav_config for ${config.name}.", e)
+                }
+            }
+        val resolvedConfig = if (javConfig == null) config else resolveProxyTargetConfig(config, javConfig)
         val target =
             ProxyTarget(
-                config,
-                GamePackProvider(config.runeliteGamepackUrl),
+                resolvedConfig,
+                GamePackProvider(resolvedConfig.runeliteGamepackUrl),
                 sessionId,
             )
-        target.load(properties, bootstrapFactory)
+        if (javConfig == null) {
+            target.load(properties, bootstrapFactory)
+        } else {
+            target.load(properties, bootstrapFactory, javConfig)
+        }
         initializeUnixSocketConnection(target.httpPort)
         return target
+    }
+
+    private fun resolveProxyTargetConfig(
+        config: ProxyTargetConfig,
+        javConfig: JavConfig,
+    ): ProxyTargetConfig {
+        val revision = javConfig.getRevision()
+        val pinnedRevision = config.revision?.substringBefore('.')
+        check(pinnedRevision == null || pinnedRevision.toIntOrNull() == revision) {
+            "${config.name} expects revision $pinnedRevision, but its jav_config reports $revision."
+        }
+        return config.copy(
+            runeliteBootstrapCommitHash = config.runeliteBootstrapCommitHash ?: getBootstrapCommitHash(revision),
+            runeliteGamepackUrl = config.runeliteGamepackUrl ?: getGamepackUrl(revision),
+        )
     }
 
     public fun initializeReplayHttpServer(

@@ -156,6 +156,8 @@ public class LaunchBar(
     public lateinit var clientTypeDropdown: FlatComboBox<SessionType>
         private set
 
+    private val proxyTargetDropdown: FlatComboBox<ProxyTargetConfig>
+
     init {
         layout =
             MigLayout(
@@ -166,7 +168,7 @@ public class LaunchBar(
         isOpaque = false
         val targetConfigs = App.service.proxyTargets
         val targetConfigsModel = DefaultComboBoxModel(targetConfigs.toTypedArray())
-        val proxyTargetDropdown =
+        proxyTargetDropdown =
             FlatComboBox<ProxyTargetConfig>().apply {
                 model = targetConfigsModel
                 renderer = ProxyTargetCellRenderer()
@@ -307,7 +309,8 @@ public class LaunchBar(
             when {
                 loadFailures.size > 1 -> "Some saved Jagex accounts need attention."
                 CharacterLoadFailure.SIGN_IN_REQUIRED in loadFailures -> "Sign in again to load your Jagex characters."
-                CharacterLoadFailure.UNAVAILABLE in loadFailures -> "Couldn't load characters from a saved Jagex account."
+                CharacterLoadFailure.UNAVAILABLE in loadFailures ->
+                    "Couldn't load characters from a saved Jagex account."
                 else -> ""
             }
         accountStatus.isVisible = loadFailures.isNotEmpty()
@@ -434,6 +437,34 @@ public class LaunchBar(
             rs3Beta = sessionType.isRs3 && rs3BetaToggle.isSelected,
             proxyTarget = proxyTarget,
         )
+    }
+
+    internal fun reloadProxyTargets() {
+        val previousIndex = proxyTargetDropdown.selectedIndex
+        val previousTarget = proxyTargetDropdown.selectedItem as? ProxyTargetConfig
+        App.service.reloadProxyTargets()
+        val targets = App.service.proxyTargets
+        val selectedIndex =
+            if (previousIndex > 0) {
+                targets
+                    .indexOfFirst {
+                        it.id != 0 &&
+                            it.name.equals(
+                                previousTarget?.name,
+                                ignoreCase = true,
+                            )
+                    }.coerceAtLeast(0)
+            } else {
+                0
+            }
+        if (previousIndex != selectedIndex) {
+            App.service.setSelectedProxyTarget(selectedIndex)
+        }
+        proxyTargetDropdown.model =
+            DefaultComboBoxModel(targets.toTypedArray()).apply {
+                selectedItem = targets[selectedIndex]
+            }
+        refreshCharacters()
     }
 
     private fun importProxyTargets() {

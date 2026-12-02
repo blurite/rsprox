@@ -12,10 +12,7 @@ import kotlin.io.path.exists
 import kotlin.io.path.extension
 
 public class ProxyTargetImporter {
-    private val objectMapper =
-        ObjectMapper(YAMLFactory())
-            .registerKotlinModule()
-            .findAndRegisterModules()
+    private val objectMapper by lazy { ObjectMapper(YAMLFactory()).registerKotlinModule() }
 
     public fun import(source: Path): ProxyTargetImportResult {
         require(source.exists()) {
@@ -31,6 +28,10 @@ public class ProxyTargetImporter {
     }
 
     public fun import(source: URL): ProxyTargetImportResult {
+        return merge(readSource(source), source.toString())
+    }
+
+    internal fun readSource(source: URL): YamlProxyTargetConfigList {
         val extension = source.path.substringAfterLast('.', "").lowercase()
         if (extension.isNotEmpty()) {
             require(extension == "yaml" || extension == "yml") {
@@ -38,14 +39,10 @@ public class ProxyTargetImporter {
             }
         }
 
-        val imported =
-            source.openStream().use { stream ->
-                YamlProxyTargetConfig.parse(stream)
-            }
-        return merge(imported, source.toString())
+        return YamlProxyTargetConfig.parse(source.openProxyTargetStream())
     }
 
-    private fun merge(
+    internal fun merge(
         imported: YamlProxyTargetConfigList,
         sourceUrlOverride: String?,
     ): ProxyTargetImportResult {
@@ -92,7 +89,11 @@ public class ProxyTargetImporter {
         }
 
         val finalEntries = insertionOrder.mapNotNull { mergedEntries[it] }
-        objectMapper.writeValue(destinationFile.toFile(), YamlProxyTargetConfigList(finalEntries))
+        if (finalEntries != existingEntries) {
+            destinationFile.writeProxyTargetFile { temporary ->
+                objectMapper.writeValue(temporary.toFile(), YamlProxyTargetConfigList(finalEntries))
+            }
+        }
 
         return ProxyTargetImportResult(
             added,

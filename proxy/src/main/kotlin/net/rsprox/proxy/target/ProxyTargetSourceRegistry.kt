@@ -12,19 +12,7 @@ import kotlin.io.path.outputStream
 internal object ProxyTargetSourceRegistry {
     private val sourcesFile: Path = CONFIGURATION_PATH.resolve("proxy-target-sources.properties")
 
-    fun syncFromExistingConfig() {
-        val path =
-            when {
-                PROXY_TARGETS_FILE.exists() -> PROXY_TARGETS_FILE
-                ALT_PROXY_TARGETS_FILE.exists() -> ALT_PROXY_TARGETS_FILE
-                else -> null
-            } ?: return
-
-        val entries = YamlProxyTargetConfig.load(path).entries
-        if (entries.isEmpty()) {
-            return
-        }
-
+    fun syncFromExistingConfig(entries: List<YamlProxyTargetConfig>) {
         val grouped =
             entries
                 .mapNotNull { entry ->
@@ -147,8 +135,10 @@ internal object ProxyTargetSourceRegistry {
             properties[key] = value
         }
         sourcesFile.parent?.createDirectories()
-        sourcesFile.outputStream().use { stream ->
-            properties.store(stream, "Proxy target source URLs")
+        sourcesFile.writeProxyTargetFile { temporary ->
+            temporary.outputStream().use { stream ->
+                properties.store(stream, "Proxy target source URLs")
+            }
         }
     }
 }
