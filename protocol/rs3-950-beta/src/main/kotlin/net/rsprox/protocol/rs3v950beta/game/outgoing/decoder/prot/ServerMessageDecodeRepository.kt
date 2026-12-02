@@ -100,6 +100,7 @@ import net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.codec.misc.client.R
 import net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.codec.misc.client.SendPingDecoder
 import net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.codec.misc.client.SetDrawOrderDecoder
 import net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.codec.misc.client.ShowFaceHereDecoder
+import net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.codec.misc.client.SiteSettingsDecoder
 import net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.codec.misc.client.StoreResetDecoder
 import net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.codec.misc.client.StoreServerpermVarcsAckDecoder
 import net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.codec.misc.client.SyncClockDecoder
@@ -237,6 +238,7 @@ internal object ServerMessageDecoderRepository {
             .apply {
                 bind(ChatFilterSettingsPrivateChatDecoder())
                 bind(UpdateUid192Decoder())
+                bind(SiteSettingsDecoder())
                 bind(Cutscene2dPlayDecoder())
                 bind(CamShakeDecoder())
                 bind(CamLookAtDecoder())

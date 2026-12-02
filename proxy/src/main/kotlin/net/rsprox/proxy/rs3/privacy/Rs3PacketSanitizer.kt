@@ -14,7 +14,7 @@ internal class Rs3PacketSanitizer(
 ) {
     private val nameBeforeIgnoreNote =
         when (revision) {
-            Rs3ProtocolRevision.LIVE_950, Rs3ProtocolRevision.BETA_951_1 -> false
+            Rs3ProtocolRevision.LIVE_950, Rs3ProtocolRevision.BETA_951_1, Rs3ProtocolRevision.LIVE_952 -> false
             Rs3ProtocolRevision.BETA_950_1, Rs3ProtocolRevision.LIVE_951 -> true
             else -> error("No RS3 privacy policy for protocol revision key: $revision")
         }
@@ -167,7 +167,7 @@ internal class Rs3PacketSanitizer(
                     require(payload.size == 6)
                     when (revision) {
                         Rs3ProtocolRevision.BETA_951_1 -> input.g4().also { input.g2Alt1() }
-                        Rs3ProtocolRevision.LIVE_951 -> {
+                        Rs3ProtocolRevision.LIVE_951, Rs3ProtocolRevision.LIVE_952 -> {
                             input.g2Alt2()
                             input.g4()
                         }
@@ -189,6 +189,12 @@ internal class Rs3PacketSanitizer(
                         Rs3ProtocolRevision.LIVE_951 -> {
                             input.g3Alt3() // Object id.
                             input.g4().also { input.g2Alt2() } // Component id and slot.
+                        }
+                        Rs3ProtocolRevision.LIVE_952 -> {
+                            val combinedId = input.g4()
+                            input.g2Alt3()
+                            input.g3()
+                            combinedId
                         }
                         else -> {
                             if (revision == Rs3ProtocolRevision.BETA_950_1) input.g3Alt1() else input.g3()
