@@ -7,6 +7,7 @@ import java.awt.event.ActionEvent
 import java.awt.event.ActionListener
 import java.awt.image.BufferedImage
 import java.lang.reflect.InvocationTargetException
+import java.util.concurrent.atomic.AtomicReference
 import javax.imageio.ImageIO
 import javax.swing.ImageIcon
 import javax.swing.JFrame
@@ -23,21 +24,9 @@ public class SplashScreen private constructor() :
     JFrame(),
     ActionListener {
         private val action = JLabel("Loading")
-        private val progress = JProgressBar()
+        private val progress = JProgressBar(0, 1000)
         private val subAction = JLabel()
         private val timer: Timer
-
-        @Volatile
-        private var overallProgress = 0.0
-
-        @Volatile
-        private var actionText = "Loading"
-
-        @Volatile
-        private var subActionText = ""
-
-        @Volatile
-        private var progressText: String? = null
 
         init {
             setTitle("RSProx Launcher")
@@ -93,22 +82,29 @@ public class SplashScreen private constructor() :
             timer = Timer(100, this)
             timer.isRepeats = true
             timer.start()
+            updateProgress()
             isVisible = true
         }
 
         override fun actionPerformed(e: ActionEvent) {
-            action.setText(actionText)
-            subAction.setText(subActionText)
-            progress.maximum = 1000
-            progress.setValue((overallProgress * 1000).toInt())
-            val progressText = progressText
-            if (progressText == null) {
-                progress.setStringPainted(false)
-            } else {
-                progress.setStringPainted(true)
-                progress.setString(progressText)
-            }
+            updateProgress()
         }
+
+        private fun updateProgress() {
+            val stage = currentStage.get()
+            action.text = stage.actionText
+            subAction.text = stage.subActionText
+            progress.value = (stage.overallProgress * progress.maximum).toInt()
+            progress.isStringPainted = stage.progressText != null
+            progress.string = stage.progressText
+        }
+
+        private data class Stage(
+            val overallProgress: Double = 0.0,
+            val actionText: String = "Loading",
+            val subActionText: String = "",
+            val progressText: String? = null,
+        )
 
         public companion object {
             private val BRAND_ORANGE = Color(220, 138, 0)
@@ -116,23 +112,11 @@ public class SplashScreen private constructor() :
             private const val WIDTH = 200
             private const val PAD = 10
             private var instance: SplashScreen? = null
-            private val logger = InlineLogger()
+            private val currentStage = AtomicReference(Stage())
 
             public fun init() {
                 try {
-                    SwingUtilities.invokeAndWait {
-                        if (instance != null) {
-                            return@invokeAndWait
-                        }
-                        try {
-                            UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName())
-                            instance = SplashScreen()
-                        } catch (e: Exception) {
-                            logger.warn(e) {
-                                "Unable to start splash screen"
-                            }
-                        }
-                    }
+                    SwingUtilities.invokeAndWait(::showOnEdt)
                 } catch (bs: InterruptedException) {
                     throw RuntimeException(bs)
                 } catch (bs: InvocationTargetException) {
@@ -140,8 +124,25 @@ public class SplashScreen private constructor() :
                 }
             }
 
+            public fun initAsync() {
+                SwingUtilities.invokeLater(::showOnEdt)
+            }
+
+            private fun showOnEdt() {
+                if (instance != null) {
+                    return
+                }
+                try {
+                    UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName())
+                    instance = SplashScreen()
+                } catch (e: Exception) {
+                    InlineLogger().warn(e) { "Unable to start splash screen" }
+                }
+            }
+
             public fun stop() {
                 SwingUtilities.invokeLater {
+                    currentStage.set(Stage())
                     val instance = instance ?: return@invokeLater
                     instance.timer.stop()
                     // The CLOSE_ALL_WINDOWS quit strategy on MacOS dispatches WINDOW_CLOSING events to each frame
@@ -182,13 +183,15 @@ public class SplashScreen private constructor() :
                 subActionText: String,
                 progressText: String? = null,
             ) {
-                val instance = instance ?: return println("Instance is null")
-                instance.overallProgress = overallProgress
-                if (actionText != null) {
-                    instance.actionText = actionText
+                currentStage.updateAndGet { previous ->
+                    Stage(overallProgress, actionText ?: previous.actionText, subActionText, progressText)
                 }
-                instance.subActionText = subActionText
-                instance.progressText = progressText
+                if (SwingUtilities.isEventDispatchThread()) {
+                    val splash = instance ?: return
+                    splash.updateProgress()
+                    // The handoff can build the main window on this EDT turn.
+                    splash.rootPane.paintImmediately(splash.rootPane.visibleRect)
+                }
             }
         }
     }

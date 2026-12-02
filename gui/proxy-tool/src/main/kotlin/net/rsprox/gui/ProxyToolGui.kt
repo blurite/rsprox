@@ -23,27 +23,34 @@ public fun main(args: Array<String>) {
         System.setProperty("net.rsprox.gui.args", args.joinToString("|"))
     }
     Locale.setDefault(Locale.US)
-    SplashScreen.init()
     SplashScreen.stage(0.0, "Preparing", "Setting up environment")
-    App.service.start(rspsJavConfigUrl, rspsModulus) { percentage, actionText, subActionText, progressText ->
-        SplashScreen.stage(percentage, actionText, subActionText, progressText)
+    SplashScreen.initAsync()
+    try {
+        App.service.start(rspsJavConfigUrl, rspsModulus) { percentage, actionText, subActionText, progressText ->
+            SplashScreen.stage(percentage, actionText, subActionText, progressText)
+        }
+    } catch (error: Throwable) {
+        SplashScreen.stop()
+        throw error
     }
-    SplashScreen.stop()
     SwingUtilities.invokeLater {
-        // Disable icons in all trees.
-        val emptyIcon = ImageIcon()
-        UIManager.put("Tree.leafIcon", emptyIcon)
-        UIManager.put("Tree.openIcon", emptyIcon)
-        UIManager.put("Tree.closedIcon", emptyIcon)
-        UIManager.put("Component.focusWidth", 0)
-        UIManager.put("Component.innerOutlineWidth", 0)
+        try {
+            SplashScreen.stage(0.98, "Preparing", "Opening main window")
+            // Disable icons in all trees.
+            val emptyIcon = ImageIcon()
+            UIManager.put("Tree.leafIcon", emptyIcon)
+            UIManager.put("Tree.openIcon", emptyIcon)
+            UIManager.put("Tree.closedIcon", emptyIcon)
+            UIManager.put("Component.focusWidth", 0)
+            UIManager.put("Component.innerOutlineWidth", 0)
 
-        // Apply the theme here, as applying it too early causes some artefacting
-        // This ensures that the theme you see is the same on initial boot as well as swapping back and forth
-        AppThemes.applyThemeEdt(App.service.getAppTheme())
+            AppThemes.applyThemeEdt(App.service.getAppTheme(), updateWindows = false)
 
-        val app = App()
-        app.init()
-        app.start()
+            val app = App()
+            app.init()
+            app.start()
+        } finally {
+            SplashScreen.stop()
+        }
     }
 }

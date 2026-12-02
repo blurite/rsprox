@@ -27,12 +27,15 @@ public object AppThemes {
         }
     }
 
-    public fun applyThemeEdt(name: String) {
+    public fun applyThemeEdt(
+        name: String,
+        updateWindows: Boolean = true,
+    ) {
         check(EventQueue.isDispatchThread()) { "Must be called on the EDT" }
         try {
-            val isCurrentLaf = UIManager.getLookAndFeel() is FlatLaf
+            val animateChange = updateWindows && UIManager.getLookAndFeel() is FlatLaf
             val lafClass = THEMES.firstOrNull { it.name == name }?.className
-            if (isCurrentLaf) {
+            if (animateChange) {
                 FlatAnimatedLafChange.showSnapshot()
             }
             if (lafClass != null) {
@@ -50,8 +53,10 @@ public object AppThemes {
                 )
             }
             installRsproxStyles()
-            FlatLaf.updateUI()
-            if (isCurrentLaf) {
+            if (updateWindows) {
+                FlatLaf.updateUI()
+            }
+            if (animateChange) {
                 FlatAnimatedLafChange.hideSnapshotWithAnimation()
             }
         } catch (e: Throwable) {

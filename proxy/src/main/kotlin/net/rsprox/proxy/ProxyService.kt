@@ -148,13 +148,14 @@ import kotlin.io.path.createDirectories
 import kotlin.io.path.createDirectory
 import kotlin.io.path.exists
 import kotlin.io.path.extension
+import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
+import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.moveTo
 import kotlin.io.path.nameWithoutExtension
 import kotlin.io.path.notExists
 import kotlin.io.path.readBytes
 import kotlin.io.path.readText
-import kotlin.io.path.walk
 import kotlin.io.path.writeBytes
 import kotlin.properties.Delegates
 import kotlin.system.exitProcess
@@ -446,17 +447,17 @@ public class ProxyService(
     }
 
     private fun recategorizeBinaries(progressCallback: ProgressCallback) {
+        if (!BINARY_PATH.isDirectory(LinkOption.NOFOLLOW_LINKS)) {
+            return
+        }
         val binaries =
-            BINARY_PATH
-                .walk()
-                .filter { it.isRegularFile(LinkOption.NOFOLLOW_LINKS) }
-                .filter { it.extension == "bin" }
-                .filter { it.parent == BINARY_PATH }
-                .toList()
+            BINARY_PATH.listDirectoryEntries().filter {
+                it.extension == "bin" && it.isRegularFile(LinkOption.NOFOLLOW_LINKS)
+            }
         if (binaries.isEmpty()) {
             return
         }
-        progressCallback.update(95.0, "Proxy", "Loading binary headers")
+        progressCallback.update(0.95, "Proxy", "Loading binary headers")
         logger.info {
             "Re-categorizing ${binaries.size} x binary file."
         }
@@ -469,7 +470,7 @@ public class ProxyService(
             val buf = Unpooled.wrappedBuffer(path.readBytes()).toJagByteBuf()
             try {
                 progressCallback.update(
-                    95.0,
+                    0.95,
                     "Proxy",
                     "Re-categorizing binary headers",
                     "${++loadCount}/${binaries.size}",
