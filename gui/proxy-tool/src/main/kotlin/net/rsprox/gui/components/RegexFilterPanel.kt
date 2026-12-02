@@ -71,6 +71,7 @@ public class RegexFilterPanel(
         // Add a text field for the regular expression.
         regexTextField.toolTipText = "The regular expression to match."
         regexTextField.placeholderText = "Regular expression"
+        regexTextField.text = currentFilter.regex.pattern
         regexTextField.addActionListener { regexTextField.transferFocus() }
         regexTextField.document.addDocumentListener(
             object : DocumentListener {
@@ -100,13 +101,9 @@ public class RegexFilterPanel(
 
         // Add a checkbox for matching per line.
         perLineCheckbox.toolTipText = "Whether to match per line of output."
+        perLineCheckbox.isSelected = currentFilter.perLine
         perLineCheckbox.addActionListener { saveFilter() }
         add(perLineCheckbox, "wrap")
-
-        // Set the initial values based on the filter.
-        protNameLabel.text = currentFilter.protName
-        regexTextField.text = currentFilter.regex.pattern
-        perLineCheckbox.isSelected = currentFilter.perLine
     }
 
     private fun installNameEditor(label: FlatLabel) {

@@ -62,14 +62,6 @@ public class FiltersSidePanel(
     init {
         layout = MigLayout("fill, ins panel, wrap 1, hidemode 3", "[grow]", "[][][][22][grow, fill]")
 
-        presetsBox.addItemListener { e ->
-            if (e.stateChange != ItemEvent.SELECTED) return@addItemListener
-            proxyService.filterSetStore.setActive(presetsBox.selectedIndex)
-            updateButtonState()
-            updateFilterState()
-            buildRegexPanel()
-        }
-
         createButton.addActionListener {
             val name =
                 Dialogs.showInputString(parent = createButton, "Create new preset", "Enter preset name")
@@ -218,6 +210,15 @@ public class FiltersSidePanel(
         populatePresets()
         updateButtonState()
         updateFilterState()
+        buildRegexPanel()
+
+        presetsBox.addItemListener { e ->
+            if (e.stateChange != ItemEvent.SELECTED) return@addItemListener
+            proxyService.filterSetStore.setActive(presetsBox.selectedIndex)
+            updateButtonState()
+            updateFilterState()
+            buildRegexPanel()
+        }
     }
 
     private fun buildRegexPanel() {
