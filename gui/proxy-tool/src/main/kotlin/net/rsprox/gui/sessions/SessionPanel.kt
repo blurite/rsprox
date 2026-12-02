@@ -15,6 +15,7 @@ import net.rsprox.proxy.binary.BinaryHeader
 import net.rsprox.proxy.downloader.JagexNativeClientDownloader
 import net.rsprox.proxy.rs3.Rs3SessionMonitor
 import net.rsprox.proxy.rs3.gameval.Rs3GamevalLookup
+import net.rsprox.proxy.target.ProxyTargetConfig
 import net.rsprox.shared.SessionMonitor
 import net.rsprox.shared.account.JagexCharacter
 import net.rsprox.shared.property.OmitFilteredPropertyTreeFormatter
@@ -49,6 +50,7 @@ public class SessionPanel(
     private val sessionsPanel: SessionsPanel,
     character: JagexCharacter?,
     private val rs3Beta: Boolean = false,
+    private val proxyTarget: ProxyTargetConfig = App.service.currentProxyTarget,
 ) : JPanel() {
     private val treeTable = JXTreeTable()
     private val tableModel = DefaultTreeTableModel()
@@ -175,7 +177,7 @@ public class SessionPanel(
                             SessionType.Java -> TODO()
                             SessionType.Native -> {
                                 portNumber = App.service.allocatePort()
-                                val target = App.service.initializeHttpServer(portNumber)
+                                val target = App.service.initializeHttpServer(portNumber, proxyTarget)
                                 App.service.launchNativeClient(
                                     UiSessionMonitor(),
                                     character,
@@ -186,7 +188,7 @@ public class SessionPanel(
 
                             SessionType.RuneLite -> {
                                 portNumber = App.service.allocatePort()
-                                val target = App.service.initializeHttpServer(portNumber)
+                                val target = App.service.initializeHttpServer(portNumber, proxyTarget)
                                 App.service.launchRuneLiteClient(
                                     UiSessionMonitor(),
                                     character,

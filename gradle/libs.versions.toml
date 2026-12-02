@@ -26,6 +26,7 @@ kryo = "5.6.2"
 junit = "4.12"
 lombok = "1.18.30"
 runelite = "latest.release"
+swt = "3.123.0"
 tukaani-xz = "1.12"
 
 [libraries]

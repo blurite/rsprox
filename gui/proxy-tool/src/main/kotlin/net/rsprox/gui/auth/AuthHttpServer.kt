@@ -1,6 +1,5 @@
 package net.rsprox.gui.auth
 
-import com.github.michaelbull.logging.InlineLogger
 import io.netty.bootstrap.ServerBootstrap
 import io.netty.channel.Channel
 import io.netty.channel.ChannelHandlerContext
@@ -20,22 +19,21 @@ import io.netty.handler.codec.http.HttpResponseStatus
 import io.netty.handler.codec.http.HttpServerCodec
 import io.netty.handler.codec.http.HttpVersion
 import io.netty.handler.codec.http.QueryStringDecoder
-import io.netty.handler.logging.LogLevel
-import io.netty.handler.logging.LoggingHandler
 import io.netty.util.CharsetUtil
-import net.rsprox.gui.dialogs.ErrorDialog
-import java.net.BindException
+import java.net.InetAddress
+import java.util.Base64
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 
 public class AuthHttpServer {
-    private var listener: Channel? = null
-    private val futures = mutableMapOf<Int, CompletableFuture<OAuth2Response>>()
+    private var listener: Listener? = null
+    private val pending = mutableMapOf<String, PendingRequest>()
 
     private fun group(numThreads: Int): EventLoopGroup {
         return MultiThreadIoEventLoopGroup(numThreads, NioIoHandler.newFactory())
     }
 
-    private fun start(): Channel {
+    private fun start(): Listener {
         val bossGroup = group(1)
         val workerGroup = group(0)
         val bootstrap =
@@ -46,8 +44,7 @@ public class AuthHttpServer {
                     object : ChannelInitializer<NioSocketChannel>() {
                         override fun initChannel(ch: NioSocketChannel) {
                             ch.pipeline().addLast(HttpServerCodec())
-                            ch.pipeline().addLast(HttpObjectAggregator(2048))
-                            ch.pipeline().addLast(LoggingHandler(LogLevel.INFO))
+                            ch.pipeline().addLast(HttpObjectAggregator(16 * 1024))
                             ch.pipeline().addLast(AuthHttpServerHandler())
                         }
                     },
@@ -55,20 +52,9 @@ public class AuthHttpServer {
             }
         var bound = false
         try {
-            val channel = bootstrap.bind(80).syncUninterruptibly().channel()
+            val channel = bootstrap.bind(InetAddress.getLoopbackAddress(), 80).syncUninterruptibly().channel()
             bound = true
-            return channel
-        } catch (e: BindException) {
-            val notif =
-                when (e.message) {
-                    null -> "Unknown"
-                    "Permission denied" -> "Must have root access to bind port 80"
-                    "Address already in use" -> "Port 80 already in use"
-                    "Address already in use: bind" -> "Port 80 already in use"
-                    else -> e.message
-                }
-            ErrorDialog.show("Jagex Account", "Unable to start Jagex Account HTTP Server:\n$notif")
-            throw e
+            return Listener(channel, bossGroup, workerGroup)
         } finally {
             if (!bound) {
                 bossGroup.shutdownGracefully()
@@ -78,31 +64,83 @@ public class AuthHttpServer {
     }
 
     @Synchronized
-    public fun waitForResponse(state: Int): CompletableFuture<OAuth2Response> {
-        if (futures.isEmpty()) {
-            // The last callback closes the listener asynchronously. Wait for the port before rebinding.
-            listener?.closeFuture()?.syncUninterruptibly()
+    public fun waitForResponse(
+        state: String,
+        nonce: String,
+    ): CompletableFuture<String> {
+        check(state !in pending) { "A sign-in attempt already uses this state" }
+        if (pending.isEmpty()) {
+            // Windows can keep the port bound until the closed socket is deregistered from the selector.
+            listener?.boss?.terminationFuture()?.syncUninterruptibly()
             listener = start()
         }
-        return CompletableFuture<OAuth2Response>().also { futures[state] = it }
+        val future = CompletableFuture<String>()
+        val request = PendingRequest(nonce, future)
+        pending[state] = request
+        future.whenComplete { _, failure ->
+            if (failure != null) removeFailedRequest(state, request)
+        }
+        return future
     }
 
     @Synchronized
-    private fun takeResponse(
-        state: Int,
-        connection: Channel,
-    ): CompletableFuture<OAuth2Response>? {
-        val future = futures.remove(state) ?: return null
-        if (futures.isEmpty()) {
+    private fun removeFailedRequest(
+        state: String,
+        request: PendingRequest,
+    ) {
+        if (pending.remove(state, request) && pending.isEmpty()) {
             val listener = checkNotNull(listener)
-            listener.close()
+            listener.stopAccepting()
+            listener.workers.shutdownGracefully()
+        }
+    }
+
+    @Synchronized
+    private fun acceptResponse(
+        parameters: Map<String, List<String>>,
+        connection: Channel,
+    ): Boolean {
+        val state = parameters["state"]?.singleOrNull() ?: return false
+        val request = pending[state] ?: return false
+        val declined = parameters["error"]?.singleOrNull() != null
+        val idToken =
+            try {
+                if (declined) {
+                    null
+                } else {
+                    JagexAuthenticator.validateResponse(parameters, state, request.nonce)
+                }
+            } catch (_: IllegalStateException) {
+                return false
+            }
+        pending.remove(state)
+        if (pending.isEmpty()) {
+            val listener = checkNotNull(listener)
+            listener.stopAccepting()
             // Keep the accepted connection alive until its browser response has been sent.
             connection.closeFuture().addListener {
-                listener.eventLoop().parent().shutdownGracefully()
-                connection.eventLoop().parent().shutdownGracefully()
+                listener.workers.shutdownGracefully()
             }
         }
-        return future
+        if (idToken != null) return request.future.complete(idToken)
+        request.future.completeExceptionally(IllegalStateException("Jagex declined the sign-in"))
+        return false
+    }
+
+    private data class PendingRequest(
+        val nonce: String,
+        val future: CompletableFuture<String>,
+    )
+
+    private data class Listener(
+        val channel: Channel,
+        val boss: EventLoopGroup,
+        val workers: EventLoopGroup,
+    ) {
+        fun stopAccepting() {
+            channel.close()
+            boss.shutdownGracefully(0, 0, TimeUnit.MILLISECONDS)
+        }
     }
 
     private inner class AuthHttpServerHandler : SimpleChannelInboundHandler<FullHttpRequest>() {
@@ -110,58 +148,47 @@ public class AuthHttpServer {
             ctx: ChannelHandlerContext,
             request: FullHttpRequest,
         ) {
-            if (request.method() != HttpMethod.GET) {
-                sendErrorResponse(ctx, HttpResponseStatus.METHOD_NOT_ALLOWED)
-                return
-            }
-            val query = QueryStringDecoder(request.uri(), CharsetUtil.UTF_8)
-            val params = query.parameters()
-            val error = params["error"]?.firstOrNull()
-            val description = params["error_description"]?.firstOrNull()
-            val path = query.path()
-            if (error != null) {
-                logger.error { "Received error from OAuth2 server: $error: $description" }
-                sendErrorResponse(ctx, HttpResponseStatus.BAD_REQUEST)
-            } else if (path == "/") {
+            if (request.uri() == "/" && request.method() == HttpMethod.GET) {
                 val content =
-                    createBasicHtmlPage(
+                    createSignInPage(
+                        "Finishing Jagex sign-in…",
                         """
-                        const url = window.location.href;
-                        if (url.includes("localhost/#")) {
-                            window.location.href = url.replace("localhost/#", "localhost/capture?");
-                        } else {
-                            alert("Something went wrong");
-                        }
+                        <form id="capture" method="post" action="/capture" hidden>
+                            <input type="hidden" name="response">
+                        </form>
+                        <script>
+                            const fragment = window.location.hash.slice(1);
+                            history.replaceState(null, "", "/");
+                            if (!fragment) {
+                                document.getElementById("sign-in-title").textContent = "No Jagex sign-in response was received.";
+                            } else {
+                                const form = document.getElementById("capture");
+                                form.elements.namedItem("response").value = fragment;
+                                form.submit();
+                            }
+                        </script>
                         """.trimIndent(),
-                        "Redirecting..",
                     )
                 sendHtmlResponse(ctx, content)
-            } else if (path == "/capture") {
-                val code = params["code"]?.firstOrNull()
-                val idToken = params["id_token"]?.firstOrNull()
-                val state = params["state"]?.firstOrNull()?.toIntOrNull()
-                if (code == null || idToken == null || state == null) {
+            } else if (request.uri() == "/capture" && request.method() == HttpMethod.POST) {
+                val form = request.content().toString(CharsetUtil.UTF_8)
+                val accepted =
+                    try {
+                        val fragment = QueryStringDecoder(form, false).parameters()["response"]?.singleOrNull()
+                        fragment != null &&
+                            acceptResponse(QueryStringDecoder(fragment, false).parameters(), ctx.channel())
+                    } catch (_: IllegalArgumentException) {
+                        false
+                    }
+                if (!accepted) {
                     sendErrorResponse(ctx, HttpResponseStatus.BAD_REQUEST)
                     return
                 }
-                val future = takeResponse(state, ctx.channel())
-                if (future == null) {
-                    sendErrorResponse(ctx, HttpResponseStatus.BAD_REQUEST)
-                    return
-                }
-                future.complete(OAuth2Response(code, idToken))
                 sendHtmlResponse(
                     ctx,
-                    createSuccessHtmlPage(
-                        js = "",
-                        body =
-                            """
-                            <div class="container">
-                                <h1>✅ Account Linked Successfully</h1>
-                                <p>Your Jagex account has been successfully linked with RSProx.</p>
-                                <p>You may now close this window.</p>
-                            </div>
-                            """.trimIndent(),
+                    createSignInPage(
+                        "Jagex sign-in complete",
+                        "<p>You can close this window and return to RSProx.</p>",
                     ),
                 )
             } else {
@@ -178,13 +205,13 @@ public class AuthHttpServer {
         }
     }
 
-    public data class OAuth2Response(
-        val code: String,
-        val idToken: String,
-    )
-
     private companion object {
-        private val logger = InlineLogger()
+        private val iconUrl by lazy {
+            val resource = checkNotNull(AuthHttpServer::class.java.getResourceAsStream("/favicon.svg"))
+            resource.use {
+                "data:image/svg+xml;base64,${Base64.getEncoder().encodeToString(it.readBytes())}"
+            }
+        }
 
         private fun sendHtmlResponse(
             ctx: ChannelHandlerContext,
@@ -192,63 +219,77 @@ public class AuthHttpServer {
         ) {
             val response = DefaultFullHttpResponse(HttpVersion.HTTP_1_1, HttpResponseStatus.OK)
             response.headers().set(HttpHeaderNames.CONTENT_TYPE, "text/html; charset=UTF-8")
+            response.headers().set(HttpHeaderNames.CACHE_CONTROL, "no-store")
+            response.headers().set("Referrer-Policy", "no-referrer")
             response.content().writeBytes(content.toByteArray(CharsetUtil.UTF_8))
             response.headers().set(HttpHeaderNames.CONTENT_LENGTH, response.content().readableBytes())
             ctx.writeAndFlush(response).addListener { ctx.close() }
         }
 
-        private fun createBasicHtmlPage(
-            js: String,
+        private fun createSignInPage(
+            title: String,
             body: String,
-        ): String {
-            return "<html><head><script>$js</script></head><body>$body</body></html>"
-        }
-
-        private fun createSuccessHtmlPage(
-            js: String,
-            body: String,
-        ): String {
-            return """
-                <!DOCTYPE html>
-                <html lang="en">
-                <head>
-                    <meta charset="UTF-8" />
-                    <title>Account Linked</title>
-                    <style>
-                        body {
-                            background-color: #f9fafb;
-                            font-family: Arial, sans-serif;
-                            color: #111827;
-                            display: flex;
-                            justify-content: center;
-                            align-items: center;
-                            height: 100vh;
-                            margin: 0;
-                        }
-                        .container {
-                            background: #ffffff;
-                            border: 1px solid #e5e7eb;
-                            border-radius: 12px;
-                            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-                            padding: 2rem 3rem;
-                            text-align: center;
-                        }
-                        h1 {
-                            font-size: 1.75rem;
-                            color: #16a34a; /* green */
-                            margin-bottom: 0.75rem;
-                        }
-                        p {
-                            margin: 0.5rem 0;
-                        }
-                    </style>
-                    <script>$js</script>
-                </head>
-                <body>
+        ): String =
+            """
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1">
+                <meta name="color-scheme" content="dark">
+                <title>$title · RSProx</title>
+                <link rel="icon" type="image/svg+xml" href="$iconUrl">
+                <style>
+                    :root {
+                        color-scheme: dark;
+                        background: #1a1a1a;
+                        color: #f0f0f0;
+                        font: 16px/1.5 system-ui, sans-serif;
+                    }
+                    body {
+                        box-sizing: border-box;
+                        display: grid;
+                        place-items: center;
+                        min-height: 100vh;
+                        margin: 0;
+                        padding: 1.25rem;
+                    }
+                    main {
+                        box-sizing: border-box;
+                        width: min(100%, 28rem);
+                        padding: 2rem clamp(1.25rem, 5vw, 2.75rem);
+                        background: #252525;
+                        border: 1px solid #3b3b3b;
+                        border-radius: 12px;
+                        box-shadow: 0 12px 32px rgb(0 0 0 / 24%);
+                        text-align: center;
+                    }
+                    img {
+                        display: block;
+                        margin: 0 auto 0.875rem;
+                    }
+                    h1 {
+                        margin: 0;
+                        color: #ffb13b;
+                        font-size: 1.375rem;
+                        line-height: 1.3;
+                        font-weight: 650;
+                    }
+                    p {
+                        margin: 0.5rem 0 0;
+                        color: #c6c6c6;
+                        font-size: 0.9375rem;
+                    }
+                </style>
+            </head>
+            <body>
+                <main aria-labelledby="sign-in-title">
+                    <img src="$iconUrl" alt="RSProx" width="56" height="56">
+                    <h1 id="sign-in-title">$title</h1>
                     $body
-                </body>
-                </html>
-                """.trimIndent()
-        }
+                </main>
+            </body>
+            </html>
+            """.trimIndent()
     }
 }

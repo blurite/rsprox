@@ -10,20 +10,27 @@ import net.rsprox.gui.AppIcons
 import net.rsprox.gui.auth.JagexAuthenticator
 import net.rsprox.gui.sessions.SessionType
 import net.rsprox.gui.sessions.SessionsPanel
+import net.rsprox.gui.util.showFocusForKeyboardNavigation
 import net.rsprox.proxy.target.ProxyTargetConfig
 import net.rsprox.proxy.target.ProxyTargetImportResult
 import net.rsprox.proxy.util.OperatingSystem
+import net.rsprox.shared.account.JagexAccount.CharacterLoadFailure
 import net.rsprox.shared.account.JagexCharacter
 import java.awt.Component
 import java.awt.Dimension
+import java.awt.EventQueue
+import java.awt.event.FocusAdapter
+import java.awt.event.FocusEvent
 import java.awt.event.KeyEvent
 import java.awt.event.MouseEvent
 import java.net.MalformedURLException
 import java.net.URL
+import java.util.function.Predicate
 import javax.swing.BoxLayout
 import javax.swing.DefaultComboBoxModel
 import javax.swing.DefaultListCellRenderer
 import javax.swing.JCheckBox
+import javax.swing.JComponent
 import javax.swing.JLabel
 import javax.swing.JList
 import javax.swing.JMenuItem
@@ -36,6 +43,7 @@ import javax.swing.MenuSelectionManager
 import javax.swing.ScrollPaneConstants
 import javax.swing.SwingConstants
 import javax.swing.SwingUtilities
+import javax.swing.UIManager
 import javax.swing.event.PopupMenuEvent
 import javax.swing.event.PopupMenuListener
 import javax.swing.plaf.basic.BasicComboPopup
@@ -65,7 +73,55 @@ public class LaunchBar(
     private val jagexAuthenticator = JagexAuthenticator()
     private val sessionTypesModel = DefaultComboBoxModel(sessionTypes)
     private val charactersModel = DefaultComboBoxModel<JagexCharacter>()
+    private val characterDropdown =
+        FlatComboBox<JagexCharacter>().apply {
+            model = charactersModel
+            renderer = JagexCharacterCellRenderer()
+            configureComboBox()
+        }
+    private val accountStatus =
+        JLabel().apply {
+            foreground = UIManager.getColor("Button.focusedBorderColor")
+            isVisible = false
+        }
+    private val addAccountButton =
+        FlatButton().apply {
+            text = "Add Jagex account…"
+            horizontalAlignment = SwingConstants.LEFT
+            addActionListener { showManageLinkedAccounts(startSignIn = !accountStatus.isVisible) }
+        }
+    private val manageAccountsButton =
+        FlatButton().apply {
+            text = "Manage accounts…"
+            buttonType = FlatButton.ButtonType.toolBarButton
+            isRequestFocusEnabled = false
+            showFocusForKeyboardNavigation()
+            accessibleContext.accessibleName = "Manage Jagex Accounts"
+            putClientProperty(
+                FlatClientProperties.STYLE,
+                "foreground: \$Button.focusedBorderColor; toolbar.spacingInsets: 0,0,0,0; toolbar.margin: 0,5,0,5",
+            )
+            addActionListener { showManageLinkedAccounts() }
+        }
+    private val passwordLoginDropdown =
+        FlatComboBox<String>().apply {
+            model = DefaultComboBoxModel(arrayOf("Username & Password"))
+            configureComboBox()
+            isEnabled = false
+            toolTipText = "Enter your username and password in the game client."
+        }
+    private val launchButton =
+        LaunchSessionButton().apply {
+            text = "Launch Session"
+            addActionListener { launchConfiguration() }
+        }
     private var refreshingCharacters = false
+    internal var launchUnavailableReason: String? = null
+        private set(value) {
+            val previous = field
+            field = value
+            firePropertyChange("launchUnavailableReason", previous, value)
+        }
     private val favouriteCharacterButtons = linkedMapOf<Int, JToggleButton>()
     private val favouriteCharactersPanel =
         JPanel(MigLayout("ins 0, gap 6!, alignx left", "[128!, fill][128!, fill][128!, fill]", "[]")).apply {
@@ -103,7 +159,7 @@ public class LaunchBar(
     init {
         layout =
             MigLayout(
-                "ins 0, gapx 12, gapy 8, fillx",
+                "ins 0, gapx 12, gapy 8, fillx, hidemode 3",
                 "[fill, grow 50][fill, grow 50]",
                 "[][][][]",
             )
@@ -120,6 +176,7 @@ public class LaunchBar(
 
         proxyTargetDropdown.addActionListener {
             App.service.setSelectedProxyTarget(proxyTargetDropdown.selectedIndex)
+            refreshCharacters()
         }
 
         val importTargetsButton =
@@ -128,19 +185,12 @@ public class LaunchBar(
                 addActionListener { importProxyTargets() }
             }
 
-        val characterDropdown =
-            FlatComboBox<JagexCharacter>().apply {
-                model = charactersModel
-                renderer = JagexCharacterCellRenderer()
-                configureComboBox()
-            }
-
         characterDropdown.addActionListener {
-            if (!refreshingCharacters) {
+            if (!refreshingCharacters && usesJagexAccounts()) {
                 val character = charactersModel.selectedItem as? JagexCharacter
-                App.service.jagexAccountStore.selectedCharacterId =
-                    character?.takeUnless { it == DEFAULT_CHARACTER }?.accountId
+                App.service.jagexAccountStore.selectedCharacterId = character?.accountId
                 refreshFavouriteSelection()
+                updateLaunchAvailability()
             }
         }
         characterDropdown.addPopupMenuListener(
@@ -149,16 +199,8 @@ public class LaunchBar(
                     val child = characterDropdown.getAccessibleContext().getAccessibleChild(0)
                     if (child is BasicComboPopup) {
                         child.removeAll()
-                        val default =
-                            JMenuItem("Default").apply {
-                                addActionListener {
-                                    characterDropdown.selectedItem = DEFAULT_CHARACTER
-                                }
-                            }
-
-                        child.add(default)
-
                         App.service.jagexAccountStore.accounts.forEach { account ->
+                            if (account.characters.isEmpty()) return@forEach
                             if (child.subElements.size > 0) {
                                 child.addSeparator()
                             }
@@ -172,14 +214,6 @@ public class LaunchBar(
                                 )
                             }
                         }
-                        if (child.subElements.size > 0) {
-                            child.addSeparator()
-                        }
-                        child.add(
-                            JMenuItem("Manage Linked Accounts").apply {
-                                addActionListener { showManageLinkedAccounts() }
-                            },
-                        )
                         sizeAccountPopup(characterDropdown, child)
                     }
                 }
@@ -221,26 +255,29 @@ public class LaunchBar(
         clientTypeDropdown.addActionListener {
             App.service.setSelectedClient(clientTypeDropdown.selectedIndex)
             updateProxyTargetRowState()
+            refreshCharacters()
         }
 
-        val launchButton =
-            LaunchSessionButton().apply {
-                text = "Launch Session"
-                toolTipText = "Launch Session"
-                addActionListener { launchConfiguration() }
-            }
-
-        add(createFieldLabel("Account"))
-        add(createFieldLabel("Client Type"), "wrap")
         add(
-            JPanel(MigLayout("ins 0, gap 5, fillx", "[fill, grow][]", "[$CONTROL_HEIGHT!, center]")).apply {
+            JPanel(MigLayout("ins 0, gapx 8, fillx, hidemode 3", "[grow][]", "[]")).apply {
                 isOpaque = false
-                add(characterDropdown, "growx, wmin 0, h $CONTROL_HEIGHT!")
-                add(favouriteButton, "w $CONTROL_HEIGHT!, h $CONTROL_HEIGHT!")
+                add(createFieldLabel("Account"))
+                add(manageAccountsButton)
+            },
+        )
+        add(createFieldLabel("Client Type"), "aligny center, wrap")
+        add(
+            JPanel(MigLayout("ins 0, gap 5, fillx, hidemode 3", "[fill, grow][]", "[$CONTROL_HEIGHT!, center]")).apply {
+                isOpaque = false
+                add(characterDropdown, "cell 0 0, growx, wmin 0, h $CONTROL_HEIGHT!")
+                add(addAccountButton, "cell 0 0, growx, wmin 0, h $CONTROL_HEIGHT!")
+                add(passwordLoginDropdown, "cell 0 0, growx, wmin 0, h $CONTROL_HEIGHT!")
+                add(favouriteButton, "cell 1 0, w $CONTROL_HEIGHT!, h $CONTROL_HEIGHT!")
             },
             "growx, wmin 0, h $CONTROL_HEIGHT!, aligny center",
         )
         add(clientTypeDropdown, "growx, h $CONTROL_HEIGHT!, aligny center, wrap")
+        add(accountStatus, "spanx 2, growx, wrap")
         add(favouritesRow, "spanx 2, growx, h 26!, wrap")
         add(proxyTargetLabel, "spanx 2, growx, gaptop 4, wrap")
         add(proxyTargetDropdown, "growx, h $CONTROL_HEIGHT!, spanx 2, split 2")
@@ -251,30 +288,61 @@ public class LaunchBar(
         refreshCharacters()
     }
 
+    private fun usesJagexAccounts(
+        sessionType: SessionType? = sessionTypesModel.selectedItem as? SessionType,
+        proxyTarget: ProxyTargetConfig = App.service.currentProxyTarget,
+    ): Boolean = sessionType?.isRs3 == true || proxyTarget.supportsJagexAccounts
+
     public fun refreshCharacters() {
         if (!SwingUtilities.isEventDispatchThread()) {
             SwingUtilities.invokeLater { refreshCharacters() }
             return
         }
+        val usesJagexAccounts = usesJagexAccounts()
+        val store = App.service.jagexAccountStore
+        val accounts = if (usesJagexAccounts) store.accounts else emptyList()
+        val characters = accounts.flatMap { it.characters }
+        val loadFailures = accounts.mapNotNull { it.characterLoadFailure }.toSet()
+        accountStatus.text =
+            when {
+                loadFailures.size > 1 -> "Some saved Jagex accounts need attention."
+                CharacterLoadFailure.SIGN_IN_REQUIRED in loadFailures -> "Sign in again to load your Jagex characters."
+                CharacterLoadFailure.UNAVAILABLE in loadFailures -> "Couldn't load characters from a saved Jagex account."
+                else -> ""
+            }
+        accountStatus.isVisible = loadFailures.isNotEmpty()
+        val selected = characters.find { it.accountId == store.selectedCharacterId } ?: characters.singleOrNull()
         refreshingCharacters = true
         try {
             charactersModel.removeAllElements()
-
-            charactersModel.addElement(DEFAULT_CHARACTER)
-
-            App.service.jagexAccountStore.accounts
-                .flatMap { it.characters }
-                .forEach { charactersModel.addElement(it) }
-
-            val selectedCharacterId = App.service.jagexAccountStore.selectedCharacterId
-            charactersModel.selectedItem =
-                (0 until charactersModel.size)
-                    .map { charactersModel.getElementAt(it) }
-                    .find { it.accountId == selectedCharacterId } ?: DEFAULT_CHARACTER
+            characters.forEach(charactersModel::addElement)
+            charactersModel.selectedItem = selected
         } finally {
             refreshingCharacters = false
         }
+        if (selected != null && selected.accountId != store.selectedCharacterId) {
+            store.selectedCharacterId = selected.accountId
+        }
+        characterDropdown.isVisible = usesJagexAccounts && characters.isNotEmpty()
+        favouriteButton.isVisible = characterDropdown.isVisible
+        addAccountButton.isVisible = usesJagexAccounts && characters.isEmpty()
+        val reviewAccounts = addAccountButton.isVisible && accountStatus.isVisible
+        addAccountButton.text = if (reviewAccounts) "Review Jagex accounts…" else "Add Jagex account…"
+        manageAccountsButton.isVisible = usesJagexAccounts && !reviewAccounts
+        passwordLoginDropdown.isVisible = !usesJagexAccounts
         refreshFavouriteCharacters()
+        updateLaunchAvailability()
+    }
+
+    private fun updateLaunchAvailability() {
+        launchUnavailableReason =
+            when {
+                !usesJagexAccounts() || charactersModel.selectedItem != null -> null
+                charactersModel.size == 0 -> accountStatus.text.ifEmpty { "Add a Jagex account to launch." }
+                else -> "Select a Jagex character to launch."
+            }
+        launchButton.isEnabled = launchUnavailableReason == null
+        launchButton.toolTipText = launchUnavailableReason ?: "Launch Session"
     }
 
     private fun refreshFavouriteSelection() {
@@ -282,7 +350,7 @@ public class LaunchBar(
         val selected = charactersModel.selectedItem as? JagexCharacter
         val isFavourite = selected?.accountId in favourites
         favouriteButton.icon = (if (isFavourite) AppIcons.StarFilled else AppIcons.Star).derive(18, 18)
-        favouriteButton.isEnabled = selected != null && selected != DEFAULT_CHARACTER
+        favouriteButton.isEnabled = selected != null
         favouriteButton.toolTipText = if (isFavourite) "Remove from favourites" else "Add to favourites"
         favouriteButton.accessibleContext.accessibleName = favouriteButton.toolTipText
         for ((id, button) in favouriteCharacterButtons) {
@@ -292,7 +360,7 @@ public class LaunchBar(
 
     private fun refreshFavouriteCharacters() {
         val favourites = App.service.getFavouriteCharacterIds()
-        val characters = App.service.jagexAccountStore.accounts.flatMap { it.characters }.associateBy { it.accountId }
+        val characters = (0 until charactersModel.size).map(charactersModel::getElementAt).associateBy { it.accountId }
         favouriteCharactersPanel.removeAll()
         favouriteCharacterButtons.clear()
         for (id in favourites) {
@@ -306,14 +374,14 @@ public class LaunchBar(
                     putClientProperty(FlatClientProperties.STYLE_CLASS, "rsproxFavourite")
                     addActionListener {
                         charactersModel.selectedItem = character
-                        refreshFavouriteSelection()
                     }
                 },
                 "growx, wmin 0, h 26!",
             )
         }
         favouriteCharactersPanel.isVisible = favouriteCharactersPanel.componentCount > 0
-        favouritesHint.isVisible = !favouriteCharactersPanel.isVisible
+        favouritesHint.isVisible = charactersModel.size > 0 && !favouriteCharactersPanel.isVisible
+        favouritesRow.isVisible = charactersModel.size > 0 || rs3BetaToggle.isVisible
         refreshFavouriteSelection()
         revalidate()
         repaint()
@@ -321,14 +389,17 @@ public class LaunchBar(
 
     private fun toggleFavouriteCharacter() {
         val character = charactersModel.selectedItem as? JagexCharacter ?: return
-        if (character == DEFAULT_CHARACTER) return
         val favourites = App.service.getFavouriteCharacterIds().toMutableList()
         if (!favourites.remove(character.accountId)) {
             if (favourites.size < 3) {
                 favourites += character.accountId
             } else {
-                val characters = App.service.jagexAccountStore.accounts.flatMap { it.characters }.associateBy { it.accountId }
-                val options = favourites.map { characters[it]?.safeDisplayName ?: "Unavailable character ($it)" } + "Cancel"
+                val characters =
+                    App.service.jagexAccountStore.accounts
+                        .flatMap { it.characters }
+                        .associateBy { it.accountId }
+                val options =
+                    favourites.map { characters[it]?.safeDisplayName ?: "Unavailable character ($it)" } + "Cancel"
                 val choice =
                     JOptionPane.showOptionDialog(
                         this,
@@ -349,16 +420,20 @@ public class LaunchBar(
     }
 
     public fun launchConfiguration() {
-        if (charactersModel.size == 0) {
-            return
-        }
-        val sessionType = sessionTypesModel.selectedItem as SessionType
+        val sessionType = sessionTypesModel.selectedItem as? SessionType ?: return
+        val proxyTarget = App.service.currentProxyTarget
         val character =
-            when (val character = charactersModel.selectedItem) {
-                DEFAULT_CHARACTER -> null
-                else -> character as JagexCharacter
+            if (usesJagexAccounts(sessionType, proxyTarget)) {
+                charactersModel.selectedItem as? JagexCharacter ?: return
+            } else {
+                null
             }
-        sessionsPanel.createSession(sessionType, character, rs3Beta = sessionType.isRs3 && rs3BetaToggle.isSelected)
+        sessionsPanel.createSession(
+            sessionType,
+            character,
+            rs3Beta = sessionType.isRs3 && rs3BetaToggle.isSelected,
+            proxyTarget = proxyTarget,
+        )
     }
 
     private fun importProxyTargets() {
@@ -484,9 +559,9 @@ public class LaunchBar(
         )
     }
 
-    private fun showManageLinkedAccounts() {
+    private fun showManageLinkedAccounts(startSignIn: Boolean = false) {
         val dialog = ManageLinkedAccountsDialog(jagexAuthenticator, this, sessionsPanel)
-        dialog.isVisible = true
+        if (startSignIn) dialog.showForAddingAccount() else dialog.isVisible = true
     }
 
     private class ProxyTargetCellRenderer(
@@ -520,9 +595,7 @@ public class LaunchBar(
             isSelected: Boolean,
             cellHasFocus: Boolean,
         ) = super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus).apply {
-            if (value is JagexCharacter) {
-                text = value.safeDisplayName
-            }
+            text = (value as? JagexCharacter)?.safeDisplayName ?: "Select a character…"
         }
     }
 
@@ -589,7 +662,6 @@ public class LaunchBar(
 
     private companion object {
         private const val CONTROL_HEIGHT = 30
-        private val DEFAULT_CHARACTER = JagexCharacter(-1, "Default", -1L)
 
         private fun createFieldLabel(text: String): JLabel {
             return JLabel(text)
@@ -599,6 +671,50 @@ public class LaunchBar(
             minimumWidth = 120
             maximumRowCount = 12
             putClientProperty(FlatClientProperties.STYLE_CLASS, STYLE_LAUNCH_COMBO)
+
+            var showFocus = true
+            var openedWithMouse = false
+            putClientProperty(
+                FlatClientProperties.COMPONENT_FOCUS_OWNER,
+                Predicate<JComponent> {
+                    showFocus &&
+                        it.hasFocus()
+                },
+            )
+            addPopupMenuListener(
+                object : PopupMenuListener {
+                    override fun popupMenuWillBecomeVisible(event: PopupMenuEvent) {
+                        openedWithMouse = EventQueue.getCurrentEvent() is MouseEvent
+                        showFocus = true
+                        repaint()
+                    }
+
+                    override fun popupMenuWillBecomeInvisible(event: PopupMenuEvent) {
+                        if (openedWithMouse || EventQueue.getCurrentEvent() is MouseEvent) {
+                            showFocus = false
+                            repaint()
+                        }
+                    }
+
+                    override fun popupMenuCanceled(event: PopupMenuEvent) = Unit
+                },
+            )
+            addFocusListener(
+                object : FocusAdapter() {
+                    override fun focusGained(event: FocusEvent) {
+                        when (event.cause) {
+                            FocusEvent.Cause.TRAVERSAL,
+                            FocusEvent.Cause.TRAVERSAL_FORWARD,
+                            FocusEvent.Cause.TRAVERSAL_BACKWARD,
+                            -> {
+                                showFocus = true
+                                repaint()
+                            }
+                            else -> Unit
+                        }
+                    }
+                },
+            )
         }
 
         private fun sizeAccountPopup(
