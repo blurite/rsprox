@@ -638,7 +638,7 @@ public class ProxyService(
         )
     }
 
-    private fun hasAliveProcesses(): Boolean {
+    public fun hasAliveProcesses(): Boolean {
         return processes.values.any { processList ->
             processList.any { it.isAlive }
         }

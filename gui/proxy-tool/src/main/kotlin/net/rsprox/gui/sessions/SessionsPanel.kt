@@ -25,9 +25,6 @@ public class SessionsPanel(
     private var homeComponent: Component? = null
     private var replayComponent: Component? = null
 
-    public val sessionCount: Int
-        get() = components.count { it is SessionPanel }
-
     init {
         isTabsClosable = true
         isHasFullBorder = false

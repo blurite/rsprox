@@ -78,7 +78,7 @@ public class App {
             object : WindowAdapter() {
                 override fun windowClosing(e: WindowEvent) {
                     val confirmed =
-                        sessionsPanel.sessionCount == 0 ||
+                        !service.hasAliveProcesses() ||
                             JOptionPane.showConfirmDialog(
                                 frame,
                                 "Are you sure you want to exit?",
