@@ -9,8 +9,8 @@ import io.netty.channel.Channel
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprot.crypto.xtea.XteaKey
 import net.rsprox.cache.Js5MasterIndex
-import net.rsprox.cache.OldSchoolJs5Framing
 import net.rsprox.cache.OldSchoolCache
+import net.rsprox.cache.OldSchoolJs5Framing
 import net.rsprox.cache.api.CacheProvider
 import net.rsprox.cache.live.LiveConnectionInfo
 import net.rsprox.cache.resolver.LiveCacheResolver
@@ -31,15 +31,19 @@ import net.rsprox.transcriber.state.SessionState
 import net.rsprox.transcriber.state.SessionTracker
 import net.rsprox.transcriber.text.TextMessageConsumerContainer
 import net.rsprox.transcriber.text.TextTranscriberProvider
-import okhttp3.*
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.io.path.Path
 import kotlin.io.path.createDirectories
 import kotlin.time.TimeSource
@@ -55,34 +59,32 @@ public data class BinaryBlob(
 ) {
     private var lastWrite = TimeSource.Monotonic.markNow()
     private var lastWriteSize = 0
-    private val closed = AtomicBoolean(false)
+    private var closed = false
     private var liveSession: LiveTranscriberSession? = null
     private var binaryFolder: String? = null
     private var lastBandwidthUpdate = TimeSource.Monotonic.markNow()
     private var lastOutgoingBytes: Int = 0
     private var lastIncomingBytes: Int = 0
-    var closeTimestamp: Long = 0L
-        private set
     private var serverChannel: Channel? = null
 
     public fun liveCache(): CacheProvider {
         return liveSession?.cacheProvider ?: error("Cache unavailable.")
     }
 
+    @Synchronized
     public fun setServerChannel(channel: Channel) {
         this.serverChannel = channel
     }
 
+    @Synchronized
     public fun append(
         direction: StreamDirection,
         packet: ByteBuf,
         serverChannel: Channel,
     ) {
-        if (this.serverChannel != serverChannel) {
+        if (this.serverChannel !== serverChannel) {
+            packet.release()
             return
-        }
-        if (closed.get()) {
-            throw IllegalStateException("Binary stream is closed.")
         }
         val bytes = packet.readableBytes()
         if (direction == StreamDirection.SERVER_TO_CLIENT) {
@@ -115,17 +117,17 @@ public data class BinaryBlob(
         }
     }
 
+    @Synchronized
     public fun close() {
-        val isClosed = closed.getAndSet(true)
-        if (isClosed) {
+        if (closed) {
             return
         }
+        closed = true
         this.serverChannel = null
         write()
         liveSession?.flush()
         this.lastIncomingBytes = 0
         this.lastOutgoingBytes = 0
-        this.closeTimestamp = System.currentTimeMillis()
         this.monitor.onIncomingBytesPerSecondUpdate(-1)
         this.monitor.onOutgoingBytesPerSecondUpdate(-1)
         this.monitor.onLogout(header)
@@ -190,16 +192,24 @@ public data class BinaryBlob(
         liveSession?.shutdown()
     }
 
-    public fun reopen() {
-        closed.set(false)
+    @Synchronized
+    public fun reopen(channel: Channel) {
+        close()
+        this.serverChannel = channel
+        closed = false
         val session = liveSession
         if (session == null) {
             this.monitor.onLogin(header)
         } else {
             // Finish the old segment before the monitor creates the reconnect's UI stream.
-            session.flush { this.monitor.onLogin(header) }
+            session.flush {
+                synchronized(this) {
+                    if (this.serverChannel === channel) {
+                        this.monitor.onLogin(header)
+                    }
+                }
+            }
         }
-        this.closeTimestamp = 0L
     }
 
     private fun write() {

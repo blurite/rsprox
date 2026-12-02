@@ -190,6 +190,12 @@ public data class BinaryHeader(
             return this
         }
 
+        internal fun matchesGame(header: BinaryHeader): Boolean =
+            world?.id == header.worldId &&
+                world?.host == header.worldHost &&
+                revision == header.revision &&
+                subRevision == header.subRevision
+
         public fun build(): BinaryHeader {
             check(headerVersion != -1) { "Header version uninitialized" }
             check(revision != -1) { "Revision uninitialized" }

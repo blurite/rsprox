@@ -84,10 +84,15 @@ public class ClientLoginInitializer(
                         settings,
                     ),
                 )
-                clientChannel.pipeline().addLast(ChannelConnectionHandler(serverChannel, connections))
-                serverChannel.pipeline().addLast(ChannelConnectionHandler(clientChannel, connections))
+                val port = clientChannel.getPort()
+                clientChannel.pipeline().addLast(ChannelConnectionHandler(serverChannel))
+                serverChannel.pipeline().addLast(
+                    ChannelConnectionHandler(clientChannel) { channel ->
+                        connections.disconnect(port, channel)
+                    },
+                )
                 val builder = BinaryHeader.Builder()
-                val name = ClientTypeDictionary[clientChannel.getPort()]
+                val name = ClientTypeDictionary[port]
                 builder.clientName(name)
                 builder.headerVersion(BinaryHeader.HEADER_VERSION)
                 builder.world(world)

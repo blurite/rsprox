@@ -1,6 +1,7 @@
 package net.rsprox.proxy.connection
 
 import io.netty.channel.Channel
+import net.rsprot.crypto.xtea.XteaKey
 import net.rsprox.proxy.binary.BinaryBlob
 import net.rsprox.proxy.binary.BinaryHeader
 import net.rsprox.proxy.unix.UnixSocketConnection
@@ -8,24 +9,58 @@ import net.rsprox.shared.SessionMonitor
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.TimeSource
 
 public class ProxyConnectionContainer {
-    private val connections: MutableList<ProxyConnection> = mutableListOf()
+    private val connections: ConcurrentHashMap<Int, ProxyConnection> = ConcurrentHashMap()
     private val sessionMonitors: MutableMap<Int, SessionMonitor<BinaryHeader>> = mutableMapOf()
     private val cleanupExecutor = Executors.newSingleThreadScheduledExecutor()
     private val unixConnections: MutableMap<Int, UnixSocketConnection> = ConcurrentHashMap()
 
-    public fun addConnection(
+    internal fun addConnection(
+        port: Int,
         clientChannel: Channel,
         serverChannel: Channel,
         blob: BinaryBlob,
+        sessionKey: XteaKey,
     ) {
-        this.connections +=
-            ProxyConnection(
-                clientChannel,
-                serverChannel,
-                blob,
-            )
+        val previous = connections.put(port, ProxyConnection(clientChannel, serverChannel, blob, sessionKey)) ?: return
+        try {
+            previous.blob.close()
+        } finally {
+            previous.blob.shutdown()
+            previous.clientChannel.close()
+            previous.serverChannel.close()
+        }
+    }
+
+    internal fun reconnect(
+        port: Int,
+        clientChannel: Channel,
+        serverChannel: Channel,
+        previousKey: XteaKey,
+        sessionKey: XteaKey,
+        loginHeader: BinaryHeader.Builder,
+    ): BinaryBlob? {
+        var previous: ProxyConnection? = null
+        connections.computeIfPresent(port) { _, connection ->
+            val disconnectedAt = connection.disconnectedAt
+            if (connection.sessionKey != previousKey ||
+                !loginHeader.matchesGame(connection.blob.header) ||
+                (disconnectedAt != null && disconnectedAt.elapsedNow() >= RECONNECT_TIMEOUT)
+            ) {
+                return@computeIfPresent connection
+            }
+            connection.blob.reopen(serverChannel)
+            previous = connection
+            ProxyConnection(clientChannel, serverChannel, connection.blob, sessionKey)
+        }
+        return previous?.let { connection ->
+            connection.clientChannel.close()
+            connection.serverChannel.close()
+            connection.blob
+        }
     }
 
     public fun addUnixConnection(
@@ -48,23 +83,27 @@ public class ProxyConnectionContainer {
         return unixConnections[httpPort]
     }
 
-    public fun removeConnection(blob: BinaryBlob) {
-        val closeTimestamp = blob.closeTimestamp
-        if (closeTimestamp == 0L) return
-        cleanupExecutor.schedule(
-            {
-                // If a reconnect didn't take place in the past minute, clean it up.
-                // This will release the cache and all the transcriptions in memory.
-                if (blob.closeTimestamp == closeTimestamp) {
-                    // Remove any equal-by-reference
-                    connections.removeIf { it.blob === blob }
-                    // Finally, shut the blob down fully so the thread is cleaned up
-                    blob.shutdown()
-                }
-            },
-            1L,
-            TimeUnit.MINUTES,
-        )
+    internal fun disconnect(
+        port: Int,
+        serverChannel: Channel,
+    ) {
+        connections.computeIfPresent(port) { _, connection ->
+            if (connection.serverChannel !== serverChannel || connection.disconnectedAt != null) {
+                return@computeIfPresent connection
+            }
+            connection.disconnectedAt = TimeSource.Monotonic.markNow()
+            cleanupExecutor.schedule(
+                {
+                    if (connections.remove(port, connection)) {
+                        connection.blob.shutdown()
+                    }
+                },
+                RECONNECT_TIMEOUT.inWholeSeconds,
+                TimeUnit.SECONDS,
+            )
+            connection.blob.close()
+            connection
+        }
     }
 
     internal fun addSessionMonitor(
@@ -86,7 +125,9 @@ public class ProxyConnectionContainer {
             ?: throw IllegalArgumentException("Session monitor not set for port $port")
     }
 
-    public fun listConnections(): List<ProxyConnection> {
-        return connections
+    public fun listConnections(): List<ProxyConnection> = connections.values.toList()
+
+    private companion object {
+        private val RECONNECT_TIMEOUT = 1.minutes
     }
 }

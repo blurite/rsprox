@@ -4,21 +4,18 @@ import com.github.michaelbull.logging.InlineLogger
 import io.netty.channel.Channel
 import io.netty.channel.ChannelHandlerContext
 import io.netty.channel.ChannelInboundHandlerAdapter
-import net.rsprox.proxy.attributes.BINARY_BLOB
-import net.rsprox.proxy.connection.ProxyConnectionContainer
 import java.io.IOException
 
 public class ChannelConnectionHandler(
     private val targetChannel: Channel,
-    private val connections: ProxyConnectionContainer,
+    private val onDisconnect: (Channel) -> Unit = {},
 ) : ChannelInboundHandlerAdapter() {
     override fun channelInactive(ctx: ChannelHandlerContext) {
         if (targetChannel.isActive) {
             targetChannel.close()
         }
-        val blob = targetChannel.attr(BINARY_BLOB).get() ?: return
-        blob.close()
-        connections.removeConnection(blob)
+        onDisconnect(ctx.channel())
+        ctx.fireChannelInactive()
     }
 
     @Deprecated("Deprecated in Java")

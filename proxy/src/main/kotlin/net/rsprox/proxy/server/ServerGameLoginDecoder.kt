@@ -14,6 +14,8 @@ import net.rsprot.crypto.xtea.XteaKey
 import net.rsprox.cache.api.CacheProvider
 import net.rsprox.proxy.attributes.BINARY_BLOB
 import net.rsprox.proxy.attributes.BINARY_HEADER_BUILDER
+import net.rsprox.proxy.attributes.PREVIOUS_SESSION_KEY
+import net.rsprox.proxy.attributes.SESSION_ENCODE_SEED
 import net.rsprox.proxy.binary.BinaryBlob
 import net.rsprox.proxy.binary.BinaryStream
 import net.rsprox.proxy.binary.isOldSchoolRuneScape
@@ -23,10 +25,10 @@ import net.rsprox.proxy.channel.getClientToServerStreamCipher
 import net.rsprox.proxy.channel.getPort
 import net.rsprox.proxy.channel.getServerToClientStreamCipher
 import net.rsprox.proxy.channel.remove
-import net.rsprox.proxy.channel.removeBinaryBlob
 import net.rsprox.proxy.channel.replace
 import net.rsprox.proxy.client.ClientGameHandler
 import net.rsprox.proxy.client.ClientGenericDecoder
+import net.rsprox.proxy.client.ClientLoginHandler
 import net.rsprox.proxy.client.ClientRelayHandler
 import net.rsprox.proxy.config.LATEST_SUPPORTED_PLUGIN
 import net.rsprox.proxy.connection.ProxyConnectionContainer
@@ -246,49 +248,60 @@ public class ServerGameLoginDecoder(
         if (state == State.RECONNECT_OK_READ_DATA) {
             if (!input.isReadable(this.stateValue)) return
             val port = clientChannel.getPort()
-            val oldConnection =
-                connections
-                    .listConnections()
-                    .first { it.clientChannel.getPort() == port }
-            oldConnection.clientChannel.removeBinaryBlob()
-            oldConnection.serverChannel.removeBinaryBlob()
-            oldConnection.clientChannel.close()
-            oldConnection.serverChannel.close()
-            oldConnection.clientChannel = clientChannel
-            oldConnection.serverChannel = ctx.channel()
-
-            val blob = oldConnection.blob
-
             val serverChannel = ctx.channel()
-            blob.reopen()
-            connections.addConnection(
-                clientChannel,
-                serverChannel,
-                blob,
-            )
-            // Set the binary blob in place, this will periodically flush & save on disk
+            val previousKey = clientChannel.attr(PREVIOUS_SESSION_KEY).getAndSet(null)
+            val seed = clientChannel.attr(SESSION_ENCODE_SEED).getAndSet(null)
+            val blob =
+                if (previousKey != null && seed != null) {
+                    connections.reconnect(
+                        port,
+                        clientChannel,
+                        serverChannel,
+                        previousKey,
+                        XteaKey(seed),
+                        clientChannel.getBinaryHeaderBuilder(),
+                    )
+                } else {
+                    null
+                }
+            serverChannel.attr(BINARY_HEADER_BUILDER).set(null)
+            clientChannel.attr(BINARY_HEADER_BUILDER).set(null)
+            if (blob == null) {
+                logger.warn { "Recording could not be resumed on port $port. Relaying the game connection." }
+                val clientPipeline = clientChannel.pipeline()
+                if (clientPipeline.get(ClientLoginHandler::class.java) != null) {
+                    clientPipeline.remove<ClientGenericDecoder<*>>()
+                    clientPipeline.replace<ClientLoginHandler>(ClientRelayHandler(serverChannel))
+                }
+                clientChannel.writeAndFlush(input.buffer.readRetainedSlice(stateValue))
+                ctx.pipeline().remove<ServerGameLoginDecoder>()
+                return
+            }
             serverChannel.attr(BINARY_BLOB).set(blob)
             clientChannel.attr(BINARY_BLOB).set(blob)
 
             val payload = input.buffer.readBytes(this.stateValue)
-            writeToClient {
-                pdata(payload.copy())
-            }
-            val cache = blob.liveCache()
-            val prot = decoderLoader.getDecoder(target.revisionNum(clientChannel), cache).gameServerProtProvider[0xFF]
-            val packet =
-                ServerPacket(
-                    prot,
-                    0,
-                    0,
-                    payload,
+            val cache: CacheProvider
+            try {
+                writeToClient {
+                    buffer.writeBytes(payload, payload.readerIndex(), payload.readableBytes())
+                }
+                cache = blob.liveCache()
+                val prot =
+                    decoderLoader
+                        .getDecoder(
+                            target.revisionNum(clientChannel),
+                            cache,
+                        ).gameServerProtProvider[0xFF]
+                val packet = ServerPacket(prot, 0, 0, payload)
+                blob.append(
+                    StreamDirection.SERVER_TO_CLIENT,
+                    packet.encode(ctx.alloc(), mod = false),
+                    serverChannel,
                 )
-            blob.setServerChannel(serverChannel)
-            blob.append(
-                StreamDirection.SERVER_TO_CLIENT,
-                packet.encode(ctx.alloc(), mod = false),
-                serverChannel,
-            )
+            } finally {
+                payload.release()
+            }
             val pipeline = ctx.pipeline()
             pipeline.replace<ServerGameLoginDecoder>(
                 ServerGenericDecoder(
@@ -329,6 +342,7 @@ public class ServerGameLoginDecoder(
             val header = builder.build()
             val stream = BinaryStream(Unpooled.buffer(1_000_000), nanoTimestamp)
             val encodeSeed = clientChannel.getAndDropEncodeSeed()
+            clientChannel.attr(PREVIOUS_SESSION_KEY).set(null)
             val key = XteaKey(encodeSeed)
             val port = clientChannel.getPort()
             val sessionMonitor = connections.getSessionMonitor(port).forSession(header)
@@ -351,9 +365,11 @@ public class ServerGameLoginDecoder(
             }
             val serverChannel = ctx.channel()
             connections.addConnection(
+                port,
                 clientChannel,
                 serverChannel,
                 blob,
+                key,
             )
             // Remove the binary header builder, nothing should be trying to update it from here on out
             serverChannel.attr(BINARY_HEADER_BUILDER).set(null)

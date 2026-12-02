@@ -14,7 +14,9 @@ import net.rsprot.crypto.cipher.IsaacRandom
 import net.rsprot.crypto.cipher.NopStreamCipher
 import net.rsprot.crypto.cipher.StreamCipherPair
 import net.rsprot.crypto.rsa.decipherRsa
+import net.rsprot.crypto.xtea.XteaKey
 import net.rsprot.crypto.xtea.xteaDecrypt
+import net.rsprox.proxy.attributes.PREVIOUS_SESSION_KEY
 import net.rsprox.proxy.attributes.SESSION_ENCODE_SEED
 import net.rsprox.proxy.attributes.STREAM_CIPHER_PAIR
 import net.rsprox.proxy.channel.addLastWithName
@@ -39,7 +41,6 @@ import net.rsprox.proxy.server.ServerRelayHandler
 import net.rsprox.proxy.server.prot.LoginServerProtId
 import net.rsprox.proxy.server.prot.LoginServerProtProvider
 import net.rsprox.proxy.target.ProxyTarget
-import net.rsprox.proxy.util.ChannelConnectionHandler
 import net.rsprox.proxy.util.xteaEncrypt
 import net.rsprox.proxy.worlds.WorldFlag
 import net.rsprox.shared.filters.PropertyFilterSetStore
@@ -181,6 +182,13 @@ public class ClientLoginHandler(
             IntArray(4) {
                 decryptedRsaBuffer.g4()
             }
+        val previousSessionKey =
+            if (msg.prot == LoginClientProt.GAMERECONNECT) {
+                decryptedRsaBuffer.g8() // Server challenge
+                XteaKey(IntArray(4) { decryptedRsaBuffer.g4() })
+            } else {
+                null
+            }
         val encodeSeedCopy = encodeSeed.copyOf()
         val decodeSeed =
             IntArray(encodeSeed.size) {
@@ -212,6 +220,7 @@ public class ClientLoginHandler(
         val decodingCipher = IsaacRandom(decodeSeed)
         val pair = StreamCipherPair(encodingCipher, decodingCipher)
         ctx.channel().attr(SESSION_ENCODE_SEED).set(encodeSeedCopy)
+        ctx.channel().attr(PREVIOUS_SESSION_KEY).set(previousSessionKey)
         ctx.channel().attr(STREAM_CIPHER_PAIR).set(pair)
         serverChannel.attr(STREAM_CIPHER_PAIR).set(pair)
         val encoded = ctx.alloc().buffer(msg.payload.readableBytes())
@@ -454,7 +463,6 @@ public class ClientLoginHandler(
         val pipeline = serverChannel.pipeline()
         pipeline.addLastWithName(ServerGenericDecoder(NopStreamCipher, LoginServerProtProvider))
         pipeline.addLastWithName(ServerJs5LoginHandler(ctx.channel(), revision))
-        pipeline.addLastWithName(ChannelConnectionHandler(serverChannel, connections))
     }
 
     private fun switchServerToGameLoginDecoding(ctx: ChannelHandlerContext) {
@@ -471,7 +479,6 @@ public class ClientLoginHandler(
             ),
         )
         pipeline.addLastWithName(ServerRelayHandler(ctx.channel()))
-        pipeline.addLastWithName(ChannelConnectionHandler(serverChannel, connections))
     }
 
     private companion object {
