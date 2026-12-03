@@ -33,6 +33,7 @@ public class HomePanel(
     private val launchBar: LaunchBar,
     private val osrsRevisions: List<Int>,
     private val onReplay: () -> Unit,
+    private val onBrowseRecordings: () -> Unit,
     private val onReplayDump: (Path) -> Unit,
     private val onOpenLogs: () -> Unit,
     private val onReportBug: () -> Unit,
@@ -136,21 +137,13 @@ public class HomePanel(
             )
             add(
                 FlatLabel().apply {
-                    text = "Start a capture, replay a dump, or reopen recent binary logs."
+                    text = "Start a capture, browse recordings, or replay a dump."
                     useStyleClass(STYLE_MUTED_LABEL)
                     horizontalAlignment = FlatLabel.CENTER
                 },
                 "growx",
             )
         }
-    }
-
-    private fun createSessionDatabasePanel(): JPanel {
-        return createActionPanel(
-            title = "Replay & Dumps",
-            subtitle = "Open the replay tool or browse binary logs.",
-            action = { onReplay() },
-        )
     }
 
     private fun createBodyColumns(): JPanel {
@@ -167,10 +160,11 @@ public class HomePanel(
                 "w 500!, growx, top",
             )
             add(
-                JPanel(MigLayout("ins 0, gapy 18, fillx", "[fill, grow]", "[][][]")).apply {
+                JPanel(MigLayout("ins 0, gapy 18, fillx", "[fill, grow]", "[][][][]")).apply {
                     isOpaque = false
                     minimumSize = Dimension(0, 0)
-                    add(createSessionDatabasePanel(), "growx, top, wrap")
+                    add(createActionPanel("Recordings", "Browse saved captures.", onBrowseRecordings), "growx, top, wrap")
+                    add(createActionPanel("Replay", "Open the replay tool.", onReplay), "growx, top, wrap")
                     add(createRecentDumpsSection(), "growx, top, wrap")
                     add(createQuickLinksSection(), "growx, top")
                 },

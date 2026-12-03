@@ -74,6 +74,15 @@ public class SessionsPanel(
         app.refreshSessionWorkspace()
     }
 
+    internal fun showRecordingsPanel(component: Component) {
+        if (indexOfComponent(component) == -1) {
+            addTab("Recordings", AppIcons.Recordings, component, "Browse saved captures")
+            setTabCloseCallback(indexOfComponent(component)) { _, index -> removeTabAt(index) }
+        }
+        selectedComponent = component
+        app.refreshSessionWorkspace()
+    }
+
     public fun createSession(
         type: SessionType,
         character: JagexCharacter?,

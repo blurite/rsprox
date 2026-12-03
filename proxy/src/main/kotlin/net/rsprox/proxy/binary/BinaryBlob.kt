@@ -61,7 +61,9 @@ public data class BinaryBlob(
     private var lastWriteSize = 0
     private var closed = false
     private var liveSession: LiveTranscriberSession? = null
-    private var binaryFolder: String? = null
+    @Volatile
+    internal var recordingPath: Path? = null
+        private set
     private var lastBandwidthUpdate = TimeSource.Monotonic.markNow()
     private var lastOutgoingBytes: Int = 0
     private var lastIncomingBytes: Int = 0
@@ -213,10 +215,8 @@ public data class BinaryBlob(
     }
 
     private fun write() {
-        val folder = binaryFolder ?: return
-        val directory = BINARY_PATH.resolve(folder)
-        directory.createDirectories()
-        val path = directory.resolve(header.fileName())
+        val path = recordingPath ?: return
+        path.parent.createDirectories()
         write(path)
     }
 
@@ -292,7 +292,7 @@ public data class BinaryBlob(
             "Stream has already been launched - it is impossible to hook mid-session."
         }
         try {
-            this.binaryFolder = binaryFolder
+            recordingPath = binaryFolder?.let { BINARY_PATH.resolve(it).resolve(header.fileName()) }
             val masterIndex =
                 Js5MasterIndex.trimmed(
                     header.revision,

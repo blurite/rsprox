@@ -1,7 +1,13 @@
 package net.rsprox.gui
 
+import net.rsprox.cache.resolver.HistoricCacheResolver
 import net.rsprox.gui.diagnostics.ApplicationErrors
+import net.rsprox.proxy.ProxyService
+import net.rsprox.proxy.cache.CachedCaches
+import net.rsprox.proxy.cli.TranscribeCommand
+import net.rsprox.proxy.util.TranscribeCallback
 import java.awt.BorderLayout
+import java.awt.CardLayout
 import java.awt.Color
 import java.awt.Component
 import java.awt.Cursor
@@ -21,6 +27,8 @@ import java.awt.event.MouseEvent
 import java.awt.event.MouseMotionAdapter
 import java.awt.event.WindowAdapter
 import java.awt.event.WindowEvent
+import java.io.File
+import java.nio.file.Path
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -76,6 +84,7 @@ public class TranscriptionManager(
     private val pool: ForkJoinPool = defaultForkJoinPool(),
 ) {
     private val listeners = mutableListOf<() -> Unit>()
+    private val cachedCaches = CachedCaches(HistoricCacheResolver())
     internal val model: DefaultListModel<TrackedTranscriptionTask> = DefaultListModel()
 
     public fun onChange(listener: () -> Unit) {
@@ -86,6 +95,40 @@ public class TranscriptionManager(
 
     public fun activeTasks(): List<TrackedTranscriptionTask> =
         (0 until model.size()).map { model.getElementAt(it) }.filter { !it.complete }
+
+    internal fun submitBinary(service: ProxyService, file: File, onSuccess: ((Path) -> Unit)? = null) {
+        submit(file.nameWithoutExtension) {
+            indeterminate("Preparing...")
+            TranscribeCommand.transcribe(
+                service,
+                file,
+                cachedCaches,
+                object : TranscribeCallback {
+                    private var lastPercent = -1
+
+                    override fun indeterminate(note: String) {
+                        this@submit.indeterminate(note)
+                    }
+
+                    override fun report(percent: Int, note: String) {
+                        if (percent == lastPercent) return
+                        lastPercent = percent
+                        this@submit.report(percent, note)
+                    }
+
+                    override fun isCancelled(): Boolean = this@submit.isCancelled()
+                },
+            )
+            if (!isCancelled()) {
+                report(100, "Complete")
+                if (onSuccess != null) {
+                    onEdt { if (!isCancelled()) onSuccess(TranscribeCommand.transcriptPath(file.toPath())) }
+                }
+            } else {
+                indeterminate("Cancelled")
+            }
+        }
+    }
 
     public fun submit(
         name: String,
@@ -297,15 +340,16 @@ public class ReadableProgressBar : JProgressBar() {
 
 public class TranscriptionStatusBarPanel(
     private val manager: TranscriptionManager,
-) : JPanel(BorderLayout()) {
+) : JPanel(CardLayout()) {
     private val progressBar = ReadableProgressBar()
 
     private var transcriptsDialog: TranscriptsDialog? = null
 
     init {
-        border = EmptyBorder(6, 8, 6, 8)
-        val left = JPanel(FlowLayout(FlowLayout.LEFT, 8, 0)).apply { add(progressBar) }
-        add(left, BorderLayout.WEST)
+        border = EmptyBorder(1, 8, 1, 8)
+        // Both cards contribute to the layout size, so progress never moves the workspace.
+        add(JPanel().apply { isOpaque = false }, "idle")
+        add(progressBar, "progress")
 
         progressBar.addMouseListener(
             object : MouseAdapter() {
@@ -350,8 +394,7 @@ public class TranscriptionStatusBarPanel(
         val hasEntries = manager.model.size() > 0
         val active = manager.activeTasks()
         val anyActive = active.isNotEmpty()
-        this.isVisible = hasEntries
-        progressBar.isVisible = hasEntries
+        (layout as CardLayout).show(this, if (hasEntries) "progress" else "idle")
         progressBar.toolTipText =
             when {
                 anyActive -> "Click to view transcription progress"

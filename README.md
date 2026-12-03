@@ -203,8 +203,17 @@ echo "Alias IPs added for worlds $MIN_WORLD_ID..$MAX_WORLD_ID (group $GROUP_ID).
 ### Transcribing
 
 Besides live GUI transcripts, previously recorded `.bin` files can be transcribed into
-`.txt` files beside the originals, using the same base filename. Drag recordings onto the GUI
-to begin. A single OSRS or RS3 recording offers a choice of replay or transcription.
+`.txt` files beside the originals, using the same base filename. Open **Recordings** from Home
+or **File → Browse Recordings** to replay a recording or transcribe one or more. You can also
+drag `.bin` files onto the app.
+
+Right-click a recording to see the file actions and set the **Double-Click Action**.
+Choose **File → Transcript Editor** to set the application used by **Open Transcript**.
+
+The browser refreshes its local index at `~/.rsprox/recordings-index.json` in the background.
+It shows the capture start, world and activity, plus the recorded character name when available.
+Each completed server tick contributes 600 ms to the displayed duration. RS3 durations count
+game ticks after the lobby transfer.
 
 Transcription uses the currently active filters and settings, including the RS3 lobby/first-tick
 settings above. These output filters do not remove packet data from the underlying recording.

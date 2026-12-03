@@ -36,7 +36,6 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.FileTime
 import kotlin.io.path.bufferedWriter
-import kotlin.io.path.nameWithoutExtension
 
 internal object Rs3BinaryTranscriber {
     fun transcribe(
@@ -61,7 +60,7 @@ internal object Rs3BinaryTranscriber {
                 .forRuneScape(protocolRevision.wireRevision, header.js5MasterIndex)
                 .also { it.preload() }
         if (callback?.isCancelled() == true) return
-        val textPath = binaryPath.resolveSibling(binaryPath.nameWithoutExtension + ".txt")
+        val textPath = TranscribeCommand.transcriptPath(binaryPath)
         val oldTime =
             if (Files.exists(textPath)) {
                 Files.getLastModifiedTime(textPath)

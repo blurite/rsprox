@@ -94,6 +94,8 @@ public class TranscribeCommand : CliktCommand(name = "transcribe") {
     public companion object {
         private val logger = InlineLogger()
 
+        public fun transcriptPath(binaryPath: Path): Path = binaryPath.resolveSibling(binaryPath.nameWithoutExtension + ".txt")
+
         public fun transcribe(
             proxyService: ProxyService,
             file: File,
@@ -137,8 +139,8 @@ public class TranscribeCommand : CliktCommand(name = "transcribe") {
                 Rs3BinaryTranscriber.transcribe(binaryPath, binary, filters, settings, callback)
                 return
             }
-            val oldTextPath = binaryPath.parent.resolve(binaryPath.nameWithoutExtension + ".txt")
-            val oldTextTime = if (oldTextPath.exists()) Files.getLastModifiedTime(oldTextPath) else null
+            val textPath = transcriptPath(binaryPath)
+            val oldTextTime = if (textPath.exists()) Files.getLastModifiedTime(textPath) else null
             statefulCacheProvider.update(
                 Js5MasterIndex.trimmed(
                     binary.header.revision,
@@ -149,7 +151,6 @@ public class TranscribeCommand : CliktCommand(name = "transcribe") {
             val latestPlugin = decoderLoader.getDecoder(binary.header.revision, statefulCacheProvider)
             val transcriberProvider = TextTranscriberProvider()
             val session = DecodingSession(binary, latestPlugin)
-            val textPath = binaryPath.parent.resolve(binaryPath.nameWithoutExtension + ".txt")
             val writer = textPath.bufferedWriter()
             val consumers = TextMessageConsumerContainer(listOf(createBufferedWriterConsumer(writer)))
             val sessionState = SessionState(binary.header.revision, settings)

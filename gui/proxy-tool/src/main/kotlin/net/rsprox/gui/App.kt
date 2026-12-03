@@ -47,6 +47,12 @@ public class App {
     private val sessionWorkspacePanel: JPanel = JPanel(sessionWorkspaceLayout)
     private val replayPanel: ReplayPanel = ReplayPanel { path -> recordRecentReplayDump(path) }
     private val transcriptionManager: TranscriptionManager = TranscriptionManager()
+    private val recordingCatalog = service.createRecordingCatalog()
+    private val recordingsPanel by lazy {
+        RecordingsPanel(recordingCatalog, ::openReplayDump) { path, onSuccess ->
+            transcriptionManager.submitBinary(service, path.toFile(), onSuccess)
+        }
+    }
     public val statusBar: StatusBar = StatusBar(transcriptionManager)
     private var consoleDialog: ConsoleDialog? = null
     private lateinit var sideBar: SideBar
@@ -92,6 +98,7 @@ public class App {
                             ) == JOptionPane.YES_OPTION
                     if (confirmed) {
                         try {
+                            recordingCatalog.close()
                             service.safeShutdown()
                         } finally {
                             exitProcess(0)
@@ -145,6 +152,7 @@ public class App {
 
     public fun start() {
         frame.isVisible = true
+        recordingCatalog.start()
         thread(isDaemon = true, name = "proxy-target-refresh") {
             if (service.refreshProxyTargetSources()) {
                 SwingUtilities.invokeLater { launchBar.reloadProxyTargets() }
@@ -194,6 +202,9 @@ public class App {
         add(
             JMenu("File").apply {
                 mnemonic = 'F'.code
+
+                add(JMenuItem("Browse Recordings").apply { addActionListener { openRecordingsPanel() } })
+                add(JMenuItem("Transcript Editor…").apply { addActionListener { TranscriptEditor.configure(frame) } })
 
                 val openBinaryLogsFolder = JMenuItem("Open Binary Logs Folder")
                 openBinaryLogsFolder.mnemonic = 'O'.code
@@ -297,6 +308,7 @@ public class App {
                 launchBar = launchBar,
                 osrsRevisions = service.decoderLoader.supportedRevisions,
                 onReplay = { openReplayPanel() },
+                onBrowseRecordings = { openRecordingsPanel() },
                 onReplayDump = { openReplayDump(it) },
                 onOpenLogs = { openBinaryLogsFolder() },
                 onReportBug = { openUrl(BUG_REPORT_URI) },
@@ -314,6 +326,10 @@ public class App {
 
     private fun openReplayPanel() {
         sessionsPanel.showReplayPanel()
+    }
+
+    private fun openRecordingsPanel() {
+        sessionsPanel.showRecordingsPanel(recordingsPanel)
     }
 
     private fun openReplayDump(path: java.nio.file.Path) {

@@ -21,6 +21,7 @@ import net.rsprox.proxy.accounts.DefaultJagexAccountStore
 import net.rsprox.proxy.accounts.RuneLiteCredentials
 import net.rsprox.proxy.binary.BinaryBlob
 import net.rsprox.proxy.binary.BinaryHeader
+import net.rsprox.proxy.binary.RecordingCatalog
 import net.rsprox.proxy.binary.credentials.BinaryCredentials
 import net.rsprox.proxy.binary.credentials.BinaryCredentialsStore
 import net.rsprox.proxy.binary.isOldSchoolRuneScape
@@ -36,6 +37,7 @@ import net.rsprox.proxy.config.FILTERS_DIRECTORY
 import net.rsprox.proxy.config.JAGEX_ACCOUNTS_FILE
 import net.rsprox.proxy.config.JavConfig
 import net.rsprox.proxy.config.PROPERTIES_FILE
+import net.rsprox.proxy.config.RECORDINGS_INDEX_PATH
 import net.rsprox.proxy.config.ProxyProperties
 import net.rsprox.proxy.config.ProxyProperty.Companion.APP_HEIGHT
 import net.rsprox.proxy.config.ProxyProperty.Companion.APP_MAXIMIZED
@@ -832,6 +834,12 @@ public class ProxyService(
             character,
             target,
         )
+    }
+
+    public fun createRecordingCatalog(): RecordingCatalog = RecordingCatalog(BINARY_PATH, RECORDINGS_INDEX_PATH) {
+        connections.listConnections().mapNotNullTo(mutableSetOf()) { connection ->
+            connection.blob.recordingPath?.takeIf { connection.serverChannel.isActive }?.normalize()
+        }
     }
 
     public fun loadReplaySession(path: Path): ReplayPlaybackSession =

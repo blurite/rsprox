@@ -61,10 +61,19 @@ public class BinaryStream(
         header: BinaryHeader,
         clientProtProvider: ProtProvider<ClientProt>,
         serverProtProvider: ProtProvider<ClientProt>,
+    ): Sequence<BinaryPacket> = packets(header, clientProtProvider, serverProtProvider) {}
+
+    internal fun packets(
+        header: BinaryHeader,
+        clientProtProvider: ProtProvider<ClientProt>,
+        serverProtProvider: ProtProvider<ClientProt>,
+        prepareBuffer: () -> Unit,
     ): Sequence<BinaryPacket> {
-        var timeMillis = header.timestamp
         return sequence {
-            while (buffer.isReadable) {
+            var timeMillis = header.timestamp
+            while (true) {
+                prepareBuffer()
+                if (!buffer.isReadable) break
                 val packed = buffer.gMidiVarLen()
                 val direction =
                     if (packed and 0x1 == 1) {
