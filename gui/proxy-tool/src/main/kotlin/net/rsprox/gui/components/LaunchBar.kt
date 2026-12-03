@@ -193,12 +193,14 @@ public class LaunchBar(
                     val child = characterDropdown.getAccessibleContext().getAccessibleChild(0)
                     if (child is BasicComboPopup) {
                         child.removeAll()
+                        val shownCharacterIds = mutableSetOf<Int>()
                         App.service.jagexAccountStore.accounts.forEach { account ->
-                            if (account.characters.isEmpty()) return@forEach
+                            val characters = account.characters.filter { shownCharacterIds.add(it.accountId) }
+                            if (characters.isEmpty()) return@forEach
                             if (child.subElements.size > 0) {
                                 child.addSeparator()
                             }
-                            account.characters.forEach { character ->
+                            characters.forEach { character ->
                                 child.add(
                                     JMenuItem(character.safeDisplayName).apply {
                                         addActionListener {
@@ -295,7 +297,7 @@ public class LaunchBar(
         val usesJagexAccounts = usesJagexAccounts()
         val store = App.service.jagexAccountStore
         val accounts = if (usesJagexAccounts) store.accounts else emptyList()
-        val characters = accounts.flatMap { it.characters }
+        val characters = accounts.flatMap { it.characters }.distinctBy { it.accountId }
         val loadFailures = accounts.mapNotNull { it.characterLoadFailure }.toSet()
         accountStatus.text =
             when {

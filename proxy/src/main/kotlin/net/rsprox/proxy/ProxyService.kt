@@ -20,6 +20,7 @@ import net.rsprox.patch.osrs.OsrsPatchOptions
 import net.rsprox.patch.osrs.OsrsPatcher
 import net.rsprox.patch.osrs.OsrsVarpCount
 import net.rsprox.proxy.accounts.DefaultJagexAccountStore
+import net.rsprox.proxy.accounts.RuneLiteCredentials
 import net.rsprox.proxy.binary.BinaryBlob
 import net.rsprox.proxy.binary.BinaryHeader
 import net.rsprox.proxy.binary.credentials.BinaryCredentials
@@ -141,7 +142,6 @@ import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.time.Instant
-import java.util.Properties
 import java.util.concurrent.Callable
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ForkJoinPool
@@ -1726,38 +1726,37 @@ public class ProxyService(
             }
         }
         if (useFakeJagexAccount) {
-            builder.environment()["JX_CHARACTER_ID"] = FAKE_REPLAY_CHARACTER_ID
-            builder.environment()["JX_SESSION_ID"] = FAKE_REPLAY_SESSION_ID
-            builder.environment()["JX_REFRESH_TOKEN"] = ""
-            builder.environment()["JX_DISPLAY_NAME"] = FAKE_REPLAY_DISPLAY_NAME
-            builder.environment()["JX_ACCESS_TOKEN"] = ""
+            builder.environment().putAll(
+                RuneLiteCredentials.launchEnvironment(
+                    FAKE_REPLAY_SESSION_ID,
+                    FAKE_REPLAY_CHARACTER_ID,
+                    FAKE_REPLAY_DISPLAY_NAME,
+                ),
+            )
         } else if (allowStoredCredentials && character != null) {
-            val account = jagexAccountStore.accounts.firstOrNull { it.characters.contains(character) }
-            if (account != null) {
-                builder.environment()["JX_CHARACTER_ID"] = character.accountId.toString()
-                builder.environment()["JX_SESSION_ID"] = account.sessionId
-                builder.environment()["JX_REFRESH_TOKEN"] = ""
-                builder.environment()["JX_DISPLAY_NAME"] = character.displayName ?: ""
-                builder.environment()["JX_ACCESS_TOKEN"] = ""
+            val sessionId = jagexAccountStore.accounts.firstOrNull { it.characters.contains(character) }?.sessionId
+            if (sessionId != null) {
+                builder.environment().putAll(
+                    RuneLiteCredentials.launchEnvironment(
+                        sessionId,
+                        character.accountId.toString(),
+                        character.displayName.orEmpty(),
+                    ),
+                )
             }
         } else if (allowStoredCredentials && target?.config?.supportsJagexAccounts == true) {
-            builder.environment().putAll(
-                Properties().let { props ->
-                    val runeliteCreds =
-                        File(System.getProperty("user.home"), ".runelite")
-                            .resolve("credentials.properties")
-                    if (!runeliteCreds.exists()) {
-                        logger.info { "(Jagex Account) RuneLite credentials could not be located in: $runeliteCreds" }
-                        logger.info { "(Jagex Account) Using regular username/e-mail & password login box" }
+            val credentials = Path(System.getProperty("user.home"), ".runelite", "credentials.properties")
+            if (credentials.exists()) {
+                val environment =
+                    runCatching { RuneLiteCredentials.readEnvironment(credentials) }.getOrElse {
+                        logger.warn { "Unable to read RuneLite credentials." }
                         emptyMap()
-                    } else {
-                        runeliteCreds.inputStream().use {
-                            props.load(it)
-                        }
-                        props.stringPropertyNames().associateWith { props.getProperty(it) }
                     }
-                },
-            )
+                builder.environment().putAll(environment)
+            } else {
+                logger.info { "(Jagex Account) RuneLite credentials could not be located in: $credentials" }
+                logger.info { "(Jagex Account) Using regular username/e-mail & password login box" }
+            }
         }
         val process = builder.startWithConsoleOutput(forwardProcessOutput)
         // Wait for up to half a second for the process to launch, after which we can determine if it's still alive

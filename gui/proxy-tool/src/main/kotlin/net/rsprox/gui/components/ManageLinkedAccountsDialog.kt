@@ -5,6 +5,7 @@ import com.formdev.flatlaf.extras.FlatSVGIcon
 import com.formdev.flatlaf.extras.components.FlatButton
 import com.formdev.flatlaf.ui.FlatLineBorder
 import com.formdev.flatlaf.util.ColorFunctions
+import com.formdev.flatlaf.util.SystemFileChooser
 import com.formdev.flatlaf.util.UIScale
 import net.miginfocom.swing.MigLayout
 import net.rsprox.gui.App
@@ -14,6 +15,7 @@ import net.rsprox.gui.auth.JagexAuthenticator
 import net.rsprox.gui.sessions.SessionsPanel
 import net.rsprox.shared.account.JagexAccount
 import net.rsprox.shared.account.JagexAccount.CharacterLoadFailure
+import net.rsprox.shared.account.JagexAccountStore.ImportFailure
 import org.jdesktop.swingx.JXBusyLabel
 import org.jdesktop.swingx.JXPanel
 import java.awt.CardLayout
@@ -24,12 +26,15 @@ import java.awt.Insets
 import java.awt.event.KeyEvent
 import java.awt.event.WindowAdapter
 import java.awt.event.WindowEvent
+import java.io.File
 import java.net.BindException
+import java.nio.file.FileAlreadyExistsException
 import java.util.concurrent.CancellationException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionException
 import javax.swing.BorderFactory
 import javax.swing.JButton
+import javax.swing.JComboBox
 import javax.swing.JComponent
 import javax.swing.JDialog
 import javax.swing.JLabel
@@ -64,7 +69,7 @@ public class ManageLinkedAccountsDialog(
             setScrollableTracksViewportWidth(true)
             setScrollableTracksViewportHeight(false)
         }
-    private val removeButtons = mutableListOf<JButton>()
+    private val rowActions = mutableListOf<JButton>()
     private val accountPages = JPanel(CardLayout())
     private var browserRequest: CompletableFuture<String>? = null
     private val addAccent = UIManager.getColor("Button.focusedBorderColor")
@@ -195,8 +200,44 @@ public class ManageLinkedAccountsDialog(
                     addActionListener { addAccount(SignInMethod.BROWSER) }
                 },
             )
+            add(
+                JMenuItem("Import RuneLite credentials…").apply {
+                    getAccessibleContext().accessibleDescription = "Choose your RuneLite credentials.properties file."
+                    addActionListener { importRuneLiteCredentials() }
+                },
+            )
             show(addOptionsButton, addOptionsButton.width - preferredSize.width, addOptionsButton.height)
         }
+    }
+
+    private fun importRuneLiteCredentials() {
+        val chooser =
+            SystemFileChooser().apply {
+                dialogTitle = "Import RuneLite credentials"
+                fileSelectionMode = SystemFileChooser.FILES_ONLY
+                val directory = File(System.getProperty("user.home"), ".runelite")
+                if (directory.isDirectory) setCurrentDirectory(directory)
+            }
+        if (chooser.showOpenDialog(this) != SystemFileChooser.APPROVE_OPTION) return
+        val path = chooser.selectedFile?.toPath() ?: return
+
+        setWorking(true)
+        showStatus("Importing RuneLite credentials…", working = true)
+        CompletableFuture
+            .runAsync { store.importRuneLiteCredentials(path) }
+            .whenComplete { _, failure ->
+                SwingUtilities.invokeLater {
+                    setWorking(false)
+                    val cause = (failure as? CompletionException)?.cause ?: failure
+                    if (cause == null) {
+                        refreshAccounts()
+                        launchBar.refreshCharacters()
+                        showStatus()
+                    } else {
+                        showStatus((cause as? ImportFailure)?.message ?: "Unable to import RuneLite credentials.")
+                    }
+                }
+            }
     }
 
     internal fun showForAddingAccount() {
@@ -209,7 +250,7 @@ public class ManageLinkedAccountsDialog(
     private fun addAccount(method: SignInMethod) {
         if (!addButton.isEnabled) return
 
-        setAddingAccount(true)
+        setWorking(true)
         showStatus(
             if (method == SignInMethod.BROWSER) "Finish in browser." else "Waiting for Jagex sign-in…",
             working = true,
@@ -247,7 +288,7 @@ public class ManageLinkedAccountsDialog(
         failure: Throwable?,
     ) {
         browserRequest = null
-        setAddingAccount(false)
+        setWorking(false)
         val cause = (failure as? CompletionException)?.cause ?: failure
         when {
             linked != null -> {
@@ -267,12 +308,12 @@ public class ManageLinkedAccountsDialog(
         }
     }
 
-    private fun setAddingAccount(adding: Boolean) {
-        addButton.isEnabled = !adding
-        addOptionsButton.isEnabled = !adding
-        addControls.background = if (adding) UIManager.getColor("Button.disabledBackground") else addAccent
-        removeButtons.forEach { it.isEnabled = !adding }
-        defaultCloseOperation = if (adding) DO_NOTHING_ON_CLOSE else DISPOSE_ON_CLOSE
+    private fun setWorking(working: Boolean) {
+        addButton.isEnabled = !working
+        addOptionsButton.isEnabled = !working
+        addControls.background = if (working) UIManager.getColor("Button.disabledBackground") else addAccent
+        rowActions.forEach { it.isEnabled = !working }
+        defaultCloseOperation = if (working) DO_NOTHING_ON_CLOSE else DISPOSE_ON_CLOSE
     }
 
     private fun showStatus(
@@ -292,10 +333,17 @@ public class ManageLinkedAccountsDialog(
 
     private fun refreshAccounts() {
         rows.removeAll()
-        removeButtons.clear()
+        rowActions.clear()
         store.accounts.forEachIndexed { index, account ->
             if (index > 0) rows.add(JSeparator())
-            val name = account.nickname ?: "Jagex account ${index + 1}"
+            val name =
+                if (account.importedCharacterId !=
+                    null
+                ) {
+                    "Imported from RuneLite"
+                } else {
+                    account.nickname ?: "Jagex account ${index + 1}"
+                }
             rows.add(accountRow(account, name))
         }
         (accountPages.layout as CardLayout).show(accountPages, if (store.accounts.isEmpty()) "empty" else "accounts")
@@ -311,7 +359,11 @@ public class ManageLinkedAccountsDialog(
         val accountDetails =
             when (loadFailure) {
                 CharacterLoadFailure.SIGN_IN_REQUIRED ->
-                    "Jagex rejected this session. Use Add account to sign in again."
+                    if (account.importedCharacterId != null) {
+                        "This session is unavailable. Import a fresh RuneLite credentials file."
+                    } else {
+                        "Jagex rejected this session. Use Add account to sign in again."
+                    }
                 CharacterLoadFailure.UNAVAILABLE -> "Couldn't load characters. Restart RSProx to retry."
                 null -> {
                     account.characters.joinToString(", ") { it.safeDisplayName }.ifEmpty { "No characters available" }
@@ -323,7 +375,23 @@ public class ManageLinkedAccountsDialog(
                 getAccessibleContext().accessibleName = "Remove $name"
                 addActionListener { removeAccount(account, name) }
             }
-        removeButtons.add(removeButton)
+        rowActions.add(removeButton)
+        val actions =
+            JPanel(MigLayout("insets 0, gapx 6, novisualpadding", "[][]", "[]")).apply {
+                isOpaque = false
+                if (account.sessionId != null && account.characters.isNotEmpty()) {
+                    val exportButton =
+                        FlatButton().apply {
+                            text = "Export…"
+                            toolTipText = "Export RuneLite credentials"
+                            getAccessibleContext().accessibleName = "Export RuneLite credentials for $name"
+                            addActionListener { exportRuneLiteCredentials(account) }
+                        }
+                    rowActions.add(exportButton)
+                    add(exportButton, "h 28!")
+                }
+                add(removeButton, "h 28!")
+            }
         return JPanel(
             MigLayout("insets 12 10 12 10, gapy 4, fillx, novisualpadding", "[grow, fill]14[]", "[][]"),
         ).apply {
@@ -335,7 +403,7 @@ public class ManageLinkedAccountsDialog(
                     font = font.deriveFont(Font.BOLD, font.size2D + UIScale.scale(1f))
                 },
             )
-            add(removeButton, "spany 2, aligny top, h 28!, wrap")
+            add(actions, "spany 2, aligny top, wrap")
             add(
                 JTextArea(accountDetails).apply {
                     font = UIManager.getFont("Label.font")
@@ -349,6 +417,59 @@ public class ManageLinkedAccountsDialog(
                 "w 0:0, growx",
             )
         }
+    }
+
+    private fun exportRuneLiteCredentials(account: JagexAccount) {
+        val characters = account.characters
+        if (characters.isEmpty()) return
+        val defaultCharacter =
+            JComboBox(characters.map { it.safeDisplayName }.toTypedArray()).apply {
+                selectedIndex = characters.indexOfFirst { it.accountId == store.selectedCharacterId }.coerceAtLeast(0)
+            }
+        val options = arrayOf("Continue", "Cancel")
+        val choice =
+            JOptionPane.showOptionDialog(
+                this,
+                JPanel(MigLayout("insets 0, wrap 1", "[grow, fill]", "[]8[][]")).apply {
+                    add(JLabel("This file contains an account-wide session in plain text."))
+                    add(JLabel("Default character").apply { labelFor = defaultCharacter })
+                    add(defaultCharacter)
+                },
+                "Export RuneLite credentials",
+                JOptionPane.DEFAULT_OPTION,
+                JOptionPane.PLAIN_MESSAGE,
+                null,
+                options,
+                options[1],
+            )
+        if (choice != 0) return
+        val character = characters[defaultCharacter.selectedIndex]
+        val chooser =
+            SystemFileChooser().apply {
+                dialogTitle = "Save RuneLite credentials"
+                fileSelectionMode = SystemFileChooser.FILES_ONLY
+                selectedFile = File("credentials.properties")
+            }
+        if (chooser.showSaveDialog(this) != SystemFileChooser.APPROVE_OPTION) return
+        val path = chooser.selectedFile?.toPath() ?: return
+
+        setWorking(true)
+        showStatus("Saving RuneLite credentials…", working = true)
+        CompletableFuture
+            .runAsync { store.exportRuneLiteCredentials(account, character, path) }
+            .whenComplete { _, failure ->
+                SwingUtilities.invokeLater {
+                    setWorking(false)
+                    val cause = (failure as? CompletionException)?.cause ?: failure
+                    showStatus(
+                        when (cause) {
+                            null -> "RuneLite credentials exported."
+                            is FileAlreadyExistsException -> "That file already exists. Choose a different filename."
+                            else -> "Unable to export RuneLite credentials."
+                        },
+                    )
+                }
+            }
     }
 
     private fun removeAccount(
