@@ -41,42 +41,82 @@ public class Rs3LiveCacheResolver(
         Rs3Js5Connection(info).use { connection ->
             onProgress("Loading cache indexes", 0, 0)
             val master = unpack(connection.get(255, 255))
+            val cachePath = directory.toAbsolutePath().normalize()
+            cachedSnapshot(cachePath, info.revision, master)?.let { definitions ->
+                masterIndexSnapshot = master.copyOf()
+                logger.info { "Reusing verified RS3 packet definitions for revision ${info.revision}" }
+                return definitions
+            }
             var groups = 0
             var downloads = 0
+            val prefetched = HashMap<Rs3Js5Connection.Request, ByteArray>()
             val prefetch: (Int, List<Js5Index.MutableGroup>) -> Unit = { archive, entries ->
-                val missing =
-                    entries.filter {
-                        readCachedGroup(directory, archive, it.id, it.version, it.checksum) ==
-                            null
-                    }
-                val byId = missing.associateBy { it.id }
-                connection.getAll(missing.map { Rs3Js5Connection.Request(archive, it.id) }) { request, bytes ->
-                    val group = byId.getValue(request.group)
-                    readGroup(directory, archive, group.id, group.version, group.checksum) { bytes }
+                val missing = LinkedHashMap<Rs3Js5Connection.Request, Js5Index.MutableGroup>()
+                for (group in entries) {
+                    val request = Rs3Js5Connection.Request(archive, group.id)
+                    val cached = readCachedGroup(directory, archive, group.id, group.version, group.checksum)
+                    if (cached == null) missing[request] = group else prefetched[request] = cached
+                }
+                connection.getAll(missing.keys.toList()) { request, bytes ->
+                    val group = missing.getValue(request)
+                    prefetched[request] = cacheGroup(directory, archive, group.id, group.version, group.checksum, bytes)
                     downloads++
                 }
             }
             val snapshot =
                 loadSnapshot(master, onProgress, prefetch) { archive, group, version, crc ->
-                    groups++
-                    readGroup(directory, archive, group, version, crc) {
-                        downloads++
-                        connection.get(archive, group)
+                    if (Thread.currentThread().isInterrupted) {
+                        throw InterruptedException(
+                            "RS3 cache bootstrap interrupted",
+                        )
                     }
+                    groups++
+                    prefetched.remove(Rs3Js5Connection.Request(archive, group))
+                        ?: readGroup(directory, archive, group, version, crc) {
+                            downloads++
+                            connection.get(archive, group)
+                        }
                 }
             onProgress("Checking cache consistency", 0, 0)
             require(master.contentEquals(unpack(connection.get(255, 255)))) {
                 "RS3 cache changed during bootstrap; please launch again"
             }
             masterIndexSnapshot = master.copyOf()
-            logger.info { "RS3 definition bootstrap: $downloads downloaded groups, ${groups - downloads} cached groups" }
-            return snapshot
+            if (snapshot.complete) {
+                rememberSnapshot(CachedSnapshot(cachePath, info.revision, master, snapshot.definitions))
+            }
+            logger.info {
+                "RS3 definition bootstrap: $downloads downloaded groups, ${groups - downloads} cached groups"
+            }
+            return snapshot.definitions
         }
     }
 
     public companion object {
         private val logger = InlineLogger()
         private const val PREFETCH_BATCH_SIZE = 16
+        private const val RETAINED_SNAPSHOTS = 2
+        private val snapshots = ArrayList<CachedSnapshot>(RETAINED_SNAPSHOTS)
+
+        @Synchronized
+        private fun cachedSnapshot(
+            directory: Path,
+            revision: Int,
+            master: ByteArray,
+        ): Rs3PacketDefinitions? {
+            val index = snapshots.indexOfFirst { it.matches(directory, revision, master) }
+            if (index < 0) return null
+            val snapshot = snapshots.removeAt(index)
+            snapshots.add(snapshot)
+            return snapshot.definitions
+        }
+
+        @Synchronized
+        private fun rememberSnapshot(snapshot: CachedSnapshot) {
+            snapshots.removeIf { it.matches(snapshot.directory, snapshot.revision, snapshot.master) }
+            if (snapshots.size == RETAINED_SNAPSHOTS) snapshots.removeAt(0)
+            snapshots.add(snapshot)
+        }
 
         /** Resolves exact recorded groups locally, then through OpenRS2, never from the current live cache. */
         public fun loadRecordedPacketDefinitions(
@@ -87,7 +127,9 @@ public class Rs3LiveCacheResolver(
             require(revision in 950..952) { "Unsupported recorded RS3 revision: $revision" }
             return loadSnapshot(masterIndex) { archive, group, version, crc ->
                 readGroup(directory, archive, group, version, crc) {
-                    logger.debug { "Downloading recorded RS3 cache group $archive:$group (version $version) from OpenRS2" }
+                    logger.debug {
+                        "Downloading recorded RS3 cache group $archive:$group (version $version) from OpenRS2"
+                    }
                     try {
                         downloadOpenRs2Group(CacheScope.RuneScape, archive, group, version, crc)
                     } catch (error: Exception) {
@@ -99,7 +141,7 @@ public class Rs3LiveCacheResolver(
                         )
                     }
                 }
-            }
+            }.definitions
         }
 
         private fun readCachedGroup(
@@ -127,10 +169,21 @@ public class Rs3LiveCacheResolver(
             download: () -> ByteArray,
         ): ByteArray {
             readCachedGroup(directory, archive, group, version, crc)?.let { return it }
-            val bytes = download()
-            require(checksum(bytes) == crc) {
+            return cacheGroup(directory, archive, group, version, crc, download())
+        }
+
+        private fun cacheGroup(
+            directory: Path,
+            archive: Int,
+            group: Int,
+            version: Int,
+            crc: Int,
+            bytes: ByteArray,
+        ): ByteArray {
+            val checksum = checksum(bytes)
+            require(checksum == crc) {
                 "RS3 cache checksum mismatch for $archive:$group (version $version): " +
-                    "expected ${crc.toUInt().toString(16)}, got ${checksum(bytes).toUInt().toString(16)}"
+                    "expected ${crc.toUInt().toString(16)}, got ${checksum.toUInt().toString(16)}"
             }
             val path = directory.resolve("$archive/${group}_${version}_${crc.toUInt().toString(16)}.dat")
             Files.createDirectories(path.parent)
@@ -153,7 +206,7 @@ public class Rs3LiveCacheResolver(
             onProgress: (String, Int, Int) -> Unit = { _, _, _ -> },
             prefetch: (Int, List<Js5Index.MutableGroup>) -> Unit = { _, _ -> },
             readGroup: (Int, Int, Int, Int) -> ByteArray,
-        ): Rs3PacketDefinitions {
+        ): LoadedSnapshot {
             val started = System.nanoTime()
             val metadata = ByteBuffer.wrap(master)
             val archiveCount = metadata.get().toInt() and 255
@@ -240,6 +293,7 @@ public class Rs3LiveCacheResolver(
                     onProgress("Loading NPC definitions", ++npcPosition, npcIndex.size)
                 }
             }
+            var complete = true
             val gamevals =
                 try {
                     val archive = Rs3GamevalDecoder.ARCHIVE
@@ -264,6 +318,8 @@ public class Rs3LiveCacheResolver(
                         Rs3GamevalDecoder.decode(packs)
                     }
                 } catch (exception: Exception) {
+                    if (exception is InterruptedException) throw exception
+                    complete = false
                     logger.warn(exception) { "Unable to load RS3 gamevals; displaying numeric IDs for this cache" }
                     Rs3Gamevals.EMPTY
                 }
@@ -272,7 +328,28 @@ public class Rs3LiveCacheResolver(
                     "${npcs.size} NPCs, ${phrases.size} phrases, " +
                     "${(System.nanoTime() - started) / 1_000_000} ms"
             }
-            return Snapshot(slots, items, phrases, variables, npcs, varbits, gameLogEvents, gamevals)
+            return LoadedSnapshot(
+                Snapshot(slots, items, phrases, variables, npcs, varbits, gameLogEvents, gamevals),
+                complete,
+            )
+        }
+
+        private data class LoadedSnapshot(
+            val definitions: Rs3PacketDefinitions,
+            val complete: Boolean,
+        )
+
+        private class CachedSnapshot(
+            val directory: Path,
+            val revision: Int,
+            val master: ByteArray,
+            val definitions: Rs3PacketDefinitions,
+        ) {
+            fun matches(
+                directory: Path,
+                revision: Int,
+                master: ByteArray,
+            ): Boolean = this.directory == directory && this.revision == revision && this.master.contentEquals(master)
         }
 
         private class Snapshot(

@@ -141,6 +141,25 @@ internal class Rs3OfficialLauncher private constructor(
             singleInstance: Boolean = false,
             onProgress: (Rs3LaunchProgress) -> Unit,
             initializationProgress: () -> Rs3LaunchProgress? = { null },
+        ): Rs3OfficialLauncher =
+            prepare(
+                directory,
+                Files.readAllBytes(patchedClient),
+                javConfig,
+                host,
+                singleInstance,
+                onProgress,
+                initializationProgress,
+            )
+
+        fun prepare(
+            directory: Path,
+            patchedClient: ByteArray,
+            javConfig: Rs3JavConfig,
+            host: String,
+            singleInstance: Boolean = false,
+            onProgress: (Rs3LaunchProgress) -> Unit,
+            initializationProgress: () -> Rs3LaunchProgress? = { null },
         ): Rs3OfficialLauncher {
             val source = Rs3LauncherDistribution.load(directory, onProgress)
             val cacheRoot = Path.of(Shell32Util.getFolderPath(ShlObj.CSIDL_COMMON_APPDATA), "Jagex")
@@ -149,12 +168,11 @@ internal class Rs3OfficialLauncher private constructor(
             try {
                 onProgress(Rs3LaunchProgress("Preparing RuneScape launcher"))
                 val patch = Rs3LauncherPatch()
-                val bytes = Files.readAllBytes(patchedClient)
-                Files.write(slot.client, bytes)
+                Files.write(slot.client, patchedClient)
                 Files.write(slot.launcher, patch.patch(source, slot.name))
                 val config = Rs3LauncherConfigServer(host)
                 server = config
-                config.start(patch.configuration(javConfig, bytes, config.codebase))
+                config.start(patch.configuration(javConfig, patchedClient, config.codebase))
                 return Rs3OfficialLauncher(slot, config, onProgress, initializationProgress)
             } catch (e: Throwable) {
                 try {

@@ -7,8 +7,6 @@ import io.netty.buffer.Unpooled
 import io.netty.channel.Channel
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprox.cache.Js5MasterIndex
-import net.rsprox.cache.clientscript.RSProxArchiveClientScriptIndex
-import net.rsprox.cache.rs3.Rs3LiveCacheResolver
 import net.rsprox.cache.store.ReplayDiskCacheProvider
 import net.rsprox.cache.store.ReplayDiskCacheStore
 import net.rsprox.patch.NativeClientType
@@ -83,6 +81,7 @@ import net.rsprox.proxy.replay.ReplayTimeline
 import net.rsprox.proxy.replay.ReplayTranscriber
 import net.rsprox.proxy.replay.ReplayTranscript
 import net.rsprox.proxy.rs3.Rs3ClientHandle
+import net.rsprox.proxy.rs3.Rs3LaunchData
 import net.rsprox.proxy.rs3.Rs3LaunchProgress
 import net.rsprox.proxy.rs3.Rs3LaunchTracker
 import net.rsprox.proxy.rs3.Rs3ProtocolRevision
@@ -141,6 +140,8 @@ import java.net.URL
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
+import java.nio.file.StandardOpenOption.CREATE_NEW
+import java.nio.file.StandardOpenOption.WRITE
 import java.time.Instant
 import java.util.concurrent.Callable
 import java.util.concurrent.ConcurrentHashMap
@@ -151,7 +152,6 @@ import java.util.stream.Collectors
 import kotlin.concurrent.thread
 import kotlin.io.path.Path
 import kotlin.io.path.absolutePathString
-import kotlin.io.path.copyTo
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createDirectory
 import kotlin.io.path.exists
@@ -1114,8 +1114,9 @@ public class ProxyService(
         require(URI(upstreamJavConfigUrl).path.endsWith("/jav_config_beta.ws") == beta) {
             "RS3 client channel and javconfig must match"
         }
+        val binaryType = JagexNativeClientDownloader.rs3BinaryType(upstreamJavConfigUrl)
         val renderer =
-            when (JagexNativeClientDownloader.rs3BinaryType(upstreamJavConfigUrl)) {
+            when (binaryType) {
                 2 -> "OpenGL"
                 10 -> "Vulkan"
                 else -> error("Unsupported RS3 renderer")
@@ -1135,82 +1136,84 @@ public class ProxyService(
         val protocolRevision =
             Rs3ProtocolRevision.supported(Rs3ProtocolRevision.of(targets.revision, if (beta) 1 else 0).value)
 
-        val patchedGameBinaryPath =
-            synchronized(JagexNativeClientDownloader) {
-                progress.update(Rs3LaunchProgress("Checking client download"))
-                val downloaded =
-                    RSProxArchiveRs3ClientDownloader.live(
-                        upstreamConfig,
-                        JagexNativeClientDownloader.rs3BinaryType(upstreamJavConfigUrl),
-                        beta,
-                        progress::update,
-                    )
-                val extension = if (downloaded.extension.isNotEmpty()) ".${downloaded.extension}" else ""
-                val stamp = System.currentTimeMillis()
-                val path =
-                    TEMP_CLIENTS_DIRECTORY.resolve(
-                        "${downloaded.nameWithoutExtension}-rs3-$primaryPort-$stamp$extension",
-                    )
-                downloaded.copyTo(path, overwrite = false)
-                path
-            }
-
-        progress.update(Rs3LaunchProgress("Patching client"))
-        val gameClientPatchResult =
-            Rs3Patcher.patch(
-                Files.readAllBytes(patchedGameBinaryPath),
-                Rs3PatchOptions(
-                    rsaModulus = modulusHex,
-                    loginPorts = Rs3LoginPorts(localPorts.primary, localPorts.alternate),
-                    windowTitle = true,
-                ),
-            )
-        Files.write(patchedGameBinaryPath, gameClientPatchResult.bytes)
-        val originalModulusHex =
-            checkNotNull(gameClientPatchResult.originalRsaModulus) {
-                "Failed to capture original RS3 modulus from game client"
-            }
-
-        // Bootstrap on the launch worker, before relay event loops see any game packets.
-        val cacheResolver = Rs3LiveCacheResolver(upstreamConfig.captureJs5ConnectionInfo())
-        progress.update(Rs3LaunchProgress("Connecting to the JS5 definition service"))
-        val packetDefinitions =
-            cacheResolver.loadPacketDefinitions { stage, completed, total ->
-                progress.update(Rs3LaunchProgress(stage, completed.toLong(), total.toLong()))
-            }
-        progress.update(Rs3LaunchProgress("Loading script signatures"))
-        val clientScripts =
-            RSProxArchiveClientScriptIndex
-                .forRuneScape(targets.revision, cacheResolver.masterIndexSnapshot)
-                .also { it.preload() }
-
-        progress.update(Rs3LaunchProgress("Starting proxy listeners"))
-        val relayServer =
-            Rs3RelayServer(
-                localPorts = localPorts,
-                proxyPrivateKey = proxyKey,
-                sessionMonitor = sessionMonitor,
-                realServerModulusHex = originalModulusHex,
-                revision = protocolRevision.value,
-                packetDefinitions = packetDefinitions,
-                clientScripts = clientScripts,
-                masterIndex = cacheResolver.masterIndexSnapshot,
-                clientName = clientName,
-                resolveUpstream = {
-                    val fresh = Rs3JavConfig(URL(upstreamJavConfigUrl)).captureUpstreamTargets()
-                    fresh.lobbyHost to fresh.lobbyPort
-                },
-                filterSetStore = this.filterSetStore,
-                settingSetStore = this.settingsStore,
-            )
+        val data = Rs3LaunchData(upstreamConfig.captureJs5ConnectionInfo(), progress::update)
         var namespace: Rs3RoutingNamespace? = null
         var handle: Rs3ClientHandle? = null
         var launcher: Rs3OfficialLauncher? = null
+        var relay: Rs3RelayServer? = null
         try {
+            progress.update(Rs3LaunchProgress("Checking client download"))
+            val downloaded = RSProxArchiveRs3ClientDownloader.live(upstreamConfig, binaryType, beta, progress::update)
+            progress.update(Rs3LaunchProgress("Patching client"))
+            val patched =
+                Rs3Patcher.patch(
+                    Files.readAllBytes(downloaded),
+                    Rs3PatchOptions(
+                        rsaModulus = modulusHex,
+                        loginPorts = Rs3LoginPorts(localPorts.primary, localPorts.alternate),
+                        windowTitle = true,
+                    ),
+                )
+            val originalModulusHex =
+                checkNotNull(patched.originalRsaModulus) {
+                    "Failed to capture original RS3 modulus from game client"
+                }
             val lease =
                 Rs3RoutingNamespace.acquire(CONFIGURATION_PATH.resolve("rs3-routing-target"), localPorts)
             namespace = lease
             val lobby = Rs3Endpoint.Lobby(targets.lobbyId)
+            val host = lease.addresses.address(lobby).hostAddress
+            val rewritten = upstreamConfig.rewriteLobbyEndpoint(host, localPorts.primary, localPorts.alternate)
+            val officialLauncher =
+                if (operatingSystem == OperatingSystem.WINDOWS) {
+                    Rs3OfficialLauncher.prepare(
+                        CONFIGURATION_PATH.resolve("rs3-launcher"),
+                        patched.bytes,
+                        rewritten,
+                        host,
+                        onProgress = progress::update,
+                    )
+                } else {
+                    null
+                }
+            launcher = officialLauncher
+            val executable =
+                officialLauncher?.executable ?: run {
+                    val extension =
+                        downloaded.extension
+                            .takeIf(String::isNotEmpty)
+                            ?.let { ".$it" }
+                            .orEmpty()
+                    val stamp = System.currentTimeMillis()
+                    val path =
+                        TEMP_CLIENTS_DIRECTORY.resolve(
+                            "${downloaded.nameWithoutExtension}-rs3-$primaryPort-$stamp$extension",
+                        )
+                    Files.write(path, patched.bytes, CREATE_NEW, WRITE)
+                }
+            val clientArgs = officialLauncher?.arguments ?: rewritten.toClientArgs()
+
+            val prepared = data.await()
+            progress.update(Rs3LaunchProgress("Starting proxy listeners"))
+            val relayServer =
+                Rs3RelayServer(
+                    localPorts = localPorts,
+                    proxyPrivateKey = proxyKey,
+                    sessionMonitor = sessionMonitor,
+                    realServerModulusHex = originalModulusHex,
+                    revision = protocolRevision.value,
+                    packetDefinitions = prepared.definitions,
+                    clientScripts = prepared.scripts,
+                    masterIndex = prepared.masterIndex,
+                    clientName = clientName,
+                    resolveUpstream = {
+                        val fresh = Rs3JavConfig(URL(upstreamJavConfigUrl)).captureUpstreamTargets()
+                        fresh.lobbyHost to fresh.lobbyPort
+                    },
+                    filterSetStore = this.filterSetStore,
+                    settingSetStore = this.settingsStore,
+                )
+            relay = relayServer
             val routes =
                 localPorts.routes(
                     lease.addresses,
@@ -1220,7 +1223,6 @@ public class ProxyService(
                     targets.lobbyAlternatePort,
                 )
             relayServer.registerRoutes(routes).get(20, TimeUnit.SECONDS)
-            val host = lease.addresses.address(lobby).hostAddress
             ClientTypeDictionary[localPorts.primary] = "RS3 ($renderer, ${operatingSystem.shortName})"
             ClientTypeDictionary[localPorts.alternate] = "RS3 ($renderer, ${operatingSystem.shortName})"
             val running =
@@ -1235,27 +1237,10 @@ public class ProxyService(
                     }
                 }
             handle = running
-            val rewritten =
-                upstreamConfig.rewriteLobbyEndpoint(host, localPorts.primary, localPorts.alternate)
-            val officialLauncher =
-                if (operatingSystem == OperatingSystem.WINDOWS) {
-                    Rs3OfficialLauncher.prepare(
-                        CONFIGURATION_PATH.resolve("rs3-launcher"),
-                        patchedGameBinaryPath,
-                        rewritten,
-                        host,
-                        onProgress = progress::update,
-                    )
-                } else {
-                    null
-                }
-            launcher = officialLauncher
-            val clientArgs = officialLauncher?.arguments ?: rewritten.toClientArgs()
-
             progress.update(Rs3LaunchProgress("Starting client process"))
             launchExecutable(
                 port = localPorts.primary,
-                path = officialLauncher?.executable ?: patchedGameBinaryPath,
+                path = executable,
                 operatingSystem = operatingSystem,
                 character = character,
                 args = clientArgs,
@@ -1274,6 +1259,7 @@ public class ProxyService(
                     },
             )
         } catch (t: Throwable) {
+            data.cancel()
             try {
                 launcher?.close()
             } catch (closeFailure: Exception) {
@@ -1282,9 +1268,15 @@ public class ProxyService(
             val running = handle
             if (running != null) {
                 running.shutdown()
-            } else {
+            } else if (relay != null) {
                 val lease = namespace
-                relayServer.shutdown().whenComplete { _, _ -> lease?.close() }
+                relay.shutdown().whenComplete { _, _ -> lease?.close() }
+            } else {
+                try {
+                    namespace?.close()
+                } catch (closeFailure: Exception) {
+                    t.addSuppressed(closeFailure)
+                }
             }
             throw t
         }
