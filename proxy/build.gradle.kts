@@ -20,6 +20,7 @@ dependencies {
     implementation(rootProject.libs.bundles.jackson)
     implementation(projects.patch)
     implementation(projects.patch.patchNative)
+    implementation(projects.patch.patchOsrs)
     implementation(projects.protocol)
     implementation(projects.transcriber)
     implementation(rootProject.libs.clikt)

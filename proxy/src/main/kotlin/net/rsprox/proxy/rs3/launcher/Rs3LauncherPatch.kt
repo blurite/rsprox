@@ -1,5 +1,6 @@
 package net.rsprox.proxy.rs3.launcher
 
+import net.rsprox.patch.native.NativePatchPlan
 import net.rsprox.proxy.rs3.config.Rs3JavConfig
 import org.bouncycastle.crypto.digests.WhirlpoolDigest
 import java.math.BigInteger
@@ -22,14 +23,12 @@ internal class Rs3LauncherPatch(
         check(Rs3LauncherDistribution.sha256(bootstrap) == Rs3LauncherDistribution.LAUNCHER_SHA256) {
             "Unsupported RuneScape launcher executable"
         }
-        var text = bootstrap.toString(Charsets.ISO_8859_1)
-        val modulus = Regex("[0-9a-f]{1024}").findAll(text).single().value
         val replacement = (key.public as RSAPublicKey).modulus.toString(16)
-        check(replacement.length == modulus.length)
-        val directory = "\u0000launcher\u0000"
-        check(text.indexOf(directory) >= 0 && text.indexOf(directory) == text.lastIndexOf(directory))
-        text = text.replace(modulus, replacement).replace("\u0000launcher\u0000", "\u0000$directoryName\u0000")
-        return text.toByteArray(Charsets.ISO_8859_1)
+        check(replacement.length == 1024)
+        val plan = NativePatchPlan(bootstrap)
+        plan.replaceRsa(replacement, 1024, 2048)
+        plan.replaceString("launcher directory", listOf("launcher"), directoryName)
+        return plan.finish().bytes
     }
 
     fun configuration(

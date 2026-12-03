@@ -1,10 +1,9 @@
 package net.rsprox.proxy.rs3.replay
 
 import net.rsprox.cache.rs3.Rs3ReplayGroupStore
-import net.rsprox.patch.NativeClientType
-import net.rsprox.patch.PatchResult
-import net.rsprox.patch.native.NativePatchCriteria
-import net.rsprox.patch.native.NativePatcher
+import net.rsprox.patch.native.Rs3LoginPorts
+import net.rsprox.patch.native.Rs3PatchOptions
+import net.rsprox.patch.native.Rs3Patcher
 import net.rsprox.proxy.rs3.Rs3LaunchProgress
 import net.rsprox.proxy.rs3.Rs3ProtocolRevision
 import net.rsprox.proxy.rs3.config.Rs3JavConfig
@@ -76,18 +75,17 @@ public class Rs3ReplayClient private constructor(
             val server = Rs3ReplayServer(recording, key, host, ports, cache, onFailure)
             var launcher: Rs3OfficialLauncher? = null
             try {
-                Files.copy(sourceClient, patched, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
                 onProgress(Rs3LaunchProgress("Patching replay client"))
-                val criteria =
-                    NativePatchCriteria
-                        .Builder(NativeClientType.RS3_WIN)
-                        .rsaModulus(key.modulus.toString(16))
-                        .rs3LoginPorts(ports.primary, ports.alternate, recording.header.revision)
-                        .rs3WindowTitle()
-                        .build()
-                check(
-                    NativePatcher().patch(patched, criteria) is PatchResult.Success,
-                ) { "RS3 replay client patch failed" }
+                val result =
+                    Rs3Patcher.patch(
+                        Files.readAllBytes(sourceClient),
+                        Rs3PatchOptions(
+                            rsaModulus = key.modulus.toString(16),
+                            loginPorts = Rs3LoginPorts(ports.primary, ports.alternate),
+                            windowTitle = true,
+                        ),
+                    )
+                Files.write(patched, result.bytes)
                 onProgress(Rs3LaunchProgress("Starting on-demand replay cache"))
                 server.start()
                 resources.start()
@@ -96,7 +94,13 @@ public class Rs3ReplayClient private constructor(
                 // The native cache suffix is separate from the launcher's executable-directory suffix.
                 // Keep it stable across live/beta recordings and renderers, isolated from actual live play.
                 val params =
-                    mutableMapOf(3 to host, 27 to recording.header.worldId.toString(), 33 to "replay", 37 to host, 49 to host)
+                    mutableMapOf(
+                        3 to host,
+                        27 to recording.header.worldId.toString(),
+                        33 to "replay",
+                        37 to host,
+                        49 to host,
+                    )
                 for (id in 41..48) params[id] = (if (id % 2 == 1) ports.primary else ports.alternate).toString()
                 // Reuse native assets across recordings, separately from live play. The single launcher
                 // slot below keeps the shared cache and preferences exclusive until the client exits.
@@ -137,7 +141,11 @@ public class Rs3ReplayClient private constructor(
                         onProgress = onProgress,
                         initializationProgress = {
                             val count = cache.downloadedGroupCount
-                            if (count == 0L) null else Rs3LaunchProgress("Loading replay resources: $count groups downloaded")
+                            if (count == 0L) {
+                                null
+                            } else {
+                                Rs3LaunchProgress("Loading replay resources: $count groups downloaded")
+                            }
                         },
                     )
                 launcher = prepared

@@ -52,7 +52,7 @@ public object LostCityNativeClientDownloader {
                 }
                 throw t
             }
-        Files.createDirectories(folder)
+        Files.createDirectories(file.parent)
         file.writeBytes(bytes)
         return file
     }

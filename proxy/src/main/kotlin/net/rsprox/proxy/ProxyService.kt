@@ -12,9 +12,13 @@ import net.rsprox.cache.rs3.Rs3LiveCacheResolver
 import net.rsprox.cache.store.ReplayDiskCacheProvider
 import net.rsprox.cache.store.ReplayDiskCacheStore
 import net.rsprox.patch.NativeClientType
-import net.rsprox.patch.PatchResult
-import net.rsprox.patch.native.NativePatchCriteria
-import net.rsprox.patch.native.NativePatcher
+import net.rsprox.patch.native.Rs3LoginPorts
+import net.rsprox.patch.native.Rs3PatchOptions
+import net.rsprox.patch.native.Rs3Patcher
+import net.rsprox.patch.osrs.OsrsHostPolicy
+import net.rsprox.patch.osrs.OsrsPatchOptions
+import net.rsprox.patch.osrs.OsrsPatcher
+import net.rsprox.patch.osrs.OsrsVarpCount
 import net.rsprox.proxy.accounts.DefaultJagexAccountStore
 import net.rsprox.proxy.binary.BinaryBlob
 import net.rsprox.proxy.binary.BinaryHeader
@@ -1151,21 +1155,19 @@ public class ProxyService(
                 path
             }
 
-        val patcher = NativePatcher()
         progress.update(Rs3LaunchProgress("Patching client"))
-        val gameCriteria =
-            NativePatchCriteria
-                .Builder(NativeClientType.RS3_WIN)
-                .rsaModulus(modulusHex)
-                .rs3LoginPorts(localPorts.primary, localPorts.alternate, protocolRevision.value)
-                .rs3WindowTitle()
-                .build()
-        val gameClientPatchResult = patcher.patch(patchedGameBinaryPath, gameCriteria)
-        check(gameClientPatchResult is PatchResult.Success) {
-            "Failed to patch RS3 game client"
-        }
+        val gameClientPatchResult =
+            Rs3Patcher.patch(
+                Files.readAllBytes(patchedGameBinaryPath),
+                Rs3PatchOptions(
+                    rsaModulus = modulusHex,
+                    loginPorts = Rs3LoginPorts(localPorts.primary, localPorts.alternate),
+                    windowTitle = true,
+                ),
+            )
+        Files.write(patchedGameBinaryPath, gameClientPatchResult.bytes)
         val originalModulusHex =
-            checkNotNull(gameClientPatchResult.oldModulus) {
+            checkNotNull(gameClientPatchResult.originalRsaModulus) {
                 "Failed to capture original RS3 modulus from game client"
             }
 
@@ -1408,47 +1410,40 @@ public class ProxyService(
                 getHistoricNativeClient(targetRev, nativeClientType)
             }
         val extension = if (binary.extension.isNotEmpty()) ".${binary.extension}" else ""
-        val stamp = System.currentTimeMillis()
-        val patched = TEMP_CLIENTS_DIRECTORY.resolve("${binary.nameWithoutExtension}-$stamp$extension")
-        binary.copyTo(patched, overwrite = true)
-
-        // For now, directly just download, patch and launch the C++ client
-        val patcher = NativePatcher()
-        val criteriaBuilder =
-            NativePatchCriteria
-                .Builder(nativeClientType)
-                .acceptAllLoopbackAddresses()
-                .rsaModulus(rsa.publicKey.modulus.toString(16))
-                .javConfig("http://127.0.0.1:${target.httpPort}/$javConfigEndpoint")
-                .worldList("http://127.0.0.1:${target.httpPort}/$worldListEndpoint")
-                .port(port)
-        val revConst = targetRev?.substringBefore('.')?.toIntOrNull()
-        if (revConst == null || revConst <= 231) {
-            if (target.config.varpCount != YamlProxyTargetConfig.DEFAULT_VARP_COUNT) {
-                criteriaBuilder.varpCount(
-                    YamlProxyTargetConfig.DEFAULT_VARP_COUNT,
-                    target.config.varpCount,
-                )
-            }
-        }
-        if (target.config.name != YamlProxyTargetConfig.DEFAULT_NAME) {
-            criteriaBuilder.name(target.config.name)
-        }
-        val criteria = criteriaBuilder.build()
-        val result =
-            patcher.patch(
-                patched,
-                criteria,
+        val revision = targetRev?.substringBefore('.')?.toIntOrNull()
+        val varpCount =
+            target.config.varpCount
+                .takeIf {
+                    (revision == null || revision <= 231) && it != YamlProxyTargetConfig.DEFAULT_VARP_COUNT
+                }?.let {
+                    OsrsVarpCount(
+                        if (revision != null &&
+                            revision <= 216
+                        ) {
+                            4000
+                        } else {
+                            YamlProxyTargetConfig.DEFAULT_VARP_COUNT
+                        },
+                        it,
+                    )
+                }
+        val options =
+            OsrsPatchOptions(
+                javConfigUrl = "http://127.0.0.1:${target.httpPort}/$javConfigEndpoint",
+                worldListUrl = "http://127.0.0.1:${target.httpPort}/$worldListEndpoint",
+                rsaModulus = rsa.publicKey.modulus.toString(16),
+                gamePort = port,
+                hostPolicy = OsrsHostPolicy.LOOPBACK,
+                varpCount = varpCount,
+                clientName = target.config.name.takeUnless { it == YamlProxyTargetConfig.DEFAULT_NAME },
             )
-        check(result is PatchResult.Success) {
-            "Failed to patch"
-        }
-        checkNotNull(result.oldModulus)
+        val patched = Files.createTempFile(TEMP_CLIENTS_DIRECTORY, "${binary.nameWithoutExtension}-", extension)
+        val originalModulus = patchOsrsLaunchCopy(binary, patched, options)
         if (registerConnectionInfo) {
             val targetModulus =
                 target.config.modulus
                     ?: rspsModulus
-                    ?: result.oldModulus
+                    ?: originalModulus
             registerConnection(
                 ConnectionInfo(
                     ClientType.Native,
@@ -1468,12 +1463,33 @@ public class ProxyService(
         }
         launchExecutable(
             port = port,
-            path = result.outputPath,
+            path = patched,
             operatingSystem = os,
             character = character,
             useStoredCredentials = target.config.supportsJagexAccounts,
             onProcessExit = onProcessExit,
         )
+    }
+
+    private fun patchOsrsLaunchCopy(
+        source: Path,
+        output: Path,
+        options: OsrsPatchOptions,
+    ): String {
+        try {
+            val result = OsrsPatcher.patch(Files.readAllBytes(source), options)
+            Files.write(output, result.bytes)
+            result.warnings.forEach { warning -> logger.warn { "${source.fileName}: $warning" } }
+            logger.debug { "Applied ${result.changes.size} OSRS native edits to ${output.fileName}: ${result.changes}" }
+            return checkNotNull(result.originalRsaModulus)
+        } catch (failure: Exception) {
+            try {
+                Files.deleteIfExists(output)
+            } catch (cleanupFailure: Exception) {
+                failure.addSuppressed(cleanupFailure)
+            }
+            throw failure
+        }
     }
 
     private fun removeSessionMonitor(port: Int) {

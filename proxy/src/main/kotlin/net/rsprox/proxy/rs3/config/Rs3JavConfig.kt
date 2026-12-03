@@ -1,7 +1,7 @@
 package net.rsprox.proxy.rs3.config
 
 import net.rsprox.cache.rs3.Rs3Js5ConnectionInfo
-import net.rsprox.patch.native.NativePatchCriteria
+import net.rsprox.patch.native.Rs3Patcher
 import java.net.URL
 
 @JvmInline
@@ -167,7 +167,7 @@ public value class Rs3JavConfig(
     override fun toString(): String = text
 
     public companion object {
-        public const val DEFAULT_URL: String = NativePatchCriteria.DEFAULT_RS3_JAVCONFIG_URL
+        public const val DEFAULT_URL: String = Rs3Patcher.DEFAULT_JAVCONFIG_URL
         private const val CODEBASE_PREFIX = "codebase="
         private const val SERVER_VERSION_PREFIX = "server_version="
         private const val LOBBY_ID_PARAM_ID = 2
