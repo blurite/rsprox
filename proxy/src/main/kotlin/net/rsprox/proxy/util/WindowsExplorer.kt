@@ -37,7 +37,10 @@ public fun scrollExplorerSelectionIntoView(path: Path) {
     }
 }
 
-private fun showSelectedItem(factory: ObjectFactory, target: String): Boolean {
+private fun showSelectedItem(
+    factory: ObjectFactory,
+    target: String,
+): Boolean {
     val dispatch = ShellDispatch::class.java
     val shell = factory.createObject(ShellApplication::class.java)
     val windows = shell.invokeMethod(dispatch, "Windows") ?: return false
@@ -62,7 +65,9 @@ private fun showSelectedItem(factory: ObjectFactory, target: String): Boolean {
     return false
 }
 
-private interface ShellDispatch : IDispatch, IRawDispatchHandle
+private interface ShellDispatch :
+    IDispatch,
+    IRawDispatchHandle
 
 @ComObject(progId = "Shell.Application")
 private interface ShellApplication : ShellDispatch

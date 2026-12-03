@@ -163,7 +163,10 @@ public class HomePanel(
                 JPanel(MigLayout("ins 0, gapy 18, fillx", "[fill, grow]", "[][][][]")).apply {
                     isOpaque = false
                     minimumSize = Dimension(0, 0)
-                    add(createActionPanel("Recordings", "Browse saved captures.", onBrowseRecordings), "growx, top, wrap")
+                    add(
+                        createActionPanel("Recordings", "Browse saved captures.", onBrowseRecordings),
+                        "growx, top, wrap",
+                    )
                     add(createActionPanel("Replay", "Open the replay tool.", onReplay), "growx, top, wrap")
                     add(createRecentDumpsSection(), "growx, top, wrap")
                     add(createQuickLinksSection(), "growx, top")

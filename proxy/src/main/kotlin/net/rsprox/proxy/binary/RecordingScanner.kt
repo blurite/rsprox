@@ -81,16 +81,25 @@ internal class RecordingScanner {
         val session = Session(header.localPlayerIndex, AttributeMap())
         var serverTicks = 0L
         var displayName: String? = null
-        for (packet in stream.packets(header, decoder.gameClientProtProvider, decoder.gameServerProtProvider, prepareBuffer)) {
+        for (packet in stream.packets(
+            header,
+            decoder.gameClientProtProvider,
+            decoder.gameServerProtProvider,
+            prepareBuffer,
+        )) {
             if (packet.direction != StreamDirection.SERVER_TO_CLIENT) continue
             if (packet.prot.isReplayServerTickEnd()) serverTicks++
             if (displayName != null) continue
             val protocol = packet.prot.toString()
             // These packets initialize or update the state required to decode player appearance.
-            if (protocol != "PLAYER_INFO_V2" && protocol != "RECONNECT" &&
-                !protocol.startsWith("REBUILD_") && !protocol.startsWith("SET_ACTIVE_WORLD") &&
+            if (protocol != "PLAYER_INFO_V2" &&
+                protocol != "RECONNECT" &&
+                !protocol.startsWith("REBUILD_") &&
+                !protocol.startsWith("SET_ACTIVE_WORLD") &&
                 !protocol.startsWith("WORLDENTITY_INFO")
-            ) continue
+            ) {
+                continue
+            }
             val message =
                 try {
                     decoder.decodeServerPacket(packet.prot.opcode, packet.payload.toJagByteBuf(), session)
@@ -118,9 +127,10 @@ internal class RecordingScanner {
         stream: BinaryStream,
         prepareBuffer: () -> Unit,
     ): Result {
-        val decoder = rs3Decoders.getOrPut(header.revision) {
-            Rs3DecoderLoader.load(header.revision, HuffmanProvider.get()) { NopStreamCipher }
-        }
+        val decoder =
+            rs3Decoders.getOrPut(header.revision) {
+                Rs3DecoderLoader.load(header.revision, HuffmanProvider.get()) { NopStreamCipher }
+            }
         var serverTicks = 0L
         var startedAt = header.timestamp
         var displayName: String? = null
@@ -139,9 +149,12 @@ internal class RecordingScanner {
                 else -> {
                     // The preamble carries copied lobby context, which may contain its own tick ends.
                     initialization.packet()
-                    if (initialization.gameReady && packet.direction == StreamDirection.SERVER_TO_CLIENT &&
+                    if (initialization.gameReady &&
+                        packet.direction == StreamDirection.SERVER_TO_CLIENT &&
                         packet.prot.isReplayServerTickEnd()
-                    ) serverTicks++
+                    ) {
+                        serverTicks++
+                    }
                 }
             }
         }

@@ -96,7 +96,11 @@ public class TranscriptionManager(
     public fun activeTasks(): List<TrackedTranscriptionTask> =
         (0 until model.size()).map { model.getElementAt(it) }.filter { !it.complete }
 
-    internal fun submitBinary(service: ProxyService, file: File, onSuccess: ((Path) -> Unit)? = null) {
+    internal fun submitBinary(
+        service: ProxyService,
+        file: File,
+        onSuccess: ((Path) -> Unit)? = null,
+    ) {
         submit(file.nameWithoutExtension) {
             indeterminate("Preparing...")
             TranscribeCommand.transcribe(
@@ -110,7 +114,10 @@ public class TranscriptionManager(
                         this@submit.indeterminate(note)
                     }
 
-                    override fun report(percent: Int, note: String) {
+                    override fun report(
+                        percent: Int,
+                        note: String,
+                    ) {
                         if (percent == lastPercent) return
                         lastPercent = percent
                         this@submit.report(percent, note)

@@ -18,7 +18,11 @@ class TableCellFocusTest {
                 AppThemes.applyThemeEdt("RuneLite", updateWindows = false)
                 val table = JTable(1, 1)
                 val renderer = DefaultTableCellRenderer()
-                fun insets(selected: Boolean, focused: Boolean): Insets {
+
+                fun insets(
+                    selected: Boolean,
+                    focused: Boolean,
+                ): Insets {
                     val cell = renderer.getTableCellRendererComponent(table, "World 367", selected, focused, 0, 0)
                     return (cell as JComponent).insets
                 }

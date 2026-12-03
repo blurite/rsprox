@@ -92,6 +92,7 @@ public class RecordingCatalog internal constructor(
             publish(entries.values, refreshing = true)
             var lastPublished = System.nanoTime()
             var lastSaved = lastPublished
+
             fun publishProgress(force: Boolean = false) {
                 val now = System.nanoTime()
                 if (force || now - lastPublished >= PUBLISH_INTERVAL_NANOS) {
@@ -104,10 +105,12 @@ public class RecordingCatalog internal constructor(
                 }
             }
 
-            val unread = entries.values.filter { entry ->
-                val header = entry.header
-                if (header == null) entry.issue == null else header.membership == null
-            }.sortedByDescending { it.modifiedAt }
+            val unread =
+                entries.values
+                    .filter { entry ->
+                        val header = entry.header
+                        if (header == null) entry.issue == null else header.membership == null
+                    }.sortedByDescending { it.modifiedAt }
             for ((position, entry) in unread.withIndex()) {
                 if (Thread.currentThread().isInterrupted) return
                 entries[entry.relativePath] = readHeader(entry)
@@ -132,7 +135,8 @@ public class RecordingCatalog internal constructor(
         } catch (error: Exception) {
             if (Thread.currentThread().isInterrupted) return
             logger.warn(error) { "Unable to refresh the recordings index" }
-            snapshot = snapshot.copy(refreshing = false, issue = error.message ?: "Unable to refresh the recordings index")
+            snapshot =
+                snapshot.copy(refreshing = false, issue = error.message ?: "Unable to refresh the recordings index")
         }
     }
 
@@ -155,7 +159,12 @@ public class RecordingCatalog internal constructor(
                         visited += relativePath
                         if (entries[relativePath]?.matches(attrs) != true) {
                             entries[relativePath] =
-                                RecordingEntry(relativePath, attrs.size(), attrs.lastModifiedTime().toMillis(), header = null)
+                                RecordingEntry(
+                                    relativePath,
+                                    attrs.size(),
+                                    attrs.lastModifiedTime().toMillis(),
+                                    header = null,
+                                )
                             val now = System.nanoTime()
                             if (snapshot.entries.isEmpty() || now - lastPublished >= PUBLISH_INTERVAL_NANOS) {
                                 publish(entries.values, refreshing = true)
@@ -178,24 +187,26 @@ public class RecordingCatalog internal constructor(
                 "Unsupported recording format ${header.headerVersion}"
             }
             val rs3 = header.isRuneScape3()
-            val membership = when {
-                header.worldFlags and WorldFlag.MEMBERS.bitflag != 0 -> RecordingWorldMembership.MEMBERS
-                // RS3 captures without a world list write zero flags, location and an empty activity.
-                rs3 && header.worldFlags == 0 && header.worldLocation == 0 && header.worldActivity.isEmpty() ->
-                    RecordingWorldMembership.UNKNOWN
-                else -> RecordingWorldMembership.FREE_TO_PLAY
-            }
+            val membership =
+                when {
+                    header.worldFlags and WorldFlag.MEMBERS.bitflag != 0 -> RecordingWorldMembership.MEMBERS
+                    // RS3 captures without a world list write zero flags, location and an empty activity.
+                    rs3 && header.worldFlags == 0 && header.worldLocation == 0 && header.worldActivity.isEmpty() ->
+                        RecordingWorldMembership.UNKNOWN
+                    else -> RecordingWorldMembership.FREE_TO_PLAY
+                }
             entry.copy(
-                header = entry.header?.copy(membership = membership) ?: RecordingHeader(
-                    header.timestamp,
-                    header.worldId,
-                    header.worldActivity,
-                    header.worldHost,
-                    header.revision,
-                    header.subRevision,
-                    rs3,
-                    membership,
-                ),
+                header =
+                    entry.header?.copy(membership = membership) ?: RecordingHeader(
+                        header.timestamp,
+                        header.worldId,
+                        header.worldActivity,
+                        header.worldHost,
+                        header.revision,
+                        header.subRevision,
+                        rs3,
+                        membership,
+                    ),
             )
         } catch (error: Exception) {
             val cached = entry.header
@@ -204,12 +215,20 @@ public class RecordingCatalog internal constructor(
         }
     }
 
-    private fun enrich(entry: RecordingEntry, header: RecordingHeader): RecordingEntry {
+    private fun enrich(
+        entry: RecordingEntry,
+        header: RecordingHeader,
+    ): RecordingEntry {
         if (!scanner.supports(header)) return entry.copy(issue = UNSUPPORTED_REVISION)
         val file = pathFor(entry)
         return try {
             val result = scanner.scan(file)
-            if (!entry.matches(Files.readAttributes(file, BasicFileAttributes::class.java, NOFOLLOW_LINKS))) return entry
+            if (!entry.matches(
+                    Files.readAttributes(file, BasicFileAttributes::class.java, NOFOLLOW_LINKS),
+                )
+            ) {
+                return entry
+            }
             entry.copy(
                 header = header.copy(startedAt = result.startedAt),
                 serverTicks = result.serverTicks,
@@ -232,10 +251,11 @@ public class RecordingCatalog internal constructor(
         return try {
             val file = Files.newInputStream(index).use { mapper.readValue<IndexFile>(it) }
             if (file.version != INDEX_VERSION) return emptyList()
-            file.entries.filter { entry ->
-                val relative = Path.of(entry.relativePath)
-                relative.root == null && !relative.startsWith("..") && relative.normalize() == relative
-            }.also { persistedEntries = it }
+            file.entries
+                .filter { entry ->
+                    val relative = Path.of(entry.relativePath)
+                    relative.root == null && !relative.startsWith("..") && relative.normalize() == relative
+                }.also { persistedEntries = it }
         } catch (error: Exception) {
             logger.warn(error) { "Unable to load the recordings index; rebuilding it" }
             emptyList()
@@ -259,7 +279,10 @@ public class RecordingCatalog internal constructor(
         }
     }
 
-    private fun publish(entries: Collection<RecordingEntry>, refreshing: Boolean) {
+    private fun publish(
+        entries: Collection<RecordingEntry>,
+        refreshing: Boolean,
+    ) {
         snapshot = snapshot.copy(entries = sorted(entries), refreshing = refreshing, issue = null)
     }
 
@@ -270,7 +293,10 @@ public class RecordingCatalog internal constructor(
                 .thenBy { it.relativePath },
         )
 
-    private data class IndexFile(val version: Int, val entries: List<RecordingEntry>)
+    private data class IndexFile(
+        val version: Int,
+        val entries: List<RecordingEntry>,
+    )
 
     private companion object {
         const val INDEX_VERSION = 1

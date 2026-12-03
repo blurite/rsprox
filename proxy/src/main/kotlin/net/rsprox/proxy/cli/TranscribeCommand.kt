@@ -94,7 +94,8 @@ public class TranscribeCommand : CliktCommand(name = "transcribe") {
     public companion object {
         private val logger = InlineLogger()
 
-        public fun transcriptPath(binaryPath: Path): Path = binaryPath.resolveSibling(binaryPath.nameWithoutExtension + ".txt")
+        public fun transcriptPath(binaryPath: Path): Path =
+            binaryPath.resolveSibling(binaryPath.nameWithoutExtension + ".txt")
 
         public fun transcribe(
             proxyService: ProxyService,

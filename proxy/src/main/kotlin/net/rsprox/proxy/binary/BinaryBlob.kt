@@ -61,6 +61,7 @@ public data class BinaryBlob(
     private var lastWriteSize = 0
     private var closed = false
     private var liveSession: LiveTranscriberSession? = null
+
     @Volatile
     internal var recordingPath: Path? = null
         private set
