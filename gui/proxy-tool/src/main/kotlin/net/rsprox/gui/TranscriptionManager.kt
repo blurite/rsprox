@@ -2,6 +2,7 @@ package net.rsprox.gui
 
 import net.rsprox.cache.resolver.HistoricCacheResolver
 import net.rsprox.gui.diagnostics.ApplicationErrors
+import net.rsprox.gui.util.centerTableColumns
 import net.rsprox.proxy.ProxyService
 import net.rsprox.proxy.cache.CachedCaches
 import net.rsprox.proxy.cli.TranscribeCommand
@@ -52,13 +53,11 @@ import javax.swing.JScrollPane
 import javax.swing.JTable
 import javax.swing.KeyStroke
 import javax.swing.ListSelectionModel
-import javax.swing.SwingConstants
 import javax.swing.SwingUtilities
 import javax.swing.Timer
 import javax.swing.UIManager
 import javax.swing.border.EmptyBorder
 import javax.swing.table.AbstractTableModel
-import javax.swing.table.DefaultTableCellRenderer
 import javax.swing.table.TableCellEditor
 import javax.swing.table.TableCellRenderer
 
@@ -518,6 +517,7 @@ private class TranscriptsDialog(
             val actionCol = columnModel.getColumn(TranscriptTableModel.COL_ACTIONS)
             actionCol.cellRenderer = ActionsRenderer()
             actionCol.cellEditor = ActionsEditor(manager, this)
+            centerTableColumns()
             columnModel.getColumn(TranscriptTableModel.COL_NAME).apply {
                 preferredWidth = 175
                 minWidth = 150
@@ -581,23 +581,6 @@ private class TranscriptsDialog(
             )
         }
 
-    fun centerTableColumns(
-        table: JTable,
-        vararg modelCols: Int,
-    ) {
-        val renderer =
-            DefaultTableCellRenderer().apply {
-                horizontalAlignment = SwingConstants.CENTER
-            }
-        val cm = table.columnModel
-        for (mc in modelCols) {
-            val vc = table.convertColumnIndexToView(mc)
-            if (vc >= 0) {
-                cm.getColumn(vc).cellRenderer = renderer
-            }
-        }
-    }
-
     private val btnClear =
         JButton("Clear Finished").apply {
             addActionListener {
@@ -641,13 +624,6 @@ private class TranscriptsDialog(
         setLocationRelativeTo(owner)
 
         manager.onChange { tableModel.fireTableDataChanged() }
-        centerTableColumns(
-            table,
-            TranscriptTableModel.COL_NAME,
-            TranscriptTableModel.COL_STATUS,
-            TranscriptTableModel.COL_STARTED,
-            TranscriptTableModel.COL_DURATION,
-        )
 
         val tick =
             Timer(500) {

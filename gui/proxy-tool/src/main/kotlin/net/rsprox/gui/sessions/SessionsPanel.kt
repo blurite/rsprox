@@ -5,6 +5,7 @@ import com.formdev.flatlaf.extras.components.FlatButton
 import com.formdev.flatlaf.extras.components.FlatTabbedPane
 import net.rsprox.gui.App
 import net.rsprox.gui.AppIcons
+import net.rsprox.gui.ReplayPanel
 import net.rsprox.proxy.target.ProxyTargetConfig
 import net.rsprox.shared.account.JagexCharacter
 import java.awt.BorderLayout
@@ -23,7 +24,7 @@ public class SessionsPanel(
     private var counter = 0
     private val rs3LaunchWarning = Rs3LaunchWarning()
     private var homeComponent: Component? = null
-    private var replayComponent: Component? = null
+    private var replayComponent: ReplayPanel? = null
 
     init {
         isTabsClosable = true
@@ -55,7 +56,7 @@ public class SessionsPanel(
         selectedComponent = component
     }
 
-    public fun installReplayPanel(component: Component) {
+    public fun installReplayPanel(component: ReplayPanel) {
         if (replayComponent != null) {
             return
         }
@@ -64,11 +65,15 @@ public class SessionsPanel(
 
     public fun showReplayPanel() {
         val component = replayComponent ?: return
-        var index = indexOfComponent(component)
-        if (index == -1) {
+        if (indexOfComponent(component) == -1) {
             addTab("Replay", AppIcons.Run, component, "Replay binary dumps")
-            index = indexOfComponent(component)
-            setTabClosable(index, false)
+            setTabCloseCallback(indexOfComponent(component)) { _, _ ->
+                if (component.confirmClose()) {
+                    component.closeReplay()
+                    val index = indexOfComponent(component)
+                    if (index >= 0) removeTabAt(index)
+                }
+            }
         }
         selectedComponent = component
         app.refreshSessionWorkspace()

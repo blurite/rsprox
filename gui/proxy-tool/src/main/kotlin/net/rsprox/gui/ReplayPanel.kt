@@ -49,6 +49,7 @@ import java.nio.file.Path
 import java.text.DateFormat
 import java.util.ArrayDeque
 import java.util.Date
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ForkJoinPool
 import java.util.concurrent.FutureTask
 import javax.swing.BorderFactory
@@ -117,7 +118,9 @@ public class ReplayPanel(
     private var loadingReplay = false
     private var retranscribingReplay = false
     private var launchingReplayClient = false
-    private var loadGeneration = 0
+    private var replayDisposal: CompletableFuture<Void> = CompletableFuture.completedFuture(null)
+
+    @Volatile private var loadGeneration = 0
     private var replayStatusText = ""
     private var highlightedTick: Int? = null
     private var lastScrolledTick: Int? = null
@@ -126,6 +129,7 @@ public class ReplayPanel(
     private var autoExpandedTick: Int? = null
     private val expansionQueue = ArrayDeque<AbstractMutableTreeTableNode>()
     private val expansionTimer = Timer(10) { expandPendingTranscriptNodes() }
+    private val controlsTimer = Timer(250) { refreshControls() }
 
     init {
         layout = BorderLayout()
@@ -168,21 +172,28 @@ public class ReplayPanel(
             renderTranscriptForCurrentState(force = true)
         }
 
-        Timer(250) {
-            refreshControls()
-        }.start()
         updateEmptyState()
         refreshControls()
     }
 
+    override fun addNotify() {
+        super.addNotify()
+        controlsTimer.start()
+    }
+
+    override fun removeNotify() {
+        controlsTimer.stop()
+        super.removeNotify()
+    }
+
     public fun openReplayFile(path: Path) {
+        if (!onEventDispatchThread { confirmClose() }) return
         val generation = ++loadGeneration
         SwingUtilities.invokeLater {
             if (generation != loadGeneration) {
                 return@invokeLater
             }
-            replaySession?.close()
-            replaySession = null
+            disposeCurrentReplay()
             launchingReplayClient = false
             selectedPath = path
             clearReplayTree()
@@ -193,15 +204,20 @@ public class ReplayPanel(
             refreshControls()
         }
         ForkJoinPool.commonPool().submit {
+            if (generation != loadGeneration) return@submit
             var session: ReplayPlaybackSession? = null
             try {
                 val loadedSession =
-                    App.service.loadReplaySession(path, ::selectManualReplayCache)
+                    App.service.loadReplaySession(path) { selectManualReplayCache(it, generation) }
                         ?: run {
                             finishCancelledReplayLoad(generation)
                             return@submit
                         }
                 session = loadedSession
+                if (generation != loadGeneration) {
+                    loadedSession.close()
+                    return@submit
+                }
                 val transcript = App.service.transcribeReplaySession(loadedSession)
                 SwingUtilities.invokeLater {
                     if (generation != loadGeneration) {
@@ -245,12 +261,15 @@ public class ReplayPanel(
         }
     }
 
-    private fun selectManualReplayCache(masterIndex: Js5MasterIndex): ReplayDiskCacheStore? {
+    private fun selectManualReplayCache(
+        masterIndex: Js5MasterIndex,
+        generation: Int,
+    ): ReplayDiskCacheStore? {
         while (true) {
             val recents = recentReplayCaches.list()
             val path =
                 onEventDispatchThread {
-                    chooseManualReplayCache(masterIndex.revision, recents)
+                    if (generation == loadGeneration) chooseManualReplayCache(masterIndex.revision, recents) else null
                 } ?: return null
             val store = LocalReplayDiskCacheStore(path)
             try {
@@ -260,6 +279,7 @@ public class ReplayPanel(
                 store.close()
                 recentReplayCaches.remove(path)
                 onEventDispatchThread {
+                    if (generation != loadGeneration) return@onEventDispatchThread
                     JOptionPane.showMessageDialog(
                         this,
                         error.message ?: "Unable to open the selected cache directory.",
@@ -276,7 +296,7 @@ public class ReplayPanel(
                     return store
                 }
                 else -> {
-                    when (confirmManualReplayCache(match, path)) {
+                    when (confirmManualReplayCache(match, path, generation)) {
                         true -> {
                             recentReplayCaches.record(path)
                             return store
@@ -295,8 +315,10 @@ public class ReplayPanel(
     private fun confirmManualReplayCache(
         match: ReplayCacheMatch,
         path: Path,
+        generation: Int,
     ): Boolean? {
         return onEventDispatchThread {
+            if (generation != loadGeneration) return@onEventDispatchThread null
             val detail =
                 if (match == ReplayCacheMatch.MISMATCH) {
                     "does not match"
@@ -398,14 +420,23 @@ public class ReplayPanel(
         ClientPreferencesFile.write(preferences, gameRevision)
     }
 
+    internal fun confirmClose(): Boolean {
+        if (!launchingReplayClient && replaySession?.hasOpenClient() != true) return true
+        return JOptionPane.showConfirmDialog(
+            this,
+            "Closing this replay will also close its client. Continue?",
+            "Close Replay",
+            JOptionPane.YES_NO_OPTION,
+        ) == JOptionPane.YES_OPTION
+    }
+
     public fun closeReplay() {
         loadGeneration++
         loadingReplay = false
         retranscribingReplay = false
         launchingReplayClient = false
         loadingProgress.isVisible = false
-        replaySession?.close()
-        replaySession = null
+        disposeCurrentReplay()
         selectedPath = null
         replayTranscript = null
         transcriptDisplayMode = null
@@ -413,6 +444,19 @@ public class ReplayPanel(
         clearReplayTree()
         updateEmptyState()
         refreshControls()
+    }
+
+    private fun disposeCurrentReplay() {
+        val session = replaySession ?: return
+        replaySession = null
+        replayDisposal =
+            replayDisposal.thenRunAsync {
+                try {
+                    session.close()
+                } catch (error: Exception) {
+                    logger.warn(error) { "Unable to close the replay cleanly" }
+                }
+            }
     }
 
     private fun createContent(): JPanel {
@@ -831,6 +875,7 @@ public class ReplayPanel(
     private fun launchReplayClient() {
         val session = replaySession ?: return
         val generation = loadGeneration
+        val previousDisposal = replayDisposal
         val type = replayLaunchTypeModel.selectedItem as? SessionType ?: SessionType.RuneLite
         if (session.hasClientLaunchStarted()) {
             refreshControls()
@@ -843,6 +888,8 @@ public class ReplayPanel(
         refreshControls()
         ForkJoinPool.commonPool().submit {
             try {
+                previousDisposal.join()
+                if (generation != loadGeneration) return@submit
                 val port = 40000 + ProxyTarget.REPLAY_WORLD_ID
                 when (session) {
                     is Rs3ReplaySession ->
@@ -879,6 +926,7 @@ public class ReplayPanel(
                     refreshControls()
                 }
             } catch (t: Throwable) {
+                if (generation != loadGeneration) return@submit
                 logger.error(t) {
                     "Exception launching replay client"
                 }

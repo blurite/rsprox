@@ -4,6 +4,7 @@ import com.formdev.flatlaf.FlatClientProperties
 import com.formdev.flatlaf.util.UIScale
 import net.miginfocom.swing.MigLayout
 import net.rsprox.gui.sessions.SessionType
+import net.rsprox.gui.util.centerTableColumns
 import net.rsprox.proxy.binary.RecordingCatalog
 import net.rsprox.proxy.binary.RecordingCatalogSnapshot
 import net.rsprox.proxy.binary.RecordingEntry
@@ -13,7 +14,7 @@ import net.rsprox.proxy.cli.TranscribeCommand.Companion.transcriptPath
 import net.rsprox.proxy.rs3.Rs3ProtocolRevision
 import net.rsprox.proxy.util.OperatingSystem
 import net.rsprox.proxy.util.getOperatingSystem
-import net.rsprox.proxy.util.scrollExplorerSelectionIntoView
+import net.rsprox.proxy.util.selectInExplorer
 import java.awt.BorderLayout
 import java.awt.Desktop
 import java.awt.event.ActionEvent
@@ -46,14 +47,12 @@ import javax.swing.ListSelectionModel
 import javax.swing.RowFilter
 import javax.swing.RowSorter
 import javax.swing.SortOrder
-import javax.swing.SwingConstants
 import javax.swing.SwingUtilities
 import javax.swing.Timer
 import javax.swing.event.DocumentEvent
 import javax.swing.event.DocumentListener
 import javax.swing.table.AbstractTableModel
 import javax.swing.table.DefaultTableCellRenderer
-import javax.swing.table.TableCellRenderer
 import javax.swing.table.TableRowSorter
 import kotlin.concurrent.thread
 
@@ -98,7 +97,9 @@ internal class RecordingsPanel(
             RecordingAction.SHOW_IN_FOLDER to
                 recordingAction(RecordingAction.SHOW_IN_FOLDER) {
                     withSelectedRecording { path ->
-                        fileAction("Unable to select the recording in the file manager") { revealRecording(path) }
+                        thread(isDaemon = true, name = "reveal-recording") {
+                            fileAction("Unable to select the recording in the file manager") { revealRecording(path) }
+                        }
                     }
                 },
         )
@@ -145,23 +146,9 @@ internal class RecordingsPanel(
         table.columnModel.getColumn(RecordingsTableModel.DURATION).cellRenderer = formattedLong(::formatDuration)
         table.columnModel.getColumn(RecordingsTableModel.WORLD).cellRenderer = worldRenderer()
         for ((column, width) in listOf(58, 160, 92, 130, 170, 160).withIndex()) {
-            val alignment =
-                when (column) {
-                    RecordingsTableModel.GAME -> SwingConstants.CENTER
-                    RecordingsTableModel.DURATION -> SwingConstants.TRAILING
-                    else -> SwingConstants.LEADING
-                }
-            table.columnModel.getColumn(column).apply {
-                preferredWidth = UIScale.scale(width)
-                (cellRenderer as? JLabel)?.horizontalAlignment = alignment
-                headerRenderer =
-                    TableCellRenderer { table, value, selected, focused, row, viewColumn ->
-                        table.tableHeader.defaultRenderer
-                            .getTableCellRendererComponent(table, value, selected, focused, row, viewColumn)
-                            .apply { if (this is JLabel) horizontalAlignment = alignment }
-                    }
-            }
+            table.columnModel.getColumn(column).preferredWidth = UIScale.scale(width)
         }
+        table.centerTableColumns()
         table.selectionModel.addListSelectionListener { if (!it.valueIsAdjusting) updateActions() }
         table.addMouseListener(
             object : MouseAdapter() {
@@ -428,7 +415,10 @@ internal class RecordingsPanel(
         try {
             action()
         } catch (error: Exception) {
-            JOptionPane.showMessageDialog(this, "$message.\n${error.message}", "Recordings", JOptionPane.ERROR_MESSAGE)
+            val detail = "$message.\n${error.message}"
+            SwingUtilities.invokeLater {
+                JOptionPane.showMessageDialog(this, detail, "Recordings", JOptionPane.ERROR_MESSAGE)
+            }
         }
     }
 
@@ -458,9 +448,7 @@ private fun recordingAction(
 internal fun revealRecording(path: Path) {
     val file = path.toAbsolutePath().normalize()
     if (getOperatingSystem() == OperatingSystem.WINDOWS) {
-        // Explorer uses commas as delimiters, so quote even names without spaces.
-        ProcessBuilder("explorer.exe", "/select,", "\"$file\"").start()
-        thread(isDaemon = true, name = "explorer-recording-selection") { scrollExplorerSelectionIntoView(file) }
+        selectInExplorer(file)
     } else {
         Desktop.getDesktop().browseFileDirectory(file.toFile())
     }

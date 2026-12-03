@@ -37,7 +37,6 @@ import net.rsprox.proxy.config.FILTERS_DIRECTORY
 import net.rsprox.proxy.config.JAGEX_ACCOUNTS_FILE
 import net.rsprox.proxy.config.JavConfig
 import net.rsprox.proxy.config.PROPERTIES_FILE
-import net.rsprox.proxy.config.RECORDINGS_INDEX_PATH
 import net.rsprox.proxy.config.ProxyProperties
 import net.rsprox.proxy.config.ProxyProperty.Companion.APP_HEIGHT
 import net.rsprox.proxy.config.ProxyProperty.Companion.APP_MAXIMIZED
@@ -57,6 +56,7 @@ import net.rsprox.proxy.config.ProxyProperty.Companion.SELECTED_CLIENT
 import net.rsprox.proxy.config.ProxyProperty.Companion.SELECTED_PROXY_TARGET
 import net.rsprox.proxy.config.ProxyProperty.Companion.SELECTED_RS3_BETA
 import net.rsprox.proxy.config.ProxyProperty.Companion.WORLDLIST_ENDPOINT
+import net.rsprox.proxy.config.RECORDINGS_INDEX_PATH
 import net.rsprox.proxy.config.RUNELITE_LAUNCHER_REPO_DIRECTORY
 import net.rsprox.proxy.config.SETTINGS_DIRECTORY
 import net.rsprox.proxy.config.SIGN_KEY_DIRECTORY
@@ -181,6 +181,7 @@ public class ProxyService(
     private lateinit var bootstrapFactory: BootstrapFactory
     private lateinit var serverBootstrap: ServerBootstrap
     private lateinit var replayServerChannel: Channel
+    private val replayLaunchLock = Any()
     public lateinit var operatingSystem: OperatingSystem
         private set
     private lateinit var rsa: RSAPrivateCrtKeyParameters
@@ -836,11 +837,14 @@ public class ProxyService(
         )
     }
 
-    public fun createRecordingCatalog(): RecordingCatalog = RecordingCatalog(BINARY_PATH, RECORDINGS_INDEX_PATH) {
-        connections.listConnections().mapNotNullTo(mutableSetOf()) { connection ->
-            connection.blob.recordingPath?.takeIf { connection.serverChannel.isActive }?.normalize()
+    public fun createRecordingCatalog(): RecordingCatalog =
+        RecordingCatalog(BINARY_PATH, RECORDINGS_INDEX_PATH) {
+            connections.listConnections().mapNotNullTo(mutableSetOf()) { connection ->
+                connection.blob.recordingPath
+                    ?.takeIf { connection.serverChannel.isActive }
+                    ?.normalize()
+            }
         }
-    }
 
     public fun loadReplaySession(path: Path): ReplayPlaybackSession =
         checkNotNull(
@@ -898,60 +902,74 @@ public class ProxyService(
         replaySession: ReplaySession,
         character: JagexCharacter?,
         port: Int,
-    ) {
-        check(replaySession.tryReserveClientLaunch()) {
-            "A replay client has already been launched for this dump."
+    ): Unit =
+        synchronized(replayLaunchLock) {
+            check(replaySession.tryReserveClientLaunch()) {
+                "A replay client has already been launched for this dump."
+            }
+            try {
+                openReplayCache(replaySession)
+                val target = initializeReplayHttpServer(port, replaySession)
+                initializeUnixSocketConnection(target.httpPort)?.let(replaySession::attachUnixSocketConnection)
+                launchReplayServer(replaySession, port)
+                // Clear out existing trackers
+                ClientTypeDictionary.remove(port)
+                this.connections.removeSessionMonitor(port)
+                removeConnection(port)
+                ClientTypeDictionary[port] = "Replay RuneLite (${operatingSystem.shortName})"
+                launchJavaProcess(
+                    port,
+                    operatingSystem,
+                    character,
+                    target,
+                    useFakeJagexAccount = true,
+                    replaySession = replaySession,
+                )
+            } catch (t: Throwable) {
+                replaySession.clearClientLaunchReservation()
+                throw t
+            }
         }
-        try {
-            (replaySession.cacheStore as? ReplayDiskCacheStore)?.open()
-            val target = initializeReplayHttpServer(port, replaySession)
-            initializeUnixSocketConnection(target.httpPort)?.let(replaySession::attachUnixSocketConnection)
-            launchReplayServer(replaySession, port)
-            // Clear out existing trackers
-            ClientTypeDictionary.remove(port)
-            this.connections.removeSessionMonitor(port)
-            removeConnection(port)
-            ClientTypeDictionary[port] = "Replay RuneLite (${operatingSystem.shortName})"
-            launchJavaProcess(
-                port,
-                operatingSystem,
-                character,
-                target,
-                useFakeJagexAccount = true,
-                onProcessExit = replaySession::handleLaunchedClientProcessExit,
-            )
-        } catch (t: Throwable) {
-            replaySession.clearClientLaunchReservation()
-            throw t
-        }
-    }
 
     public fun launchReplayNativeClient(
         replaySession: ReplaySession,
         port: Int,
-    ) {
-        check(replaySession.tryReserveClientLaunch()) {
-            "A replay client has already been launched for this dump."
+    ): Unit =
+        synchronized(replayLaunchLock) {
+            check(replaySession.tryReserveClientLaunch()) {
+                "A replay client has already been launched for this dump."
+            }
+            try {
+                openReplayCache(replaySession)
+                val target = initializeReplayHttpServer(port, replaySession)
+                launchReplayServer(replaySession, port)
+                launchNativeClientProcess(
+                    os = operatingSystem,
+                    rsa = rsa,
+                    character = null,
+                    port = port,
+                    target = target,
+                    clientTypeLabel = "Replay Native (${operatingSystem.shortName})",
+                    registerConnectionInfo = false,
+                    sessionMonitor = null,
+                    worldListEndpoint = REPLAY_WORLDLIST_ENDPOINT,
+                    replaySession = replaySession,
+                )
+            } catch (t: Throwable) {
+                replaySession.clearClientLaunchReservation()
+                throw t
+            }
         }
+
+    private fun openReplayCache(session: ReplaySession) {
+        session.checkOpen()
+        val cache = session.cacheStore as? ReplayDiskCacheStore ?: return
+        cache.open()
         try {
-            (replaySession.cacheStore as? ReplayDiskCacheStore)?.open()
-            val target = initializeReplayHttpServer(port, replaySession)
-            launchReplayServer(replaySession, port)
-            launchNativeClientProcess(
-                os = operatingSystem,
-                rsa = rsa,
-                character = null,
-                port = port,
-                target = target,
-                clientTypeLabel = "Replay Native (${operatingSystem.shortName})",
-                registerConnectionInfo = false,
-                sessionMonitor = null,
-                worldListEndpoint = REPLAY_WORLDLIST_ENDPOINT,
-                onProcessExit = replaySession::handleLaunchedClientProcessExit,
-            )
-        } catch (t: Throwable) {
-            replaySession.clearClientLaunchReservation()
-            throw t
+            session.checkOpen()
+        } catch (error: IllegalStateException) {
+            cache.close()
+            throw error
         }
     }
 
@@ -1051,7 +1069,13 @@ public class ProxyService(
                 rewriteJagexAuth = true,
                 replayWorldFlags = header.worldFlags,
             )
-        target.load(properties, bootstrapFactory)
+        try {
+            target.load(properties, bootstrapFactory)
+            replaySession.ownResource(target::closeReplayServers)
+        } catch (error: Exception) {
+            target.closeReplayServers()
+            throw error
+        }
         return target
     }
 
@@ -1392,7 +1416,7 @@ public class ProxyService(
         registerConnectionInfo: Boolean,
         sessionMonitor: SessionMonitor<BinaryHeader>?,
         worldListEndpoint: String = properties.getProperty(WORLDLIST_ENDPOINT),
-        onProcessExit: (() -> Unit)? = null,
+        replaySession: ReplaySession? = null,
     ) {
         val javConfigEndpoint = properties.getProperty(JAV_CONFIG_ENDPOINT)
         val nativeClientType =
@@ -1461,13 +1485,19 @@ public class ProxyService(
         if (sessionMonitor != null) {
             this.connections.addSessionMonitor(port, sessionMonitor)
         }
+        replaySession?.checkOpen()
         launchExecutable(
             port = port,
             path = patched,
             operatingSystem = os,
             character = character,
             useStoredCredentials = target.config.supportsJagexAccounts,
-            onProcessExit = onProcessExit,
+            onProcessExit = replaySession?.let { it::handleLaunchedClientProcessExit },
+            onProcessStart =
+                replaySession?.let {
+                    session ->
+                    { process -> trackReplayProcess(session, port, process) }
+                },
         )
     }
 
@@ -1514,7 +1544,7 @@ public class ProxyService(
         target: ProxyTarget,
         useStoredCredentials: Boolean = true,
         useFakeJagexAccount: Boolean = false,
-        onProcessExit: (() -> Unit)? = null,
+        replaySession: ReplaySession? = null,
     ) {
         val timestamp = System.currentTimeMillis()
         val socketFile = SOCKETS_DIRECTORY.resolve("$timestamp.socket").toFile()
@@ -1524,6 +1554,7 @@ public class ProxyService(
         }
         socket.bind(AFUNIXSocketAddress.of(socketFile))
         try {
+            replaySession?.ownResource(socket::close)
             val javConfigEndpoint = properties.getProperty(JAV_CONFIG_ENDPOINT)
             val launcher = RuneliteLauncher()
             val clientJvmArgs =
@@ -1553,6 +1584,7 @@ public class ProxyService(
                     clientJvmArgs = clientJvmArgs,
                 )
 
+            replaySession?.checkOpen()
             createProcess(
                 args,
                 directory = null,
@@ -1564,7 +1596,18 @@ public class ProxyService(
                 target = target,
                 useStoredCredentials = useStoredCredentials,
                 useFakeJagexAccount = useFakeJagexAccount,
-                onProcessExit = onProcessExit,
+                onProcessExit =
+                    replaySession?.let { session ->
+                        {
+                            session.handleLaunchedClientProcessExit()
+                            socket.close()
+                        }
+                    },
+                onProcessStart =
+                    replaySession?.let {
+                        session ->
+                        { process -> trackReplayProcess(session, port, process) }
+                    },
             )
             logger.debug { "Waiting for client to connect to the server socket..." }
             if (target.gamePackProvider.gamepackUrl != null) {
@@ -1574,6 +1617,7 @@ public class ProxyService(
                 logger.debug { "Skipping gamepack prefetching" }
             }
             val channel = socket.accept()
+            replaySession?.ownResource(channel::close)
             logger.debug { "Client connected to server socket successfully." }
             logger.debug { "Requesting old rsa modulus from the client..." }
             val output = channel.outputStream
@@ -1597,10 +1641,23 @@ public class ProxyService(
                     BigInteger(targetModulus, 16),
                 ),
             )
+            replaySession?.ownResource { removeConnection(port) }
             socket.close()
         } finally {
             socket.close()
             socketFile.delete()
+        }
+    }
+
+    private fun trackReplayProcess(
+        session: ReplaySession,
+        port: Int,
+        process: ProcessHandle,
+    ) {
+        val owned = processes[port]?.takeIf { process in it } ?: listOf(process)
+        session.ownLaunchedProcesses(owned) {
+            processes.remove(port, owned)
+            for (handle in owned) if (handle.isAlive) kill(handle)
         }
     }
 
@@ -1853,7 +1910,7 @@ public class ProxyService(
         }
         val serverBootstrap = bootstrapFactory.createReplayServerBootstrap(rsa, replaySession)
         val timeoutSeconds = properties.getProperty(BIND_TIMEOUT_SECONDS).toLong()
-        this.replayServerChannel =
+        val channel =
             serverBootstrap
                 .bind(port)
                 .also { future ->
@@ -1862,6 +1919,8 @@ public class ProxyService(
                         .orTimeout(timeoutSeconds, TimeUnit.SECONDS)
                         .join()
                 }.channel()
+        this.replayServerChannel = channel
+        replaySession.ownResource { channel.close() }
         this.serverBootstrap = serverBootstrap
     }
 

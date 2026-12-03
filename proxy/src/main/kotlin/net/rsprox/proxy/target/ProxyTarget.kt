@@ -244,6 +244,7 @@ public class ProxyTarget(
                 }.channel()
         if (rewriteJagexAuth) {
             replayHttpServerChannel = channel
+            ownedReplayHttpChannel = channel
         }
         this.httpServerBootstrap = httpServerBootstrap
         logger.debug { "HTTP server bound to port $httpPort for target '$name'" }
@@ -284,7 +285,16 @@ public class ProxyTarget(
                 }.channel()
 
         this.replayAuthServerBootstrap = authServerBootstrap
+        ownedReplayAuthChannel = replayAuthServerChannel
         logger.debug { "Replay auth HTTPS server bound to port $replayAuthPort for target '$name'" }
+    }
+
+    private var ownedReplayHttpChannel: Channel? = null
+    private var ownedReplayAuthChannel: Channel? = null
+
+    internal fun closeReplayServers() {
+        ownedReplayHttpChannel?.close()
+        ownedReplayAuthChannel?.close()
     }
 
     private fun writeReplayAuthTrustStore(certificate: X509Certificate): Path {

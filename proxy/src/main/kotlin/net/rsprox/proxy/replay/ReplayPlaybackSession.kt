@@ -9,6 +9,8 @@ public interface ReplayPlaybackSession : AutoCloseable {
 
     public fun hasActiveClient(): Boolean
 
+    public fun hasOpenClient(): Boolean = hasActiveClient() || hasClientLaunchStarted()
+
     public fun hasClientLaunchStarted(): Boolean
 
     public fun hasClientDisconnected(): Boolean

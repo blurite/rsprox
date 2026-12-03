@@ -9,6 +9,7 @@ import net.rsprox.proxy.channel.getServerToClientStreamCipher
 import net.rsprox.proxy.plugin.RevisionDecoder
 import net.rsprox.proxy.unix.UnixSocketConnection
 import net.rsprox.shared.StreamDirection
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
@@ -18,6 +19,10 @@ public class ReplaySession(
     public val cacheStore: GroupStore,
     private val scheduler: ReplayScheduler = ExecutorReplayScheduler(),
 ) : ReplayPlaybackSession {
+    private val lifecycleLock = Any()
+    private val ownedResources = mutableListOf<() -> Unit>()
+    private val launchedProcesses = CopyOnWriteArrayList<ProcessHandle>()
+    private val closed = AtomicBoolean(false)
     private val clientChannel: AtomicReference<Channel?> = AtomicReference(null)
     private val unixSocketConnection: AtomicReference<UnixSocketConnection?> = AtomicReference(null)
     private val decodedMessages: Array<List<IncomingMessage>?> = arrayOfNulls(timeline.frames.size)
@@ -62,12 +67,37 @@ public class ReplaySession(
             },
         )
 
-    public fun tryReserveClientLaunch(): Boolean {
-        val reserved = clientLaunchStarted.compareAndSet(false, true)
-        if (reserved) {
-            clientDisconnected.set(false)
+    public fun tryReserveClientLaunch(): Boolean =
+        synchronized(lifecycleLock) {
+            if (closed.get()) return false
+            val reserved = clientLaunchStarted.compareAndSet(false, true)
+            if (reserved) {
+                clientDisconnected.set(false)
+            }
+            reserved
         }
-        return reserved
+
+    internal fun checkOpen() {
+        check(!closed.get()) { "Replay closed during launch" }
+    }
+
+    internal fun ownResource(release: () -> Unit) {
+        synchronized(lifecycleLock) {
+            if (!closed.get()) {
+                ownedResources.add(release)
+                return
+            }
+        }
+        release()
+        checkOpen()
+    }
+
+    internal fun ownLaunchedProcesses(
+        processes: List<ProcessHandle>,
+        stop: () -> Unit,
+    ) {
+        ownResource(stop)
+        launchedProcesses.addAll(processes)
     }
 
     public fun clearClientLaunchReservation() {
@@ -113,14 +143,14 @@ public class ReplaySession(
         return clientChannel.get()?.isActive == true
     }
 
+    override fun hasOpenClient(): Boolean = !closed.get() && (hasActiveClient() || launchedProcesses.any { it.isAlive })
+
     override fun isRebuildInProgress(): Boolean {
         return rebuildInProgress.get()
     }
 
     public fun attachClientChannel(channel: Channel) {
-        clientChannel.getAndSet(channel)?.takeIf { it != channel && it.isActive }?.close()
-        clientDisconnected.set(false)
-        registerClientCloseListener(channel)
+        if (!attachOpenChannel(channel)) return
         val rebuild =
             synchronized(rebuildLock) {
                 pendingReconnectRebuild.also {
@@ -176,9 +206,7 @@ public class ReplaySession(
     }
 
     public fun attachReconnectClientChannel(channel: Channel) {
-        clientChannel.getAndSet(channel)?.takeIf { it != channel && it.isActive }?.close()
-        clientDisconnected.set(false)
-        registerClientCloseListener(channel)
+        if (!attachOpenChannel(channel)) return
         val attach =
             synchronized(rebuildLock) {
                 pendingReconnectAttach.also {
@@ -194,6 +222,18 @@ public class ReplaySession(
         }
         refreshPausedKeepalive()
     }
+
+    private fun attachOpenChannel(channel: Channel): Boolean =
+        synchronized(lifecycleLock) {
+            if (closed.get()) {
+                channel.close()
+                return false
+            }
+            clientChannel.getAndSet(channel)?.takeIf { it != channel && it.isActive }?.close()
+            clientDisconnected.set(false)
+            registerClientCloseListener(channel)
+            true
+        }
 
     override fun play() {
         cancelPausedKeepalive()
@@ -265,11 +305,27 @@ public class ReplaySession(
     }
 
     override fun close() {
+        val resources =
+            synchronized(lifecycleLock) {
+                if (!closed.compareAndSet(false, true)) return
+                ownedResources.toList().asReversed().also { ownedResources.clear() }
+            }
         cancelPausedKeepalive()
         rebuildInProgress.set(false)
         controller.stop()
         logoutClient()
-        (cacheStore as? AutoCloseable)?.close()
+        for (release in resources) {
+            try {
+                release()
+            } catch (error: Exception) {
+                logger.warn(error) { "Unable to release a replay resource" }
+            }
+        }
+        try {
+            (cacheStore as? AutoCloseable)?.close()
+        } finally {
+            (scheduler as? AutoCloseable)?.close()
+        }
     }
 
     private fun logoutClient() {
