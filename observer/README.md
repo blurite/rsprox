@@ -140,17 +140,39 @@ download as on Windows and Linux to provision missing SA classes. The macOS read
 loads them on its classpath without the native SA debugger.
 
 Stock RuneLite's macOS protections deny external memory inspection under the
-default system policy, including to an administrator. The footer's **Enable
-capture…** action explains the required one-time setup; **File → Capture
-permissions…** also opens it without an observed client:
+default system policy, including to an administrator. At startup, RSProx checks the
+Recovery debugging setting and whether its current on-demand capture component is
+registered. This runs in the background without administrator access, inspecting
+a game client or starting the component. Incomplete setup leaves an amber
+**Set up capture…** or **Finish capture setup…** action in the main footer, even
+before a client opens. **Help → Capture…** opens the same setup checklist at any
+time; **File → Capture permissions…** remains an alias.
 
-1. In macOS Recovery, run `csrutil enable --without debug`, then restart normally.
+1. Before restarting, write down `csrutil enable --without debug` or photograph
+   the instructions. The clipboard should not be relied on across a Recovery
+   reboot. **Save instructions…** exports a text copy for reference. The checklist
+   shows how to enter Recovery on Intel or Apple silicon, then asks you to open
+   **Utilities → Terminal** and run that command. Restart normally afterward.
    This relaxes SIP's debugging restriction system-wide and persists across
    reboots. It is not a permission granted only to RSProx. macOS reports a custom
    configuration. See Apple's [Recovery and SIP documentation](https://developer.apple.com/library/archive/documentation/Security/Conceptual/System_Integrity_Protection_Guide/ConfiguringSystemIntegrityProtection/ConfiguringSystemIntegrityProtection.html).
-2. Click **Enable capture…** and approve the macOS administrator prompt. RSProx
-   installs its on-demand capture component once. Leave the client at its login screen
-   so preparation can retry automatically when access becomes available.
+2. Reopen RSProx. If you began the Recovery step in its setup window, RSProx
+   remembers this and automatically reopens the remaining step once the changed
+   policy is detected. Otherwise, use **Help → Capture…** or the footer reminder.
+   Step 1 is marked **Complete** and the component installation button becomes
+   available. Click **Install capture component…** and approve the macOS
+   administrator prompt. Existing installations instead show **Update** or
+   **Repair** when needed. Both steps must be complete before capture can work.
+
+No client needs to be running during setup. Once ready, launch a supported client
+normally and wait for **Waiting for login** in its RSProx tab before logging in.
+If preparation encounters missing permissions, it opens the checklist once per
+RSProx launch and explains how to return through **Help → Capture…**. Opening
+the checklist or clicking **Recheck** only checks the setup; changes require an
+explicit action. Removing the component and undoing the Recovery setting are
+separate options under **Manage or remove capture setup…**, outside the initial
+steps. A completed checklist confirms system setup; a client-specific failure
+still has **Diagnostics…** in its tab.
 
 The root-owned component lives in
 `/Library/Application Support/RSProx/Observer`, with launchd descriptor

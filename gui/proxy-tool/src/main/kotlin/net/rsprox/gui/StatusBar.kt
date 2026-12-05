@@ -8,7 +8,9 @@ import net.miginfocom.swing.MigLayout
 import net.rsprox.gui.diagnostics.ApplicationErrors
 import net.rsprox.gui.diagnostics.ErrorHistoryDialog
 import net.rsprox.gui.diagnostics.ObserverDiagnostics
+import net.rsprox.gui.macos.MacCaptureSetupIndicator
 import net.rsprox.observer.ObservationStatus
+import net.rsprox.observer.macos.MacCaptureService.SetupStatus
 import java.awt.Color
 import java.awt.Component
 import java.awt.Graphics2D
@@ -21,6 +23,7 @@ public class StatusBar(
     transcriptionManager: TranscriptionManager,
 ) : JPanel() {
     private val observationStatus = ObservationStatusPanel()
+    private val captureSetup = MacCaptureSetupIndicator()
     private var hasUser = false
     private val userLabel = createIconLabel(AppIcons.User)
     private val worldLabel = createIconLabel(AppIcons.Web)
@@ -56,12 +59,13 @@ public class StatusBar(
         layout =
             MigLayout(
                 "ins 0 n n n, hidemode 3",
-                "[fill][fill][fill]push[fill][fill][fill][]",
+                "[fill][fill][fill][fill]push[fill][fill][fill][]",
                 "[bottom][]",
             )
 
         add(FlatSeparator(), "spanx, growx, wrap")
 
+        add(captureSetup)
         add(observationStatus)
         add(userLabel)
         add(worldLabel)
@@ -113,7 +117,17 @@ public class StatusBar(
         diagnostics: ObserverDiagnostics? = null,
     ) {
         observationStatus.update(status, message, diagnostics)
+        captureSetup.observationStatus(status)
         userLabel.isVisible = hasUser || !observationStatus.isVisible
+    }
+
+    internal fun updateMacCaptureSetup(
+        state: SetupStatus?,
+        open: () -> Unit,
+    ) {
+        captureSetup.update(state, open)
+        revalidate()
+        repaint()
     }
 
     public fun updateWorld(text: String) {

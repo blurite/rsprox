@@ -1,8 +1,14 @@
 package net.rsprox.observer.macos
 
 import com.sun.jna.Library
+import com.sun.jna.Memory
 import com.sun.jna.Native
+import com.sun.jna.Pointer
 import com.sun.jna.ptr.IntByReference
+import com.sun.jna.ptr.LongByReference
+import org.w3c.dom.Element
+import org.xml.sax.helpers.DefaultHandler
+import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.nio.file.FileVisitOption
 import java.nio.file.Files
@@ -13,6 +19,8 @@ import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import javax.xml.XMLConstants
+import javax.xml.parsers.DocumentBuilderFactory
 
 /** Installs an on-demand root-owned broker; matching client JDKs are never installed or executed as root. */
 public object MacCaptureService {
@@ -22,10 +30,52 @@ public object MacCaptureService {
     private const val DEBUG_POLICY_BIT = 4
     private const val SOCKET_MODE = 0b110_110_110 // launchd requires decimal file modes (0666).
     private const val STOP_ATTEMPTS = 150
+    private const val MAX_DESCRIPTOR_BYTES = 64 * 1024
+    private const val REGISTRATION_TIMEOUT_SECONDS = 1L
+
+    public enum class ComponentStatus {
+        MISSING,
+        UPDATE_REQUIRED,
+        UNAVAILABLE,
+        READY,
+        UNKNOWN,
+    }
+
+    public data class SetupStatus(
+        public val debuggingAllowed: Boolean?,
+        public val component: ComponentStatus,
+        public val appleSilicon: Boolean?,
+        public val componentPresent: Boolean,
+    ) {
+        public val complete: Boolean get() = debuggingAllowed == true && component == ComponentStatus.READY
+    }
+
+    private val packagedHash: String? by lazy {
+        runCatching {
+            javaClass.getResourceAsStream("/net/rsprox/observer/macos-observer.jar")?.use { input ->
+                val hash = MessageDigest.getInstance("SHA-256")
+                val buffer = ByteArray(65536)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    hash.update(buffer, 0, count)
+                }
+                hash.digest().joinToString("") { "%02x".format(it) }
+            }
+        }.getOrNull()
+    }
 
     @Suppress("ktlint:standard:function-naming")
     private interface Policy : Library {
         fun csr_get_active_config(value: IntByReference): Int
+
+        fun sysctlbyname(
+            name: String,
+            old: Pointer,
+            size: LongByReference,
+            value: Pointer?,
+            valueSize: Long,
+        ): Int
     }
 
     public fun debuggingAllowed(): Boolean? =
@@ -38,6 +88,109 @@ public object MacCaptureService {
     public fun installed(): Boolean = Files.isRegularFile(Path.of(PLIST)) && Files.exists(MacProtocol.socket)
 
     public fun present(): Boolean = Files.exists(Path.of(HOME)) || Files.exists(Path.of(PLIST))
+
+    /** Passive preflight: no authorization, target inspection, socket connection or helper startup. */
+    public fun setupStatus(): SetupStatus {
+        require(System.getProperty("os.name").startsWith("Mac"))
+        return SetupStatus(debuggingAllowed(), componentStatus(), appleSilicon(), present())
+    }
+
+    private fun appleSilicon(): Boolean? =
+        runCatching {
+            Memory(Int.SIZE_BYTES.toLong()).use { value ->
+                val result =
+                    Native.load("System", Policy::class.java).sysctlbyname(
+                        "hw.optional.arm64",
+                        value,
+                        LongByReference(value.size()),
+                        null,
+                        0,
+                    )
+                if (result == 0) {
+                    value.getInt(0) != 0
+                } else if (System.getProperty("os.arch") in setOf("aarch64", "arm64")) {
+                    true
+                } else {
+                    null
+                }
+            }
+        }.getOrNull()
+
+    private fun componentStatus(): ComponentStatus =
+        runCatching {
+            val descriptor = Path.of(PLIST)
+            if (!Files.exists(descriptor)) return ComponentStatus.MISSING
+            if (Files.isSymbolicLink(descriptor) || Files.getOwner(descriptor).name != "root") {
+                return ComponentStatus.UNKNOWN
+            }
+            val hash = packagedHash ?: return ComponentStatus.UNKNOWN
+            val bytes = Files.newInputStream(descriptor).use { it.readNBytes(MAX_DESCRIPTOR_BYTES + 1) }
+            if (!currentDescriptor(bytes, hash)) return ComponentStatus.UPDATE_REQUIRED
+            if (!Files.exists(MacProtocol.socket)) return ComponentStatus.UNAVAILABLE
+            val process =
+                ProcessBuilder("/bin/launchctl", "print", "system/$LABEL")
+                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                    .redirectError(ProcessBuilder.Redirect.DISCARD)
+                    .start()
+            try {
+                if (!process.waitFor(REGISTRATION_TIMEOUT_SECONDS, TimeUnit.SECONDS)) return ComponentStatus.UNKNOWN
+                if (process.exitValue() == 0) ComponentStatus.READY else ComponentStatus.UNAVAILABLE
+            } finally {
+                if (process.isAlive) process.destroyForcibly()
+            }
+        }.getOrDefault(ComponentStatus.UNKNOWN)
+
+    private fun currentDescriptor(
+        bytes: ByteArray,
+        hash: String,
+    ): Boolean {
+        require(bytes.size <= MAX_DESCRIPTOR_BYTES)
+        val factory =
+            DocumentBuilderFactory.newInstance().apply {
+                setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true)
+                setFeature("http://xml.org/sax/features/external-general-entities", false)
+                setFeature("http://xml.org/sax/features/external-parameter-entities", false)
+                setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false)
+                setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "")
+                setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "")
+                isXIncludeAware = false
+                isExpandEntityReferences = false
+            }
+        val builder = factory.newDocumentBuilder().apply { setErrorHandler(DefaultHandler()) }
+        val root = builder.parse(ByteArrayInputStream(bytes)).documentElement
+        require(root.tagName == "plist")
+        val descriptor = dictionary(elements(root).single())
+        if (descriptor["Label"]?.textContent != LABEL) return false
+        val arguments = elements(checkNotNull(descriptor["ProgramArguments"])).map { it.textContent }
+        val jarIndex = arguments.indexOf("-jar") + 1
+        if (jarIndex == 0 || jarIndex >= arguments.size) return false
+        val jar = Path.of(arguments[jarIndex]).normalize()
+        val directory = jar.parent ?: return false
+        if (jar.fileName.toString() != "observer.jar" || directory.parent != Path.of(HOME)) return false
+        if (!directory.fileName.toString().matches(Regex("$hash-[0-9a-f]{64}"))) return false
+        if (Path.of(arguments.first()).normalize() != directory.resolve("runtime/bin/java")) return false
+        val sockets = descriptor["Sockets"]?.let(::dictionary) ?: return false
+        val capture = sockets[MacProtocol.ACTIVATION_SOCKET]?.let(::dictionary) ?: return false
+        return capture["SockPathName"]?.textContent == MacProtocol.socket.toString() &&
+            descriptor["RunAtLoad"]?.tagName != "true" &&
+            descriptor["KeepAlive"] == null
+    }
+
+    private fun elements(parent: Element): List<Element> =
+        (0 until parent.childNodes.length).mapNotNull { parent.childNodes.item(it) as? Element }
+
+    private fun dictionary(parent: Element): Map<String, Element> {
+        require(parent.tagName == "dict")
+        val entries = elements(parent)
+        require(entries.size % 2 == 0)
+        val result =
+            entries.chunked(2).associate { (key, value) ->
+                require(key.tagName == "key")
+                key.textContent to value
+            }
+        require(result.size * 2 == entries.size)
+        return result
+    }
 
     /** The normal macOS administrator prompt is shown only for service installation/replacement. */
     public fun install(): Boolean {

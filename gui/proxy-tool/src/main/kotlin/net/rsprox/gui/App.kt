@@ -12,7 +12,9 @@ import net.rsprox.gui.diagnostics.ApplicationConsole
 import net.rsprox.gui.diagnostics.ConsoleDialog
 import net.rsprox.gui.dialogs.AboutDialog
 import net.rsprox.gui.dialogs.SponsorshipDialog
+import net.rsprox.gui.linux.LinuxCapturePermissionDialog
 import net.rsprox.gui.macos.MacCapturePermissionDialog
+import net.rsprox.gui.macos.MacCaptureSetupPrompt
 import net.rsprox.gui.sessions.SessionPanel
 import net.rsprox.gui.sessions.SessionsPanel
 import net.rsprox.gui.sidebar.SideBar
@@ -158,6 +160,7 @@ public class App {
 
     public fun start() {
         frame.isVisible = true
+        MacCaptureSetupPrompt.start(frame, statusBar::updateMacCaptureSetup)
         recordingCatalog.start()
         thread(isDaemon = true, name = "proxy-target-refresh") {
             if (service.refreshProxyTargetSources()) {
@@ -189,6 +192,7 @@ public class App {
             object : ObservationListener by listener {
                 override fun diagnostic(diagnostic: ObservationDiagnostic) {
                     session.observationDiagnostic(diagnostic)
+                    if (diagnostic.macHelperMissing != null) MacCaptureSetupPrompt.permissionRequired(frame)
                 }
 
                 override fun event(event: ObservationEvent) {
@@ -315,6 +319,28 @@ public class App {
         add(
             JMenu("Help").apply {
                 mnemonic = 'H'.code
+                add(
+                    JMenuItem("Capture…").apply {
+                        addActionListener {
+                            val os = System.getProperty("os.name")
+                            when {
+                                os.startsWith("Mac") -> MacCapturePermissionDialog.show(frame)
+                                os == "Linux" -> LinuxCapturePermissionDialog.show(frame)
+                                else ->
+                                    JOptionPane.showMessageDialog(
+                                        frame,
+                                        "RSProx automatically observes supported clients launched outside RSProx.\n" +
+                                            "Open RSProx first and launch the client normally.\n" +
+                                            "Wait for Waiting for login before logging in.\n" +
+                                            "If capture fails, use Diagnostics… in that tab's footer.",
+                                        "Game capture",
+                                        JOptionPane.INFORMATION_MESSAGE,
+                                    )
+                            }
+                        }
+                    },
+                )
+                addSeparator()
                 val aboutItem = JMenuItem("About")
                 aboutItem.accelerator = KeyStroke.getKeyStroke("F1")
                 aboutItem.mnemonic = 'A'.code
