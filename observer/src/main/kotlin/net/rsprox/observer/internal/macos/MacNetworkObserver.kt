@@ -43,6 +43,9 @@ internal class MacNetworkObserver(
         var awaitingCapture = false
         private var captured = false
         private var deadline = 0L
+        private var outgoingPrefix = 0
+        private var loginAssociated = false
+        private var serverPrefix = 0
         private val probe = ServerLoginProbe()
         val outgoing = TcpStream(budget) { bytes -> accept(false, bytes) }
         val incoming = TcpStream(budget) { bytes -> accept(true, bytes) }
@@ -53,9 +56,28 @@ internal class MacNetworkObserver(
         ) {
             if (game == null && !server) {
                 game = bytes.first().toInt() and 255 == LOGIN_HANDSHAKE
-                if (game == true) reader.loginSent(id, endpoints.server)
+                if (game == true) {
+                    reader.loginStarted(id)
+                    if (!reader.captureOnLoginRequest) reader.loginSent(id, endpoints.server)
+                }
             }
             if (game != true) return
+            if (reader.captureOnLoginRequest && !loginAssociated) {
+                if (server) {
+                    require(serverPrefix <= MAX_LOGIN_PREFIX_BYTES - bytes.size) { "Native login prefix is too large." }
+                    serverPrefix += bytes.size
+                } else {
+                    for (byte in bytes) {
+                        if (outgoingPrefix++ == 0) continue // One-byte game handshake.
+                        require(byte.toInt() and 255 in reader.loginRequestTypes) { "Unexpected native login request." }
+                        reader.loginSent(id, endpoints.server, serverPrefix)
+                        loginAssociated = true
+                        awaitingCapture = true
+                        deadline = System.nanoTime() + CAPTURE_TIMEOUT_NANOS
+                        break
+                    }
+                }
+            }
             mailbox.publish(
                 EventMailbox.Item.Event(
                     ObservationEvent.Bytes(
@@ -65,7 +87,7 @@ internal class MacNetworkObserver(
                     ),
                 ),
             )
-            if (server && !captured && probe.beforeDelivery(bytes)) {
+            if (!reader.captureOnLoginRequest && server && !captured && probe.beforeDelivery(bytes)) {
                 awaitingCapture = true
                 deadline = System.nanoTime() + CAPTURE_TIMEOUT_NANOS
             }
@@ -180,5 +202,6 @@ internal class MacNetworkObserver(
         const val RST = 4
         const val MAX_CONNECTIONS = 64
         const val CAPTURE_TIMEOUT_NANOS = 5_000_000_000L
+        const val MAX_LOGIN_PREFIX_BYTES = 4 * 1024 * 1024
     }
 }

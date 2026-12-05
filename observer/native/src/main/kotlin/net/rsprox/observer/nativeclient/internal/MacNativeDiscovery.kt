@@ -44,13 +44,16 @@ internal class MacNativeDiscovery(
         val client = ObservedClient(identity, process.executable, type)
         return object : ObservedProcess(client, process.parentPid) {
             override fun prepare(options: ObservationOptions): LoginCapture? {
-                if (type != ObservedClientType.NATIVE) return null
                 val memory = MacBroker.executableMemory(process.pid, process.identity)
                 try {
                     require(
                         process.sameInstance(MacProcesses.inspect(process.pid)),
                     ) { "Client process identity changed." }
-                    return MacOsrsLoginCapture(memory, locateMacOsrs(process.executable))
+                    return if (type == ObservedClientType.NATIVE) {
+                        MacOsrsLoginCapture(memory, locateMacOsrs(process.executable))
+                    } else {
+                        MacRs3LoginCapture(memory, locateMacRs3(process.executable))
+                    }
                 } catch (error: Exception) {
                     memory.close()
                     throw error

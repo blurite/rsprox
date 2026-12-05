@@ -3,8 +3,8 @@
 The desktop GUI starts observation automatically on Windows x64, Linux x64 and
 macOS. Windows supports RuneLite, HDOS and the official native OSRS and RS3 clients;
 Linux supports RuneLite, HDOS and the native RS3 OpenGL client. macOS supports
-capture for RuneLite, HDOS and the Intel native OSRS client. RS3 OpenGL detection
-shows **Capture unavailable** while its macOS recording backend is being implemented.
+capture for RuneLite, HDOS and the Intel native OSRS and RS3 OpenGL clients.
+ARM-native game executables still require an additional analyzer.
 Each independently launched client gets a tab.
 Clients launched by RSProx are registered separately and excluded. Closing an
 observed tab detaches and leaves the client running.
@@ -162,7 +162,7 @@ component starts at boot and stays idle without capture subscriptions. macOS may
 identify its background item by the Java runtime's vendor rather than RSProx.
 Updating RSProx's capture component requires another administrator authorization.
 If you already enabled RuneLite capture, use **Reinstall capture component…** to
-add HDOS support. The Recovery step only needs to be done once.
+add newer client support. The Recovery step only needs to be done once.
 
 Only supported same-user processes with matching creation identities can be
 requested over the local socket. The component obtains read-only Mach task ports
@@ -203,6 +203,23 @@ world hop, logout and reloading both saved recordings in the Intel VM.
 The analyzer selects Intel machine code by the executable header. Intel clients
 under Rosetta and ARM-native client binaries still need separate validation and
 ARM-native binaries currently require an additional analyzer.
+
+Native RS3 follows separately allocated cipher states through code-derived lobby
+and game connection paths. A bounded pointer analysis handles calls, stack spills,
+branches and compiler jump tables; ambiguous layouts are rejected. Each flow
+excludes previously captured pairs and the states present at its handshake, then
+validates and reconstructs the new pair by full ISAAC regeneration. The shared
+transport retains the exact server prefix and begins capture on the login request,
+including when TCP splits or combines that request.
+
+Offline Intel layout checks passed for RS3 951 and 952. Controlled checks covered
+200 memory sessions and 60 flows through the production TCP reconstruction code,
+including stale/ambiguous/torn-state rejection and exact byte comparison. A replay
+audit exercised lobby, game and reconnect contexts through the production decoder
+and recorder: all 7,821 server frames matched and the saved recording reopened.
+This does not replace a real Mac login test. The Intel VM has not completed an RS3
+login; its software graphics test did not reach a running game client. Apple
+silicon native RS3 analysis and live validation remain pending.
 
 ## Components
 

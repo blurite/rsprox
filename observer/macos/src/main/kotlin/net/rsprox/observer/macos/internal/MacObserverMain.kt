@@ -87,8 +87,8 @@ public object MacObserverMain {
                     MachMemory(process).use { memory ->
                         val (base, image) =
                             if (role == MacProtocol.EXECUTABLE_MEMORY) {
-                                require(MacProcesses.isNativeOsrs(process)) {
-                                    "Executable memory requires a native OSRS client."
+                                require(MacProcesses.isNativeOsrs(process) || MacProcesses.isNativeRs3(process)) {
+                                    "Executable memory requires a native game client."
                                 }
                                 memory.executable()
                             } else {

@@ -142,8 +142,11 @@ public object MacProcesses {
     public fun isNativeOsrs(process: Process): Boolean =
         process.executable.endsWith("osclient.app/Contents/MacOS/osclient")
 
+    public fun isNativeRs3(process: Process): Boolean = process.executable.fileName.toString() == "rs2client"
+
     internal fun supportsCapture(process: Process): Boolean =
         isNativeOsrs(process) ||
+            isNativeRs3(process) ||
             isRuneLite(process) ||
             isHdos(
                 process,

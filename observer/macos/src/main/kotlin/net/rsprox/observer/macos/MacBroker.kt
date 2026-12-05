@@ -51,13 +51,15 @@ public object MacBroker {
                         when (message) {
                             "This capture service supports RuneLite and HDOS only.",
                             "This capture service supports RuneLite only.",
+                            "This process is not a supported macOS client.",
+                            "Executable memory requires a native OSRS client.",
                             -> true
                             else -> false
                         }
                     if (role == MacProtocol.EXECUTABLE_MEMORY && oldService) {
                         throw MacPermissionException(
                             false,
-                            "Reinstall the macOS capture component to add native OSRS support.",
+                            "Reinstall the macOS capture component to add native client support.",
                         )
                     }
                     if (message == "This capture service supports RuneLite only.") {
