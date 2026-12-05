@@ -109,8 +109,8 @@ public class CamTargetV3(
         public val index: Int,
     ) : CamTargetType {
         init {
-            require(index in 0..<2048) {
-                "World entity target index must be in range of 0..<2048"
+            require(index in 0..<4096) {
+                "World entity target index must be in range of 0..<4096"
             }
         }
 
