@@ -2,6 +2,7 @@ package net.rsprox.gui
 
 import com.formdev.flatlaf.FlatClientProperties
 import com.formdev.flatlaf.extras.components.FlatLabel
+import com.formdev.flatlaf.extras.components.FlatSeparator
 import net.miginfocom.swing.MigLayout
 import net.rsprox.gui.components.SponsorButton
 import net.rsprox.gui.components.SwitchCheckBox
@@ -12,7 +13,6 @@ import java.awt.Component
 import java.awt.Cursor
 import java.awt.Desktop
 import java.awt.Dimension
-import java.awt.Font
 import java.awt.Rectangle
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
@@ -196,7 +196,7 @@ public class HomePanel(
         }
 
     private fun createCaptureClients(os: String): JPanel =
-        JPanel(MigLayout("ins 0, gapy 5, fillx, wrap 1", "[grow, fill]")).apply {
+        JPanel(MigLayout("ins 0, gapy 4, fillx, wrap 1", "[grow, fill]")).apply {
             isOpaque = false
             val platform =
                 when {
@@ -209,38 +209,19 @@ public class HomePanel(
                 add(FlatLabel().apply { text = "Capture is unavailable on this operating system." })
                 return@apply
             }
-            add(
-                FlatLabel().apply {
-                    text = "Supported on $platform"
-                    useStyleClass(STYLE_MUTED_LABEL)
-                },
-            )
-            add(
-                FlatLabel().apply {
-                    text = "Old School RuneScape"
-                    font = font.deriveFont(Font.BOLD)
-                },
-                "gaptop 4",
-            )
-            add(captureClientLabel("RuneLite", SessionType.RuneLite), "gapleft 8")
-            add(captureClientLabel("HDOS", SessionType.HDOS), "gapleft 8")
+            add(captureClientLabel("RuneLite", SessionType.RuneLite))
+            add(captureClientLabel("HDOS", SessionType.HDOS))
             if (platform != "Linux") {
-                add(captureClientLabel("Official Client", SessionType.Native), "gapleft 8")
+                add(captureClientLabel("Official Client", SessionType.Native))
             }
-            add(
-                FlatLabel().apply {
-                    text = "RuneScape 3"
-                    font = font.deriveFont(Font.BOLD)
-                },
-                "gaptop 5",
-            )
+            add(FlatSeparator(), "growx, gapy 3 3")
             val rs3 =
                 when (platform) {
                     "Windows" -> "Official Client (OpenGL / Vulkan)"
                     "macOS" -> "Official Client (OpenGL)"
                     else -> "Native Linux Client (OpenGL)"
                 }
-            add(captureClientLabel(rs3, SessionType.RS3), "gapleft 8")
+            add(captureClientLabel(rs3, SessionType.RS3))
         }
 
     private fun captureClientLabel(
@@ -251,6 +232,8 @@ public class HomePanel(
             text = name
             icon = type.icon
             iconTextGap = 7
+            toolTipText = type.displayName
+            accessibleContext.accessibleName = "${type.displayName}: $name"
         }
 
     private fun createSupportedRevisionsSection(): JPanel =
