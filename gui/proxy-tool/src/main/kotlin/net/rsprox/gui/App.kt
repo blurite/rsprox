@@ -55,7 +55,7 @@ public class App {
     private val launchBar: LaunchBar = LaunchBar(sessionsPanel)
     private val sessionWorkspaceLayout: CardLayout = CardLayout()
     private val sessionWorkspacePanel: JPanel = JPanel(sessionWorkspaceLayout)
-    private val replayPanel: ReplayPanel = ReplayPanel { path -> recordRecentReplayDump(path) }
+    private val replayPanel: ReplayPanel = ReplayPanel()
     private val transcriptionManager: TranscriptionManager = TranscriptionManager()
     private val recordingCatalog = service.createRecordingCatalog()
     private val recordingsPanel by lazy {
@@ -463,7 +463,6 @@ public class App {
                 osrsRevisions = service.decoderLoader.supportedRevisions,
                 onReplay = { openReplayPanel() },
                 onBrowseRecordings = { openRecordingsPanel() },
-                onReplayDump = { openReplayDump(it) },
                 onOpenLogs = { openBinaryLogsFolder() },
                 onReportBug = { openUrl(BUG_REPORT_URI) },
                 automaticCaptureEnabled = service.isAutomaticCaptureEnabled(),
@@ -491,11 +490,6 @@ public class App {
     private fun openReplayDump(path: Path) {
         openReplayPanel()
         replayPanel.openReplayFile(path)
-    }
-
-    private fun recordRecentReplayDump(path: Path) {
-        RecentReplayDumps.record(path)
-        homePanel.refreshRecentDumps()
     }
 
     private fun openBinaryLogsFolder() {

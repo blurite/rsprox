@@ -2,7 +2,6 @@ package net.rsprox.gui
 
 import com.formdev.flatlaf.FlatClientProperties
 import com.formdev.flatlaf.extras.components.FlatLabel
-import com.formdev.flatlaf.extras.components.FlatSeparator
 import net.miginfocom.swing.MigLayout
 import net.rsprox.gui.components.SponsorButton
 import net.rsprox.gui.components.SwitchCheckBox
@@ -13,14 +12,11 @@ import java.awt.Component
 import java.awt.Cursor
 import java.awt.Desktop
 import java.awt.Dimension
+import java.awt.Font
 import java.awt.Rectangle
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
 import java.net.URI
-import java.nio.file.Files
-import java.nio.file.Path
-import java.text.DateFormat
-import java.util.Date
 import javax.swing.BorderFactory
 import javax.swing.JComponent
 import javax.swing.JPanel
@@ -36,7 +32,6 @@ public class HomePanel(
     private val osrsRevisions: List<Int>,
     private val onReplay: () -> Unit,
     private val onBrowseRecordings: () -> Unit,
-    private val onReplayDump: (Path) -> Unit,
     private val onOpenLogs: () -> Unit,
     private val onReportBug: () -> Unit,
     automaticCaptureEnabled: Boolean,
@@ -47,7 +42,6 @@ public class HomePanel(
             isSelected = automaticCaptureEnabled
             addActionListener { onAutomaticCapture(isSelected) }
         }
-    private var recentDumpRowsPanel: JPanel? = null
     private val osrsVersionWarning = versionWarningBadge()
     private val rs3VersionWarning = versionWarningBadge()
     private val rs3LiveRevisions =
@@ -117,11 +111,6 @@ public class HomePanel(
         rs3VersionWarning.showNewVersion(versions.runeScape, rs3LiveRevisions.maxOrNull())
     }
 
-    public fun refreshRecentDumps() {
-        val rowsPanel = recentDumpRowsPanel ?: return
-        populateRecentDumps(rowsPanel)
-    }
-
     internal fun focusAutomaticCapture() {
         automaticCapture.scrollRectToVisible(Rectangle(automaticCapture.size))
         automaticCapture.requestFocusInWindow()
@@ -164,10 +153,9 @@ public class HomePanel(
         return JPanel(MigLayout("ins 0, gap 18, fillx", "[500!, fill][352!, fill]", "[]")).apply {
             isOpaque = false
             add(
-                JPanel(MigLayout("ins 0, gapy 18, fillx", "[fill, grow]", "[][][][]")).apply {
+                JPanel(MigLayout("ins 0, gapy 18, fillx", "[fill, grow]", "[][][]")).apply {
                     isOpaque = false
                     minimumSize = Dimension(0, 0)
-                    add(createAutomaticCaptureSection(), "growx, top, wrap")
                     add(createLaunchSection(), "growx, top, wrap")
                     add(createSupportedRevisionsSection(), "growx, top, wrap")
                     add(createSponsorSection(), "growx, top, hmin 156")
@@ -183,7 +171,7 @@ public class HomePanel(
                         "growx, top, wrap",
                     )
                     add(createActionPanel("Replay", "Open the replay tool.", onReplay), "growx, top, wrap")
-                    add(createRecentDumpsSection(), "growx, top, wrap")
+                    add(createAutomaticCaptureSection(), "growx, top, wrap")
                     add(createQuickLinksSection(), "growx, top")
                 },
                 "w 352!, growx, top",
@@ -199,35 +187,70 @@ public class HomePanel(
 
     private fun createAutomaticCaptureSection(): JPanel =
         createPanel(
-            "Automatic Capture · Experimental",
-            "<html>Capture clients opened normally or through Jagex Launcher.<br>" +
-                "Enable to check permissions and start detecting clients.</html>",
+            "Automatic Capture",
+            "<html>Capture clients opened normally or<br>through Jagex Launcher.</html>",
+            headerBadge = badge("contrast(\$Panel.background,#9a4800,#ffa657)").apply { text = "Experimental" },
         ).apply {
-            add(
-                FlatLabel().apply {
-                    text = captureClientSupport(System.getProperty("os.name"))
-                    useStyleClass(STYLE_MUTED_LABEL)
-                },
-                "growx, gaptop 6, wrap",
-            )
-            add(automaticCapture, "alignx left, gaptop 8")
+            add(automaticCapture, "alignx left, gaptop 8, wrap")
+            add(createCaptureClients(System.getProperty("os.name")), "growx, gaptop 8")
         }
 
-    private fun captureClientSupport(os: String): String =
-        when {
-            os.startsWith("Windows") ->
-                "<html>Supported on Windows:<br>" +
-                    "OSRS: RuneLite, HDOS, official client<br>" +
-                    "RS3: official client (OpenGL or Vulkan)</html>"
-            os.startsWith("Mac") ->
-                "<html>Supported on macOS:<br>" +
-                    "OSRS: RuneLite, HDOS, official client<br>" +
-                    "RS3: official client (OpenGL)</html>"
-            os == "Linux" ->
-                "<html>Supported on Linux:<br>" +
-                    "OSRS: RuneLite, HDOS<br>" +
-                    "RS3: native Linux client (OpenGL)</html>"
-            else -> "Automatic capture is unavailable on this operating system."
+    private fun createCaptureClients(os: String): JPanel =
+        JPanel(MigLayout("ins 0, gapy 5, fillx, wrap 1", "[grow, fill]")).apply {
+            isOpaque = false
+            val platform =
+                when {
+                    os.startsWith("Windows") -> "Windows"
+                    os.startsWith("Mac") -> "macOS"
+                    os == "Linux" -> "Linux"
+                    else -> null
+                }
+            if (platform == null) {
+                add(FlatLabel().apply { text = "Capture is unavailable on this operating system." })
+                return@apply
+            }
+            add(
+                FlatLabel().apply {
+                    text = "Supported on $platform"
+                    useStyleClass(STYLE_MUTED_LABEL)
+                },
+            )
+            add(
+                FlatLabel().apply {
+                    text = "Old School RuneScape"
+                    font = font.deriveFont(Font.BOLD)
+                },
+                "gaptop 4",
+            )
+            add(captureClientLabel("RuneLite", SessionType.RuneLite), "gapleft 8")
+            add(captureClientLabel("HDOS", SessionType.HDOS), "gapleft 8")
+            if (platform != "Linux") {
+                add(captureClientLabel("Official Client", SessionType.Native), "gapleft 8")
+            }
+            add(
+                FlatLabel().apply {
+                    text = "RuneScape 3"
+                    font = font.deriveFont(Font.BOLD)
+                },
+                "gaptop 5",
+            )
+            val rs3 =
+                when (platform) {
+                    "Windows" -> "Official Client (OpenGL / Vulkan)"
+                    "macOS" -> "Official Client (OpenGL)"
+                    else -> "Native Linux Client (OpenGL)"
+                }
+            add(captureClientLabel(rs3, SessionType.RS3), "gapleft 8")
+        }
+
+    private fun captureClientLabel(
+        name: String,
+        type: SessionType,
+    ): FlatLabel =
+        FlatLabel().apply {
+            text = name
+            icon = type.icon
+            iconTextGap = 7
         }
 
     private fun createSupportedRevisionsSection(): JPanel =
@@ -282,7 +305,7 @@ public class HomePanel(
             } else {
                 "contrast(\$Panel.background,#116329,#7ee787)"
             }
-        return versionBadge(accent).apply {
+        return badge(accent).apply {
             text = range
             toolTipText = channel
             accessibleContext.accessibleName = "$channel versions $range"
@@ -290,7 +313,7 @@ public class HomePanel(
     }
 
     private fun versionWarningBadge(): FlatLabel =
-        versionBadge("contrast(\$Panel.background,#b4232d,#ff7b83)").apply {
+        badge("contrast(\$Panel.background,#b4232d,#ff7b83)").apply {
             isVisible = false
         }
 
@@ -309,7 +332,7 @@ public class HomePanel(
         isVisible = true
     }
 
-    private fun versionBadge(accent: String): FlatLabel =
+    private fun badge(accent: String): FlatLabel =
         FlatLabel().apply {
             isOpaque = true
             putClientProperty(
@@ -331,19 +354,6 @@ public class HomePanel(
         }
         return ranges.joinToString { range ->
             if (range.first == range.last) "${range.first}" else "${range.first}–${range.last}"
-        }
-    }
-
-    private fun createRecentDumpsSection(): JPanel {
-        return createPanel("Recent Dumps", "Quick replay from history.").apply {
-            val rowsPanel =
-                JPanel(MigLayout("ins 0, gapy 0, fillx", "[fill, grow]", "[]")).apply {
-                    isOpaque = false
-                    minimumSize = Dimension(0, 0)
-                }
-            recentDumpRowsPanel = rowsPanel
-            add(rowsPanel, "growx, gaptop 12")
-            populateRecentDumps(rowsPanel)
         }
     }
 
@@ -372,19 +382,30 @@ public class HomePanel(
         subtitle: String? = null,
         titleSizeDelta: Float = 4f,
         action: (() -> Unit)? = null,
+        headerBadge: FlatLabel? = null,
     ): JPanel {
         return JPanel(MigLayout("ins 18, gap 5, fillx, wrap 1", "[fill, grow]", "[][]")).apply {
             minimumSize = Dimension(0, 0)
             useStyleClass(STYLE_HOME_CARD)
-            add(
+            val heading =
                 FlatLabel().apply {
                     text = title
                     useStyleClass(STYLE_ACCENT_LABEL)
                     font = font.deriveFont(font.size2D + titleSizeDelta)
                     horizontalAlignment = SwingConstants.LEFT
-                },
-                "growx, wrap",
-            )
+                }
+            if (headerBadge == null) {
+                add(heading, "growx, wrap")
+            } else {
+                add(
+                    JPanel(MigLayout("ins 0, gap 8, fillx", "[grow, fill][]", "[center]")).apply {
+                        isOpaque = false
+                        add(heading, "growx")
+                        add(headerBadge, "alignx right")
+                    },
+                    "growx, wrap",
+                )
+            }
             if (subtitle != null) {
                 add(
                     FlatLabel().apply {
@@ -407,40 +428,6 @@ public class HomePanel(
         return createPanel(title, subtitle, titleSizeDelta = 2f, action = action)
     }
 
-    private fun createRecentDumpRow(dump: RecentDump): JPanel {
-        return createInteractiveRow(
-            title = dump.path.fileName?.toString() ?: dump.path.toString(),
-            subtitle = "${dump.modifiedText}  |  ${dump.parentText}",
-            trailing = null,
-            action = { onReplayDump(dump.path) },
-        ).apply {
-            toolTipText = dump.path.toString()
-        }
-    }
-
-    private fun populateRecentDumps(rowsPanel: JPanel) {
-        rowsPanel.removeAll()
-        val dumps = recentDumps()
-        if (dumps.isEmpty()) {
-            rowsPanel.add(
-                FlatLabel().apply {
-                    text = "No replay dumps opened yet."
-                    useStyleClass(STYLE_MUTED_LABEL)
-                },
-                "gaptop 2",
-            )
-        } else {
-            dumps.forEachIndexed { index, dump ->
-                if (index > 0) {
-                    rowsPanel.add(FlatSeparator(), "growx, wrap")
-                }
-                rowsPanel.add(createRecentDumpRow(dump), "growx, wrap")
-            }
-        }
-        rowsPanel.revalidate()
-        rowsPanel.repaint()
-    }
-
     private fun createLinkRow(
         title: String,
         subtitle: String,
@@ -449,7 +436,6 @@ public class HomePanel(
         return createInteractiveRow(
             title = title,
             subtitle = subtitle,
-            trailing = null,
             action = action,
         )
     }
@@ -457,10 +443,9 @@ public class HomePanel(
     private fun createInteractiveRow(
         title: String,
         subtitle: String,
-        trailing: String?,
         action: (() -> Unit)?,
     ): JPanel {
-        return JPanel(MigLayout("ins 7 4 7 4, gap 8, fillx", "[fill, grow][]", "[][]")).apply {
+        return JPanel(MigLayout("ins 7 4 7 4, gap 8, fillx", "[fill, grow]", "[][]")).apply {
             minimumSize = Dimension(0, 0)
             useStyleClass(STYLE_HOME_ROW)
             add(
@@ -469,18 +454,8 @@ public class HomePanel(
                     toolTipText = title
                     horizontalAlignment = SwingConstants.LEFT
                 },
-                if (trailing == null) "spanx 2, growx, wrap" else "growx",
+                "growx, wrap",
             )
-            if (trailing != null) {
-                add(
-                    FlatLabel().apply {
-                        text = trailing
-                        useStyleClass(STYLE_ACCENT_LABEL)
-                        horizontalAlignment = SwingConstants.RIGHT
-                    },
-                    "wrap",
-                )
-            }
             add(
                 FlatLabel().apply {
                     text = subtitle
@@ -488,7 +463,7 @@ public class HomePanel(
                     toolTipText = subtitle
                     horizontalAlignment = SwingConstants.LEFT
                 },
-                "spanx 2, growx",
+                "growx",
             )
             action?.let { installHoverAction(this, STYLE_HOME_ROW, STYLE_HOME_ROW_HOVER, it) }
         }
@@ -551,31 +526,6 @@ public class HomePanel(
             return
         }
         runCatching { Desktop.getDesktop().browse(uri) }
-    }
-
-    private fun recentDumps(): List<RecentDump> {
-        return RecentReplayDumps
-            .list(3)
-            .map { path ->
-                RecentDump(
-                    path = path,
-                    modified = Files.getLastModifiedTime(path).toMillis(),
-                )
-            }
-    }
-
-    private data class RecentDump(
-        val path: Path,
-        val modified: Long,
-    ) {
-        val modifiedText: String =
-            DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(modified))
-        val parentText: String =
-            path.parent
-                ?.fileName
-                ?.toString()
-                ?.takeLast(28)
-                ?: path.parent?.toString().orEmpty()
     }
 
     private companion object {
