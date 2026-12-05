@@ -149,7 +149,7 @@ permissions…** also opens it without an observed client:
    reboots. It is not a permission granted only to RSProx. macOS reports a custom
    configuration. See Apple's [Recovery and SIP documentation](https://developer.apple.com/library/archive/documentation/Security/Conceptual/System_Integrity_Protection_Guide/ConfiguringSystemIntegrityProtection/ConfiguringSystemIntegrityProtection.html).
 2. Click **Enable capture…** and approve the macOS administrator prompt. RSProx
-   installs its background component once. Leave the client at its login screen
+   installs its on-demand capture component once. Leave the client at its login screen
    so preparation can retry automatically when access becomes available.
 
 The root-owned component lives in
@@ -158,11 +158,17 @@ The root-owned component lives in
 `/var/run/net.rsprox.observer.sock`. Installation copies RSProx's current Java
 runtime into this directory and verifies the staged artifacts before registration.
 It does not run the matching client JDK or SA reader as administrator. The
-component starts at boot and stays idle without capture subscriptions. macOS may
-identify its background item by the Java runtime's vendor rather than RSProx.
+component starts only when RSProx requests memory or traffic capture. launchd owns
+the listening socket while the component is stopped; no helper JVM runs when it
+is unused. Connections remain open while RSProx observes a client, including at
+its login screen. After the last connection closes, the component exits within
+roughly ten seconds, including when RSProx closes or crashes. A later request
+starts a fresh component automatically. macOS may identify its registered
+background item by the Java runtime's vendor rather than RSProx.
 Updating RSProx's capture component requires another administrator authorization.
 If you already enabled RuneLite capture, use **Reinstall capture component…** to
-add newer client support. The Recovery step only needs to be done once.
+add newer client support or switch an older installation to on-demand startup.
+The Recovery step only needs to be done once.
 
 Only supported same-user processes with matching creation identities can be
 requested over the local socket. The component obtains read-only Mach task ports
@@ -180,7 +186,7 @@ from the initial states. A bounded retry handles concurrent JVM changes; failure
 stops observation without pausing the client. Login, logout and new connections
 remain independent in the same observed tab.
 
-Use **Remove component…** to stop and uninstall the background component with an
+Use **Remove component…** to stop and uninstall the on-demand component with an
 administrator prompt. This leaves the system debugging policy unchanged. To
 restore standard SIP protections, run `csrutil enable` from Recovery and restart.
 

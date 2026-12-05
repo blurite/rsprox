@@ -14,12 +14,14 @@ import java.util.concurrent.TimeUnit
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
-/** Installs a persistent root-owned broker; matching client JDKs are never installed or executed as root. */
+/** Installs an on-demand root-owned broker; matching client JDKs are never installed or executed as root. */
 public object MacCaptureService {
     private const val LABEL = "net.rsprox.observer"
     private const val HOME = "/Library/Application Support/RSProx/Observer"
     private const val PLIST = "/Library/LaunchDaemons/$LABEL.plist"
     private const val DEBUG_POLICY_BIT = 4
+    private const val SOCKET_MODE = 0b110_110_110 // launchd requires decimal file modes (0666).
+    private const val STOP_ATTEMPTS = 150
 
     @Suppress("ktlint:standard:function-naming")
     private interface Policy : Library {
@@ -122,7 +124,7 @@ public object MacCaptureService {
                             PLIST,
                         )}; then /usr/bin/install -m 600 ${quote(PLIST)} ${quote("$HOME/service.plist.previous")}; fi",
                     )
-                    appendLine("/bin/launchctl bootout system/$LABEL 2>/dev/null || true")
+                    appendLine(stopService())
                     appendLine(
                         "if test -S ${quote(
                             MacProtocol.socket.toString(),
@@ -146,7 +148,7 @@ public object MacCaptureService {
                 }
             if (!authorize(
                     command,
-                    "RSProx needs permission to install its background capture component.",
+                    "RSProx needs permission to install its on-demand capture component.",
                 )
             ) {
                 return false
@@ -155,7 +157,7 @@ public object MacCaptureService {
                 if (installed()) return true
                 Thread.sleep(100)
             }
-            throw IOException("The macOS capture component was registered but did not start.")
+            throw IOException("The macOS capture component was registered but its listener is unavailable.")
         } finally {
             Files.newDirectoryStream(staging).use { files -> files.forEach(Files::deleteIfExists) }
             Files.deleteIfExists(staging)
@@ -173,7 +175,7 @@ public object MacCaptureService {
                 appendLine(
                     "if test -d ${quote(HOME)}; then test \"${'$'}(/usr/bin/stat -f %u ${quote(HOME)})\" = 0; fi",
                 )
-                appendLine("/bin/launchctl bootout system/$LABEL 2>/dev/null || true")
+                appendLine(stopService())
                 appendLine("/bin/rm -f ${quote(PLIST)}")
                 appendLine(
                     "if test -S ${quote(
@@ -182,7 +184,7 @@ public object MacCaptureService {
                 )
                 appendLine("/bin/rm -rf ${quote(HOME)}")
             }
-        return authorize(command, "RSProx needs permission to remove its background capture component.")
+        return authorize(command, "RSProx needs permission to remove its on-demand capture component.")
     }
 
     private fun authorize(
@@ -257,6 +259,24 @@ public object MacCaptureService {
         expected: String,
     ): String = "test \"${'$'}(/usr/bin/shasum -a 256 ${quote(path)} | /usr/bin/cut -d ' ' -f 1)\" = '$expected'"
 
+    /** Older brokers unlink their socket on exit; wait before replacing the listener or installed files. */
+    private fun stopService(): String =
+        """
+        previous_pid=${'$'}(/bin/launchctl print system/$LABEL 2>/dev/null | /usr/bin/awk '${'$'}1 == "pid" { print ${'$'}3; exit }')
+        /bin/launchctl bootout system/$LABEL 2>/dev/null || true
+        if test -n "${'$'}previous_pid"; then
+          attempts=0
+          while /bin/kill -0 "${'$'}previous_pid" 2>/dev/null; do
+            if test "${'$'}attempts" -ge $STOP_ATTEMPTS; then
+              echo 'The previous capture component did not stop.' >&2
+              exit 1
+            fi
+            attempts=${'$'}((attempts + 1))
+            /bin/sleep 0.1
+          done
+        fi
+        """.trimIndent()
+
     private fun plist(directory: String): String =
         """
         <?xml version="1.0" encoding="UTF-8"?>
@@ -270,9 +290,12 @@ public object MacCaptureService {
             <string>-Djna.nosys=true</string><string>-Duser.home=$HOME</string>
             <string>-jar</string><string>$directory/observer.jar</string>
           </array>
-          <key>RunAtLoad</key><true/>
-          <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
-          <key>ThrottleInterval</key><integer>10</integer>
+          <key>Sockets</key><dict><key>${MacProtocol.ACTIVATION_SOCKET}</key><dict>
+            <key>SockPathName</key><string>${MacProtocol.socket}</string>
+            <key>SockPathMode</key><integer>$SOCKET_MODE</integer>
+            <key>SockType</key><string>stream</string>
+          </dict></dict>
+          <key>ThrottleInterval</key><integer>1</integer>
           <key>ProcessType</key><string>Background</string>
           <key>StandardErrorPath</key><string>$HOME/service.log</string>
         </dict></plist>

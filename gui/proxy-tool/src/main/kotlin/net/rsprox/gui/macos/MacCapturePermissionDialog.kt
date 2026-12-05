@@ -98,11 +98,12 @@ internal object MacCapturePermissionDialog {
             panel.add(paragraph("To restore the standard SIP configuration later, run this from Recovery:"))
             panel.add(commandBox("csrutil enable", error), "growx")
         }
-        panel.add(paragraph("<b>2. Enable RSProx's background capture component.</b>"))
+        panel.add(paragraph("<b>2. Enable RSProx's on-demand capture component.</b>"))
         panel.add(
             paragraph(
                 "Approve the administrator prompt. The component reads supported clients and captures their traffic. " +
-                    "It stays idle when RSProx is not observing a client.",
+                    "It starts when needed and exits within 10 seconds after capture connections close. " +
+                    "No capture process stays running while it is unused.",
             ),
         )
         val install =

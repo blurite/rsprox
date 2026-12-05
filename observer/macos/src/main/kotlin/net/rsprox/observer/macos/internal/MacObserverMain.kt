@@ -3,22 +3,23 @@ package net.rsprox.observer.macos.internal
 import net.rsprox.observer.macos.MacPermissionException
 import net.rsprox.observer.macos.MacProcesses
 import net.rsprox.observer.macos.MacProtocol
-import org.newsclub.net.unix.AFUNIXServerSocket
 import org.newsclub.net.unix.AFUNIXSocket
-import org.newsclub.net.unix.AFUNIXSocketAddress
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.EOFException
 import java.io.IOException
-import java.nio.file.Files
-import java.nio.file.attribute.PosixFilePermissions
+import java.net.SocketTimeoutException
 import java.util.concurrent.Semaphore
+import java.util.concurrent.TimeUnit
 
-/** Installed root-owned service. No command execution, target writes, suspension, or JDK loading. */
+/** On-demand root-owned service. No command execution, target writes, suspension, or JDK loading. */
 public object MacObserverMain {
-    private val slots = Semaphore(32)
+    private const val MAX_CONNECTIONS = 32
+    private const val ACCEPT_TIMEOUT_MILLIS = 1000
+    private val idleTimeoutNanos = TimeUnit.SECONDS.toNanos(10)
+    private val slots = Semaphore(MAX_CONNECTIONS)
 
     @JvmStatic
     public fun main(args: Array<String>) {
@@ -29,26 +30,27 @@ public object MacObserverMain {
             return
         }
         require(args.isEmpty())
-        if (Files.exists(MacProtocol.socket)) {
-            val listening =
-                runCatching {
-                    AFUNIXSocket.newInstance().use { it.connect(AFUNIXSocketAddress.of(MacProtocol.socket), 1000) }
-                }.isSuccess
-            require(!listening) { "Another macOS capture service is already running." }
-            require(!Files.isSymbolicLink(MacProtocol.socket) && Files.getOwner(MacProtocol.socket).name == "root")
-            Files.delete(MacProtocol.socket)
-        }
-        AFUNIXServerSocket.newInstance().use { server ->
-            server.bind(AFUNIXSocketAddress.of(MacProtocol.socket))
-            Files.setPosixFilePermissions(MacProtocol.socket, PosixFilePermissions.fromString("rw-rw-rw-"))
-            Runtime.getRuntime().addShutdownHook(
-                Thread {
-                    server.close()
-                    Files.deleteIfExists(MacProtocol.socket)
-                },
-            )
+        LaunchdSocket.open().use { server ->
+            server.soTimeout = ACCEPT_TIMEOUT_MILLIS
+            Runtime.getRuntime().addShutdownHook(Thread { server.close() })
+            var idleSince = System.nanoTime()
             while (!server.isClosed) {
-                val socket = server.accept() as AFUNIXSocket
+                val socket =
+                    try {
+                        server.accept() as AFUNIXSocket
+                    } catch (_: SocketTimeoutException) {
+                        val now = System.nanoTime()
+                        if (slots.availablePermits() != MAX_CONNECTIONS) {
+                            idleSince = now
+                        } else if (now - idleSince >= idleTimeoutNanos) {
+                            return
+                        }
+                        continue
+                    } catch (error: IOException) {
+                        if (server.isClosed) return
+                        throw error
+                    }
+                idleSince = System.nanoTime()
                 if (!slots.tryAcquire()) {
                     socket.close()
                     continue

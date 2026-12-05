@@ -19,5 +19,6 @@ internal object MacProtocol {
     const val MAX_READ = 1024 * 1024
     const val MAX_PACKET = 1024 * 1024
     const val MAX_BUFFER = 64 * 1024 * 1024
+    const val ACTIVATION_SOCKET = "Capture"
     val socket: Path = Path.of("/var/run/net.rsprox.observer.sock")
 }
