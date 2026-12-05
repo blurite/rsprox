@@ -1,8 +1,5 @@
 package net.rsprox.observer.nativeclient.internal
 
-import com.github.icedland.iced.x86.Mnemonic
-import com.github.icedland.iced.x86.OpKind
-import com.github.icedland.iced.x86.Register
 import net.rsprox.observer.nativeclient.internal.MacPointerFlow.Value
 import java.nio.file.Path
 
@@ -18,14 +15,22 @@ internal data class MacRs3Layout(
     )
 }
 
-internal fun locateMacRs3(path: Path): MacRs3Layout = MacRs3Analyzer(MacNativeImage(path)).locate()
+@JvmOverloads
+internal fun locateMacRs3(
+    path: Path,
+    architecture: MacNativeArchitecture? = null,
+): MacRs3Layout = MacRs3Analyzer(MacNativeImage(path, architecture)).locate()
 
 /** Proves the heap stores and their singleton owner through compiled calls, callbacks and vtables. */
 private class MacRs3Analyzer(
     private val image: MacNativeImage,
 ) {
-    private val code = MacX64Code(image)
-    private val flows = HashMap<Long, MacPointerFlow>()
+    private val code: MacRs3Code =
+        when (image.architecture) {
+            MacNativeArchitecture.X64 -> MacX64Rs3Code(image)
+            MacNativeArchitecture.ARM64 -> MacArmRs3Code(image)
+        }
+    private val receiver get() = code.receiver
 
     private data class PairOwner(
         val function: Long,
@@ -42,51 +47,24 @@ private class MacRs3Analyzer(
     fun locate(): MacRs3Layout {
         val initializer = code.initializer()
         val owners =
-            code.callsTo(initializer).groupBy { it.body.first().ip }.values.mapNotNull { sites ->
+            code.callsTo(initializer).groupBy { it.function }.values.mapNotNull { sites ->
                 if (sites.size != 2) return@mapNotNull null
-                val flow =
-                    flow(
-                        sites
-                            .first()
-                            .body
-                            .first()
-                            .ip,
-                    )
+                val flow = flow(sites.first().function)
                 val allocations =
                     sites.map { site ->
                         val value =
-                            flow.register(site.index, Register.RDI).singleOrNull() as? Value.Returned
+                            flow.argument(site.index).singleOrNull() as? Value.Returned
                                 ?: error("Native RS3 cipher initialization has no unique allocation.")
-                        val allocation = flow.body.indexOfFirst { it.ip == value.call }
-                        require(allocation >= 0 && flow.body[allocation].mnemonic == Mnemonic.CALL)
-                        val size =
-                            flow.body.subList(maxOf(0, allocation - 4), allocation).lastOrNull {
-                                it.mnemonic == Mnemonic.MOV &&
-                                    it.op0Kind == OpKind.REGISTER &&
-                                    Register.getFullRegister(it.op0Register) == Register.RDI
-                            }
-                        require(size?.op1Kind == OpKind.IMMEDIATE32 && size.getImmediate(1) == STATE_BYTES) {
-                            "Native RS3 cipher allocation size changed."
-                        }
+                        require(flow.allocation(value, STATE_BYTES)) { "Native RS3 cipher allocation size changed." }
                         value
                     }
                 require(allocations.distinct().size == 2)
                 val stores =
                     allocations.map { allocation ->
-                        flow.body.indices
-                            .mapNotNull { index ->
-                                val instruction = flow.body[index]
-                                if (instruction.mnemonic == Mnemonic.MOV &&
-                                    instruction.op0Kind == OpKind.MEMORY &&
-                                    instruction.op1Kind == OpKind.REGISTER &&
-                                    Register.getSize(instruction.op1Register) == 8 &&
-                                    flow.register(index, instruction.op1Register) == setOf(allocation)
-                                ) {
-                                    flow.address(index).singleOrNull() as? Value.Offset
-                                } else {
-                                    null
-                                }
-                            }.filter { pointerPath(it.parent) != null }
+                        flow
+                            .stores(allocation)
+                            .filterIsInstance<Value.Offset>()
+                            .filter { pointerPath(it.parent) != null }
                             .distinct()
                             .singleOrNull()
                             ?: error("Cannot uniquely identify a native RS3 cipher owner store.")
@@ -94,18 +72,13 @@ private class MacRs3Analyzer(
                 require(stores[0].parent == stores[1].parent && stores[0].bytes != stores[1].bytes) {
                     "Native RS3 cipher states do not share a verified connection."
                 }
-                PairOwner(flow.body.first().ip, stores[0].parent, stores[0].bytes, stores[1].bytes)
+                PairOwner(sites.first().function, stores[0].parent, stores[0].bytes, stores[1].bytes)
             }
         require(owners.size in 2..4) { "Cannot identify both native RS3 lobby and game cipher owners." }
         val bindings =
             owners.map { owner ->
                 val direct = bindCalls(owner.function, owner.connection)
-                val callbacks =
-                    code
-                        .references(owner.function)
-                        .filter {
-                            it.body[it.index].mnemonic == Mnemonic.LEA
-                        }.flatMap { reference -> bindStoredObject(reference.body.first().ip, owner.connection) }
+                val callbacks = code.references(owner.function).flatMap { bindStoredObject(it, owner.connection) }
                 (direct + callbacks).distinct()
             }
         val common = bindings.map { group -> group.map { it.vtable }.toSet() }.reduce(Set<Long>::intersect)
@@ -121,39 +94,27 @@ private class MacRs3Analyzer(
         val roots =
             code
                 .references(vtable)
-                .filter { reference ->
-                    val flow = flow(reference.body.first().ip)
-                    stores(flow, Value.Global(vtable)).any { it == THIS }
-                }.flatMap { reference ->
-                    code
-                        .callsTo(reference.body.first().ip)
-                        .filter { call ->
-                            call.body.drop(call.index + 1).take(5).any {
-                                it.mnemonic == Mnemonic.MOV &&
-                                    it.op0Kind == OpKind.MEMORY &&
-                                    it.isIPRelativeMemoryOperand
-                            }
-                        }.flatMap { call ->
-                            val flow = flow(call.body.first().ip)
-                            val instance = flow.register(call.index, Register.RDI).singleOrNull()
-                            if (instance !is Value.Returned) {
-                                emptyList()
-                            } else {
-                                stores(flow, instance, alternatives = true).filterIsInstance<Value.Global>().map {
-                                    it.address -
-                                        image.base
-                                }
+                .filter { function ->
+                    flow(function).stores(Value.Global(vtable)).any { code.isReceiver(function, it) }
+                }.flatMap { function ->
+                    code.callsTo(function).filter(code::globalStoreAfter).flatMap { call ->
+                        val flow = flow(call.function)
+                        val instance = flow.argument(call.index).singleOrNull()
+                        if (instance !is Value.Returned) {
+                            emptyList()
+                        } else {
+                            flow.stores(instance, alternatives = true).filterIsInstance<Value.Global>().map {
+                                it.address -
+                                    image.base
                             }
                         }
+                    }
                 }.distinct()
         require(roots.size in 1..2) { "Cannot uniquely identify the native RS3 game roots." }
         return MacRs3Layout(roots.sorted(), vtable - image.base, connections)
     }
 
-    private fun flow(function: Long): MacPointerFlow =
-        flows.getOrPut(function) {
-            MacPointerFlow(image, code.body(function))
-        }
+    private fun flow(function: Long): MacRs3Code.Flow = code.flow(function)
 
     private fun bindCalls(
         function: Long,
@@ -162,15 +123,15 @@ private class MacRs3Analyzer(
     ): List<Binding> {
         if (depth >= MAX_CALL_DEPTH) return emptyList()
         return code.callsTo(function).flatMap { call ->
-            val flow = flow(call.body.first().ip)
-            val receiver = flow.register(call.index, Register.RDI).singleOrNull() ?: return@flatMap emptyList()
+            val flow = flow(call.function)
+            val receiver = flow.argument(call.index).singleOrNull() ?: return@flatMap emptyList()
             if (pointerPath(receiver) == null) return@flatMap emptyList()
             val composed = substitute(connection, receiver)
-            val tables = code.vtables(flow.body.first().ip)
+            val tables = code.vtables(call.function)
             if (tables.isNotEmpty()) {
                 tables.map { Binding(it, composed) }
             } else {
-                bindCalls(flow.body.first().ip, composed, depth + 1)
+                bindCalls(call.function, composed, depth + 1)
             }
         }
     }
@@ -180,48 +141,26 @@ private class MacRs3Analyzer(
         connection: Value,
     ): List<Binding> =
         code.callsTo(constructor).flatMap { call ->
-            val flow = flow(call.body.first().ip)
-            val instance = flow.register(call.index, Register.RDI).singleOrNull()
+            val flow = flow(call.function)
+            val instance = flow.argument(call.index).singleOrNull()
             if (instance !is Value.Returned) return@flatMap emptyList()
-            stores(flow, instance).filter { pointerPath(it) != null }.flatMap { slot ->
+            flow.stores(instance).filter { slotPath(it) != null }.flatMap { slot ->
                 val composed = substitute(connection, Value.Loaded(slot))
-                val tables = code.vtables(flow.body.first().ip)
+                val tables = code.vtables(call.function)
                 if (tables.isNotEmpty()) {
                     tables.map { Binding(it, composed) }
                 } else {
-                    bindCalls(flow.body.first().ip, composed)
+                    bindCalls(call.function, composed)
                 }
             }
         }
-
-    private fun stores(
-        flow: MacPointerFlow,
-        value: Value,
-        alternatives: Boolean = false,
-    ): List<Value> =
-        flow.body.indices
-            .mapNotNull { index ->
-                val instruction = flow.body[index]
-                if (instruction.mnemonic == Mnemonic.MOV &&
-                    instruction.op0Kind == OpKind.MEMORY &&
-                    instruction.op1Kind == OpKind.REGISTER &&
-                    Register.getSize(instruction.op1Register) == 8 &&
-                    flow.register(index, instruction.op1Register).let { values ->
-                        values == setOf(value) || alternatives && value in values && values.all { it is Value.Returned }
-                    }
-                ) {
-                    flow.address(index).singleOrNull()
-                } else {
-                    null
-                }
-            }.distinct()
 
     private fun substitute(
         value: Value,
         receiver: Value,
     ): Value =
         when (value) {
-            THIS -> receiver
+            code.receiver -> receiver
             is Value.Offset -> Value.Offset(substitute(value.parent, receiver), value.bytes)
             is Value.Loaded -> Value.Loaded(substitute(value.address, receiver))
             else -> value
@@ -230,24 +169,18 @@ private class MacRs3Analyzer(
     /** Each element is a dereference relative to the preceding object, starting with the game. */
     private fun pointerPath(value: Value): List<Long>? =
         when (value) {
-            THIS -> emptyList()
+            receiver -> emptyList()
+            is Value.Loaded -> slotPath(value.address)
+            else -> null
+        }
+
+    private fun slotPath(value: Value): List<Long>? =
+        when (value) {
+            receiver -> listOf(0)
             is Value.Offset ->
-                pointerPath(value.parent)?.takeIf { it.size < MAX_POINTER_DEPTH }?.let { prefix ->
-                    // An address is accepted only as a slot by callers, not as another loaded object.
-                    if (value.bytes in 0..MAX_FIELD_OFFSET) prefix + value.bytes else null
+                pointerPath(value.parent)?.takeIf { it.size < MAX_POINTER_DEPTH }?.let {
+                    if (value.bytes in 0..MAX_FIELD_OFFSET) it + value.bytes else null
                 }
-            is Value.Loaded -> {
-                val address = value.address
-                if (address is Value.Offset) {
-                    pointerPath(address.parent)?.takeIf { it.size < MAX_POINTER_DEPTH }?.let {
-                        if (address.bytes in 0..MAX_FIELD_OFFSET) it + address.bytes else null
-                    }
-                } else if (address == THIS) {
-                    listOf(0L)
-                } else {
-                    null
-                }
-            }
             else -> null
         }
 
@@ -256,6 +189,5 @@ private class MacRs3Analyzer(
         const val MAX_CALL_DEPTH = 4
         const val MAX_POINTER_DEPTH = 12
         const val MAX_FIELD_OFFSET = 4L * 1024 * 1024
-        val THIS = Value.Argument(Register.RDI)
     }
 }

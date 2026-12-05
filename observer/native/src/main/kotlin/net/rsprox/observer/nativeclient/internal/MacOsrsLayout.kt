@@ -17,7 +17,11 @@ internal data class MacOsrsLayout(
 )
 
 /** Resolves the connection through verified ISAAC calls and its compiled owner, without build offsets. */
-internal fun locateMacOsrs(path: Path): MacOsrsLayout = MacOsrsAnalyzer(MacNativeImage(path)).locate()
+@JvmOverloads
+internal fun locateMacOsrs(
+    path: Path,
+    architecture: MacNativeArchitecture? = null,
+): MacOsrsLayout = MacOsrsAnalyzer(MacNativeImage(path, architecture)).locate()
 
 private class MacOsrsAnalyzer(
     private val image: MacNativeImage,

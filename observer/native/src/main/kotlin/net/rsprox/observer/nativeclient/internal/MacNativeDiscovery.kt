@@ -10,6 +10,8 @@ import net.rsprox.observer.ProcessIdentity
 import net.rsprox.observer.macos.MacBroker
 import net.rsprox.observer.macos.MacProcesses
 import java.io.IOException
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.stream.Collectors
 
 internal class MacNativeDiscovery(
@@ -43,16 +45,22 @@ internal class MacNativeDiscovery(
         val identity = ProcessIdentity(handle.pid(), process.startedAt)
         val client = ObservedClient(identity, process.executable, type)
         return object : ObservedProcess(client, process.parentPid) {
-            override fun prepare(options: ObservationOptions): LoginCapture? {
+            override fun prepare(options: ObservationOptions): LoginCapture {
                 val memory = MacBroker.executableMemory(process.pid, process.identity)
                 try {
                     require(
                         process.sameInstance(MacProcesses.inspect(process.pid)),
                     ) { "Client process identity changed." }
+                    val header = ByteBuffer.wrap(memory.read(memory.imageBase, 8)).order(ByteOrder.LITTLE_ENDIAN)
+                    require(header.int == MACH_MAGIC_64) { "Invalid native client image header." }
+                    val cpu = header.int
+                    val architecture =
+                        MacNativeArchitecture.entries.singleOrNull { it.cpu == cpu }
+                            ?: error("Unsupported native macOS executable architecture.")
                     return if (type == ObservedClientType.NATIVE) {
-                        MacOsrsLoginCapture(memory, locateMacOsrs(process.executable))
+                        MacOsrsLoginCapture(memory, locateMacOsrs(process.executable, architecture))
                     } else {
-                        MacRs3LoginCapture(memory, locateMacRs3(process.executable))
+                        MacRs3LoginCapture(memory, locateMacRs3(process.executable, architecture))
                     }
                 } catch (error: Exception) {
                     memory.close()
@@ -63,4 +71,8 @@ internal class MacNativeDiscovery(
     }
 
     override fun close(): Unit = inspected.clear()
+
+    private companion object {
+        const val MACH_MAGIC_64 = 0xfeedfacf.toInt()
+    }
 }

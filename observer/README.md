@@ -3,8 +3,8 @@
 The desktop GUI starts observation automatically on Windows x64, Linux x64 and
 macOS. Windows supports RuneLite, HDOS and the official native OSRS and RS3 clients;
 Linux supports RuneLite, HDOS and the native RS3 OpenGL client. macOS supports
-capture for RuneLite, HDOS and the Intel native OSRS and RS3 OpenGL clients.
-ARM-native game executables still require an additional analyzer.
+capture for RuneLite, HDOS, the Intel native OSRS client, and both Intel and ARM64
+native RS3 OpenGL clients.
 Each independently launched client gets a tab.
 Clients launched by RSProx are registered separately and excluded. Closing an
 observed tab detaches and leaves the client running.
@@ -200,9 +200,10 @@ reads and full ISAAC regeneration. It uses the shared PKTAP transport and OSRS
 decoder, without a JVM reader. Offline layout checks passed for Intel builds
 223.1 and 243.1. A software-rendering copy of 243.1 passed live login, a 301 to 308
 world hop, logout and reloading both saved recordings in the Intel VM.
-The analyzer selects Intel machine code by the executable header. Intel clients
-under Rosetta and ARM-native client binaries still need separate validation and
-ARM-native binaries currently require an additional analyzer.
+The analyzer selects machine code from the running executable's header, including
+the matching slice of a universal binary. Jagex's current OSRS Mac distribution
+(243.1) contains an Intel-only executable; Apple silicon runs it through Rosetta.
+That path still needs validation on a real Apple silicon Mac.
 
 Native RS3 follows separately allocated cipher states through code-derived lobby
 and game connection paths. A bounded pointer analysis handles calls, stack spills,
@@ -212,14 +213,28 @@ validates and reconstructs the new pair by full ISAAC regeneration. The shared
 transport retains the exact server prefix and begins capture on the login request,
 including when TCP splits or combines that request.
 
-Offline Intel layout checks passed for RS3 951 and 952. Controlled checks covered
-200 memory sessions and 60 flows through the production TCP reconstruction code,
-including stale/ambiguous/torn-state rejection and exact byte comparison. A replay
-audit exercised lobby, game and reconnect contexts through the production decoder
-and recorder: all 7,821 server frames matched and the saved recording reopened.
-This does not replace a real Mac login test. The Intel VM has not completed an RS3
-login; its software graphics test did not reach a running game client. Apple
-silicon native RS3 analysis and live validation remain pending.
+RS3's Intel and ARM64 code readers share this ownership proof and capture path.
+The ARM reader follows register definitions, compiler stack spills, branches and
+constructor-return aliases. Unknown values and unsupported control flow cannot
+produce a guessed layout.
+
+Offline layout checks passed for Intel RS3 951/952 and ARM64 RS3 952. The ARM
+instruction reader was independently compared with Capstone across all 19,113
+instructions used by the ownership analysis, including register writes and memory
+operands. Both derived layouts passed 200 controlled-memory sessions and 60 flows
+through production TCP reconstruction, including stale/ambiguous/torn-state
+rejection and exact byte comparison. A controlled-memory replay audit exercised
+lobby, game and reconnect contexts through the production decoder and recorder:
+all 7,821 server frames matched and the saved recording reopened.
+This does not replace a real Mac login test. An RS3 login screen has not been
+reached in the Intel VM. Both native RS3 architectures still need a real Mac login,
+lobby-to-game handoff and world-hop test.
+
+The unchanged Intel RS3 951 engine also passed a production-service check in the
+VM: Mach reads verified its live executable header and initializer instructions,
+the derived root slots were readable, and its PKTAP subscription opened. It was idle
+waiting for launcher input, so this check used no account and did not verify game
+login or packet decoding from that process.
 
 ## Components
 

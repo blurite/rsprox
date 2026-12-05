@@ -7,10 +7,20 @@ import java.nio.ByteOrder
 import java.nio.file.Files
 import java.nio.file.Path
 
+internal enum class MacNativeArchitecture(
+    val cpu: Int,
+) {
+    X64(0x01000007),
+    ARM64(0x0100000c),
+}
+
 /** File addresses are preferred virtual addresses until a capture applies the live image slide. */
 internal class MacNativeImage(
     path: Path,
+    requestedArchitecture: MacNativeArchitecture?,
 ) {
+    constructor(path: Path) : this(path, null)
+
     data class Section(
         val address: Long,
         val size: Int,
@@ -23,6 +33,7 @@ internal class MacNativeImage(
     val text: Section
     val constants: List<Section>
     val starts: LongArray
+    val architecture: MacNativeArchitecture
 
     init {
         require(Files.size(path) in 32..MAX_IMAGE_BYTES) { "Invalid native client image size." }
@@ -32,7 +43,11 @@ internal class MacNativeImage(
             if (outer.getInt(0) == FAT_MAGIC) {
                 val count = outer.getInt(4)
                 require(count in 1..16 && 8 + count * 20 <= file.size)
-                val entry = (0 until count).map { 8 + it * 20 }.single { outer.getInt(it) == CPU_X64 }
+                val entries = (0 until count).map { 8 + it * 20 }
+                val cpu =
+                    requestedArchitecture?.cpu
+                        ?: if (entries.any { outer.getInt(it) == CPU_X64 }) CPU_X64 else CPU_ARM64
+                val entry = entries.single { outer.getInt(it) == cpu }
                 val offset = outer.getInt(entry + 8)
                 val size = outer.getInt(entry + 12)
                 require(offset >= 0 && size >= 32 && offset <= file.size - size)
@@ -41,9 +56,12 @@ internal class MacNativeImage(
                 file
             }
         buffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
-        require(buffer.getInt(0) == MACH_MAGIC && buffer.getInt(4) == CPU_X64) {
-            "This native capture analyzer currently requires the Intel macOS client."
-        }
+        require(buffer.getInt(0) == MACH_MAGIC)
+        architecture = MacNativeArchitecture.entries.singleOrNull { it.cpu == buffer.getInt(4) }
+            ?: error("Unsupported native macOS executable architecture.")
+        require(
+            requestedArchitecture == null || requestedArchitecture == architecture,
+        ) { "Client architecture changed." }
         require(buffer.getInt(12) == MH_EXECUTE)
         val count = buffer.getInt(16)
         val commandBytes = buffer.getInt(20)
@@ -117,6 +135,9 @@ internal class MacNativeImage(
     private fun name(offset: Int): String = String(bytes, offset, 16, Charsets.US_ASCII).trimEnd('\u0000')
 
     fun function(address: Long): List<Instruction> {
+        require(
+            architecture == MacNativeArchitecture.X64,
+        ) { "This native capture analyzer requires Intel machine code." }
         val found = starts.binarySearch(address)
         val index = if (found >= 0) found else -found - 2
         require(index in 0 until starts.lastIndex)
@@ -134,10 +155,50 @@ internal class MacNativeImage(
         return result
     }
 
+    fun functionStart(address: Long): Long {
+        val found = starts.binarySearch(address)
+        val index = if (found >= 0) found else -found - 2
+        require(index in 0 until starts.lastIndex)
+        return starts[index]
+    }
+
+    fun armFunction(address: Long): List<MacArmInstruction> {
+        require(architecture == MacNativeArchitecture.ARM64)
+        val start = functionStart(address)
+        val end = starts[starts.binarySearch(start) + 1]
+        require((end - start) % 4 == 0L && end - start <= MAX_FUNCTION_BYTES)
+        val offset = text.offset + (start - text.address).toInt()
+        return List(((end - start) / 4).toInt()) { index ->
+            MacArmInstruction(
+                start + index * 4,
+                buffer.getInt(
+                    offset + index * 4,
+                ),
+            )
+        }
+    }
+
+    fun vtables(method: Long): Set<Long> =
+        constants
+            .flatMap { section ->
+                (section.offset until section.offset + section.size - Long.SIZE_BYTES step Long.SIZE_BYTES)
+                    .filter { buffer.getLong(it) == method }
+                    .mapNotNull { slot ->
+                        var first = slot
+                        while (first >= section.offset + 16 &&
+                            (buffer.getLong(first - 16) != 0L || buffer.getLong(first - 8) != 0L)
+                        ) {
+                            first -= Long.SIZE_BYTES
+                        }
+                        if (first < section.offset + 16) null else section.address + first - section.offset
+                    }
+            }.toSet()
+
     private companion object {
         const val FAT_MAGIC = 0xcafebabe.toInt()
         const val MACH_MAGIC = 0xfeedfacf.toInt()
         const val CPU_X64 = 0x01000007
+        const val CPU_ARM64 = 0x0100000c
         const val MH_EXECUTE = 2
         const val LC_SEGMENT_64 = 0x19
         const val LC_FUNCTION_STARTS = 0x26

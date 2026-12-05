@@ -31,6 +31,10 @@ internal class MacPointerFlow(
             val address: Long,
         ) : Value
 
+        data class Constant(
+            val value: Long,
+        ) : Value
+
         data class Offset(
             val parent: Value,
             val bytes: Long,

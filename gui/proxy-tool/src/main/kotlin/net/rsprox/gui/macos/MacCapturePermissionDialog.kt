@@ -56,7 +56,7 @@ internal object MacCapturePermissionDialog {
         )
         panel.add(
             paragraph(
-                "Capture needs a one-time macOS setup. After setup, RSProx can observe RuneLite and HDOS " +
+                "Capture needs a one-time macOS setup. After setup, RSProx can observe supported game clients " +
                     "automatically after normal restarts.",
             ),
         )

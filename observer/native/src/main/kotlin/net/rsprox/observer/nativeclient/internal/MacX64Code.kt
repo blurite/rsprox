@@ -83,21 +83,7 @@ internal class MacX64Code(
         return result.distinct()
     }
 
-    fun vtables(method: Long): Set<Long> =
-        image.constants
-            .flatMap { section ->
-                (section.offset until section.offset + section.size - Long.SIZE_BYTES step Long.SIZE_BYTES)
-                    .filter { image.buffer.getLong(it) == method }
-                    .mapNotNull { slot ->
-                        var first = slot
-                        while (first >= section.offset + 16 &&
-                            (image.buffer.getLong(first - 16) != 0L || image.buffer.getLong(first - 8) != 0L)
-                        ) {
-                            first -= Long.SIZE_BYTES
-                        }
-                        if (first < section.offset + 16) null else section.address + first - section.offset
-                    }
-            }.toSet()
+    fun vtables(method: Long): Set<Long> = image.vtables(method)
 
     private fun isInitializer(function: List<Instruction>): Boolean {
         val shifts =
