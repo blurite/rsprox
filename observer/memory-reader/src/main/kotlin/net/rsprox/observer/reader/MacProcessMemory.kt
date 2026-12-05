@@ -19,7 +19,7 @@ internal class MacProcessMemory(
 
     init {
         try {
-            val target = Path.of(memory.jvmLibrary)
+            val target = Path.of(memory.imagePath)
             val local = Path.of(System.getProperty("java.home"), "lib/server/libjvm.dylib")
 
             fun digest(path: Path): ByteArray {
@@ -52,7 +52,7 @@ internal class MacProcessMemory(
     ): Address? =
         image.offset(symbol)?.let {
             newAddress(
-                memory.jvmBase + it + if (symbol.startsWith("_ZTV")) VTABLE_ADDRESS_POINT else 0,
+                memory.imageBase + it + if (symbol.startsWith("_ZTV")) VTABLE_ADDRESS_POINT else 0,
             )
         }
 

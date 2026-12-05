@@ -3,8 +3,9 @@
 The desktop GUI starts observation automatically on Windows x64, Linux x64 and
 macOS. Windows supports RuneLite, HDOS and the official native OSRS and RS3 clients;
 Linux supports RuneLite, HDOS and the native RS3 OpenGL client. macOS supports
-capture for RuneLite and HDOS and detects native OSRS and RS3 OpenGL with a
-**Capture unavailable** status. Each independently launched client gets a tab.
+capture for RuneLite, HDOS and the Intel native OSRS client. RS3 OpenGL detection
+shows **Capture unavailable** while its macOS recording backend is being implemented.
+Each independently launched client gets a tab.
 Clients launched by RSProx are registered separately and excluded. Closing an
 observed tab detaches and leaves the client running.
 
@@ -191,6 +192,17 @@ automatic discovery, login cipher recovery and exact comparison of the bytes in
 both directions. Stock HDOS crashed in LWJGL at startup in the Intel VM, so a live
 login still needs validation. Apple silicon also needs real-client validation,
 including its Recovery/startup-security procedure.
+
+Native OSRS uses the executable's function boundaries and verified ISAAC calls
+to locate the game roots, connection owner and paired cipher fields. It follows
+those roots again on every login and accepts a pair only after two matching memory
+reads and full ISAAC regeneration. It uses the shared PKTAP transport and OSRS
+decoder, without a JVM reader. Offline layout checks passed for Intel builds
+223.1 and 243.1. A software-rendering copy of 243.1 passed live login, a 301 to 308
+world hop, logout and reloading both saved recordings in the Intel VM.
+The analyzer selects Intel machine code by the executable header. Intel clients
+under Rosetta and ARM-native client binaries still need separate validation and
+ARM-native binaries currently require an additional analyzer.
 
 ## Components
 

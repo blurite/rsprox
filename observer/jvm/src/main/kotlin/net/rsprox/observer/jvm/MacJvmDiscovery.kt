@@ -77,7 +77,7 @@ public class MacJvmDiscovery(
         val deadline = System.nanoTime() + JVM_START_TIMEOUT_NANOS
         while (true) {
             try {
-                return MacBroker.memory(process.pid, process.identity).use { Path.of(it.jvmLibrary) }
+                return MacBroker.memory(process.pid, process.identity).use { Path.of(it.imagePath) }
             } catch (error: IOException) {
                 if (error is MacPermissionException ||
                     System.nanoTime() >= deadline ||

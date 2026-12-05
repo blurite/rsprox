@@ -87,7 +87,15 @@ internal class MachMemory(
         }
     }
 
-    fun jvm(): Pair<Long, String> =
+    fun jvm(): Pair<Long, String> = image("The client's JVM is still loading.") { it.endsWith("/libjvm.dylib") }
+
+    fun executable(): Pair<Long, String> =
+        image("The client's executable image is unavailable.") { it == process.executable.toString() }
+
+    private fun image(
+        unavailable: String,
+        matches: (String) -> Boolean,
+    ): Pair<Long, String> =
         Memory(DYLD_INFO_BYTES).use { info ->
             if (api.task_info(task, TASK_DYLD_INFO, info, IntByReference(DYLD_INFO_INTEGERS)) != 0) {
                 throw IOException("Client module information is unavailable.")
@@ -99,9 +107,9 @@ internal class MachMemory(
             val entries = ByteBuffer.wrap(read(array, count * DYLD_IMAGE_BYTES)).order(ByteOrder.LITTLE_ENDIAN)
             for (index in 0 until count) {
                 val path = text(entries.getLong(index * DYLD_IMAGE_BYTES + 8))
-                if (path.endsWith("/libjvm.dylib")) return entries.getLong(index * DYLD_IMAGE_BYTES) to path
+                if (matches(path)) return entries.getLong(index * DYLD_IMAGE_BYTES) to path
             }
-            throw IOException("The client's JVM is still loading.")
+            throw IOException(unavailable)
         }
 
     private fun text(address: Long): String {

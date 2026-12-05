@@ -81,14 +81,22 @@ public object MacObserverMain {
             require(process.uid != 0 && process.uid.toLong() == credentials.uid && process.identity == identity) {
                 "Only this user's game client can be observed."
             }
-            require(MacProcesses.supportsCapture(process)) { "This capture service supports RuneLite and HDOS only." }
+            require(MacProcesses.supportsCapture(process)) { "This process is not a supported macOS client." }
             when (role) {
-                MacProtocol.MEMORY ->
+                MacProtocol.MEMORY, MacProtocol.EXECUTABLE_MEMORY ->
                     MachMemory(process).use { memory ->
-                        val (base, library) = memory.jvm()
+                        val (base, image) =
+                            if (role == MacProtocol.EXECUTABLE_MEMORY) {
+                                require(MacProcesses.isNativeOsrs(process)) {
+                                    "Executable memory requires a native OSRS client."
+                                }
+                                memory.executable()
+                            } else {
+                                memory.jvm()
+                            }
                         output.writeByte(MacProtocol.OK)
                         output.writeLong(base)
-                        output.writeUTF(library)
+                        output.writeUTF(image)
                         output.flush()
                         accepted = true
                         socket.soTimeout = 0
@@ -101,8 +109,7 @@ public object MacObserverMain {
                                 output.writeByte(MacProtocol.OK)
                                 output.write(bytes)
                             } catch (error: IOException) {
-                                // GC may invalidate an address between reads. Keep the broker pipe
-                                // usable so the SA reader can clear its cache and retry the snapshot.
+                                // The client may replace a memory region between reads.
                                 output.writeByte(MacProtocol.FAILED)
                                 output.writeUTF(error.message ?: "Client memory changed.")
                             }

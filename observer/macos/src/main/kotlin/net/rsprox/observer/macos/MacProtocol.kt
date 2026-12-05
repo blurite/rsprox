@@ -7,6 +7,7 @@ internal object MacProtocol {
     const val VERSION = 1
     const val MEMORY = 1
     const val CAPTURE = 2
+    const val EXECUTABLE_MEMORY = 3
     const val READ = 1
     const val OK = 0
     const val PERMISSION = 1

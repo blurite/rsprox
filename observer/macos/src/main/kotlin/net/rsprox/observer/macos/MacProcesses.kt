@@ -143,7 +143,8 @@ public object MacProcesses {
         process.executable.endsWith("osclient.app/Contents/MacOS/osclient")
 
     internal fun supportsCapture(process: Process): Boolean =
-        isRuneLite(process) ||
+        isNativeOsrs(process) ||
+            isRuneLite(process) ||
             isHdos(
                 process,
                 if (process.executable.fileName.toString() ==

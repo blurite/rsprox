@@ -7,6 +7,7 @@ import net.rsprox.observer.ObservedClientType
 import net.rsprox.observer.ObservedProcess
 import net.rsprox.observer.ProcessDiscovery
 import net.rsprox.observer.ProcessIdentity
+import net.rsprox.observer.macos.MacBroker
 import net.rsprox.observer.macos.MacProcesses
 import java.io.IOException
 import java.util.stream.Collectors
@@ -42,7 +43,19 @@ internal class MacNativeDiscovery(
         val identity = ProcessIdentity(handle.pid(), process.startedAt)
         val client = ObservedClient(identity, process.executable, type)
         return object : ObservedProcess(client, process.parentPid) {
-            override fun prepare(options: ObservationOptions): LoginCapture? = null
+            override fun prepare(options: ObservationOptions): LoginCapture? {
+                if (type != ObservedClientType.NATIVE) return null
+                val memory = MacBroker.executableMemory(process.pid, process.identity)
+                try {
+                    require(
+                        process.sameInstance(MacProcesses.inspect(process.pid)),
+                    ) { "Client process identity changed." }
+                    return MacOsrsLoginCapture(memory, locateMacOsrs(process.executable))
+                } catch (error: Exception) {
+                    memory.close()
+                    throw error
+                }
+            }
         }
     }
 

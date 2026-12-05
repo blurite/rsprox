@@ -47,6 +47,19 @@ public object MacBroker {
                 MacProtocol.PERMISSION -> throw MacPermissionException(false, input.readUTF())
                 else -> {
                     val message = input.readUTF()
+                    val oldService =
+                        when (message) {
+                            "This capture service supports RuneLite and HDOS only.",
+                            "This capture service supports RuneLite only.",
+                            -> true
+                            else -> false
+                        }
+                    if (role == MacProtocol.EXECUTABLE_MEMORY && oldService) {
+                        throw MacPermissionException(
+                            false,
+                            "Reinstall the macOS capture component to add native OSRS support.",
+                        )
+                    }
                     if (message == "This capture service supports RuneLite only.") {
                         throw MacPermissionException(
                             false,
@@ -66,17 +79,18 @@ public object MacBroker {
     public class Memory internal constructor(
         pid: Int,
         identity: Long,
+        role: Int,
     ) : AutoCloseable {
-        private val connection = connect(MacProtocol.MEMORY, pid, identity)
+        private val connection = connect(role, pid, identity)
         private val input = connection.input
         private val output = connection.output
-        public val jvmBase: Long
-        public val jvmLibrary: String
+        public val imageBase: Long
+        public val imagePath: String
 
         init {
             try {
-                jvmBase = input.readLong()
-                jvmLibrary = input.readUTF()
+                imageBase = input.readLong()
+                imagePath = input.readUTF()
             } catch (error: Exception) {
                 connection.close()
                 throw error
@@ -103,7 +117,12 @@ public object MacBroker {
     public fun memory(
         pid: Int,
         identity: Long,
-    ): Memory = Memory(pid, identity)
+    ): Memory = Memory(pid, identity, MacProtocol.MEMORY)
+
+    public fun executableMemory(
+        pid: Int,
+        identity: Long,
+    ): Memory = Memory(pid, identity, MacProtocol.EXECUTABLE_MEMORY)
 
     public data class Packet(
         public val source: InetSocketAddress,
