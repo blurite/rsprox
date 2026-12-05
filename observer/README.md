@@ -1,7 +1,22 @@
 # External client observation
 
-The desktop GUI starts observation automatically on Windows x64, Linux x64 and
-macOS. Windows supports RuneLite, HDOS and the official native OSRS and RS3 clients;
+External client observation is experimental and off by default. Enable
+**Automatic Capture → Enable automatic capture** on the initial **New** screen
+to opt in. The choice is saved as `app.capture.automatic` in `proxy.properties`.
+Until enabled, RSProx does not start client discovery, attach to external clients,
+run capture permission checks or show setup reminders. **Help → Capture…** leads
+back to the toggle while it is off. Existing proxy and replay sessions work
+independently of this setting.
+
+Enabling starts permission checks and discovery immediately; subsequent launches
+start them automatically while the option remains enabled. Turning it off stops
+discovery and detaches capture in the background without closing game clients or
+discarding the captured session tabs. Re-enabling creates a fresh observer; keep
+clients at their login screens before starting another captured session. Disabling
+does not undo system permissions or uninstall an existing capture component.
+
+Observation supports Windows x64, Linux x64 and macOS. Windows supports RuneLite,
+HDOS and the official native OSRS and RS3 clients;
 Linux supports RuneLite, HDOS and the native RS3 OpenGL client. macOS supports
 capture for RuneLite, HDOS, the Intel native OSRS client, and both Intel and ARM64
 native RS3 OpenGL clients.
@@ -140,13 +155,14 @@ download as on Windows and Linux to provision missing SA classes. The macOS read
 loads them on its classpath without the native SA debugger.
 
 Stock RuneLite's macOS protections deny external memory inspection under the
-default system policy, including to an administrator. At startup, RSProx checks the
-Recovery debugging setting and whether its current on-demand capture component is
-registered. This runs in the background without administrator access, inspecting
+default system policy, including to an administrator. With automatic capture
+enabled, RSProx checks the Recovery debugging setting and capture component
+registration at startup. This runs in the background without administrator access, inspecting
 a game client or starting the component. Incomplete setup leaves an amber
 **Set up capture…** or **Finish capture setup…** action in the main footer, even
-before a client opens. **Help → Capture…** opens the same setup checklist at any
-time; **File → Capture permissions…** remains an alias.
+before a client opens. Opting in also opens the checklist if setup is incomplete.
+While capture is enabled, **Help → Capture…** opens the same setup checklist at
+any time; **File → Capture permissions…** remains an alias.
 
 1. Before restarting, write down `csrutil enable --without debug` or photograph
    the instructions. The clipboard should not be relied on across a Recovery

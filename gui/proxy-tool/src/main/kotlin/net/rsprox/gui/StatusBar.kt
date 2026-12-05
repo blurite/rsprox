@@ -130,6 +130,16 @@ public class StatusBar(
         repaint()
     }
 
+    internal fun clearMacCaptureSetup() {
+        captureSetup.clear()
+        revalidate()
+        repaint()
+    }
+
+    internal fun automaticCaptureEnabled(enabled: Boolean) {
+        observationStatus.captureEnabled(enabled)
+    }
+
     public fun updateWorld(text: String) {
         worldLabel.isVisible = text.isNotBlank()
         worldLabel.text = text

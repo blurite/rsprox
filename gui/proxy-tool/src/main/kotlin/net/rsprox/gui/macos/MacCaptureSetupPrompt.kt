@@ -18,28 +18,35 @@ internal object MacCaptureSetupPrompt {
     fun start(
         owner: Window,
         indicator: (SetupStatus?, () -> Unit) -> Unit,
+        showIncomplete: Boolean = false,
     ) = onMac {
         session(owner)?.let { session ->
             session.indicator = indicator
-            session.controller.start()
+            session.controller.start(showIncomplete)
         }
     }
 
-    fun show(parent: Component) = onMac { session(parent)?.show() }
+    fun stop(owner: Window) = onMac { session(owner, create = false)?.stop() }
 
-    fun permissionRequired(parent: Component) = onMac { session(parent)?.controller?.permissionRequired() }
+    fun show(parent: Component) = onMac { session(parent, create = false)?.show() }
+
+    fun permissionRequired(parent: Component) =
+        onMac { session(parent, create = false)?.controller?.permissionRequired() }
 
     private fun onMac(action: () -> Unit) {
         if (!System.getProperty("os.name").startsWith("Mac")) return
         if (SwingUtilities.isEventDispatchThread()) action() else SwingUtilities.invokeLater(action)
     }
 
-    private fun session(parent: Component): Session? {
+    private fun session(
+        parent: Component,
+        create: Boolean = true,
+    ): Session? {
         val owner = parent as? Window ?: SwingUtilities.getWindowAncestor(parent) ?: return null
         val root = (owner as? RootPaneContainer)?.rootPane ?: return null
-        return root.getClientProperty(SESSION_KEY) as? Session ?: Session(owner).also {
-            root.putClientProperty(SESSION_KEY, it)
-        }
+        val existing = root.getClientProperty(SESSION_KEY) as? Session
+        if (existing != null || !create) return existing
+        return Session(owner).also { root.putClientProperty(SESSION_KEY, it) }
     }
 
     private class Session(
@@ -78,6 +85,12 @@ internal object MacCaptureSetupPrompt {
             controller.show()
         }
 
+        fun stop() {
+            controller.stop()
+            dialog?.dispose()
+            dialog = null
+        }
+
         private fun recheck() {
             controller.refresh()
         }
@@ -96,58 +109,81 @@ internal class MacCaptureSetupController(
     private var automaticShown = false
     private var started = false
     private var resumeAfterRecovery = false
+    private var showIncompleteWhenChecked = false
+    private var generation = 0L
+    private var worker: SwingWorker<SetupStatus, Unit>? = null
 
-    fun start() {
+    fun start(showIncomplete: Boolean = false) {
         check(SwingUtilities.isEventDispatchThread())
         if (started) return
         started = true
+        showIncompleteWhenChecked = showIncomplete
         resumeAfterRecovery = runCatching { preferences.getBoolean(PENDING_RECOVERY, false) }.getOrDefault(false)
         refresh()
     }
 
+    fun stop() {
+        check(SwingUtilities.isEventDispatchThread())
+        started = false
+        checking = false
+        openWhenChecked = false
+        showIncompleteWhenChecked = false
+        automaticShown = false
+        generation++
+        worker?.cancel(true)
+        worker = null
+    }
+
     fun show() {
         check(SwingUtilities.isEventDispatchThread())
+        if (!started) return
         openWhenChecked = true
         refresh()
     }
 
     fun permissionRequired() {
         check(SwingUtilities.isEventDispatchThread())
-        if (automaticShown) return
+        if (!started || automaticShown) return
         automaticShown = true
         show()
     }
 
     fun refresh() {
         check(SwingUtilities.isEventDispatchThread())
-        if (checking) return
+        if (!started || checking) return
         checking = true
+        val currentGeneration = generation
         onState(null)
-        object : SwingWorker<SetupStatus, Unit>() {
-            override fun doInBackground(): SetupStatus = probe()
+        worker =
+            object : SwingWorker<SetupStatus, Unit>() {
+                override fun doInBackground(): SetupStatus = probe()
 
-            override fun done() {
-                checking = false
-                val state =
-                    runCatching { get() }.getOrElse {
-                        SetupStatus(null, ComponentStatus.UNKNOWN, null, false)
+                override fun done() {
+                    if (!started || generation != currentGeneration) return
+                    worker = null
+                    checking = false
+                    val state =
+                        runCatching { get() }.getOrElse {
+                            SetupStatus(null, ComponentStatus.UNKNOWN, null, false)
+                        }
+                    if (resumeAfterRecovery && state.debuggingAllowed == true) {
+                        resumeAfterRecovery = false
+                        openWhenChecked = true
+                        persistRecovery(false)
+                    } else if (state.complete) {
+                        persistRecovery(false)
                     }
-                if (resumeAfterRecovery && state.debuggingAllowed == true) {
-                    resumeAfterRecovery = false
-                    openWhenChecked = true
-                    persistRecovery(false)
-                } else if (state.complete) {
-                    persistRecovery(false)
+                    if (showIncompleteWhenChecked && !state.complete) openWhenChecked = true
+                    showIncompleteWhenChecked = false
+                    onState(state)
+                    if (openWhenChecked) {
+                        openWhenChecked = false
+                        automaticShown = true
+                        if (state.debuggingAllowed == false) persistRecovery(true)
+                        onShow(state)
+                    }
                 }
-                onState(state)
-                if (openWhenChecked) {
-                    openWhenChecked = false
-                    automaticShown = true
-                    if (state.debuggingAllowed == false) persistRecovery(true)
-                    onShow(state)
-                }
-            }
-        }.execute()
+            }.also { it.execute() }
     }
 
     private fun persistRecovery(pending: Boolean) {

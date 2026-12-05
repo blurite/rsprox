@@ -51,6 +51,7 @@ import net.rsprox.proxy.config.JAGEX_ACCOUNTS_FILE
 import net.rsprox.proxy.config.JavConfig
 import net.rsprox.proxy.config.PROPERTIES_FILE
 import net.rsprox.proxy.config.ProxyProperties
+import net.rsprox.proxy.config.ProxyProperty.Companion.APP_AUTOMATIC_CAPTURE
 import net.rsprox.proxy.config.ProxyProperty.Companion.APP_HEIGHT
 import net.rsprox.proxy.config.ProxyProperty.Companion.APP_MAXIMIZED
 import net.rsprox.proxy.config.ProxyProperty.Companion.APP_POSITION_X
@@ -207,7 +208,7 @@ public class ProxyService(
 
     @Synchronized
     public fun startClientObservation(factory: ObservationListenerFactory) {
-        if (observationClosed || clientObserver != null) return
+        if (observationClosed || !isAutomaticCaptureEnabled() || clientObserver != null) return
         try {
             clientObserver =
                 ClientObserver.start(
@@ -227,11 +228,16 @@ public class ProxyService(
     }
 
     @Synchronized
-    private fun stopClientObservation() {
-        observationClosed = true
+    public fun stopClientObservation() {
         val observer = clientObserver
         clientObserver = null
         observer?.close()
+    }
+
+    @Synchronized
+    private fun closeClientObservation() {
+        observationClosed = true
+        stopClientObservation()
         nativeSessionContext.close()
         observedRs3Resources.close()
     }
@@ -642,6 +648,13 @@ public class ProxyService(
         return properties.getPropertyOrNull(APP_THEME) ?: "RuneLite"
     }
 
+    public fun isAutomaticCaptureEnabled(): Boolean = properties.getPropertyOrNull(APP_AUTOMATIC_CAPTURE) ?: false
+
+    public fun setAutomaticCaptureEnabled(enabled: Boolean) {
+        properties.setProperty(APP_AUTOMATIC_CAPTURE, enabled)
+        properties.saveProperties(PROPERTIES_FILE)
+    }
+
     public fun hasSeenSponsorshipMessage(): Boolean {
         return properties.getPropertyOrNull(APP_SPONSORSHIP_SHOWN) ?: false
     }
@@ -781,7 +794,7 @@ public class ProxyService(
     private fun setShutdownHook() {
         Runtime.getRuntime().addShutdownHook(
             Thread {
-                stopClientObservation()
+                closeClientObservation()
                 if (hasAliveProcesses()) {
                     logger.debug {
                         "Unsafe shutdown detected - attempting to shut down gracefully"
@@ -854,7 +867,7 @@ public class ProxyService(
     }
 
     public fun safeShutdown() {
-        stopClientObservation()
+        closeClientObservation()
         val flushed = ArrayList<CompletableFuture<Void>>()
         for (connection in connections.listConnections()) {
             closeActiveChannel(connection.clientChannel)

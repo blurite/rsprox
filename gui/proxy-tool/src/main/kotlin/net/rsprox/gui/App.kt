@@ -21,6 +21,7 @@ import net.rsprox.gui.sidebar.SideBar
 import net.rsprox.observer.ObservationDiagnostic
 import net.rsprox.observer.ObservationEvent
 import net.rsprox.observer.ObservationListener
+import net.rsprox.observer.ObservationStatus
 import net.rsprox.proxy.ProxyService
 import net.rsprox.proxy.config.BINARY_PATH
 import net.rsprox.proxy.config.ERROR_LOGS_PATH
@@ -34,6 +35,7 @@ import java.awt.event.WindowAdapter
 import java.awt.event.WindowEvent
 import java.net.URI
 import java.nio.file.Path
+import java.util.concurrent.Executors
 import java.util.prefs.Preferences
 import javax.swing.BorderFactory
 import javax.swing.JFrame
@@ -65,6 +67,12 @@ public class App {
     private var consoleDialog: ConsoleDialog? = null
     private lateinit var sideBar: SideBar
     private lateinit var homePanel: HomePanel
+    private val observationExecutor =
+        Executors.newSingleThreadExecutor { Thread(it, "Capture control").apply { isDaemon = true } }
+
+    @Volatile private var automaticCaptureEnabled = false
+
+    @Volatile private var observationGeneration = 0L
 
     public fun init() {
         installFileChooserStateStore()
@@ -160,17 +168,81 @@ public class App {
 
     public fun start() {
         frame.isVisible = true
-        MacCaptureSetupPrompt.start(frame, statusBar::updateMacCaptureSetup)
+        if (service.isAutomaticCaptureEnabled()) applyAutomaticCapture(true, interactive = false)
         recordingCatalog.start()
         thread(isDaemon = true, name = "proxy-target-refresh") {
             if (service.refreshProxyTargetSources()) {
                 SwingUtilities.invokeLater { launchBar.reloadProxyTargets() }
             }
         }
-        service.startClientObservation { client, stop ->
+        SwingUtilities.invokeLater {
+            if (frame.isShowing && !service.hasSeenSponsorshipMessage()) {
+                val dialog = SponsorshipDialog(frame)
+                dialog.addWindowListener(
+                    object : WindowAdapter() {
+                        override fun windowOpened(e: WindowEvent) {
+                            service.markSponsorshipMessageShown()
+                        }
+                    },
+                )
+                dialog.isVisible = true
+            }
+        }
+    }
+
+    private fun setAutomaticCapture(enabled: Boolean) {
+        service.setAutomaticCaptureEnabled(enabled)
+        applyAutomaticCapture(enabled, interactive = true)
+    }
+
+    private fun applyAutomaticCapture(
+        enabled: Boolean,
+        interactive: Boolean,
+    ) {
+        check(SwingUtilities.isEventDispatchThread())
+        automaticCaptureEnabled = enabled
+        statusBar.automaticCaptureEnabled(enabled)
+        val generation = ++observationGeneration
+        if (enabled) {
+            MacCaptureSetupPrompt.start(frame, statusBar::updateMacCaptureSetup, showIncomplete = interactive)
+            if (interactive && System.getProperty("os.name") == "Linux") {
+                SwingUtilities.invokeLater {
+                    if (isCurrentObservation(generation)) LinuxCapturePermissionDialog.show(frame)
+                }
+            }
+        } else {
+            MacCaptureSetupPrompt.stop(frame)
+            statusBar.clearMacCaptureSetup()
+        }
+        observationExecutor.execute {
+            service.stopClientObservation()
+            if (isCurrentObservation(generation)) startClientObservation(generation)
+        }
+    }
+
+    private fun isCurrentObservation(generation: Long): Boolean =
+        automaticCaptureEnabled && observationGeneration == generation
+
+    private fun startClientObservation(generation: Long) {
+        service.startClientObservation capture@{ client, stop ->
             var panel: SessionPanel? = null
-            SwingUtilities.invokeAndWait { panel = sessionsPanel.createObservedSession(client, stop) }
-            val session = checkNotNull(panel)
+            SwingUtilities.invokeAndWait {
+                if (isCurrentObservation(generation)) panel = sessionsPanel.createObservedSession(client, stop)
+            }
+            val session = panel
+            if (session == null) {
+                stop()
+                return@capture object : ObservationListener {
+                    override fun status(
+                        status: ObservationStatus,
+                        message: String,
+                    ) {}
+
+                    override fun event(event: ObservationEvent) {}
+
+                    override fun close() {}
+                }
+            }
             val listener =
                 if (client.type.isRs3) {
                     service.createObservedRs3Session(
@@ -192,27 +264,48 @@ public class App {
             object : ObservationListener by listener {
                 override fun diagnostic(diagnostic: ObservationDiagnostic) {
                     session.observationDiagnostic(diagnostic)
-                    if (diagnostic.macHelperMissing != null) MacCaptureSetupPrompt.permissionRequired(frame)
+                    if (diagnostic.macHelperMissing != null) {
+                        SwingUtilities.invokeLater {
+                            if (isCurrentObservation(generation)) MacCaptureSetupPrompt.permissionRequired(frame)
+                        }
+                    }
                 }
 
                 override fun event(event: ObservationEvent) {
                     session.observationDiagnostics?.event(event)
                     listener.event(event)
                 }
+
+                override fun close() {
+                    try {
+                        listener.close()
+                    } finally {
+                        session.observationStatus(ObservationStatus.STOPPED, "Capture stopped.")
+                    }
+                }
             }
         }
-        SwingUtilities.invokeLater {
-            if (frame.isShowing && !service.hasSeenSponsorshipMessage()) {
-                val dialog = SponsorshipDialog(frame)
-                dialog.addWindowListener(
-                    object : WindowAdapter() {
-                        override fun windowOpened(e: WindowEvent) {
-                            service.markSponsorshipMessageShown()
-                        }
-                    },
+    }
+
+    private fun showCaptureSetup() {
+        if (!automaticCaptureEnabled) {
+            sessionsPanel.showHomePanel()
+            homePanel.focusAutomaticCapture()
+            return
+        }
+        val os = System.getProperty("os.name")
+        when {
+            os.startsWith("Mac") -> MacCapturePermissionDialog.show(frame)
+            os == "Linux" -> LinuxCapturePermissionDialog.show(frame)
+            else ->
+                JOptionPane.showMessageDialog(
+                    frame,
+                    "Automatic capture is enabled. Launch a supported client normally.\n" +
+                        "Wait for Waiting for login before logging in.\n" +
+                        "If capture fails, use Diagnostics… in that tab's footer.",
+                    "Game capture",
+                    JOptionPane.INFORMATION_MESSAGE,
                 )
-                dialog.isVisible = true
-            }
         }
     }
 
@@ -267,7 +360,7 @@ public class App {
                     add(
                         JMenuItem("Capture permissions…").apply {
                             addActionListener {
-                                MacCapturePermissionDialog.show(frame)
+                                showCaptureSetup()
                             }
                         },
                     )
@@ -322,21 +415,7 @@ public class App {
                 add(
                     JMenuItem("Capture…").apply {
                         addActionListener {
-                            val os = System.getProperty("os.name")
-                            when {
-                                os.startsWith("Mac") -> MacCapturePermissionDialog.show(frame)
-                                os == "Linux" -> LinuxCapturePermissionDialog.show(frame)
-                                else ->
-                                    JOptionPane.showMessageDialog(
-                                        frame,
-                                        "RSProx automatically observes supported clients launched outside RSProx.\n" +
-                                            "Open RSProx first and launch the client normally.\n" +
-                                            "Wait for Waiting for login before logging in.\n" +
-                                            "If capture fails, use Diagnostics… in that tab's footer.",
-                                        "Game capture",
-                                        JOptionPane.INFORMATION_MESSAGE,
-                                    )
-                            }
+                            showCaptureSetup()
                         }
                     },
                 )
@@ -387,6 +466,8 @@ public class App {
                 onReplayDump = { openReplayDump(it) },
                 onOpenLogs = { openBinaryLogsFolder() },
                 onReportBug = { openUrl(BUG_REPORT_URI) },
+                automaticCaptureEnabled = service.isAutomaticCaptureEnabled(),
+                onAutomaticCapture = ::setAutomaticCapture,
             )
         sessionsPanel.installHomePanel(homePanel)
         sessionsPanel.installReplayPanel(replayPanel)

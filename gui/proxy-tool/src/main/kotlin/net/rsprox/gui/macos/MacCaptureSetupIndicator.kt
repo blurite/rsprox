@@ -52,4 +52,10 @@ internal class MacCaptureSetupIndicator : FlatButton() {
         permissionInTab = status == ObservationStatus.PERMISSION_REQUIRED
         isVisible = attention && !permissionInTab
     }
+
+    fun clear() {
+        action = null
+        attention = false
+        isVisible = false
+    }
 }

@@ -36,6 +36,7 @@ public class ClientObserver internal constructor(
         }
     private val clients = ConcurrentHashMap<ProcessIdentity, ClientWorker>()
     private val closed = AtomicBoolean()
+    private val discoveriesClosed = AtomicBoolean()
 
     init {
         scanner.scheduleWithFixedDelay({
@@ -43,13 +44,18 @@ public class ClientObserver internal constructor(
                 managed.prune(Instant.now())
                 for (process in discoveries.flatMap { it.poll() }) {
                     if (closed.get()) break
-                    if (managed.owns(process.client.identity, process.parentPid)) continue
-                    val worker = ClientWorker(process)
-                    clients[process.client.identity] = worker
-                    worker.start()
+                    synchronized(clients) {
+                        if (!closed.get() && !managed.owns(process.client.identity, process.parentPid)) {
+                            val worker = ClientWorker(process)
+                            clients[process.client.identity] = worker
+                            worker.start()
+                        }
+                    }
                 }
             } catch (error: Exception) {
-                logger.log(Level.WARNING, "Client discovery failed.", error)
+                if (!closed.get()) logger.log(Level.WARNING, "Client discovery failed.", error)
+            } finally {
+                if (closed.get()) closeDiscoveries()
             }
         }, 0, options.pollMillis, TimeUnit.MILLISECONDS)
     }
@@ -277,13 +283,27 @@ public class ClientObserver internal constructor(
     }
 
     override fun close() {
-        if (!closed.compareAndSet(false, true)) return
-        scanner.shutdownNow()
-        val active = clients.values.toList()
+        val active =
+            synchronized(clients) {
+                if (!closed.compareAndSet(false, true)) return
+                scanner.shutdownNow()
+                clients.values.toList()
+            }
         active.forEach { it.stop() }
         active.forEach { it.awaitDetach() }
         // Discovery handles belong to the scanner; serialize their cleanup with any last poll.
-        if (scanner.awaitTermination(2, TimeUnit.SECONDS)) discoveries.forEach { it.close() }
+        if (scanner.awaitTermination(2, TimeUnit.SECONDS)) closeDiscoveries()
+    }
+
+    private fun closeDiscoveries() {
+        if (!discoveriesClosed.compareAndSet(false, true)) return
+        for (discovery in discoveries) {
+            try {
+                discovery.close()
+            } catch (error: Exception) {
+                logger.log(Level.WARNING, "Client discovery cleanup failed.", error)
+            }
+        }
     }
 
     public companion object {

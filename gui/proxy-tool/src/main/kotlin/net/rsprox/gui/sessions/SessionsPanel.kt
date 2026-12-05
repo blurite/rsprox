@@ -193,7 +193,7 @@ public class SessionsPanel(
         setTitleAt(index, username)
     }
 
-    private fun selectHome() {
+    internal fun showHomePanel() {
         val component = homeComponent ?: return
         selectedComponent = component
         app.refreshSessionWorkspace()
@@ -217,7 +217,7 @@ public class SessionsPanel(
             minimumSize = preferredSize
             maximumSize = preferredSize
             putClientProperty(FlatClientProperties.STYLE_CLASS, "rsproxTabAction")
-            addActionListener { selectHome() }
+            addActionListener { showHomePanel() }
         }
     }
 

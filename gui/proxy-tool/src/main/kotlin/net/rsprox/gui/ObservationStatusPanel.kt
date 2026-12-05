@@ -17,6 +17,7 @@ internal class ObservationStatusPanel(
     private val label = ObservationStatusLabel()
     private var diagnostics: ObserverDiagnostics? = null
     private var diagnosticDialog: ObserverDiagnosticsDialog? = null
+    private var captureEnabled = false
     private val details =
         FlatButton().apply {
             text = "Diagnostics…"
@@ -36,6 +37,7 @@ internal class ObservationStatusPanel(
     private val enable =
         FlatButton().apply {
             text = "Enable capture…"
+            isEnabled = false
             isFocusable = true
             toolTipText = "Review the permission needed to observe the game client."
             putClientProperty(
@@ -43,6 +45,7 @@ internal class ObservationStatusPanel(
                 "foreground: #e5b257; borderColor: #a97a2d; focusedBorderColor: #e5b257; arc: 8",
             )
             addActionListener {
+                if (!captureEnabled) return@addActionListener
                 if (linux) {
                     LinuxCapturePermissionDialog.show(this@ObservationStatusPanel)
                 } else {
@@ -57,6 +60,11 @@ internal class ObservationStatusPanel(
         add(label)
         add(enable, "h 26!")
         add(details, "h 26!")
+    }
+
+    fun captureEnabled(enabled: Boolean) {
+        captureEnabled = enabled
+        enable.isEnabled = enabled
     }
 
     fun update(

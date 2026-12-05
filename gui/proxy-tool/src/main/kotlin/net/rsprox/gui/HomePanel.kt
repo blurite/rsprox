@@ -4,7 +4,6 @@ import com.formdev.flatlaf.FlatClientProperties
 import com.formdev.flatlaf.extras.components.FlatLabel
 import com.formdev.flatlaf.extras.components.FlatSeparator
 import net.miginfocom.swing.MigLayout
-import net.rsprox.gui.components.LaunchBar
 import net.rsprox.gui.components.SponsorButton
 import net.rsprox.gui.sessions.SessionType
 import net.rsprox.proxy.config.LiveGameRevisions
@@ -13,6 +12,7 @@ import java.awt.Component
 import java.awt.Cursor
 import java.awt.Desktop
 import java.awt.Dimension
+import java.awt.Rectangle
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
 import java.net.URI
@@ -21,6 +21,8 @@ import java.nio.file.Path
 import java.text.DateFormat
 import java.util.Date
 import javax.swing.BorderFactory
+import javax.swing.JCheckBox
+import javax.swing.JComponent
 import javax.swing.JPanel
 import javax.swing.JScrollPane
 import javax.swing.ScrollPaneConstants
@@ -30,14 +32,22 @@ import javax.swing.SwingWorker
 import javax.swing.Timer
 
 public class HomePanel(
-    private val launchBar: LaunchBar,
+    private val launchBar: JComponent,
     private val osrsRevisions: List<Int>,
     private val onReplay: () -> Unit,
     private val onBrowseRecordings: () -> Unit,
     private val onReplayDump: (Path) -> Unit,
     private val onOpenLogs: () -> Unit,
     private val onReportBug: () -> Unit,
+    automaticCaptureEnabled: Boolean,
+    private val onAutomaticCapture: (Boolean) -> Unit,
 ) : JPanel() {
+    private val automaticCapture =
+        JCheckBox("Enable automatic capture").apply {
+            isOpaque = false
+            isSelected = automaticCaptureEnabled
+            addActionListener { onAutomaticCapture(isSelected) }
+        }
     private var recentDumpRowsPanel: JPanel? = null
     private val osrsVersionWarning = versionWarningBadge()
     private val rs3VersionWarning = versionWarningBadge()
@@ -113,6 +123,11 @@ public class HomePanel(
         populateRecentDumps(rowsPanel)
     }
 
+    internal fun focusAutomaticCapture() {
+        automaticCapture.scrollRectToVisible(Rectangle(automaticCapture.size))
+        automaticCapture.requestFocusInWindow()
+    }
+
     private fun createHeader(): JPanel {
         return JPanel(MigLayout("ins 0 0 12 0, gap 4, fillx", "[center]", "[][]")).apply {
             isOpaque = false
@@ -150,9 +165,10 @@ public class HomePanel(
         return JPanel(MigLayout("ins 0, gap 18, fillx", "[500!, fill][352!, fill]", "[]")).apply {
             isOpaque = false
             add(
-                JPanel(MigLayout("ins 0, gapy 18, fillx", "[fill, grow]", "[][][]")).apply {
+                JPanel(MigLayout("ins 0, gapy 18, fillx", "[fill, grow]", "[][][][]")).apply {
                     isOpaque = false
                     minimumSize = Dimension(0, 0)
+                    add(createAutomaticCaptureSection(), "growx, top, wrap")
                     add(createLaunchSection(), "growx, top, wrap")
                     add(createSupportedRevisionsSection(), "growx, top, wrap")
                     add(createSponsorSection(), "growx, top, hmin 156")
@@ -181,6 +197,23 @@ public class HomePanel(
             add(launchBar, "growx, gaptop 18, wrap")
         }
     }
+
+    private fun createAutomaticCaptureSection(): JPanel =
+        createPanel(
+            "Automatic Capture · Experimental",
+            "<html>Capture supported clients you launch normally.<br>" +
+                "Enable to check permissions and start detecting clients.</html>",
+        ).apply {
+            add(automaticCapture, "growx, gaptop 8, wrap")
+            add(
+                FlatLabel().apply {
+                    text =
+                        "<html>Your choice is remembered. Turn off to stop capture<br>and leave game clients running.</html>"
+                    useStyleClass(STYLE_MUTED_LABEL)
+                },
+                "growx",
+            )
+        }
 
     private fun createSupportedRevisionsSection(): JPanel =
         createPanel("Supported Versions").apply {
