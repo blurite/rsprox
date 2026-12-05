@@ -5,6 +5,7 @@ import com.formdev.flatlaf.extras.components.FlatLabel
 import com.formdev.flatlaf.extras.components.FlatSeparator
 import net.miginfocom.swing.MigLayout
 import net.rsprox.gui.components.SponsorButton
+import net.rsprox.gui.components.SwitchCheckBox
 import net.rsprox.gui.sessions.SessionType
 import net.rsprox.proxy.config.LiveGameRevisions
 import net.rsprox.proxy.rs3.Rs3ProtocolRevision
@@ -21,7 +22,6 @@ import java.nio.file.Path
 import java.text.DateFormat
 import java.util.Date
 import javax.swing.BorderFactory
-import javax.swing.JCheckBox
 import javax.swing.JComponent
 import javax.swing.JPanel
 import javax.swing.JScrollPane
@@ -43,8 +43,7 @@ public class HomePanel(
     private val onAutomaticCapture: (Boolean) -> Unit,
 ) : JPanel() {
     private val automaticCapture =
-        JCheckBox("Enable automatic capture").apply {
-            isOpaque = false
+        SwitchCheckBox("Enable automatic capture").apply {
             isSelected = automaticCaptureEnabled
             addActionListener { onAutomaticCapture(isSelected) }
         }
@@ -204,15 +203,7 @@ public class HomePanel(
             "<html>Capture supported clients you launch normally.<br>" +
                 "Enable to check permissions and start detecting clients.</html>",
         ).apply {
-            add(automaticCapture, "growx, gaptop 8, wrap")
-            add(
-                FlatLabel().apply {
-                    text =
-                        "<html>Your choice is remembered. Turn off to stop capture<br>and leave game clients running.</html>"
-                    useStyleClass(STYLE_MUTED_LABEL)
-                },
-                "growx",
-            )
+            add(automaticCapture, "alignx left, gaptop 8")
         }
 
     private fun createSupportedRevisionsSection(): JPanel =
