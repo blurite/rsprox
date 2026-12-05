@@ -2,6 +2,8 @@ package net.rsprox.proxy.replay
 
 import net.rsprot.protocol.Prot
 
+internal const val MAX_REPLAY_PACKET_GROUP_BYTES: Int = 30_000
+
 internal fun Prot.isReplayServerTickEnd(): Boolean {
     return hasReplayName("SERVER_TICK_END")
 }
@@ -23,6 +25,12 @@ internal fun Prot.isReplayMapRebuild(): Boolean {
         "REBUILD_REGION",
         "REBUILD_REGION_V2",
     )
+}
+
+internal fun ReplayFrame.usesWorldEntityScene(): Boolean {
+    val name = prot.toString()
+    // An empty world-entity list can be sent on login even when the scene has no world entities.
+    return name.startsWith("REBUILD_WORLDENTITY") || (payload.size > 1 && name.startsWith("WORLDENTITY_INFO"))
 }
 
 internal fun Prot.isActiveWorldV1(): Boolean {

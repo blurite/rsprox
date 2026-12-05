@@ -17,6 +17,7 @@ import net.rsprox.cache.store.ReplayCacheMatch
 import net.rsprox.cache.store.ReplayDiskCacheStore
 import net.rsprox.gui.components.SessionTypeCellRenderer
 import net.rsprox.gui.components.SpecialCharacterHighlighter
+import net.rsprox.gui.components.SwitchCheckBox
 import net.rsprox.gui.sessions.SessionType
 import net.rsprox.proxy.binary.BinaryHeader
 import net.rsprox.proxy.config.BINARY_PATH
@@ -57,9 +58,11 @@ import javax.swing.DefaultComboBoxModel
 import javax.swing.JOptionPane
 import javax.swing.JPanel
 import javax.swing.JProgressBar
+import javax.swing.JSeparator
 import javax.swing.JSlider
 import javax.swing.JSpinner
 import javax.swing.SpinnerNumberModel
+import javax.swing.SwingConstants
 import javax.swing.SwingUtilities
 import javax.swing.Timer
 import javax.swing.UIManager
@@ -81,6 +84,8 @@ public class ReplayPanel(
     private val frameLabel = FlatLabel()
     private val loadingProgress = JProgressBar()
     private val timelineSlider = JSlider(0, 0, 0)
+    private val seekOptimizationDivider = JSeparator(SwingConstants.VERTICAL)
+    private val collapseSeekPackets = SwitchCheckBox("Optimize seeks")
     private val speedButtons = linkedMapOf<Double, FlatButton>()
     private var selectedSpeed = 1.0
     private val tickSpinnerModel = SpinnerNumberModel(0, 0, 0, 1)
@@ -714,7 +719,7 @@ public class ReplayPanel(
     }
 
     private fun createTimelineOptions(): JPanel {
-        return JPanel(MigLayout("ins 0, gap 10", "[][]20[]", "[]")).apply {
+        return JPanel(MigLayout("ins 0, gap 10, hidemode 3", "[][]20[][][]", "[]")).apply {
             isOpaque = false
             add(
                 FlatLabel().apply {
@@ -724,6 +729,17 @@ public class ReplayPanel(
             )
             add(tickSpinner, "w 82!")
             add(createSpeedControls())
+            add(seekOptimizationDivider, "h 16!")
+            add(
+                collapseSeekPackets.apply {
+                    toolTipText =
+                        "<html>Reduces redundant packets when seeking forward or rewinding.<br>" +
+                        "If the replay looks wrong after seeking, turn this off and seek again.</html>"
+                    addActionListener {
+                        (replaySession as? ReplaySession)?.collapsePacketsDuringSeek = isSelected
+                    }
+                },
+            )
         }
     }
 
@@ -1385,6 +1401,16 @@ public class ReplayPanel(
         fastForwardButton.isEnabled = seekControlsEnabled
         tickSpinner.isEnabled = seekControlsEnabled
         speedButtons.values.forEach { it.isEnabled = seekControlsEnabled }
+        val osrsSession = session as? ReplaySession
+        collapseSeekPackets.isVisible = loaded && osrsSession != null
+        seekOptimizationDivider.isVisible = collapseSeekPackets.isVisible
+        collapseSeekPackets.isEnabled =
+            loaded &&
+            osrsSession != null &&
+            !launchingReplayClient &&
+            !rebuilding &&
+            !waitingForMap
+        collapseSeekPackets.isSelected = osrsSession?.collapsePacketsDuringSeek == true
         followTranscriptButton.isEnabled = loaded && replayTranscript != null
         transcriptOffsetSpinner.isEnabled = loaded && replayTranscript != null && followTranscriptButton.isSelected
         replayTree.isEnabled = loaded

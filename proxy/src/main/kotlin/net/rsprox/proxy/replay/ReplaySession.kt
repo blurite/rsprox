@@ -29,6 +29,16 @@ public class ReplaySession(
     private val clientLaunchStarted: AtomicBoolean = AtomicBoolean(false)
     private val clientDisconnected: AtomicBoolean = AtomicBoolean(false)
     private val rebuildInProgress: AtomicBoolean = AtomicBoolean(false)
+
+    @Volatile
+    public var collapsePacketsDuringSeek: Boolean = true
+
+    @Volatile
+    internal var linkPacketGroupsDuringSeek: Boolean = false
+
+    @Volatile
+    internal var pruneWorldEntitiesDuringSeek: Boolean = false
+
     private val rebuildLock: Any = Any()
     private val keepaliveLock: Any = Any()
     private var pendingReconnectRebuild: PendingReconnectRebuild? = null
@@ -52,6 +62,12 @@ public class ReplaySession(
             .filterIsInstance<Prot>()
             .firstOrNull { it.isReplayPacketGroupStart() }
     }
+    private val fastForwardReducer =
+        ReplayFastForwardReducer(revisionDecoder, timeline.header.localPlayerIndex) { index ->
+            decodedMessages[index]?.firstOrNull()
+        }
+    private val worldEntityPruner =
+        ReplaySeekWorlds(timeline, revisionDecoder) { index -> decodedMessages[index]?.firstOrNull() }
     public val controller: ReplayPlaybackController =
         ReplayPlaybackController(
             timeline,
@@ -65,7 +81,15 @@ public class ReplaySession(
             onFinished = {
                 logoutClient()
             },
-        )
+        ).apply {
+            planWorldEntityPruning = { start, end, finalRebuild ->
+                if (collapsePacketsDuringSeek && pruneWorldEntitiesDuringSeek) {
+                    worldEntityPruner.plan(start, end, finalRebuild)
+                } else {
+                    null
+                }
+            }
+        }
 
     public fun tryReserveClientLaunch(): Boolean =
         synchronized(lifecycleLock) {
@@ -364,7 +388,16 @@ public class ReplaySession(
         frames.forEach(::pushDecodedMessages)
         val cipher = channel.getServerToClientStreamCipher()
         val allocator = channel.alloc()
+        val collapsePackets = collapsePacketsDuringSeek
+        val groupStart = packetGroupStartProt
+        val linkHeaderBytes =
+            if (collapsePackets && linkPacketGroupsDuringSeek && groupStart?.size == Short.SIZE_BYTES) {
+                (if (groupStart.opcode < 0x80) 1 else 2) + groupStart.size
+            } else {
+                0
+            }
         var groupBytes = 0
+        var precedingHeaderBytes = 0
         val groupFrames = mutableListOf<ReplayFrame>()
 
         fun writeRawFrame(frame: ReplayFrame) {
@@ -378,12 +411,11 @@ public class ReplaySession(
             }
         }
 
-        fun flushGroup() {
+        fun flushGroup(followingHeaderBytes: Int = 0) {
             if (groupFrames.isEmpty()) {
                 return
             }
-            val start = packetGroupStartProt
-            if (start == null) {
+            if (groupStart == null) {
                 groupFrames.forEach { frame ->
                     val encoded = ReplayPacketEncoder.encode(allocator, cipher, frame)
                     channel.write(encoded).addListener { future ->
@@ -394,7 +426,12 @@ public class ReplaySession(
                 }
                 channel.flush()
             } else {
-                channel.write(ReplayPacketEncoder.encode(allocator, cipher, start, packetGroupStartPayload(groupBytes)))
+                // Include the next header in this group. The client deducts a linked header's own
+                // bytes from the new group length after reading it, so account for those bytes too.
+                val advertisedBytes = groupBytes + precedingHeaderBytes + followingHeaderBytes
+                channel.write(
+                    ReplayPacketEncoder.encode(allocator, cipher, groupStart, packetGroupStartPayload(advertisedBytes)),
+                )
                 groupFrames.dropLast(1).forEach { frame ->
                     channel.write(ReplayPacketEncoder.encode(allocator, cipher, frame))
                 }
@@ -403,16 +440,28 @@ public class ReplaySession(
                     .addListener { future ->
                         if (!future.isSuccess) {
                             logger.error(future.cause()) {
-                                "Unable to send replay fast-forward packet group of $groupBytes bytes"
+                                "Unable to send replay fast-forward packet group of $advertisedBytes bytes"
                             }
                         }
                     }
             }
             groupFrames.clear()
             groupBytes = 0
+            precedingHeaderBytes = followingHeaderBytes
         }
 
-        for (frame in frames) {
+        val discardedWorldEntityFrames = controller.discardedWorldEntityFrames
+        val clientFrames =
+            if (discardedWorldEntityFrames.isEmpty()) {
+                frames
+            } else {
+                frames.filterNot {
+                    it.index in
+                        discardedWorldEntityFrames
+                }
+            }
+        val outgoingFrames = if (collapsePackets) fastForwardReducer.reduce(clientFrames) else clientFrames
+        for (frame in outgoingFrames) {
             if (!channel.isActive) {
                 break
             }
@@ -428,13 +477,13 @@ public class ReplaySession(
                 writeRawFrame(frame)
                 continue
             }
-            if (size > MAX_PACKET_GROUP_BYTES) {
+            if (size > MAX_REPLAY_PACKET_GROUP_BYTES) {
                 flushGroup()
                 writeRawFrame(frame)
                 continue
             }
-            if (groupBytes + size > MAX_PACKET_GROUP_BYTES) {
-                flushGroup()
+            if (groupBytes + size > MAX_REPLAY_PACKET_GROUP_BYTES) {
+                flushGroup(followingHeaderBytes = linkHeaderBytes)
             }
             groupFrames += frame
             groupBytes += size
@@ -579,6 +628,5 @@ public class ReplaySession(
     private companion object {
         private val logger = InlineLogger()
         private const val PAUSED_KEEPALIVE_INTERVAL_MILLIS: Long = 5_000
-        private const val MAX_PACKET_GROUP_BYTES: Int = 30_000
     }
 }

@@ -86,6 +86,11 @@ public class ReplayPlaybackController(
     private var resumeAfterMapBuildComplete: Boolean = false
     private var pendingFastForward: PendingFastForward? = null
     private var pendingReconnect: PendingReconnect? = null
+    internal var planWorldEntityPruning: ((start: Int, end: Int, finalRebuild: Int) -> Set<Int>?)? = null
+
+    // The fast-forward sink reads this while the controller is delivering the current batch.
+    internal val discardedWorldEntityFrames: Set<Int>
+        get() = pendingFastForward?.discardedWorldEntityFrames.orEmpty()
 
     @Synchronized
     public fun snapshot(): ReplayPlaybackSnapshot {
@@ -188,12 +193,31 @@ public class ReplayPlaybackController(
         pendingMapBuildCompleteTick = null
         resumeAfterMapBuildComplete = false
         val targetFrameIndex = timeline.firstFrameIndexAtOrAfterTick(tick)
+        val finalRebuildFrameIndex = latestMapRebuildIndexBeforeLocked(targetFrameIndex)
+        // A retained world-entity spawn needs the root map base from its own rebuild.
+        val usesWorldEntityScene =
+            skipRedundantFastForwardFrames &&
+                finalRebuildFrameIndex != null &&
+                usesWorldEntitySceneLocked(targetFrameIndex)
+        val discardedWorldEntityFrames =
+            if (usesWorldEntityScene && finalRebuildFrameIndex != null) {
+                planWorldEntityPruning?.invoke(nextFrameIndex, targetFrameIndex, finalRebuildFrameIndex)
+            } else {
+                null
+            }
+        if (discardedWorldEntityFrames != null) activeWorld = -1
+        val mapPruningBoundary =
+            finalRebuildFrameIndex?.takeIf {
+                skipRedundantFastForwardFrames && (!usesWorldEntityScene || discardedWorldEntityFrames != null)
+            }
         pendingFastForward =
             PendingFastForward(
                 tick,
                 resumeAfter,
                 targetFrameIndex,
-                latestMapRebuildIndexBeforeLocked(targetFrameIndex),
+                finalRebuildFrameIndex,
+                mapPruningBoundary,
+                discardedWorldEntityFrames.orEmpty(),
             )
         return continueFastForwardLocked()
     }
@@ -201,7 +225,6 @@ public class ReplayPlaybackController(
     private fun continueFastForwardLocked(): Int {
         val fastForward = pendingFastForward ?: return currentTick()
         val targetFrameIndex = fastForward.targetFrameIndex
-        val latestMapRebuildIndex = fastForward.finalRebuildFrameIndex
         val frames = mutableListOf<ReplayFrame>()
         while (nextFrameIndex < targetFrameIndex) {
             if (shouldWaitForMapBuildCompleteLocked()) {
@@ -231,7 +254,7 @@ public class ReplayPlaybackController(
             if (skipRedundantFastForwardFrames &&
                 shouldSkipRedundantFastForwardFrameLocked(
                     nextFrameIndex,
-                    latestMapRebuildIndex,
+                    fastForward.mapPruningBoundary,
                     fastForward.targetTick,
                 )
             ) {
@@ -497,7 +520,19 @@ public class ReplayPlaybackController(
         val resumeAfter: Boolean,
         val targetFrameIndex: Int,
         val finalRebuildFrameIndex: Int?,
+        val mapPruningBoundary: Int?,
+        val discardedWorldEntityFrames: Set<Int>,
     )
+
+    private fun usesWorldEntitySceneLocked(targetFrameIndex: Int): Boolean {
+        for (index in nextFrameIndex until targetFrameIndex) {
+            val frame = timeline.frames[index]
+            if (frame.direction == StreamDirection.SERVER_TO_CLIENT && frame.usesWorldEntityScene()) {
+                return true
+            }
+        }
+        return false
+    }
 
     private fun latestMapRebuildIndexBeforeLocked(targetFrameIndex: Int): Int? {
         for (index in targetFrameIndex - 1 downTo nextFrameIndex) {
@@ -511,7 +546,7 @@ public class ReplayPlaybackController(
 
     private fun shouldSkipRedundantFastForwardFrameLocked(
         frameIndex: Int,
-        latestMapRebuildIndex: Int?,
+        mapPruningBoundary: Int?,
         targetTick: Int,
     ): Boolean {
         val frame = timeline.frames[frameIndex]
@@ -521,14 +556,14 @@ public class ReplayPlaybackController(
         if (frame.tick < targetTick && frame.prot.isReplaySynthSound()) {
             return true
         }
-        val latestIndex = latestMapRebuildIndex ?: return false
+        val latestIndex = mapPruningBoundary ?: return false
         if (frameIndex >= latestIndex) {
             return false
         }
         if (frame.prot.isInitialRebuildNormal(frameIndex)) {
             return false
         }
-        // The client has a tendency to glitch out when on worldentities, so avoid skipping during it.
+        // The world-entity planner accounts for child zones separately.
         if (frame.prot.isReplayIncomingZoneUpdate()) {
             return activeWorld == -1
         }

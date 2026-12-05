@@ -913,6 +913,10 @@ public class ProxyService(
                 openReplayCache(replaySession)
                 val target = initializeReplayHttpServer(port, replaySession)
                 initializeUnixSocketConnection(target.httpPort)?.let(replaySession::attachUnixSocketConnection)
+                val header = replaySession.timeline.header
+                // These RuneLite gamepacks subtract the bytes read after processing the group header.
+                replaySession.linkPacketGroupsDuringSeek = header.isOldSchoolRuneScape() && header.revision in 235..243
+                replaySession.pruneWorldEntitiesDuringSeek = header.isOldSchoolRuneScape() && header.revision == 243
                 launchReplayServer(replaySession, port)
                 // Clear out existing trackers
                 ClientTypeDictionary.remove(port)
@@ -944,6 +948,8 @@ public class ProxyService(
             try {
                 openReplayCache(replaySession)
                 val target = initializeReplayHttpServer(port, replaySession)
+                replaySession.linkPacketGroupsDuringSeek = false
+                replaySession.pruneWorldEntitiesDuringSeek = false
                 launchReplayServer(replaySession, port)
                 launchNativeClientProcess(
                     os = operatingSystem,
