@@ -9,9 +9,11 @@ import net.rsprox.proxy.channel.getServerToClientStreamCipher
 import net.rsprox.proxy.plugin.RevisionDecoder
 import net.rsprox.proxy.unix.UnixSocketConnection
 import net.rsprox.shared.StreamDirection
+import java.util.concurrent.CancellationException
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
+import java.util.concurrent.atomic.AtomicReferenceArray
 
 public class ReplaySession(
     override val timeline: ReplayTimeline,
@@ -25,7 +27,11 @@ public class ReplaySession(
     private val closed = AtomicBoolean(false)
     private val clientChannel: AtomicReference<Channel?> = AtomicReference(null)
     private val unixSocketConnection: AtomicReference<UnixSocketConnection?> = AtomicReference(null)
-    private val decodedMessages: Array<List<IncomingMessage>?> = arrayOfNulls(timeline.frames.size)
+    private val decodedMessages = AtomicReferenceArray<List<IncomingMessage>>(timeline.frames.size)
+    private val observerLock = Any()
+    private val pendingObserverFrames = ArrayDeque<ReplayFrame>()
+    private var initialTranscriptionFinished = false
+    private val transcriptCacheLock = Any()
     private val clientLaunchStarted: AtomicBoolean = AtomicBoolean(false)
     private val clientDisconnected: AtomicBoolean = AtomicBoolean(false)
     private val rebuildInProgress: AtomicBoolean = AtomicBoolean(false)
@@ -64,10 +70,10 @@ public class ReplaySession(
     }
     private val fastForwardReducer =
         ReplayFastForwardReducer(revisionDecoder, timeline.header.localPlayerIndex) { index ->
-            decodedMessages[index]?.firstOrNull()
+            decodedMessages.get(index)?.firstOrNull()
         }
     private val worldEntityPruner =
-        ReplaySeekWorlds(timeline, revisionDecoder) { index -> decodedMessages[index]?.firstOrNull() }
+        ReplaySeekWorlds(timeline, revisionDecoder) { index -> decodedMessages.get(index)?.firstOrNull() }
     public val controller: ReplayPlaybackController =
         ReplayPlaybackController(
             timeline,
@@ -105,6 +111,17 @@ public class ReplaySession(
         check(!closed.get()) { "Replay closed during launch" }
     }
 
+    internal fun checkTranscriptionOpen() {
+        if (closed.get()) throw CancellationException("Replay closed during transcription")
+    }
+
+    internal fun <T> readTranscriptCache(read: (GroupStore) -> T): T {
+        return synchronized(transcriptCacheLock) {
+            checkTranscriptionOpen()
+            read(cacheStore)
+        }
+    }
+
     internal fun ownResource(release: () -> Unit) {
         synchronized(lifecycleLock) {
             if (!closed.get()) {
@@ -130,15 +147,28 @@ public class ReplaySession(
     }
 
     internal fun attachUnixSocketConnection(connection: UnixSocketConnection) {
-        connection.reset()
-        unixSocketConnection.set(connection)
+        synchronized(observerLock) {
+            if (closed.get()) return
+            connection.reset()
+            pendingObserverFrames.clear()
+            unixSocketConnection.set(connection)
+        }
     }
 
     internal fun cacheDecodedMessages(
         frame: ReplayFrame,
         messages: List<IncomingMessage>,
     ) {
-        decodedMessages[frame.index] = messages
+        decodedMessages.set(frame.index, messages)
+        if (unixSocketConnection.get() == null) return
+        synchronized(observerLock) { flushPendingObserverFrames() }
+    }
+
+    internal fun finishTranscription() {
+        synchronized(observerLock) {
+            initialTranscriptionFinished = true
+            flushPendingObserverFrames()
+        }
     }
 
     public fun handleLaunchedClientProcessExit() {
@@ -336,6 +366,10 @@ public class ReplaySession(
             }
         cancelPausedKeepalive()
         rebuildInProgress.set(false)
+        synchronized(observerLock) {
+            unixSocketConnection.set(null)
+            pendingObserverFrames.clear()
+        }
         controller.stop()
         logoutClient()
         for (release in resources) {
@@ -346,7 +380,7 @@ public class ReplaySession(
             }
         }
         try {
-            (cacheStore as? AutoCloseable)?.close()
+            synchronized(transcriptCacheLock) { (cacheStore as? AutoCloseable)?.close() }
         } finally {
             (scheduler as? AutoCloseable)?.close()
         }
@@ -492,8 +526,27 @@ public class ReplaySession(
     }
 
     private fun pushDecodedMessages(frame: ReplayFrame) {
+        if (unixSocketConnection.get() == null) return
+        synchronized(observerLock) {
+            val connection = unixSocketConnection.get() ?: return
+            val messages = decodedMessages.get(frame.index)
+            if (pendingObserverFrames.isEmpty() && (messages != null || initialTranscriptionFinished)) {
+                messages?.forEach(connection::push)
+                return
+            }
+            // Preserve playback order if the client gets ahead of the transcript decoder.
+            pendingObserverFrames.addLast(frame)
+        }
+    }
+
+    private fun flushPendingObserverFrames() {
         val connection = unixSocketConnection.get() ?: return
-        decodedMessages[frame.index]?.forEach(connection::push)
+        while (pendingObserverFrames.isNotEmpty()) {
+            val messages = decodedMessages.get(pendingObserverFrames.first().index)
+            if (messages == null && !initialTranscriptionFinished) return
+            pendingObserverFrames.removeFirst()
+            messages?.forEach(connection::push)
+        }
     }
 
     private fun packetGroupStartPayload(length: Int): ByteArray {

@@ -25,6 +25,7 @@ import net.rsprox.transcriber.MessageConsumer
 import net.rsprox.transcriber.rs3.text.Rs3PropertyFormatter
 import net.rsprox.transcriber.rs3.text.TextRs3TranscriberProvider
 import net.rsprox.transcriber.text.TextMessageConsumerContainer
+import java.util.concurrent.CancellationException
 
 internal object Rs3ReplayTranscriber {
     fun transcribe(
@@ -32,6 +33,7 @@ internal object Rs3ReplayTranscriber {
         filters: PropertyFilterSetStore,
         settings: SettingSetStore,
     ): ReplayTranscript {
+        if (replay.isClosed) throw CancellationException("Replay closed during transcription")
         val recording = replay.recording
         val header = recording.header
         val revision = Rs3ProtocolRevision(header.revision).wireRevision
@@ -69,6 +71,7 @@ internal object Rs3ReplayTranscriber {
         val server = session().apply { rs3PlayerInfoInitPending = true }
         var failures = 0
         for (frame in recording.game) {
+            if (replay.isClosed) throw CancellationException("Replay closed during transcription")
             tick = frame.tick
             val prot = frame.prot as ClientProt
             val outgoing = frame.direction == StreamDirection.SERVER_TO_CLIENT

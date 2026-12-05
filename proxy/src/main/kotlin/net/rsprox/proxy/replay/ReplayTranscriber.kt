@@ -6,6 +6,7 @@ import io.netty.buffer.Unpooled
 import net.rsprot.buffer.extensions.p2
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprot.protocol.Prot
+import net.rsprot.protocol.message.IncomingMessage
 import net.rsprox.cache.Js5MasterIndex
 import net.rsprox.cache.OldSchoolCache
 import net.rsprox.cache.api.CacheProvider
@@ -42,6 +43,7 @@ import net.rsprox.transcriber.state.SessionState
 import net.rsprox.transcriber.state.SessionTracker
 import net.rsprox.transcriber.text.TextMessageConsumerContainer
 import net.rsprox.transcriber.text.TextTranscriberProvider
+import java.util.concurrent.CancellationException
 
 public data class ReplayTranscript(
     public val entries: List<ReplayTranscriptEntry>,
@@ -65,6 +67,15 @@ public class ReplayTranscriber(
     private val settings: SettingSetStore,
 ) {
     public fun transcribe(session: ReplaySession): ReplayTranscript {
+        try {
+            return buildTranscript(session)
+        } finally {
+            session.finishTranscription()
+        }
+    }
+
+    private fun buildTranscript(session: ReplaySession): ReplayTranscript {
+        session.checkTranscriptionOpen()
         val cacheProvider = createReplayCacheProvider(session)
         val formatter =
             OmitFilteredPropertyTreeFormatter(
@@ -93,10 +104,12 @@ public class ReplayTranscriber(
         val loggedFailures = mutableSetOf<Pair<String, Class<out Throwable>>>()
         val packetList = mutableListOf<Packet>()
         for (frame in session.timeline.frames) {
+            session.checkTranscriptionOpen()
+            var messages = emptyList<IncomingMessage>()
             try {
                 val packets =
                     decodeReplayFrame(frame, revisionDecoder, protocolSession)
-                session.cacheDecodedMessages(frame, packets.map { it.message })
+                messages = packets.map { it.message }
                 val transcriberPackets = packets.map { Packet(it.direction, it.prot, it.message) }
                 packetList += transcriberPackets
                 if (transcriberPackets.any { it.prot.toString() == "SERVER_TICK_END" }) {
@@ -109,11 +122,13 @@ public class ReplayTranscriber(
             } catch (_: NotImplementedError) {
                 failures++
             } catch (error: Throwable) {
-                if (error is VirtualMachineError || error is ThreadDeath) throw error
+                if (error is VirtualMachineError || error is ThreadDeath || error is CancellationException) throw error
                 failures++
                 if (loggedFailures.add(frame.prot.toString() to error.javaClass)) {
                     logger.error(error) { "Unable to transcribe replay packet ${frame.prot} at tick ${frame.tick}" }
                 }
+            } finally {
+                session.cacheDecodedMessages(frame, messages)
             }
         }
         if (packetList.isNotEmpty()) {
@@ -318,22 +333,25 @@ public class ReplayTranscriber(
             masterIndex: Js5MasterIndex,
             archive: Int,
             group: Int,
-        ): ByteBuf? = session.cacheStore.get(archive, group)
+        ): ByteBuf? {
+            return session.readTranscriptCache { it.get(archive, group) }
+        }
 
         override fun getBulk(
             masterIndex: Js5MasterIndex,
             requests: List<CacheGroupRequest>,
         ): Map<CacheGroupRequest, ByteBuf> {
-            val store = session.cacheStore
-            if (store is OpenRs2DiskCacheStore) {
-                return store
-                    .getBulk(requests.map { it.archive to it.group })
-                    .mapKeys { (request, _) -> CacheGroupRequest(request.first, request.second) }
-            }
-            return buildMap {
-                for (request in requests) {
-                    val buffer = store.get(request.archive, request.group) ?: continue
-                    put(request, buffer)
+            return session.readTranscriptCache { store ->
+                if (store is OpenRs2DiskCacheStore) {
+                    return@readTranscriptCache store
+                        .getBulk(requests.map { it.archive to it.group })
+                        .mapKeys { (request, _) -> CacheGroupRequest(request.first, request.second) }
+                }
+                buildMap {
+                    for (request in requests) {
+                        val buffer = store.get(request.archive, request.group) ?: continue
+                        put(request, buffer)
+                    }
                 }
             }
         }

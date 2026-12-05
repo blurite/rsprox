@@ -67,6 +67,7 @@ import javax.swing.SwingUtilities
 import javax.swing.Timer
 import javax.swing.UIManager
 import javax.swing.tree.TreePath
+import kotlin.concurrent.thread
 import kotlin.io.path.exists
 import kotlin.io.path.name
 import kotlin.math.roundToInt
@@ -121,8 +122,9 @@ public class ReplayPanel(
     private var userAdjustingTimelineSlider = false
     private var updatingTickSpinner = false
     private var loadingReplay = false
-    private var retranscribingReplay = false
+    private var transcribingReplay = false
     private var launchingReplayClient = false
+    private var replayLaunchStatusText = ""
     private var replayDisposal: CompletableFuture<Void> = CompletableFuture.completedFuture(null)
 
     @Volatile private var loadGeneration = 0
@@ -192,77 +194,43 @@ public class ReplayPanel(
     }
 
     public fun openReplayFile(path: Path) {
-        if (!onEventDispatchThread { confirmClose() }) return
-        val generation = ++loadGeneration
-        SwingUtilities.invokeLater {
-            if (generation != loadGeneration) {
-                return@invokeLater
-            }
-            disposeCurrentReplay()
-            launchingReplayClient = false
-            selectedPath = path
-            clearReplayTree()
-            replayTranscript = null
-            transcriptDisplayMode = null
-            liveTranscriptCenterTick = null
-            updateLoadingState(path)
-            refreshControls()
-        }
+        val generation =
+            onEventDispatchThread {
+                if (!confirmClose()) return@onEventDispatchThread null
+                loadGeneration++
+                disposeCurrentReplay()
+                selectedPath = path
+                clearReplayTree()
+                updateLoadingState(path)
+                refreshControls()
+                loadGeneration
+            } ?: return
         ForkJoinPool.commonPool().submit {
             if (generation != loadGeneration) return@submit
-            var session: ReplayPlaybackSession? = null
-            try {
-                val loadedSession =
+            val session =
+                try {
                     App.service.loadReplaySession(path) { selectManualReplayCache(it, generation) }
-                        ?: run {
-                            finishCancelledReplayLoad(generation)
-                            return@submit
-                        }
-                session = loadedSession
-                if (generation != loadGeneration) {
-                    loadedSession.close()
+                } catch (error: Throwable) {
+                    if (error is VirtualMachineError || error is ThreadDeath) throw error
+                    SwingUtilities.invokeLater { finishFailedReplayLoad(generation, error) }
                     return@submit
                 }
-                val transcript = App.service.transcribeReplaySession(loadedSession)
-                SwingUtilities.invokeLater {
-                    if (generation != loadGeneration) {
-                        session.close()
-                        return@invokeLater
-                    }
-                    loadingReplay = false
-                    launchingReplayClient = false
-                    loadingProgress.isVisible = false
-                    replaySession = session
-                    selectedPath = path
-                    onReplayLoaded(path)
-                    val windowMode = session.timeline.windowMode
-                    if (windowMode != -1) {
-                        updateInitialWindowMode(windowMode, session.timeline.header.revision)
-                    }
-                    updateLoadedMetadata(transcript)
-                    refreshControls()
-                }
-            } catch (t: Throwable) {
-                logger.error(t) { "Unable to load replay" }
-                session?.close()
-                SwingUtilities.invokeLater {
-                    if (generation != loadGeneration) {
-                        return@invokeLater
-                    }
-                    loadingReplay = false
-                    launchingReplayClient = false
-                    loadingProgress.isVisible = false
-                    selectedPath = null
-                    updateEmptyState()
-                    refreshControls()
-                    JOptionPane.showMessageDialog(
-                        this,
-                        t.message ?: "Unable to load replay file.",
-                        "Replay Load Failed",
-                        JOptionPane.ERROR_MESSAGE,
-                    )
-                }
+            if (session == null) {
+                finishCancelledReplayLoad(generation)
+                return@submit
             }
+            val accepted =
+                onEventDispatchThread {
+                    if (generation != loadGeneration) {
+                        return@onEventDispatchThread false
+                    }
+                    replaySession = session
+                    updateLoadedMetadata(session)
+                    transcribeReplay()
+                    onReplayLoaded(path)
+                    true
+                }
+            if (!accepted) session.close()
         }
     }
 
@@ -395,13 +363,27 @@ public class ReplayPanel(
             if (generation != loadGeneration) {
                 return@invokeLater
             }
-            loadingReplay = false
-            launchingReplayClient = false
-            loadingProgress.isVisible = false
             selectedPath = null
             updateEmptyState()
             refreshControls()
         }
+    }
+
+    private fun finishFailedReplayLoad(
+        generation: Int,
+        error: Throwable,
+    ) {
+        if (generation != loadGeneration) return
+        logger.error(error) { "Unable to load replay" }
+        selectedPath = null
+        updateEmptyState()
+        refreshControls()
+        JOptionPane.showMessageDialog(
+            this,
+            error.message ?: "Unable to load replay file.",
+            "Replay Load Failed",
+            JOptionPane.ERROR_MESSAGE,
+        )
     }
 
     private fun <T> onEventDispatchThread(action: () -> T): T {
@@ -437,15 +419,8 @@ public class ReplayPanel(
 
     public fun closeReplay() {
         loadGeneration++
-        loadingReplay = false
-        retranscribingReplay = false
-        launchingReplayClient = false
-        loadingProgress.isVisible = false
         disposeCurrentReplay()
         selectedPath = null
-        replayTranscript = null
-        transcriptDisplayMode = null
-        liveTranscriptCenterTick = null
         clearReplayTree()
         updateEmptyState()
         refreshControls()
@@ -790,54 +765,42 @@ public class ReplayPanel(
                 retranscribeButton.apply {
                     text = "Retranscribe"
                     toolTipText = "Rebuild the transcript with current filters and settings"
-                    addActionListener { retranscribeReplay() }
+                    addActionListener { transcribeReplay() }
                 },
                 "w 112!, h 28!",
             )
         }
     }
 
-    private fun retranscribeReplay() {
+    private fun transcribeReplay() {
         val session = replaySession ?: return
-        if (retranscribingReplay) {
-            return
-        }
+        if (transcribingReplay) return
         val generation = loadGeneration
-        retranscribingReplay = true
-        replayStatusText = "Transcribing replay"
-        loadingProgress.isVisible = true
-        statusLabel.text = replayStatusText
+        transcribingReplay = true
         refreshControls()
-        ForkJoinPool.commonPool().submit {
+        thread(isDaemon = true, name = "Replay Transcriber") {
             try {
                 val transcript = App.service.transcribeReplaySession(session)
                 SwingUtilities.invokeLater {
                     if (generation != loadGeneration || replaySession !== session) {
                         return@invokeLater
                     }
-                    retranscribingReplay = false
-                    loadingProgress.isVisible = false
+                    transcribingReplay = false
                     replayTranscript = transcript
+                    replayStatusText = "Transcript ready"
                     renderTranscriptForCurrentState(force = true)
-                    replayStatusText = "Transcript updated"
-                    statusLabel.text = replayStatusText
                     refreshControls()
                 }
-            } catch (t: Throwable) {
-                logger.error(t) { "Unable to retranscribe replay" }
+            } catch (error: Throwable) {
+                if (error is VirtualMachineError || error is ThreadDeath) throw error
                 SwingUtilities.invokeLater {
                     if (generation != loadGeneration || replaySession !== session) {
                         return@invokeLater
                     }
-                    retranscribingReplay = false
-                    loadingProgress.isVisible = false
+                    logger.error(error) { "Unable to transcribe replay" }
+                    transcribingReplay = false
+                    replayStatusText = "Transcript failed. Use Retranscribe to retry."
                     refreshControls()
-                    JOptionPane.showMessageDialog(
-                        this,
-                        t.message ?: "Unable to retranscribe replay.",
-                        "Replay Transcribe Failed",
-                        JOptionPane.ERROR_MESSAGE,
-                    )
                 }
             }
         }
@@ -893,19 +856,21 @@ public class ReplayPanel(
         val generation = loadGeneration
         val previousDisposal = replayDisposal
         val type = replayLaunchTypeModel.selectedItem as? SessionType ?: SessionType.RuneLite
-        if (session.hasClientLaunchStarted()) {
+        if (launchingReplayClient || session.hasClientLaunchStarted()) {
             refreshControls()
             return
         }
         launchingReplayClient = true
-        loadingProgress.isVisible = true
-        replayStatusText = "Launching ${type.name}"
-        statusLabel.text = replayStatusText
+        replayLaunchStatusText = "Launching ${type.name}"
         refreshControls()
         ForkJoinPool.commonPool().submit {
             try {
                 previousDisposal.join()
                 if (generation != loadGeneration) return@submit
+                val windowMode = session.timeline.windowMode
+                if (windowMode != -1) {
+                    updateInitialWindowMode(windowMode, session.timeline.header.revision)
+                }
                 val port = 40000 + ProxyTarget.REPLAY_WORLD_ID
                 when (session) {
                     is Rs3ReplaySession ->
@@ -915,7 +880,7 @@ public class ReplayPanel(
                             onProgress = { progress ->
                                 SwingUtilities.invokeLater {
                                     if (generation == loadGeneration && replaySession === session) {
-                                        replayStatusText = progress.stage
+                                        replayLaunchStatusText = progress.stage
                                         refreshControls()
                                     }
                                 }
@@ -936,9 +901,6 @@ public class ReplayPanel(
                         return@invokeLater
                     }
                     launchingReplayClient = false
-                    loadingProgress.isVisible = false
-                    replayStatusText = "Client launched"
-                    statusLabel.text = replayStatusText
                     refreshControls()
                 }
             } catch (t: Throwable) {
@@ -951,7 +913,6 @@ public class ReplayPanel(
                         return@invokeLater
                     }
                     launchingReplayClient = false
-                    loadingProgress.isVisible = false
                     refreshControls()
                     JOptionPane.showMessageDialog(
                         this,
@@ -977,7 +938,7 @@ public class ReplayPanel(
 
     private fun updateEmptyState() {
         loadingReplay = false
-        retranscribingReplay = false
+        transcribingReplay = false
         launchingReplayClient = false
         loadingProgress.isVisible = false
         titleLabel.text = "Replay"
@@ -1001,12 +962,12 @@ public class ReplayPanel(
 
     private fun updateLoadingState(path: Path) {
         loadingReplay = true
-        retranscribingReplay = false
+        transcribingReplay = false
         launchingReplayClient = false
         loadingProgress.isVisible = true
         titleLabel.text = path.name
         detailsLabel.text = "Loading replay dump..."
-        replayStatusText = "Reading and transcribing"
+        replayStatusText = "Reading replay"
         statusLabel.text = replayStatusText
         statusLabel.toolTipText = path.toString()
         tickLabel.text = "Tick 0 / 0"
@@ -1021,11 +982,8 @@ public class ReplayPanel(
         liveTranscriptCenterTick = null
     }
 
-    private fun updateLoadedMetadata(transcript: ReplayTranscript) {
+    private fun updateLoadedMetadata(session: ReplayPlaybackSession) {
         loadingReplay = false
-        launchingReplayClient = false
-        loadingProgress.isVisible = false
-        val session = replaySession ?: return
         val metadata = session.timeline.metadata
         replayLaunchTypeModel.removeAllElements()
         val launchTypes =
@@ -1059,8 +1017,6 @@ public class ReplayPanel(
         tickSpinnerModel.maximum = session.timeline.totalTicks
         tickSpinnerModel.value = 0
         selectedSpeed = session.snapshot().speed
-        replayTranscript = transcript
-        renderTranscript(transcript, 0, force = true)
     }
 
     private fun renderTranscriptForCurrentState(force: Boolean = false) {
@@ -1365,11 +1321,10 @@ public class ReplayPanel(
         val activeClient = session?.hasActiveClient() == true
         val waitingForMap = snapshot?.state == ReplayPlaybackState.WAITING_FOR_MAP_BUILD_COMPLETE
         val rebuilding = session?.isRebuildInProgress() == true || snapshot?.state == ReplayPlaybackState.SEEKING
-        val transcriptBusy = retranscribingReplay
+        val transcriptBusy = transcribingReplay
         val clientLaunchAvailable =
             loaded &&
                 !launchingReplayClient &&
-                !transcriptBusy &&
                 !activeClient &&
                 session?.hasClientLaunchStarted() != true
         val controlsEnabled = loaded && activeClient && !launchingReplayClient && !rebuilding
@@ -1380,7 +1335,7 @@ public class ReplayPanel(
             rebuilding ||
             waitingForMap ||
             transcriptBusy
-        openButton.isEnabled = !loadingReplay && !launchingReplayClient && !transcriptBusy
+        openButton.isEnabled = !loadingReplay && !launchingReplayClient
         launchButton.isEnabled = clientLaunchAvailable
         replayLaunchTypeDropdown.isEnabled = clientLaunchAvailable
         retranscribeButton.isEnabled = loaded && !transcriptBusy
@@ -1413,8 +1368,8 @@ public class ReplayPanel(
         collapseSeekPackets.isSelected = osrsSession?.collapsePacketsDuringSeek == true
         followTranscriptButton.isEnabled = loaded && replayTranscript != null
         transcriptOffsetSpinner.isEnabled = loaded && replayTranscript != null && followTranscriptButton.isSelected
-        replayTree.isEnabled = loaded
-        replayTree.tableHeader.isEnabled = loaded
+        replayTree.isEnabled = loaded && replayTranscript != null
+        replayTree.tableHeader.isEnabled = replayTree.isEnabled
         if (session == null) {
             playButton.icon = AppIcons.Run
             playButton.toolTipText = "Play"
@@ -1451,10 +1406,11 @@ public class ReplayPanel(
         statusLabel.text =
             when {
                 session.failureMessage != null -> session.failureMessage
-                launchingReplayClient -> replayStatusText
-                transcriptBusy -> "Transcribing replay"
+                launchingReplayClient && transcriptBusy -> "$replayLaunchStatusText · Transcribing replay"
+                launchingReplayClient -> replayLaunchStatusText
                 currentSnapshot.state == ReplayPlaybackState.SEEKING || rebuilding -> "Rebuilding replay state"
                 currentSnapshot.state == ReplayPlaybackState.WAITING_FOR_MAP_BUILD_COMPLETE -> "Waiting for map load"
+                transcriptBusy -> "Transcribing replay"
                 currentSnapshot.state == ReplayPlaybackState.FINISHED -> "Finished"
                 session.hasClientDisconnected() -> "Client disconnected"
                 session.hasClientLaunchStarted() && !activeClient -> "Waiting for login"
