@@ -16,6 +16,7 @@ internal object MacProtocol {
     const val HEARTBEAT = 4
     const val READY = 5
     const val STOPPED = 6
+    const val CAPTURE_LOSS = 7
     const val MAX_READ = 1024 * 1024
     const val MAX_PACKET = 1024 * 1024
     const val MAX_BUFFER = 64 * 1024 * 1024

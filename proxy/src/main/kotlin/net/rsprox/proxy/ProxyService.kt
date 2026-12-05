@@ -11,6 +11,7 @@ import net.rsprox.cache.store.ReplayDiskCacheProvider
 import net.rsprox.cache.store.ReplayDiskCacheStore
 import net.rsprox.observer.ClientObserver
 import net.rsprox.observer.ManagedClientRegistry
+import net.rsprox.observer.ObservationDiagnostic
 import net.rsprox.observer.ObservationListener
 import net.rsprox.observer.ObservationListenerFactory
 import net.rsprox.observer.ObservationOptions
@@ -239,6 +240,8 @@ public class ProxyService(
         monitor: SessionMonitor<BinaryHeader>,
         status: (ObservationStatus, String) -> Unit,
         type: ObservedClientType = ObservedClientType.RUNELITE,
+        diagnostic: (ObservationDiagnostic) -> Unit = {},
+        stop: () -> Unit = {},
     ): ObservationListener =
         ObservedClientSession(
             observedCaches,
@@ -254,6 +257,8 @@ public class ProxyService(
             } else {
                 { context, _ -> context }
             },
+            diagnostic,
+            stop,
         )
 
     public fun createObservedRs3Session(
@@ -261,8 +266,18 @@ public class ProxyService(
         monitor: Rs3SessionMonitor,
         status: (ObservationStatus, String) -> Unit,
         stop: () -> Unit,
+        diagnostic: (ObservationDiagnostic) -> Unit = {},
     ): ObservationListener =
-        Rs3ObservedClientSession(client, observedRs3Resources, monitor, filterSetStore, settingsStore, status, stop)
+        Rs3ObservedClientSession(
+            client,
+            observedRs3Resources,
+            monitor,
+            filterSetStore,
+            settingsStore,
+            status,
+            stop,
+            diagnostic,
+        )
 
     public val decoderLoader: DecoderLoader = DecoderLoader()
     private lateinit var bootstrapFactory: BootstrapFactory

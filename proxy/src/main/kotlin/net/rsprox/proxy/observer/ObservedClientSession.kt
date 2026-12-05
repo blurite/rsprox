@@ -1,8 +1,10 @@
 package net.rsprox.proxy.observer
 
 import net.rsprox.observer.LoginSnapshot
+import net.rsprox.observer.ObservationDiagnostic
 import net.rsprox.observer.ObservationEvent
 import net.rsprox.observer.ObservationListener
+import net.rsprox.observer.ObservationStage
 import net.rsprox.observer.ObservationStatus
 import net.rsprox.observer.TrafficDirection
 import net.rsprox.proxy.binary.BinaryHeader
@@ -16,6 +18,7 @@ import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** A client can produce multiple independent login/world-hop connections in the same tab. */
 public class ObservedClientSession internal constructor(
@@ -28,10 +31,22 @@ public class ObservedClientSession internal constructor(
     private val onStatus: (ObservationStatus, String) -> Unit,
     private val clientName: String = "RuneLite",
     private val prepareContext: (LoginSnapshot, Int) -> LoginSnapshot = { context, _ -> context },
+    private val onDiagnostic: (ObservationDiagnostic) -> Unit = {},
+    private val stop: () -> Unit = {},
 ) : ObservationListener {
     private val connections = HashMap<Long, Connection>()
     private val recordingId = UUID.randomUUID().toString().toByteArray(Charsets.UTF_8)
     private var previous: PreviousLogin? = null
+    private val failed = AtomicBoolean()
+
+    private fun failed(error: Throwable) {
+        if (failed.compareAndSet(false, true)) {
+            val diagnostic = ObservationDiagnostic.from(error, ObservationStage.DECODING_SESSION)
+            onDiagnostic(diagnostic)
+            onStatus(ObservationStatus.FAILED, "${diagnostic.kind.summary} ${diagnostic.kind.nextStep}")
+            stop()
+        }
+    }
 
     private data class PreviousLogin(
         val player: Int,
@@ -253,6 +268,7 @@ public class ObservedClientSession internal constructor(
                         if (envelope.reconnect) rx.copyOfRange(envelope.metadataOffset, incomingSkip) else null,
                         userId,
                         userHash,
+                        onFailure = ::failed,
                     )
                 previous =
                     PreviousLogin(

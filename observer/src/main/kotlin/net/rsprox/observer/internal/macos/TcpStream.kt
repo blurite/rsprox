@@ -1,6 +1,8 @@
 package net.rsprox.observer.internal.macos
 
-import java.io.IOException
+import net.rsprox.observer.ObservationException
+import net.rsprox.observer.ObservationFailureKind
+import net.rsprox.observer.ObservationStage
 import java.util.TreeMap
 
 /** TCP sequence ordering, consistent retransmissions, and bounded out-of-order storage. */
@@ -28,7 +30,9 @@ internal class TcpStream(
             require(origin == null || origin == start) { "TCP connection sequence changed." }
             origin = start
         }
-        val base = origin ?: throw IOException("TCP connection started before capture was ready.")
+        val base =
+            origin
+                ?: throw ObservationException(ObservationFailureKind.CAPTURE_LOSS, ObservationStage.CAPTURING_TRAFFIC)
         // Unwrap relative to the next byte, including sessions that transfer more than 4 GiB.
         val wire = (sequence + if (syn) 1 else 0) and UINT_MASK
         val position = next + (wire - ((base + next) and UINT_MASK)).toInt().toLong()
@@ -89,7 +93,7 @@ internal class TcpStream(
         if (gapSince != 0L &&
             System.nanoTime() - gapSince > GAP_TIMEOUT_NANOS
         ) {
-            throw IOException("Client traffic is missing TCP bytes.")
+            throw ObservationException(ObservationFailureKind.CAPTURE_LOSS, ObservationStage.CAPTURING_TRAFFIC)
         }
     }
 

@@ -3,11 +3,15 @@ package net.rsprox.observer.nativeclient.internal
 import com.github.icedland.iced.x86.Mnemonic
 import com.github.icedland.iced.x86.OpKind
 import com.github.icedland.iced.x86.dec.Decoder
+import net.rsprox.observer.analyzeClientLayout
 import net.rsprox.observer.linux.ElfImage
 import java.nio.file.Path
 
 /** Recognizes ISAAC even when GCC folds the first four unseeded mixes into constants. */
-internal fun locateLinuxNativeClient(path: Path): NativeClientPlan {
+internal fun locateLinuxNativeClient(path: Path): NativeClientPlan =
+    analyzeClientLayout { analyzeLinuxNativeClient(path) }
+
+private fun analyzeLinuxNativeClient(path: Path): NativeClientPlan {
     val matches =
         ElfImage.functions(path).filter { function ->
             val code = function.code

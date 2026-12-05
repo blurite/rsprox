@@ -79,6 +79,8 @@ public class LoginSnapshot(
 
 /** Callbacks are serialized on the client worker, never the native debugger thread. */
 public interface ObservationListener : AutoCloseable {
+    public fun diagnostic(diagnostic: ObservationDiagnostic) {}
+
     public fun status(
         status: ObservationStatus,
         message: String,

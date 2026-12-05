@@ -4,6 +4,7 @@ import com.sun.jna.Memory
 import com.sun.jna.Native
 import com.sun.jna.Pointer
 import com.sun.jna.WString
+import com.sun.jna.platform.win32.Win32Exception
 import com.sun.jna.ptr.IntByReference
 import com.sun.jna.ptr.LongByReference
 import com.sun.jna.ptr.PointerByReference
@@ -181,7 +182,13 @@ internal object WindowsApi {
         success: Boolean,
         operation: String,
     ) {
-        if (!success) throw IOException("$operation failed (Windows error ${Native.getLastError()}).")
+        if (!success) {
+            val code = Native.getLastError()
+            throw IOException(
+                "$operation failed (Windows error $code).",
+                Win32Exception(code),
+            )
+        }
     }
 
     fun identity(

@@ -187,7 +187,7 @@ internal class LinuxTraceSession(
         if (!event.stopped) {
             val state = threads.remove(event.tid)
             if (state?.pending != null || state?.initialization != null) {
-                throw IOException("A client thread exited during a captured call.")
+                throw LinuxCaptureLossException("A client thread exited during a captured call.")
             }
             return
         }

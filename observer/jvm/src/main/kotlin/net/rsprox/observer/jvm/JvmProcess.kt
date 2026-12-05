@@ -1,7 +1,10 @@
 package net.rsprox.observer.jvm
 
 import net.rsprox.observer.LoginCapture
+import net.rsprox.observer.ObservationException
+import net.rsprox.observer.ObservationFailureKind
 import net.rsprox.observer.ObservationOptions
+import net.rsprox.observer.ObservationStage
 import net.rsprox.observer.ObservedClient
 import net.rsprox.observer.ObservedProcess
 import net.rsprox.observer.linux.LinuxMemory
@@ -24,8 +27,18 @@ public open class JvmProcess(
             require(LinuxProcesses.startTicks(pid) == startTicks) { "Client process identity changed." }
             LinuxMemory.read(pid, LinuxProcesses.module(pid, "libjvm.so").base, 16)
         }
-        val runtime = ReaderRuntime(options.dataDirectory.resolve("runtimes")).resolve(jvmLibrary)
-        val reader = MemoryReader(this, runtime, options.dataDirectory.resolve("reader"))
+        val runtime =
+            try {
+                ReaderRuntime(options.dataDirectory.resolve("runtimes")).resolve(jvmLibrary)
+            } catch (error: Exception) {
+                throw ObservationException(ObservationFailureKind.RUNTIME, ObservationStage.PROVISIONING_RUNTIME, error)
+            }
+        val reader =
+            try {
+                MemoryReader(this, runtime, options.dataDirectory.resolve("reader"))
+            } catch (error: Exception) {
+                throw ObservationException(ObservationFailureKind.RUNTIME, ObservationStage.STARTING_READER, error)
+            }
         try {
             reader.prepare(this)
             return reader

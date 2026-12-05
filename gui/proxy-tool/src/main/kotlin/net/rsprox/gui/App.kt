@@ -16,6 +16,9 @@ import net.rsprox.gui.macos.MacCapturePermissionDialog
 import net.rsprox.gui.sessions.SessionPanel
 import net.rsprox.gui.sessions.SessionsPanel
 import net.rsprox.gui.sidebar.SideBar
+import net.rsprox.observer.ObservationDiagnostic
+import net.rsprox.observer.ObservationEvent
+import net.rsprox.observer.ObservationListener
 import net.rsprox.proxy.ProxyService
 import net.rsprox.proxy.config.BINARY_PATH
 import net.rsprox.proxy.config.ERROR_LOGS_PATH
@@ -165,15 +168,33 @@ public class App {
             var panel: SessionPanel? = null
             SwingUtilities.invokeAndWait { panel = sessionsPanel.createObservedSession(client, stop) }
             val session = checkNotNull(panel)
-            if (client.type.isRs3) {
-                service.createObservedRs3Session(
-                    client,
-                    session.rs3ObservationMonitor(),
-                    session::observationStatus,
-                    stop,
-                )
-            } else {
-                service.createObservedSession(session.observationMonitor(), session::observationStatus, client.type)
+            val listener =
+                if (client.type.isRs3) {
+                    service.createObservedRs3Session(
+                        client,
+                        session.rs3ObservationMonitor(),
+                        session::observationStatus,
+                        stop,
+                        session::observationDiagnostic,
+                    )
+                } else {
+                    service.createObservedSession(
+                        session.observationMonitor(),
+                        session::observationStatus,
+                        client.type,
+                        session::observationDiagnostic,
+                        stop,
+                    )
+                }
+            object : ObservationListener by listener {
+                override fun diagnostic(diagnostic: ObservationDiagnostic) {
+                    session.observationDiagnostic(diagnostic)
+                }
+
+                override fun event(event: ObservationEvent) {
+                    session.observationDiagnostics?.event(event)
+                    listener.event(event)
+                }
             }
         }
         SwingUtilities.invokeLater {

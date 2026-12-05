@@ -255,6 +255,40 @@ On Windows and Linux, capture occurs at the first login-success, reconnect, or c
 
 Normal logins resolve cipher direction using the initial scene opcode. Compact reconnects require a previously observed login and matching cipher field paths; their initialization is recorded using RSProx's existing reconnect record. Unsupported layouts or asynchronous game transfers stop observation. Live capture does not support enrolling midway through an existing session.
 
+## Failure diagnostics
+
+Observed tabs expose a **Diagnostics…** action in the footer, including after
+capture fails. The failure label distinguishes operating-system permissions,
+unsupported client layouts, runtime/memory-reader setup, capture data loss, login
+context recovery, session decoding and recording failures. The report identifies the failing stage
+and gives a suggested next step. Unknown failures retain a general setup/capture
+category rather than guessing from arbitrary exception text.
+
+Use **Copy report** or **Save report…** in the diagnostic window to share a text
+report. **Refresh** updates the displayed snapshot; saving and copying use that
+same snapshot. Reports include the RSProx version, OS version, RSProx architecture
+and Java version, client type/PID, aggregate byte/login counts, recent status
+changes, bounded failure history, and filtered exception types and source
+locations. Available permission metadata includes Windows error codes, Linux Yama
+mode and whether the macOS capture component is missing. Repeated identical
+failures are coalesced. The history is per tab and
+exists only in memory until the user explicitly exports it.
+
+Export uses an explicit allowlist. It does not collect account details, paths,
+command lines, environment variables, logs, exception messages, network endpoints,
+packet contents, or cipher material. Existing application logs are separate from
+this diagnostic export. A reported failure remains visible when session cleanup
+finishes; closing the tab still detaches observation without terminating the client.
+
+Background recording/transcription failures also reach the observed tab and stop
+observation. Relayed sessions keep their existing failure behavior.
+
+Capture queues reserve delivery of terminal failure diagnostics even when traffic
+has exhausted their normal capacity. The packaged Linux and memory-reader helpers
+propagate structured error categories across their pipes. Updated macOS capture
+components also distinguish PKTAP data loss; an older installed component may
+report that failure as a general capture error until reinstalled.
+
 ## Building
 
 `./gradlew :gui:proxy-tool:shadowJar` builds the application and its packaged Kotlin memory reader.

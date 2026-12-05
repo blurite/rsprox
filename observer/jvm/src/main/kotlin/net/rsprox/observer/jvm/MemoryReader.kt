@@ -5,6 +5,9 @@ import net.rsprox.observer.IsaacSnapshot
 import net.rsprox.observer.IsaacState
 import net.rsprox.observer.LoginCapture
 import net.rsprox.observer.LoginSnapshot
+import net.rsprox.observer.ObservationException
+import net.rsprox.observer.ObservationFailureKind
+import net.rsprox.observer.ObservationStage
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.ByteArrayInputStream
@@ -18,6 +21,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
@@ -36,6 +40,7 @@ internal class MemoryReader(
     private val input: DataInputStream
     private val output: DataOutputStream
     private val diagnostics = StringBuilder()
+    private var preparing = true
     lateinit var plan: ClientPlan
         private set
     override lateinit var networkApi: String
@@ -155,13 +160,25 @@ internal class MemoryReader(
                 ) { "Client archive is unavailable." }
                 candidate
             }
-        plan = process.analyze(jar)
+        plan =
+            try {
+                process.analyze(jar)
+            } catch (error: Exception) {
+                throw ObservationException(
+                    ObservationFailureKind.CLIENT_LAYOUT,
+                    ObservationStage.ANALYZING_CLIENT,
+                    error,
+                )
+            }
         val bytes = mapper.writeValueAsBytes(plan)
         output.writeInt(bytes.size)
         output.write(bytes)
         output.flush()
         networkApi = mapper.readTree(response(95_000)).required("networkApi").asText()
-        require(networkApi in setOf("classic", "wsa", "nio", "pktap"))
+        if (networkApi !in setOf("classic", "wsa", "nio", "pktap")) {
+            throw ObservationException(ObservationFailureKind.CLIENT_LAYOUT, ObservationStage.ANALYZING_CLIENT)
+        }
+        preparing = false
     }
 
     override fun loginSent(
@@ -252,6 +269,25 @@ internal class MemoryReader(
         val future =
             executor.submit<ByteArray> {
                 val length = input.readInt()
+                if (length == -1) {
+                    val kind =
+                        when (input.readUTF()) {
+                            "PERMISSION" -> ObservationFailureKind.PERMISSION
+                            "LOGIN_REQUIRED" -> ObservationFailureKind.LOGIN_CONTEXT
+                            "LAYOUT" ->
+                                if (preparing) {
+                                    ObservationFailureKind.CLIENT_LAYOUT
+                                } else {
+                                    ObservationFailureKind.LOGIN_CONTEXT
+                                }
+                            else ->
+                                if (preparing) ObservationFailureKind.RUNTIME else ObservationFailureKind.LOGIN_CONTEXT
+                        }
+                    throw ObservationException(
+                        kind,
+                        if (preparing) ObservationStage.STARTING_READER else ObservationStage.RECOVERING_LOGIN,
+                    )
+                }
                 require(length in 1..1024 * 1024) { "Invalid memory reader response." }
                 ByteArray(length).also(input::readFully)
             }
@@ -261,7 +297,14 @@ internal class MemoryReader(
             helper.destroyForcibly()
             future.cancel(true)
             val detail = synchronized(diagnostics) { diagnostics.toString().trim() }
-            val failure = IOException("Client memory reader failed or timed out.", error)
+            val cause = (error as? ExecutionException)?.cause ?: error
+            if (cause is ObservationException) throw cause
+            val failure =
+                ObservationException(
+                    if (preparing) ObservationFailureKind.RUNTIME else ObservationFailureKind.LOGIN_CONTEXT,
+                    if (preparing) ObservationStage.STARTING_READER else ObservationStage.RECOVERING_LOGIN,
+                    error,
+                )
             if (detail.isNotEmpty()) failure.addSuppressed(IOException(detail))
             throw failure
         }

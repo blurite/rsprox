@@ -2,7 +2,10 @@ package net.rsprox.observer.internal.linux
 
 import net.rsprox.observer.LoginCapture
 import net.rsprox.observer.ObservationEvent
+import net.rsprox.observer.ObservationException
+import net.rsprox.observer.ObservationFailureKind
 import net.rsprox.observer.ObservationOptions
+import net.rsprox.observer.ObservationStage
 import net.rsprox.observer.ObservationStatus
 import net.rsprox.observer.ProcessIdentity
 import net.rsprox.observer.TrafficDirection
@@ -200,6 +203,19 @@ internal class LinuxNetworkObserver(
                             }
                             Protocol.STOPPED -> return
                             Protocol.FAILED -> throw IOException(event.readUTF())
+                            Protocol.PERMISSION_FAILED -> throw ObservationException(
+                                ObservationFailureKind.PERMISSION,
+                                ObservationStage.CAPTURING_TRAFFIC,
+                                IOException(event.readUTF()),
+                            )
+                            Protocol.CAPTURE_LOSS -> {
+                                val detail = IOException(event.readUTF())
+                                throw ObservationException(
+                                    ObservationFailureKind.CAPTURE_LOSS,
+                                    ObservationStage.CAPTURING_TRAFFIC,
+                                    detail,
+                                )
+                            }
                             else -> throw IOException("Unknown Linux observation event.")
                         }
                         require(event.available() == 0) { "Trailing Linux observation data." }

@@ -2,7 +2,10 @@ package net.rsprox.observer.internal.macos
 
 import net.rsprox.observer.LoginCapture
 import net.rsprox.observer.ObservationEvent
+import net.rsprox.observer.ObservationException
+import net.rsprox.observer.ObservationFailureKind
 import net.rsprox.observer.ObservationOptions
+import net.rsprox.observer.ObservationStage
 import net.rsprox.observer.ObservationStatus
 import net.rsprox.observer.ProcessIdentity
 import net.rsprox.observer.TrafficDirection
@@ -98,7 +101,7 @@ internal class MacNetworkObserver(
             if (System.nanoTime() >=
                 deadline
             ) {
-                throw IOException("A coherent login context could not be captured.")
+                throw ObservationException(ObservationFailureKind.LOGIN_CONTEXT, ObservationStage.RECOVERING_LOGIN)
             }
             try {
                 val value = reader.capture(id)
@@ -106,9 +109,25 @@ internal class MacNetworkObserver(
                 captured = true
                 awaitingCapture = false
             } catch (error: IllegalArgumentException) {
-                if (System.nanoTime() >= deadline) throw error
+                if (System.nanoTime() >=
+                    deadline
+                ) {
+                    throw ObservationException(
+                        ObservationFailureKind.LOGIN_CONTEXT,
+                        ObservationStage.RECOVERING_LOGIN,
+                        error,
+                    )
+                }
             } catch (error: IOException) {
-                if (System.nanoTime() >= deadline) throw error
+                if (System.nanoTime() >=
+                    deadline
+                ) {
+                    throw ObservationException(
+                        ObservationFailureKind.LOGIN_CONTEXT,
+                        ObservationStage.RECOVERING_LOGIN,
+                        error,
+                    )
+                }
             }
         }
 
@@ -171,7 +190,11 @@ internal class MacNetworkObserver(
             return
         }
         val target = if (direct == flow.endpoints) flow.outgoing else flow.incoming
-        target.accept(packet.sequence, packet.flags, packet.payload)
+        try {
+            target.accept(packet.sequence, packet.flags, packet.payload)
+        } catch (error: IllegalArgumentException) {
+            throw ObservationException(ObservationFailureKind.CAPTURE_LOSS, ObservationStage.CAPTURING_TRAFFIC, error)
+        }
         if (flow.game == false) {
             flows.remove(flow.endpoints)
             flow.close()
@@ -182,7 +205,7 @@ internal class MacNetworkObserver(
             if (flow.game == true &&
                 (flow.outgoing.hasGap || flow.incoming.hasGap)
             ) {
-                throw IOException("Client closed with missing TCP data.")
+                throw ObservationException(ObservationFailureKind.CAPTURE_LOSS, ObservationStage.CAPTURING_TRAFFIC)
             }
             flow.snapshot()
             flows.remove(flow.endpoints)

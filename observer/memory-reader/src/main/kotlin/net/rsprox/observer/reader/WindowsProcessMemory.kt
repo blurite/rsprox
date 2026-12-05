@@ -7,6 +7,7 @@ import com.sun.jna.Native
 import com.sun.jna.Pointer
 import com.sun.jna.platform.win32.Kernel32
 import com.sun.jna.platform.win32.Psapi
+import com.sun.jna.platform.win32.Win32Exception
 import com.sun.jna.platform.win32.WinDef
 import com.sun.jna.ptr.IntByReference
 import com.sun.jna.ptr.LongByReference
@@ -26,7 +27,7 @@ internal class WindowsProcessMemory(
 ) : ProcessMemory() {
     private val process =
         Kernel32.INSTANCE.OpenProcess(0x410, false, pid)
-            ?: throw IOException("Cannot open client memory (Windows error ${Native.getLastError()}).")
+            ?: throw Win32Exception(Native.getLastError())
     private val localJvm: WinDef.HMODULE
     private val localBase: Long
     private val targetBase: Long

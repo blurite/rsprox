@@ -36,6 +36,7 @@ internal class ObservedSession(
     reconnectInitialization: ByteArray? = null,
     userId: Long? = null,
     userHash: Long? = null,
+    onFailure: (Throwable) -> Unit = {},
 ) : AutoCloseable {
     private val cache = cacheLease.cache
     private val boundMonitor = monitor.forSession(header)
@@ -66,6 +67,7 @@ internal class ObservedSession(
                 "Old School RuneScape",
                 maximumPendingBytes =
                     8 * 1024 * 1024,
+                onFailure = onFailure,
             )
             blob.liveCache()
             val decoder = decoderLoader.getDecoder(header.revision, cache.provider)

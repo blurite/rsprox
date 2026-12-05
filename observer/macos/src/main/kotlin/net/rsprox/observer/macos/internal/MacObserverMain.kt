@@ -1,5 +1,6 @@
 package net.rsprox.observer.macos.internal
 
+import net.rsprox.observer.macos.MacCaptureLossException
 import net.rsprox.observer.macos.MacPermissionException
 import net.rsprox.observer.macos.MacProcesses
 import net.rsprox.observer.macos.MacProtocol
@@ -171,7 +172,9 @@ public object MacObserverMain {
         } catch (error: Exception) {
             runCatching {
                 output.writeByte(
-                    if (!accepted &&
+                    if (error is MacCaptureLossException) {
+                        MacProtocol.CAPTURE_LOSS
+                    } else if (!accepted &&
                         error is MacPermissionException
                     ) {
                         MacProtocol.PERMISSION

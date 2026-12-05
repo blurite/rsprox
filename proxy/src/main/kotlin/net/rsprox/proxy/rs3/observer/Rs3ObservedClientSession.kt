@@ -5,8 +5,10 @@ import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprot.crypto.cipher.NopStreamCipher
 import net.rsprot.crypto.cipher.StreamCipherPair
 import net.rsprox.observer.LoginSnapshot
+import net.rsprox.observer.ObservationDiagnostic
 import net.rsprox.observer.ObservationEvent
 import net.rsprox.observer.ObservationListener
+import net.rsprox.observer.ObservationStage
 import net.rsprox.observer.ObservationStatus
 import net.rsprox.observer.ObservedClient
 import net.rsprox.observer.ObservedClientType
@@ -52,6 +54,7 @@ internal class Rs3ObservedClientSession(
     private val settings: SettingSetStore,
     private val onStatus: (ObservationStatus, String) -> Unit,
     private val stop: () -> Unit,
+    private val onDiagnostic: (ObservationDiagnostic) -> Unit = {},
 ) : ObservationListener {
     private val connections = HashMap<Long, Connection>()
     private val failure = AtomicReference<Exception>()
@@ -152,7 +155,9 @@ internal class Rs3ObservedClientSession(
 
     private fun failed(error: Exception) {
         if (failure.compareAndSet(null, error)) {
-            onStatus(ObservationStatus.FAILED, error.message ?: "RS3 recording failed.")
+            val diagnostic = ObservationDiagnostic.from(error, ObservationStage.RECORDING_SESSION)
+            onDiagnostic(diagnostic)
+            onStatus(ObservationStatus.FAILED, "${diagnostic.kind.summary} ${diagnostic.kind.nextStep}")
             stop()
         }
     }

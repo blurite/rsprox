@@ -22,6 +22,7 @@ public class LiveTranscriberSession(
     internal val cacheProvider: CacheProvider,
     private val unixSocketConnection: UnixSocketConnection?,
     private val maximumPendingBytes: Int = Int.MAX_VALUE,
+    private val onFailure: (Throwable) -> Unit = {},
 ) {
     @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
     private val lock: Object = Object()
@@ -150,6 +151,9 @@ public class LiveTranscriberSession(
                     flushPackets()
                 } catch (t: Throwable) {
                     logger.error(t) { "Live transcription stopped" }
+                    runCatching { onFailure(t) }.onFailure { error ->
+                        logger.error(error) { "Live transcription failure notification failed" }
+                    }
                 } finally {
                     packetList.clear()
                     val callbacks =

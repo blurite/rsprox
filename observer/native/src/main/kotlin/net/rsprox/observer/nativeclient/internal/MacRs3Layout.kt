@@ -1,5 +1,6 @@
 package net.rsprox.observer.nativeclient.internal
 
+import net.rsprox.observer.analyzeClientLayout
 import net.rsprox.observer.nativeclient.internal.MacPointerFlow.Value
 import java.nio.file.Path
 
@@ -19,7 +20,7 @@ internal data class MacRs3Layout(
 internal fun locateMacRs3(
     path: Path,
     architecture: MacNativeArchitecture? = null,
-): MacRs3Layout = MacRs3Analyzer(MacNativeImage(path, architecture)).locate()
+): MacRs3Layout = analyzeClientLayout { MacRs3Analyzer(MacNativeImage(path, architecture)).locate() }
 
 /** Proves the heap stores and their singleton owner through compiled calls, callbacks and vtables. */
 private class MacRs3Analyzer(

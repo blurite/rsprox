@@ -4,6 +4,9 @@ package net.rsprox.observer.reader
 
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.sun.jna.platform.win32.Win32Exception
+import net.rsprox.observer.linux.LinuxPermissionException
+import net.rsprox.observer.macos.MacPermissionException
 import sun.jvm.hotspot.HotSpotAgent
 import sun.jvm.hotspot.oops.BooleanField
 import sun.jvm.hotspot.oops.Field
@@ -375,17 +378,38 @@ public class MemoryReaderMain private constructor(
             require(args.size == 3 && args[2] in setOf("none", "runelite", "hdos")) {
                 "Reader requires a process identity and repository kind."
             }
-            val memory = ProcessMemory.open(Integer.parseUnsignedInt(args[0]), args[1].toLong())
-            val agent = HotSpotAgent()
+            var attached = false
             try {
-                agent.attach(memory)
-                MemoryReaderMain(memory, output, args[2]).run()
-            } finally {
+                val memory = ProcessMemory.open(Integer.parseUnsignedInt(args[0]), args[1].toLong())
+                val agent = HotSpotAgent()
                 try {
-                    agent.detach()
+                    agent.attach(memory)
+                    attached = true
+                    MemoryReaderMain(memory, output, args[2]).run()
                 } finally {
-                    memory.detach()
+                    try {
+                        agent.detach()
+                    } finally {
+                        memory.detach()
+                    }
                 }
+            } catch (error: Exception) {
+                // Structured failure codes cross the pipe; exception text remains only in local stderr.
+                val code =
+                    when {
+                        error is MacPermissionException ||
+                            error is LinuxPermissionException ||
+                            (error is Win32Exception && error.errorCode in setOf(5, 1314)) -> "PERMISSION"
+                        error is AlreadyConnected -> "LOGIN_REQUIRED"
+                        attached -> "LAYOUT"
+                        else -> "READER_FAILED"
+                    }
+                runCatching {
+                    output.writeInt(-1)
+                    output.writeUTF(code)
+                    output.flush()
+                }
+                throw error
             }
         }
     }

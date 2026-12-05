@@ -30,7 +30,7 @@ public object LinuxObserverMain {
         } catch (error: Throwable) {
             failure = error
             error.printStackTrace(System.err)
-            if (!pipe.stopping.get()) runCatching { pipe.failed(error.message ?: "Linux observation failed.") }
+            if (!pipe.stopping.get()) runCatching { pipe.failed(error) }
         } finally {
             pipe.close()
         }

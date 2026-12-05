@@ -12,7 +12,10 @@ import net.rsprox.cache.api.type.ClientScriptDefinitionProvider
 import net.rsprox.gui.App
 import net.rsprox.gui.AppIcons
 import net.rsprox.gui.components.SpecialCharacterHighlighter
+import net.rsprox.gui.diagnostics.ObserverDiagnostics
+import net.rsprox.observer.ObservationDiagnostic
 import net.rsprox.observer.ObservationStatus
+import net.rsprox.observer.ObservedClient
 import net.rsprox.proxy.binary.BinaryHeader
 import net.rsprox.proxy.downloader.JagexNativeClientDownloader
 import net.rsprox.proxy.rs3.Rs3SessionMonitor
@@ -55,6 +58,7 @@ public class SessionPanel private constructor(
     private val rs3Beta: Boolean,
     private val stopObservation: (() -> Unit)?,
     private val proxyTarget: ProxyTargetConfig = App.service.currentProxyTarget,
+    observedClient: ObservedClient? = null,
 ) : JPanel() {
     public constructor(
         type: SessionType,
@@ -64,13 +68,21 @@ public class SessionPanel private constructor(
         proxyTarget: ProxyTargetConfig = App.service.currentProxyTarget,
     ) : this(type, sessionsPanel, character, rs3Beta, null, proxyTarget)
 
-    internal constructor(sessionsPanel: SessionsPanel, stop: () -> Unit, type: SessionType) : this(
+    internal constructor(
+        sessionsPanel: SessionsPanel,
+        stop: () -> Unit,
+        type: SessionType,
+        client: ObservedClient,
+    ) : this(
         type,
         sessionsPanel,
         null,
         false,
         stop,
+        observedClient = client,
     )
+
+    internal val observationDiagnostics = observedClient?.let { ObserverDiagnostics(it.type, it.identity.pid) }
 
     internal var observationState: ObservationStatus? =
         if (stopObservation !=
@@ -285,8 +297,23 @@ public class SessionPanel private constructor(
     ) {
         SwingUtilities.invokeLater {
             if (!disposed) {
+                if (observationState == ObservationStatus.FAILED &&
+                    status != ObservationStatus.FAILED
+                ) {
+                    return@invokeLater
+                }
                 observationState = status
                 observationMessage = message
+                observationDiagnostics?.status(status)
+                notifyMetricsChanged()
+            }
+        }
+    }
+
+    internal fun observationDiagnostic(diagnostic: ObservationDiagnostic) {
+        SwingUtilities.invokeLater {
+            if (!disposed) {
+                observationDiagnostics?.diagnostic(diagnostic)
                 notifyMetricsChanged()
             }
         }

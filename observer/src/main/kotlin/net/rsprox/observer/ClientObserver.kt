@@ -16,6 +16,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import java.util.logging.Level
 import java.util.logging.Logger
 
@@ -57,6 +58,7 @@ public class ClientObserver internal constructor(
         private val process: ObservedProcess,
     ) {
         private val stopped = AtomicBoolean()
+        private val failure = AtomicReference<ObservationDiagnostic>()
         private val mailbox = EventMailbox(options.maximumBufferedBytes)
 
         @Volatile private var reader: LoginCapture? = null
@@ -84,9 +86,20 @@ public class ClientObserver internal constructor(
                 listener = listeners.create(process.client, ::stop)
                 while (true) {
                     when (val item = mailbox.take() ?: break) {
+                        is EventMailbox.Item.Diagnostic -> listener.diagnostic(item.diagnostic)
                         is EventMailbox.Item.Status -> listener.status(item.status, item.message)
                         is EventMailbox.Item.Event -> {
-                            if (item.event is ObservationEvent.Login) reader?.validate(item.event.snapshot)
+                            if (item.event is ObservationEvent.Login) {
+                                try {
+                                    reader?.validate(item.event.snapshot)
+                                } catch (error: Exception) {
+                                    throw ObservationException(
+                                        ObservationFailureKind.LOGIN_CONTEXT,
+                                        ObservationStage.RECOVERING_LOGIN,
+                                        error,
+                                    )
+                                }
+                            }
                             listener.event(item.event)
                         }
                     }
@@ -94,7 +107,15 @@ public class ClientObserver internal constructor(
             } catch (error: Exception) {
                 logger.log(Level.WARNING, "Observed session failed for PID ${process.client.identity.pid}.", error)
                 try {
-                    listener?.status(ObservationStatus.FAILED, error.message ?: "Observation failed.")
+                    if (!stopped.get()) {
+                        val diagnostic =
+                            failure.get() ?: ObservationDiagnostic.from(error, ObservationStage.DECODING_SESSION)
+                        listener?.diagnostic(diagnostic)
+                        listener?.status(
+                            ObservationStatus.FAILED,
+                            "${diagnostic.kind.summary} ${diagnostic.kind.nextStep}",
+                        )
+                    }
                 } catch (
                     _: Exception,
                 ) {
@@ -112,6 +133,7 @@ public class ClientObserver internal constructor(
         }
 
         private fun observe() {
+            var stage = ObservationStage.PREPARING_CLIENT
             try {
                 status(ObservationStatus.PREPARING, "Connecting traffic capture to ${process.client.type.displayName}.")
                 val prepared = prepareWhenAllowed() ?: return
@@ -128,6 +150,7 @@ public class ClientObserver internal constructor(
                         }
                     network.use { capture ->
                         debugger = capture
+                        stage = ObservationStage.CAPTURING_TRAFFIC
                         if (!stopped.get()) capture.run()
                     }
                 }
@@ -136,7 +159,9 @@ public class ClientObserver internal constructor(
                 if (!stopped.get()) {
                     logger.log(Level.WARNING, "Observation failed for PID ${process.client.identity.pid}.", error)
                     try {
-                        status(ObservationStatus.FAILED, error.message ?: "Observation failed.")
+                        val diagnostic = ObservationDiagnostic.from(error, stage)
+                        failure.compareAndSet(null, diagnostic)
+                        mailbox.fail(checkNotNull(failure.get()))
                     } catch (
                         _: Exception,
                     ) {
@@ -161,6 +186,7 @@ public class ClientObserver internal constructor(
                     }
                     return prepared
                 } catch (error: MacPermissionException) {
+                    diagnostic(error)
                     status(ObservationStatus.PERMISSION_REQUIRED, error.message.orEmpty())
                     Thread.sleep(PERMISSION_RETRY_MILLIS)
                     val identity = process.client.identity
@@ -173,6 +199,7 @@ public class ClientObserver internal constructor(
                         return null
                     }
                 } catch (error: LinuxPermissionException) {
+                    diagnostic(error)
                     if (error.ptraceScope !in
                         setOf(LinuxPtracePolicy.RESTRICTED, LinuxPtracePolicy.ADMIN_ONLY)
                     ) {
@@ -226,6 +253,11 @@ public class ClientObserver internal constructor(
             status: ObservationStatus,
             message: String,
         ) = mailbox.publish(EventMailbox.Item.Status(status, message))
+
+        private fun diagnostic(error: Throwable) =
+            mailbox.publish(
+                EventMailbox.Item.Diagnostic(ObservationDiagnostic.from(error, ObservationStage.PREPARING_CLIENT)),
+            )
 
         fun stop() {
             if (!stopped.compareAndSet(false, true)) return

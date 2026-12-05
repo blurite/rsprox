@@ -147,7 +147,11 @@ public object MacBroker {
                 require(maximumBytes in 1024 * 1024..MacProtocol.MAX_BUFFER)
                 connection.output.writeInt(maximumBytes)
                 connection.output.flush()
-                if (input.readUnsignedByte() != MacProtocol.READY) throw IOException(input.readUTF())
+                when (input.readUnsignedByte()) {
+                    MacProtocol.READY -> Unit
+                    MacProtocol.CAPTURE_LOSS -> throw MacCaptureLossException(input.readUTF())
+                    else -> throw IOException(input.readUTF())
+                }
             } catch (error: Exception) {
                 connection.close()
                 throw error
@@ -159,6 +163,7 @@ public object MacBroker {
                 MacProtocol.HEARTBEAT -> return null
                 MacProtocol.STOPPED -> throw java.io.EOFException("The client has closed.")
                 MacProtocol.FAILED -> throw IOException(input.readUTF())
+                MacProtocol.CAPTURE_LOSS -> throw MacCaptureLossException(input.readUTF())
                 MacProtocol.PACKET -> Unit
                 else -> throw IOException("Invalid macOS capture event.")
             }

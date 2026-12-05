@@ -5,9 +5,13 @@ import com.sun.jna.Native
 import com.sun.jna.NativeLibrary
 import com.sun.jna.Pointer
 import com.sun.jna.WString
+import com.sun.jna.platform.win32.Win32Exception
 import com.sun.jna.ptr.LongByReference
 import net.rsprox.observer.LoginCapture
 import net.rsprox.observer.ObservationEvent
+import net.rsprox.observer.ObservationException
+import net.rsprox.observer.ObservationFailureKind
+import net.rsprox.observer.ObservationStage
 import net.rsprox.observer.ObservationStatus
 import net.rsprox.observer.ProcessIdentity
 import net.rsprox.observer.TrafficDirection
@@ -100,7 +104,7 @@ internal class WindowsNetworkObserver(
         val pid = identity.pid.toInt()
         val handle =
             kernel.OpenProcess(0x43a, false, pid)
-                ?: throw IOException("Cannot observe client (Windows error ${Native.getLastError()}).")
+                ?: throw Win32Exception(Native.getLastError())
         process = handle
         var attached = false
         var eventPending = false
@@ -234,7 +238,10 @@ internal class WindowsNetworkObserver(
                             if (state?.pending?.connection?.game ==
                                 true
                             ) {
-                                throw IOException("Network thread exited during an observed transfer.")
+                                throw ObservationException(
+                                    ObservationFailureKind.CAPTURE_LOSS,
+                                    ObservationStage.CAPTURING_TRAFFIC,
+                                )
                             }
                         } finally {
                             state?.close()

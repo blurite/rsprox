@@ -115,7 +115,7 @@ public class SessionsPanel(
                 net.rsprox.observer.ObservedClientType.RS3_OPENGL -> SessionType.RS3
                 net.rsprox.observer.ObservedClientType.RS3_VULKAN -> SessionType.RS3_VULKAN
             }
-        val session = SessionPanel(this, stop, type)
+        val session = SessionPanel(this, stop, type, client)
         installSession(
             session,
             "${client.type.displayName} ${++counter}",
@@ -166,7 +166,11 @@ public class SessionsPanel(
         val statusBar = app.statusBar
         val selectedSession = selectedComponent as? SessionPanel
         val metrics = selectedSession?.metrics
-        statusBar.updateObservationStatus(selectedSession?.observationState, selectedSession?.observationMessage)
+        statusBar.updateObservationStatus(
+            selectedSession?.observationState,
+            selectedSession?.observationMessage,
+            selectedSession?.observationDiagnostics,
+        )
         statusBar.updateUser(metrics?.username.orEmpty())
         statusBar.updateWorld(metrics?.worldName.orEmpty())
         if (metrics == null ||

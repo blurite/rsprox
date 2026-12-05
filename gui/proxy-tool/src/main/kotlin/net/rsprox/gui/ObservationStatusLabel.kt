@@ -2,6 +2,7 @@ package net.rsprox.gui
 
 import com.formdev.flatlaf.extras.components.FlatLabel
 import com.formdev.flatlaf.icons.FlatAbstractIcon
+import net.rsprox.observer.ObservationFailureKind
 import net.rsprox.observer.ObservationStatus
 import java.awt.Color
 import java.awt.Component
@@ -19,6 +20,7 @@ internal class ObservationStatusLabel : FlatLabel() {
     fun update(
         status: ObservationStatus?,
         message: String?,
+        failure: ObservationFailureKind? = null,
     ) {
         isVisible = status != null
         text =
@@ -27,14 +29,16 @@ internal class ObservationStatusLabel : FlatLabel() {
                 ObservationStatus.PERMISSION_REQUIRED ->
                     if (System.getProperty("os.name").startsWith("Mac")) {
                         "macOS permissions required"
-                    } else {
+                    } else if (System.getProperty("os.name") == "Linux") {
                         "Linux permissions required"
+                    } else {
+                        "Capture permissions required"
                     }
                 ObservationStatus.READY, ObservationStatus.DISCONNECTED -> "Waiting for login"
                 ObservationStatus.STARTING -> "Starting recording…"
                 ObservationStatus.RECORDING -> "Recording"
                 ObservationStatus.STOPPED -> "Capture stopped"
-                ObservationStatus.FAILED -> "Capture failed"
+                ObservationStatus.FAILED -> failure?.label ?: "Capture failed"
                 ObservationStatus.UNAVAILABLE -> "Client detected · Capture unavailable"
                 null -> ""
             }

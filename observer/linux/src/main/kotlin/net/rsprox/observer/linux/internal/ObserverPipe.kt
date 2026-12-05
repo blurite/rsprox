@@ -1,5 +1,6 @@
 package net.rsprox.observer.linux.internal
 
+import net.rsprox.observer.linux.LinuxPermissionException
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
@@ -99,11 +100,32 @@ internal class ObserverPipe(
         }
     }
 
-    fun failed(message: String) =
-        publish {
-            writeByte(Protocol.FAILED)
-            writeUTF(message.take(MAX_ERROR_CHARACTERS))
+    fun failed(error: Throwable) {
+        // Make room for a terminal explanation even when traffic exhausted the queue.
+        while (true) queuedBytes.addAndGet(-(frames.poll() ?: break).size.toLong())
+        val permission =
+            error is LinuxPermissionException ||
+                (error is LinuxApi.Failure && error.code in setOf(LinuxApi.EPERM, LinuxApi.EACCES))
+        val event =
+            when {
+                error is LinuxCaptureLossException -> Protocol.CAPTURE_LOSS
+                permission -> Protocol.PERMISSION_FAILED
+                else -> Protocol.FAILED
+            }
+        val frame =
+            ByteArrayOutputStream()
+                .also {
+                    DataOutputStream(it).use { output ->
+                        output.writeByte(event)
+                        output.writeUTF((error.message ?: "Linux observation failed.").take(MAX_ERROR_CHARACTERS))
+                    }
+                }.toByteArray()
+        queuedBytes.addAndGet(frame.size.toLong())
+        if (!frames.offer(frame)) {
+            queuedBytes.addAndGet(-frame.size.toLong())
+            throw IOException("Linux terminal diagnostic could not be queued.")
         }
+    }
 
     fun checkActive() {
         failure?.let { throw IOException("Linux observation pipe failed.", it) }
@@ -114,7 +136,8 @@ internal class ObserverPipe(
         failure?.let { throw IOException("Linux observation pipe failed.", it) }
         val bytes = ByteArrayOutputStream().also { DataOutputStream(it).use(body) }.toByteArray()
         if (queuedBytes.addAndGet(bytes.size.toLong()) > maximumBytes || !frames.offer(bytes)) {
-            throw IOException("Observation cannot keep up with client traffic.")
+            queuedBytes.addAndGet(-bytes.size.toLong())
+            throw LinuxCaptureLossException("Observation cannot keep up with client traffic.")
         }
     }
 

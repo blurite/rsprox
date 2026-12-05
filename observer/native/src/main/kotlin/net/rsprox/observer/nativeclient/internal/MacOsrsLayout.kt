@@ -5,6 +5,7 @@ import com.github.icedland.iced.x86.MemorySize
 import com.github.icedland.iced.x86.Mnemonic
 import com.github.icedland.iced.x86.OpKind
 import com.github.icedland.iced.x86.Register
+import net.rsprox.observer.analyzeClientLayout
 import net.rsprox.observer.nativeclient.internal.MacX64Code.Site
 import java.nio.file.Path
 
@@ -21,7 +22,7 @@ internal data class MacOsrsLayout(
 internal fun locateMacOsrs(
     path: Path,
     architecture: MacNativeArchitecture? = null,
-): MacOsrsLayout = MacOsrsAnalyzer(MacNativeImage(path, architecture)).locate()
+): MacOsrsLayout = analyzeClientLayout { MacOsrsAnalyzer(MacNativeImage(path, architecture)).locate() }
 
 private class MacOsrsAnalyzer(
     private val image: MacNativeImage,

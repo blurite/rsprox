@@ -6,6 +6,7 @@ import com.sun.jna.Native
 import com.sun.jna.Pointer
 import com.sun.jna.ptr.PointerByReference
 import net.rsprox.observer.macos.MacBroker
+import net.rsprox.observer.macos.MacCaptureLossException
 import net.rsprox.observer.macos.MacProtocol
 import java.io.IOException
 import java.net.InetAddress
@@ -118,7 +119,7 @@ internal object PktapCapture {
             if (bytes.get() > maximum || global > MacProtocol.MAX_BUFFER || !queue.offer(packet)) {
                 bytes.addAndGet(-cost)
                 queuedBytes.addAndGet(-cost)
-                fail(IOException("macOS traffic capture cannot keep up with the client."))
+                fail(MacCaptureLossException("macOS traffic capture cannot keep up with the client."))
             }
         }
 
@@ -182,7 +183,14 @@ internal object PktapCapture {
                     active = false
                     subscriptions.forEach {
                         it.fail(
-                            IOException(error.message ?: "macOS packet capture failed.", error),
+                            if (error is IOException) {
+                                error
+                            } else {
+                                IOException(
+                                    "macOS packet capture failed.",
+                                    error,
+                                )
+                            },
                         )
                     }
                     subscriptions.clear()
@@ -231,7 +239,7 @@ internal object PktapCapture {
                             if (!v2 &&
                                 pointer.getInt(4) != 1
                             ) {
-                                throw IOException("macOS reported a lost capture packet.")
+                                throw MacCaptureLossException("macOS reported a lost capture packet.")
                             }
                             require(captured >= if (v2) 40 else 88) { "Truncated PKTAP process metadata." }
                             val pid = pointer.getInt(if (v2) 28 else 52)
@@ -242,7 +250,7 @@ internal object PktapCapture {
                                 if (captured !=
                                     original
                                 ) {
-                                    throw IOException("Truncated client traffic; capture stopped.")
+                                    throw MacCaptureLossException("Truncated client traffic; capture stopped.")
                                 }
                                 val packet = PktapPacket.parse(pointer.getByteArray(0, captured), v2) ?: continue
                                 selected.forEach { it.publish(packet) }
@@ -268,7 +276,7 @@ internal object PktapCapture {
             if (stats.getInt(4) != 0 ||
                 stats.getInt(8) != 0
             ) {
-                throw IOException("macOS dropped network data; capture stopped.")
+                throw MacCaptureLossException("macOS dropped network data; capture stopped.")
             }
         }
 
@@ -292,7 +300,7 @@ internal object PktapPacket {
         val local = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
         val length = if (v2) bytes[0].toInt() and 255 else local.getInt(0)
         require(length in 40..bytes.size) { "Invalid PKTAP header." }
-        if (!v2 && local.getInt(4) != 1) throw IOException("macOS reported a lost capture packet.")
+        if (!v2 && local.getInt(4) != 1) throw MacCaptureLossException("macOS reported a lost capture packet.")
         val family = local.getInt(if (v2) 16 else 40)
         if (family != AF_INET && family != AF_INET6) return null
         val preamble = if (v2) local.getShort(8).toInt() and 65535 else local.getInt(44)

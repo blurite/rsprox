@@ -347,10 +347,11 @@ public data class BinaryBlob(
         decoderLoader: DecoderLoader,
         binaryFolder: String?,
         maximumPendingBytes: Int = Int.MAX_VALUE,
+        onFailure: (Throwable) -> Unit = {},
     ) {
         check(liveSession == null && stream.isEmpty()) { "Live session has already started." }
         recordingPath = binaryFolder?.let { BINARY_PATH.resolve(it).resolve(recordingFileName) }
-        initializeLiveTranscriber(cache, decoderLoader, null, maximumPendingBytes)
+        initializeLiveTranscriber(cache, decoderLoader, null, maximumPendingBytes, onFailure)
     }
 
     public fun flush(afterFlush: () -> Unit) {
@@ -363,6 +364,7 @@ public data class BinaryBlob(
         decoderLoader: DecoderLoader,
         unixSocketConnection: UnixSocketConnection?,
         maximumPendingBytes: Int = Int.MAX_VALUE,
+        onFailure: (Throwable) -> Unit = {},
     ) {
         monitor.onCacheUpdate(provider)
         decoderLoader.load(provider, header.revision)
@@ -401,6 +403,7 @@ public data class BinaryBlob(
                 provider,
                 unixSocketConnection,
                 maximumPendingBytes,
+                onFailure,
             )
         this.liveSession = liveSession
         liveSession.setRevision(header.revision)

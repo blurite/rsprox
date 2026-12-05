@@ -7,6 +7,7 @@ import com.formdev.flatlaf.icons.FlatAbstractIcon
 import net.miginfocom.swing.MigLayout
 import net.rsprox.gui.diagnostics.ApplicationErrors
 import net.rsprox.gui.diagnostics.ErrorHistoryDialog
+import net.rsprox.gui.diagnostics.ObserverDiagnostics
 import net.rsprox.observer.ObservationStatus
 import java.awt.Color
 import java.awt.Component
@@ -106,11 +107,12 @@ public class StatusBar(
         userLabel.isVisible = hasUser || !observationStatus.isVisible
     }
 
-    public fun updateObservationStatus(
+    internal fun updateObservationStatus(
         status: ObservationStatus?,
         message: String? = null,
+        diagnostics: ObserverDiagnostics? = null,
     ) {
-        observationStatus.update(status, message)
+        observationStatus.update(status, message, diagnostics)
         userLabel.isVisible = hasUser || !observationStatus.isVisible
     }
 

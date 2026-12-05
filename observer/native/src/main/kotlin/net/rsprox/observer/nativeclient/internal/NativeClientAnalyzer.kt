@@ -3,6 +3,7 @@ package net.rsprox.observer.nativeclient.internal
 import com.github.icedland.iced.x86.Mnemonic
 import com.github.icedland.iced.x86.OpKind
 import com.github.icedland.iced.x86.dec.Decoder
+import net.rsprox.observer.analyzeClientLayout
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.file.Files
@@ -43,7 +44,9 @@ private data class Section(
     val flags: Int,
 )
 
-internal fun locateNativeClient(path: Path): NativeClientPlan {
+internal fun locateNativeClient(path: Path): NativeClientPlan = analyzeClientLayout { analyzeNativeClient(path) }
+
+private fun analyzeNativeClient(path: Path): NativeClientPlan {
     require(Files.size(path) in DOS_HEADER_BYTES..MAX_EXECUTABLE_BYTES.toLong())
     val bytes = Files.newInputStream(path).use { it.readNBytes(MAX_EXECUTABLE_BYTES + 1) }
     require(bytes.size <= MAX_EXECUTABLE_BYTES)
