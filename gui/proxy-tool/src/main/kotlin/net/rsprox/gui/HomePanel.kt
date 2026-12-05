@@ -200,10 +200,34 @@ public class HomePanel(
     private fun createAutomaticCaptureSection(): JPanel =
         createPanel(
             "Automatic Capture · Experimental",
-            "<html>Capture supported clients you launch normally.<br>" +
+            "<html>Capture clients opened normally or through Jagex Launcher.<br>" +
                 "Enable to check permissions and start detecting clients.</html>",
         ).apply {
+            add(
+                FlatLabel().apply {
+                    text = captureClientSupport(System.getProperty("os.name"))
+                    useStyleClass(STYLE_MUTED_LABEL)
+                },
+                "growx, gaptop 6, wrap",
+            )
             add(automaticCapture, "alignx left, gaptop 8")
+        }
+
+    private fun captureClientSupport(os: String): String =
+        when {
+            os.startsWith("Windows") ->
+                "<html>Supported on Windows:<br>" +
+                    "OSRS: RuneLite, HDOS, official client<br>" +
+                    "RS3: official client (OpenGL or Vulkan)</html>"
+            os.startsWith("Mac") ->
+                "<html>Supported on macOS:<br>" +
+                    "OSRS: RuneLite, HDOS, official client<br>" +
+                    "RS3: official client (OpenGL)</html>"
+            os == "Linux" ->
+                "<html>Supported on Linux:<br>" +
+                    "OSRS: RuneLite, HDOS<br>" +
+                    "RS3: native Linux client (OpenGL)</html>"
+            else -> "Automatic capture is unavailable on this operating system."
         }
 
     private fun createSupportedRevisionsSection(): JPanel =
