@@ -7,6 +7,8 @@ import net.rsprot.crypto.cipher.StreamCipherPair
 import net.rsprox.observer.LoginSnapshot
 import net.rsprox.observer.ObservationDiagnostic
 import net.rsprox.observer.ObservationEvent
+import net.rsprox.observer.ObservationException
+import net.rsprox.observer.ObservationFailureKind
 import net.rsprox.observer.ObservationListener
 import net.rsprox.observer.ObservationStage
 import net.rsprox.observer.ObservationStatus
@@ -427,16 +429,28 @@ internal class Rs3ObservedClientSession(
         if (closed) return
         closed = true
         updates.shutdownNow()
-        connections.values.forEach { it.close() }
-        connections.clear()
-        game?.let(::finish)
-        endpoints?.close()
-        recordings?.shutdown()
-        monitor.onLogout(Unit)
+        try {
+            connections.values.forEach { it.close() }
+            connections.clear()
+            game?.let(::finish)
+            endpoints?.close()
+        } finally {
+            try {
+                recordings?.shutdown()?.get(RECORDING_CLOSE_SECONDS, TimeUnit.SECONDS)
+            } catch (error: Exception) {
+                val detail =
+                    ObservationException(ObservationFailureKind.RECORDING, ObservationStage.RECORDING_SESSION, error)
+                failed(detail)
+                throw detail
+            } finally {
+                monitor.onLogout(Unit)
+            }
+        }
     }
 
     private companion object {
         const val MAX_CONNECTIONS = 1024
+        const val RECORDING_CLOSE_SECONDS = 5L
         const val MAX_LOGIN_BYTES = 4 * 1024 * 1024
         const val LOGIN_HEADER_BYTES = 13
         const val LOGIN_PREFIX_BYTES = 4

@@ -16,6 +16,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import java.util.logging.Level
 import java.util.logging.Logger
@@ -42,13 +43,25 @@ public class ClientObserver internal constructor(
         scanner.scheduleWithFixedDelay({
             try {
                 managed.prune(Instant.now())
-                for (process in discoveries.flatMap { it.poll() }) {
+                for (discovery in discoveries) {
                     if (closed.get()) break
-                    synchronized(clients) {
-                        if (!closed.get() && !managed.owns(process.client.identity, process.parentPid)) {
-                            val worker = ClientWorker(process)
-                            clients[process.client.identity] = worker
-                            worker.start()
+                    val found =
+                        try {
+                            discovery.poll()
+                        } catch (error: Exception) {
+                            if (!closed.get()) logger.log(Level.WARNING, "Client discovery failed.", error)
+                            continue
+                        }
+                    for (process in found) {
+                        synchronized(clients) {
+                            if (!closed.get() &&
+                                !clients.containsKey(process.client.identity) &&
+                                !managed.owns(process.client.identity, process.parentPid)
+                            ) {
+                                val worker = ClientWorker(process)
+                                clients[process.client.identity] = worker
+                                worker.start()
+                            }
                         }
                     }
                 }
@@ -64,6 +77,7 @@ public class ClientObserver internal constructor(
         private val process: ObservedProcess,
     ) {
         private val stopped = AtomicBoolean()
+        private val remainingThreads = AtomicInteger(2)
         private val failure = AtomicReference<ObservationDiagnostic>()
         private val mailbox = EventMailbox(options.maximumBufferedBytes)
 
@@ -134,6 +148,8 @@ public class ClientObserver internal constructor(
                     error: Exception,
                 ) {
                     logger.log(Level.WARNING, "Observed session cleanup failed.", error)
+                } finally {
+                    threadFinished()
                 }
             }
         }
@@ -176,7 +192,13 @@ public class ClientObserver internal constructor(
             } finally {
                 debugger = null
                 mailbox.finish()
-                clients.remove(process.client.identity, this)
+                threadFinished()
+            }
+        }
+
+        private fun threadFinished() {
+            if (remainingThreads.decrementAndGet() == 0) {
+                synchronized(clients) { clients.remove(process.client.identity, this) }
             }
         }
 
@@ -267,18 +289,31 @@ public class ClientObserver internal constructor(
 
         fun stop() {
             if (!stopped.compareAndSet(false, true)) return
-            debugger?.close()
-            // Interrupt preparation and unblock pipe reads. Never interrupt an attached debug loop:
-            // it must restore debug registers and continue the current event on its owning thread.
-            if (debugger == null) {
-                backend.interrupt()
-                reader?.close()
+            try {
+                debugger?.close()
+            } catch (error: Exception) {
+                logger.log(Level.WARNING, "Client capture cleanup failed.", error)
+            } finally {
+                try {
+                    // Interrupt preparation, never an attached debug loop: it owns register restoration.
+                    if (debugger == null) {
+                        backend.interrupt()
+                        reader?.close()
+                    }
+                } catch (error: Exception) {
+                    logger.log(Level.WARNING, "Client memory reader cleanup failed.", error)
+                } finally {
+                    mailbox.finish(discard = true)
+                }
             }
-            mailbox.finish(discard = true)
         }
 
         fun awaitDetach() {
-            if (Thread.currentThread() != backend) backend.join(1500)
+            if (Thread.currentThread() != backend) backend.join(BACKEND_CLOSE_MILLIS)
+            if (Thread.currentThread() != consumer) consumer.join(SESSION_CLOSE_MILLIS)
+            if (backend.isAlive || consumer.isAlive) {
+                logger.warning("Client cleanup is still running for PID ${process.client.identity.pid}.")
+            }
         }
     }
 
@@ -308,6 +343,8 @@ public class ClientObserver internal constructor(
 
     public companion object {
         private const val PERMISSION_RETRY_MILLIS = 1000L
+        private const val BACKEND_CLOSE_MILLIS = 1500L
+        private const val SESSION_CLOSE_MILLIS = 6000L
         private val logger: Logger = Logger.getLogger(ClientObserver::class.java.name)
 
         public fun start(
@@ -323,7 +360,14 @@ public class ClientObserver internal constructor(
             if (!supported || Native.POINTER_SIZE != 8 || System.getProperty("os.arch") !in architectures) {
                 return null
             }
-            return ClientObserver(options, managed, listeners, discoveries.map { it() })
+            val opened = ArrayList<ProcessDiscovery>()
+            try {
+                discoveries.forEach { opened.add(it()) }
+                return ClientObserver(options, managed, listeners, opened)
+            } catch (error: Exception) {
+                opened.asReversed().forEach { runCatching { it.close() }.onFailure(error::addSuppressed) }
+                throw error
+            }
         }
     }
 }

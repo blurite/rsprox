@@ -1,9 +1,11 @@
 package net.rsprox.gui
 
 import com.formdev.flatlaf.FlatClientProperties
+import com.formdev.flatlaf.extras.components.FlatButton
 import com.formdev.flatlaf.extras.components.FlatLabel
 import com.formdev.flatlaf.extras.components.FlatSeparator
 import net.miginfocom.swing.MigLayout
+import net.rsprox.gui.capture.CaptureInformationDialog
 import net.rsprox.gui.components.SponsorButton
 import net.rsprox.gui.components.SwitchCheckBox
 import net.rsprox.gui.sessions.SessionType
@@ -51,6 +53,7 @@ public class HomePanel(
             }.map { it.wireRevision }
     private val versionCheckTimer = Timer(10 * 60 * 1000) { checkLiveVersions() }
     private var versionCheck: SwingWorker<LiveGameRevisions, Void>? = null
+    private var captureInformation: CaptureInformationDialog? = null
 
     init {
         layout = MigLayout("ins 0, gap 0, fill", "[fill, grow]", "[fill, grow]")
@@ -114,6 +117,10 @@ public class HomePanel(
     internal fun focusAutomaticCapture() {
         automaticCapture.scrollRectToVisible(Rectangle(automaticCapture.size))
         automaticCapture.requestFocusInWindow()
+    }
+
+    internal fun setAutomaticCaptureEnabled(enabled: Boolean) {
+        automaticCapture.isSelected = enabled
     }
 
     private fun createHeader(): JPanel {
@@ -191,9 +198,32 @@ public class HomePanel(
             "<html>Capture clients opened normally or<br>through Jagex Launcher.</html>",
             headerBadge = badge("contrast(\$Panel.background,#9a4800,#ffa657)").apply { text = "Experimental" },
         ).apply {
-            add(automaticCapture, "alignx left, gaptop 8, wrap")
+            add(
+                JPanel(MigLayout("ins 0, gap 4, fillx", "[grow, fill][]", "[center]")).apply {
+                    isOpaque = false
+                    add(automaticCapture, "alignx left")
+                    add(
+                        FlatButton().apply {
+                            text = "More information…"
+                            buttonType = FlatButton.ButtonType.toolBarButton
+                            toolTipText = "Read the overview or technical explanation of automatic capture."
+                            addActionListener { showCaptureInformation() }
+                        },
+                        "alignx right",
+                    )
+                },
+                "growx, gaptop 8, wrap",
+            )
             add(createCaptureClients(System.getProperty("os.name")), "growx, gaptop 8")
         }
+
+    private fun showCaptureInformation() {
+        val dialog =
+            captureInformation?.takeIf { it.isDisplayable }
+                ?: CaptureInformationDialog(SwingUtilities.getWindowAncestor(this)).also { captureInformation = it }
+        dialog.isVisible = true
+        dialog.toFront()
+    }
 
     private fun createCaptureClients(os: String): JPanel =
         JPanel(MigLayout("ins 0, gapy 4, fillx, wrap 1", "[grow, fill]")).apply {

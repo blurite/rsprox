@@ -43,7 +43,7 @@ public open class JvmProcess(
             reader.prepare(this)
             return reader
         } catch (error: Exception) {
-            reader.close()
+            runCatching { reader.close() }.onFailure(error::addSuppressed)
             throw error
         }
     }

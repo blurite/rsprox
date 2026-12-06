@@ -4,9 +4,15 @@ External client observation is experimental and off by default. Enable
 **Automatic Capture → Enable automatic capture** on the initial **New** screen
 to opt in. The choice is saved as `app.capture.automatic` in `proxy.properties`.
 Until enabled, RSProx does not start client discovery, attach to external clients,
-run capture permission checks or show setup reminders. **Help → Capture…** leads
-back to the toggle while it is off. Existing proxy and replay sessions work
-independently of this setting.
+run capture permission checks or show setup reminders. On Linux and macOS,
+**Help → Capture…** leads back to the toggle while it is off. Existing proxy and
+replay sessions work independently of this setting.
+
+**More information…** beside the switch opens local documentation, available
+even before opting in. It defaults to the current operating system and includes
+Windows, Linux and macOS explanations, with **Overview** and **Technical details**
+views. API and library references in the detailed view open in the browser only
+when clicked. Reading the documentation never starts capture or permission checks.
 
 Enabling starts permission checks and discovery immediately; subsequent launches
 start them automatically while the option remains enabled. Turning it off stops
@@ -23,6 +29,9 @@ native RS3 OpenGL clients.
 Each independently launched client gets a tab.
 Clients launched by RSProx are registered separately and excluded. Closing an
 observed tab detaches and leaves the client running.
+Client families are polled independently, so a failed scan cannot discard another
+family's discovered clients. A process identity is enrolled at most once while
+its worker is active.
 
 Enrollment must finish at the login screen. The footer shows capture status for
 the selected tab. **Waiting for login** means the capture hooks are connected;
@@ -39,6 +48,26 @@ supports Temurin 11 and 17 and AdoptOpenJDK 11; another distribution needs an al
 matching SDK. The helper verifies that its loaded JVM library exactly matches the
 client's JVM before reading memory.
 
+## Recording names and storage
+
+OSRS and RS3 share the same filename reservation logic. The usual name is
+`yyyyMMddTHHmmss-<short-account-or-session-hash>.bin`; collisions add `-2`, `-3`,
+and so on. The OSRS observer does not append a UUID. Reservations are atomic
+across threads and RSProx processes, and existing recordings, incomplete files
+and partial files are not overwritten.
+
+RS3 writes its active stream to `.bin.part` and renames it when complete; a failed
+stream can be finalized as `.incomplete.bin`. OSRS publishes periodic complete
+snapshots as `.bin` and keeps an empty `.bin.part` reservation until terminal
+shutdown, including across reconnects. That marker is removed after shutdown;
+existing snapshots remain readable. Stale partial files are skipped when choosing
+another name. Observed recording failures reach the tab's diagnostics and stop
+capture; they are not reported as successful ongoing recording.
+Stopping observation waits for both capture detachment and session cleanup,
+including RS3's queued recording finalization, with bounded waits. GUI exit runs
+that work off the Swing event thread. OS or filesystem stalls can still exceed
+those bounds; a partial file is retained for an unfinished streaming recording.
+
 ## Modules
 
 * `:observer` contains the shared process lifecycle, Windows debugger, Linux helper bridge, ISAAC representation, and event API.
@@ -46,29 +75,34 @@ client's JVM before reading memory.
 * `:observer:macos` contains macOS process inspection, Mach-O symbols, read-only Mach memory, PKTAP capture, and the installed capture service.
 * `:observer:jvm` supplies shared JVM runtime provisioning, capture plans, and the memory-reader launcher.
 * `:observer:runelite` supplies RuneLite discovery and JAR analysis.
-* `:observer:hdos` supplies Windows HDOS discovery and ZKM-aware cipher recognition.
+* `:observer:hdos` supplies HDOS discovery on all three platforms and ZKM-aware cipher recognition.
 * `:observer:native` supplies native discovery, executable analysis, and initialization capture.
 * `:observer:memory-reader` builds the JVM helper embedded in the shared JVM observer JAR.
 
 HDOS recognition verifies an isolated, bounded ISAAC refill against reference
 states, then follows declared field types to the static packet-buffer roots.
 Obfuscated class and field names are resolved from the installed client JAR.
-The reader copies both active contexts before the login response reaches the
-client; it does not initialize HDOS code or use Java's attach mechanism. World
-and cache metadata are resolved from the observed endpoint on the consumer
-thread. Older AdoptOpenJDK runtimes load the matching SA classes on the helper's
+On Windows and Linux, the reader copies both active contexts before the login
+response reaches the client. On macOS, the running client's context is validated
+and its initial state reconstructed. The reader does not initialize HDOS code or
+use Java's attach mechanism. World and cache metadata are resolved from the
+observed endpoint on the consumer thread. Older AdoptOpenJDK runtimes load the
+matching SA classes on the helper's
 classpath because their optional-module hash checks can reject the extracted
 module. The helper still runs with and verifies the exact target JVM binary.
 
-Native observation uses the installed executable directly. The analyzer identifies
-ISAAC initialization from its operations and verifies the captured initial states
-against the reference implementation on the consumer thread. The debugger records
+Native observation uses the installed executable directly. On Windows and Linux,
+the analyzer identifies ISAAC initialization from its operations and verifies the
+captured initial states against the reference implementation on the consumer
+thread. The debugger records
 the connection address and associates the original seed and seed-plus-50 states
 with the login. It temporarily shares an initialization/connection breakpoint
 slot with function returns. Connection addresses are resolved against the official
 world list, and the master cache index is fetched with JS5 while capture continues.
 Native observation supports synchronous Windows x64 game socket calls and Linux
 x64 RS3 `send`/`recv` calls.
+macOS instead follows code-derived object roots and validates running memory
+snapshots through the Mach/PKTAP backend described below.
 
 ## Linux
 
@@ -131,7 +165,10 @@ running kernel with `sudo sysctl -w kernel.yama.ptrace_scope=0`.
 Only clicking **Authorize…** requests the change; RSProx never handles the
 administrator password. If desktop authorization is unavailable, use the terminal
 command. Leave the game client at its login screen: RSProx checks access once per second
-and retries preparation in the same tab when it is allowed. No debugger is
+and retries preparation in the same tab when it is allowed. **Help → Capture…**
+opens the same permission setup after opting in, or confirms that Yama already
+allows tracing. If this kernel does not expose a readable Yama policy, RSProx
+leaves it unchanged and uses actual client-access failures for diagnostics. No debugger is
 attached while waiting. The dialog provides commands to remove the persistent
 file, if selected, and restore the previous value if you want to undo the change. Other
 sysctl configuration files or system policy can override the setting. Mode 3 cannot
@@ -157,8 +194,8 @@ loads them on its classpath without the native SA debugger.
 Stock RuneLite's macOS protections deny external memory inspection under the
 default system policy, including to an administrator. With automatic capture
 enabled, RSProx checks the Recovery debugging setting and capture component
-registration at startup. This runs in the background without administrator access, inspecting
-a game client or starting the component. Incomplete setup leaves an amber
+registration at startup. This runs in the background without administrator access,
+inspecting a game client or starting the component. Incomplete setup leaves an amber
 **Set up capture…** or **Finish capture setup…** action in the main footer, even
 before a client opens. Opting in also opens the checklist if setup is incomplete.
 While capture is enabled, **Help → Capture…** opens the same setup checklist at
@@ -245,8 +282,8 @@ decoder, without a JVM reader. Offline layout checks passed for Intel builds
 223.1 and 243.1. A software-rendering copy of 243.1 passed live login, a 301 to 308
 world hop, logout and reloading both saved recordings in the Intel VM.
 The analyzer selects machine code from the running executable's header, including
-the matching slice of a universal binary. Jagex's current OSRS Mac distribution
-(243.1) contains an Intel-only executable; Apple silicon runs it through Rosetta.
+the matching slice of a universal binary. The tested OSRS Mac distribution
+(243.1) contains an Intel-only executable; Apple silicon runs that build through Rosetta.
 That path still needs validation on a real Apple silicon Mac.
 
 Native RS3 follows separately allocated cipher states through code-derived lobby
@@ -284,12 +321,22 @@ login or packet decoding from that process.
 
 * `ClientObserver` owns process discovery, cancellation, and per-client workers. Discovery caches process handles and uses PID plus native creation time, including for managed-client exclusion.
 * `ClientJarAnalyzer` reads the actual injected client JAR, resolves RuneLite context accessors, and recognizes ISAAC independently of obfuscated names. It isolates the cipher bytecode in RSProx, verifies multiple seeds and refills, and maps encoded fields to canonical ISAAC state. It does not modify the client JAR or target process.
-* `memory-reader` is a Java 11 helper packaged as a resource. A read-only HotSpot Serviceability Agent backend reads target metadata and heap fields without loading the native SA debugger. It never attaches the Windows debugger. References are followed again at capture time, so preparation does not retain stale heap addresses across GC.
-* `ReaderRuntime` provisions and verifies the matching SA module. `RemoteZip` checks HTTP ranges, ZIP bounds, compression and CRC before extracting the selected module. `ServiceabilityAgent` builds a modular JAR without altering its classes/resources and preserves its license notices.
+* `memory-reader` is a Kotlin helper compiled for Java 11 and packaged as a resource. A read-only HotSpot Serviceability Agent backend reads target metadata and heap fields without loading the native SA debugger. It never attaches the Windows debugger. References are followed again at capture time, so preparation does not retain stale heap addresses across GC.
+* `ReaderRuntime` provisions and verifies the matching SA module. `RemoteZip` checks HTTP ranges, ZIP bounds, compression and CRC before extracting the selected module. `ServiceabilityAgent` keeps the SA classes/resources and license notices intact; Linux normalizes only the module descriptor's OS metadata.
 * `WindowsNetworkObserver` owns a dedicated Win32 debug thread. Hardware breakpoints intercept synchronous `send`/`recv` on JDK 11 or `WSASend`/`WSARecv` on the JDK 17 socket implementation, plus `closesocket`. A fourth breakpoint observes each call's return. Outgoing data is copied before the call and committed only for its successful byte count; incoming data is copied after successful completion. Peek reads are excluded. Socket lifetimes have distinct identities, including reuse while old calls finish.
 * `ObservedClientSession` in `:proxy` parses login control messages and creates normal decoder/transcriber/recording sessions. Cache resolution uses the captured world host and master index, ordinary JS5 with a zero key, and existing disk/archive fallbacks. `ProxyService` owns an `ObservedCacheStore` shared by observed clients; identical master indexes reuse cache and decoder instances across logins and world hops. Disconnects release their cache leases after transcription finishes, without evicting decoders. Cache resources close at service shutdown after pending users and relayed transcription have finished. Packet redaction is shared with relayed sessions.
 
-On Windows and Linux, capture occurs at the first login-success, reconnect, or cipher-consuming token response, before that receive reaches Java. The helper response deadline is 600 ms; timeouts abort observation. Native handlers do not perform disk, cache, decoding, or Swing work. Traffic mailboxes and observed transcription queues have byte limits; overflow aborts rather than silently losing cipher alignment. Debug-event cleanup restores the saved registers, continues pending events, and detaches with process termination disabled. This deadline is not a hard real-time guarantee against an OS or JVM stall.
+On Windows and Linux, JVM context capture occurs at the first login-success,
+reconnect, or cipher-consuming token response, before that receive reaches Java.
+The memory-reader response deadline is 600 ms; the Linux tracing bridge allows
+800 ms for the whole exchange. Timeouts abort observation. macOS passive snapshots
+have a separate three-second reader deadline. Initial reader preparation happens
+before capture is ready and has a longer deadline.
+Native debug handlers do not perform disk, cache, decoding, or Swing work.
+Traffic mailboxes and observed transcription queues have byte limits; overflow
+aborts rather than silently losing cipher alignment. Debug-event cleanup restores
+the saved registers, continues pending events, and detaches with process termination
+disabled. These deadlines are not hard real-time guarantees against OS or JVM stalls.
 
 Normal logins resolve cipher direction using the initial scene opcode. Compact reconnects require a previously observed login and matching cipher field paths; their initialization is recorded using RSProx's existing reconnect record. Unsupported layouts or asynchronous game transfers stop observation. Live capture does not support enrolling midway through an existing session.
 
@@ -326,6 +373,22 @@ has exhausted their normal capacity. The packaged Linux and memory-reader helper
 propagate structured error categories across their pipes. Updated macOS capture
 components also distinguish PKTAP data loss; an older installed component may
 report that failure as a general capture error until reinstalled.
+
+## Validation and remaining live checks
+
+Windows capture paths have been exercised with real RuneLite, HDOS and native
+OSRS/RS3 clients, including RS3 OpenGL and Vulkan. Linux RuneLite passed real-client
+capture checks, and Linux HDOS passed live login and world-hop checks. The native
+Linux RS3 OpenGL implementation still needs a real-game login, lobby-to-game
+handoff and hop test because the WSL client did not finish normal loading.
+
+macOS RuneLite has a reported real-Mac success. Native OSRS passed Intel VM login,
+hop and recording reload checks using a software-rendering copy. HDOS and Intel/
+ARM64 native RS3 passed the controlled checks described above, but still need
+real-Mac live validation. OSRS through Rosetta also needs a real Apple silicon
+check. Windows/Linux ARM64 observation and Linux/macOS Vulkan capture are not
+implemented. These limits are separate from whether the desktop GUI can run on
+those architectures.
 
 ## Building
 

@@ -3,15 +3,13 @@ package net.rsprox.proxy.rs3.binary
 import com.github.michaelbull.logging.InlineLogger
 import io.netty.buffer.ByteBufAllocator
 import net.rsprox.proxy.binary.BinaryHeader
+import net.rsprox.proxy.binary.RecordingFileReservation
 import net.rsprox.proxy.config.BINARY_PATH
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
-import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption
-import java.nio.file.StandardOpenOption
 import java.security.MessageDigest
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executors
@@ -53,10 +51,11 @@ internal class Rs3BinaryRecorder(
         val accountHash: ByteArray,
     )
 
-    internal class RecordingFile(
-        val path: Path,
-        val channel: FileChannel,
+    internal class RecordingFile private constructor(
+        private val reservation: RecordingFileReservation,
     ) {
+        val path: Path get() = reservation.path
+        val channel: FileChannel get() = reservation.channel
         private var goodLength = 0L
         private var lastFlush = System.nanoTime()
 
@@ -78,13 +77,7 @@ internal class Rs3BinaryRecorder(
             } finally {
                 channel.close()
             }
-            val suffix = if (incomplete) ".incomplete.bin" else ".bin"
-            val target = path.resolveSibling(path.fileName.toString().removeSuffix(".bin.part") + suffix)
-            try {
-                Files.move(path, target, StandardCopyOption.ATOMIC_MOVE)
-            } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
-                Files.move(path, target)
-            }
+            val target = reservation.finish(incomplete)
             logger.info { "RS3 binary saved: $target" }
         }
 
@@ -93,29 +86,7 @@ internal class Rs3BinaryRecorder(
                 directory: Path,
                 fileName: String,
             ): RecordingFile {
-                val stem = fileName.removeSuffix(".bin")
-                var number = 1
-                while (true) {
-                    val name = if (number == 1) stem else "$stem-$number"
-                    number++
-                    val complete = directory.resolve("$name.bin")
-                    val incomplete = directory.resolve("$name.incomplete.bin")
-                    if (Files.exists(complete) || Files.exists(incomplete)) continue
-                    val path = directory.resolve("$name.bin.part")
-                    val channel =
-                        try {
-                            FileChannel.open(path, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)
-                        } catch (_: FileAlreadyExistsException) {
-                            continue
-                        }
-                    // Another writer may have finalized this name between the check and our reservation.
-                    if (Files.exists(complete) || Files.exists(incomplete)) {
-                        channel.close()
-                        Files.delete(path) // Only our newly-created, empty reservation.
-                        continue
-                    }
-                    return RecordingFile(path, channel)
-                }
+                return RecordingFile(RecordingFileReservation.create(directory, fileName))
             }
         }
     }

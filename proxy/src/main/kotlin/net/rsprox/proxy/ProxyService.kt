@@ -651,8 +651,14 @@ public class ProxyService(
     public fun isAutomaticCaptureEnabled(): Boolean = properties.getPropertyOrNull(APP_AUTOMATIC_CAPTURE) ?: false
 
     public fun setAutomaticCaptureEnabled(enabled: Boolean) {
+        val previous = isAutomaticCaptureEnabled()
         properties.setProperty(APP_AUTOMATIC_CAPTURE, enabled)
-        properties.saveProperties(PROPERTIES_FILE)
+        try {
+            properties.saveProperties(PROPERTIES_FILE)
+        } catch (error: Exception) {
+            properties.setProperty(APP_AUTOMATIC_CAPTURE, previous)
+            throw error
+        }
     }
 
     public fun hasSeenSponsorshipMessage(): Boolean {

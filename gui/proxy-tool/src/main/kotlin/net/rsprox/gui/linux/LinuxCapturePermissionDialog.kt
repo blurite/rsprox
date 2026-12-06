@@ -5,22 +5,50 @@ import net.rsprox.observer.linux.LinuxPtracePolicy
 import java.awt.Component
 import java.awt.Dialog
 import java.awt.Toolkit
+import java.awt.Window
 import java.awt.datatransfer.StringSelection
 import java.awt.event.KeyEvent
 import java.awt.event.WindowAdapter
 import java.awt.event.WindowEvent
 import javax.swing.JComponent
 import javax.swing.JDialog
+import javax.swing.JOptionPane
 import javax.swing.KeyStroke
 import javax.swing.SwingUtilities
 import javax.swing.SwingWorker
 
 internal object LinuxCapturePermissionDialog {
-    fun show(parent: Component) {
+    fun show(
+        parent: Component,
+        showStatus: Boolean = false,
+    ) {
         check(SwingUtilities.isEventDispatchThread())
         if (System.getProperty("os.name") != "Linux") return
         val scope = LinuxPtracePolicy.read()
-        if (scope == LinuxPtracePolicy.CLASSIC) return
+        if (scope == null) {
+            if (showStatus) {
+                JOptionPane.showMessageDialog(
+                    parent,
+                    "RSProx could not read the Yama tracing policy. This kernel may not provide Yama.\n" +
+                        "If client capture fails, use Diagnostics… in that client's RSProx tab to check access.",
+                    "Linux capture permissions",
+                    JOptionPane.INFORMATION_MESSAGE,
+                )
+            }
+            return
+        }
+        if (scope == LinuxPtracePolicy.CLASSIC) {
+            if (showStatus) {
+                JOptionPane.showMessageDialog(
+                    parent,
+                    "Linux tracing permissions are already enabled. No Yama permission change is needed.\n" +
+                        "If client capture still fails, use Diagnostics… in that client's RSProx tab.",
+                    "Linux capture permissions",
+                    JOptionPane.INFORMATION_MESSAGE,
+                )
+            }
+            return
+        }
         if (scope !in setOf(LinuxPtracePolicy.RESTRICTED, LinuxPtracePolicy.ADMIN_ONLY)) {
             Dialogs.showError(
                 parent,
@@ -32,7 +60,7 @@ internal object LinuxCapturePermissionDialog {
         val authorization = LinuxPermissionAuthorization()
         val dialog =
             JDialog(
-                SwingUtilities.getWindowAncestor(parent),
+                parent as? Window ?: SwingUtilities.getWindowAncestor(parent),
                 "Linux capture permissions",
                 Dialog.ModalityType.APPLICATION_MODAL,
             )

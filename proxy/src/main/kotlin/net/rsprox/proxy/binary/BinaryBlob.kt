@@ -14,6 +14,9 @@ import net.rsprox.cache.OldSchoolJs5Framing
 import net.rsprox.cache.api.CacheProvider
 import net.rsprox.cache.live.LiveConnectionInfo
 import net.rsprox.cache.resolver.LiveCacheResolver
+import net.rsprox.observer.ObservationException
+import net.rsprox.observer.ObservationFailureKind
+import net.rsprox.observer.ObservationStage
 import net.rsprox.protocol.session.AttributeMap
 import net.rsprox.protocol.session.Session
 import net.rsprox.proxy.config.BINARY_PATH
@@ -44,6 +47,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.io.path.Path
 import kotlin.io.path.createDirectories
 import kotlin.time.TimeSource
@@ -56,12 +60,14 @@ public data class BinaryBlob(
     private val filters: PropertyFilterSetStore,
     private val settings: SettingSetStore,
     private val liveOldschoolConnection: Boolean,
-    private val recordingFileName: String = header.fileName(),
 ) {
     private var lastWrite = TimeSource.Monotonic.markNow()
     private var lastWriteSize = 0
     private var closed = false
     private var liveSession: LiveTranscriberSession? = null
+    private var recordingReservation: RecordingFileReservation? = null
+    private var onRecordingFailure: ((Throwable) -> Unit)? = null
+    private val recordingFailureReported = AtomicBoolean()
 
     @Volatile
     internal var recordingPath: Path? = null
@@ -210,8 +216,13 @@ public data class BinaryBlob(
         )
     }
 
+    @Synchronized
     public fun shutdown() {
-        liveSession?.shutdown()
+        try {
+            liveSession?.shutdown()
+        } finally {
+            recordingReservation?.close()
+        }
     }
 
     @Synchronized
@@ -236,8 +247,20 @@ public data class BinaryBlob(
 
     private fun write() {
         val path = recordingPath ?: return
-        path.parent.createDirectories()
-        write(path)
+        try {
+            path.parent.createDirectories()
+            write(path)
+        } catch (error: Exception) {
+            reportRecordingFailure(error)
+            throw error
+        }
+    }
+
+    private fun reportRecordingFailure(error: Throwable) {
+        val report = onRecordingFailure ?: return
+        if (recordingFailureReported.compareAndSet(false, true)) {
+            report(ObservationException(ObservationFailureKind.RECORDING, ObservationStage.RECORDING_SESSION, error))
+        }
     }
 
     private fun write(path: Path) {
@@ -279,12 +302,14 @@ public data class BinaryBlob(
                 array,
                 StandardOpenOption.CREATE,
                 StandardOpenOption.WRITE,
+                StandardOpenOption.TRUNCATE_EXISTING,
                 StandardOpenOption.SYNC,
             )
         } catch (t: Throwable) {
             logger.error(t) {
                 "Unable to write buffer to file $tempPath"
             }
+            reportRecordingFailure(t)
             return
         }
         try {
@@ -297,6 +322,7 @@ public data class BinaryBlob(
             logger.error(t) {
                 "Unable to copy temporary binary file to real file: $tempPath"
             }
+            reportRecordingFailure(t)
         }
     }
 
@@ -313,7 +339,7 @@ public data class BinaryBlob(
             "Stream has already been launched - it is impossible to hook mid-session."
         }
         try {
-            recordingPath = binaryFolder?.let { BINARY_PATH.resolve(it).resolve(header.fileName()) }
+            prepareRecordingPath(binaryFolder)
             val masterIndex =
                 Js5MasterIndex.trimmed(
                     header.revision,
@@ -350,8 +376,23 @@ public data class BinaryBlob(
         onFailure: (Throwable) -> Unit = {},
     ) {
         check(liveSession == null && stream.isEmpty()) { "Live session has already started." }
-        recordingPath = binaryFolder?.let { BINARY_PATH.resolve(it).resolve(recordingFileName) }
+        onRecordingFailure = onFailure
+        prepareRecordingPath(binaryFolder)
         initializeLiveTranscriber(cache, decoderLoader, null, maximumPendingBytes, onFailure)
+    }
+
+    private fun prepareRecordingPath(binaryFolder: String?) {
+        check(recordingReservation == null) { "Recording path is already reserved." }
+        try {
+            recordingReservation =
+                binaryFolder?.let { RecordingFileReservation.create(BINARY_PATH.resolve(it), header.fileName()) }
+        } catch (error: Exception) {
+            if (onRecordingFailure != null) {
+                throw ObservationException(ObservationFailureKind.RECORDING, ObservationStage.RECORDING_SESSION, error)
+            }
+            throw error
+        }
+        recordingPath = recordingReservation?.target
     }
 
     public fun flush(afterFlush: () -> Unit) {

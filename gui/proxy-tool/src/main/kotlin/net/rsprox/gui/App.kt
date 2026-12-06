@@ -1,7 +1,6 @@
 package net.rsprox.gui
 
 import com.formdev.flatlaf.extras.FlatSVGUtils
-import com.formdev.flatlaf.extras.components.FlatButton
 import com.formdev.flatlaf.extras.components.FlatMenuBar
 import com.formdev.flatlaf.util.SystemFileChooser
 import com.formdev.flatlaf.util.UIScale
@@ -11,6 +10,7 @@ import net.rsprox.gui.components.LaunchBar
 import net.rsprox.gui.diagnostics.ApplicationConsole
 import net.rsprox.gui.diagnostics.ConsoleDialog
 import net.rsprox.gui.dialogs.AboutDialog
+import net.rsprox.gui.dialogs.Dialogs
 import net.rsprox.gui.dialogs.SponsorshipDialog
 import net.rsprox.gui.linux.LinuxCapturePermissionDialog
 import net.rsprox.gui.macos.MacCapturePermissionDialog
@@ -65,6 +65,7 @@ public class App {
     }
     public val statusBar: StatusBar = StatusBar(transcriptionManager)
     private var consoleDialog: ConsoleDialog? = null
+    private var closing = false
     private lateinit var sideBar: SideBar
     private lateinit var homePanel: HomePanel
     private val observationExecutor =
@@ -104,6 +105,7 @@ public class App {
         val windowHandler =
             object : WindowAdapter() {
                 override fun windowClosing(e: WindowEvent) {
+                    if (closing) return
                     val confirmed =
                         !service.hasAliveProcesses() ||
                             JOptionPane.showConfirmDialog(
@@ -113,11 +115,22 @@ public class App {
                                 JOptionPane.YES_NO_OPTION,
                             ) == JOptionPane.YES_OPTION
                     if (confirmed) {
-                        try {
-                            recordingCatalog.close()
-                            service.safeShutdown()
-                        } finally {
-                            exitProcess(0)
+                        closing = true
+                        automaticCaptureEnabled = false
+                        observationGeneration++
+                        MacCaptureSetupPrompt.stop(frame)
+                        frame.isEnabled = false
+                        frame.title += " — Closing…"
+                        thread(name = "RSProx shutdown") {
+                            try {
+                                recordingCatalog.close()
+                            } finally {
+                                try {
+                                    service.safeShutdown()
+                                } finally {
+                                    exitProcess(0)
+                                }
+                            }
                         }
                     }
                 }
@@ -191,7 +204,17 @@ public class App {
     }
 
     private fun setAutomaticCapture(enabled: Boolean) {
-        service.setAutomaticCaptureEnabled(enabled)
+        try {
+            service.setAutomaticCaptureEnabled(enabled)
+        } catch (_: Exception) {
+            homePanel.setAutomaticCaptureEnabled(!enabled)
+            Dialogs.showError(
+                frame,
+                "Automatic capture",
+                "Could not save the capture setting. Check that RSProx's data folder is writable and has free space.",
+            )
+            return
+        }
         applyAutomaticCapture(enabled, interactive = true)
     }
 
@@ -288,24 +311,16 @@ public class App {
     }
 
     private fun showCaptureSetup() {
+        val os = System.getProperty("os.name")
+        if (os != "Linux" && !os.startsWith("Mac")) return
         if (!automaticCaptureEnabled) {
             sessionsPanel.showHomePanel()
             homePanel.focusAutomaticCapture()
             return
         }
-        val os = System.getProperty("os.name")
         when {
             os.startsWith("Mac") -> MacCapturePermissionDialog.show(frame)
-            os == "Linux" -> LinuxCapturePermissionDialog.show(frame)
-            else ->
-                JOptionPane.showMessageDialog(
-                    frame,
-                    "Automatic capture is enabled. Launch a supported client normally.\n" +
-                        "Wait for Waiting for login before logging in.\n" +
-                        "If capture fails, use Diagnostics… in that tab's footer.",
-                    "Game capture",
-                    JOptionPane.INFORMATION_MESSAGE,
-                )
+            os == "Linux" -> LinuxCapturePermissionDialog.show(frame, showStatus = true)
         }
     }
 
@@ -314,13 +329,6 @@ public class App {
         menuBar.createFileMenu()
         menuBar.createThemes()
         menuBar.createHelpItems()
-        menuBar.add(
-            FlatButton().apply {
-                text = "Console"
-                buttonType = FlatButton.ButtonType.toolBarButton
-                addActionListener { showConsole() }
-            },
-        )
         frame.jMenuBar = menuBar
     }
 
@@ -339,7 +347,6 @@ public class App {
             JMenu("File").apply {
                 mnemonic = 'F'.code
 
-                add(JMenuItem("Browse Recordings").apply { addActionListener { openRecordingsPanel() } })
                 add(JMenuItem("Transcript Editor…").apply { addActionListener { TranscriptEditor.configure(frame) } })
 
                 val openBinaryLogsFolder = JMenuItem("Open Binary Logs Folder")
@@ -412,13 +419,15 @@ public class App {
         add(
             JMenu("Help").apply {
                 mnemonic = 'H'.code
-                add(
-                    JMenuItem("Capture…").apply {
-                        addActionListener {
-                            showCaptureSetup()
-                        }
-                    },
-                )
+                add(JMenuItem("Console").apply { addActionListener { showConsole() } })
+                val os = System.getProperty("os.name")
+                if (os == "Linux" || os.startsWith("Mac")) {
+                    add(
+                        JMenuItem("Capture…").apply {
+                            addActionListener { showCaptureSetup() }
+                        },
+                    )
+                }
                 addSeparator()
                 val aboutItem = JMenuItem("About")
                 aboutItem.accelerator = KeyStroke.getKeyStroke("F1")

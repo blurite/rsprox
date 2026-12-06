@@ -122,6 +122,7 @@ public data class ObservationDiagnostic internal constructor(
                 }
             val kind =
                 when {
+                    explicit?.kind == ObservationFailureKind.RECORDING -> ObservationFailureKind.RECORDING
                     permission -> ObservationFailureKind.PERMISSION
                     causes.filterIsInstance<ObservationException>().any {
                         it.kind == ObservationFailureKind.PERMISSION

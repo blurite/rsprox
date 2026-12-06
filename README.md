@@ -47,13 +47,19 @@ or launch it through Gradle with `./gradlew proxy` (`.\gradlew.bat proxy` on Win
 
 ### Usage
 
-On Windows x64, RSProx also automatically observes independently launched RuneLite and official native OSRS clients.
-Open RSProx and launch RuneLite normally. Its new tab shows a coloured capture
-indicator at the start of the footer. **Waiting for login** means capture is
-connected; recording begins when you log in.
-Closing that tab leaves RuneLite running. First use may download a small Serviceability Agent module;
-no administrator access, installer changes, or RuneLite configuration changes are required.
-See [external observation](observer/README.md) for supported runtimes and enrollment limits.
+**Automatic Capture** is an experimental, opt-in feature on Windows x64, Linux
+x64 and macOS. Enable its switch on the **New** screen, then open a supported
+client normally or through Jagex Launcher. RuneLite, HDOS and official client
+support varies by operating system; the card lists the available clients.
+**More information…** explains the implementation and platform requirements.
+
+Each external client gets a tab with a coloured capture indicator in the footer.
+Wait for **Waiting for login** before logging in. Turning capture off or closing
+an observed tab detaches capture and leaves the game client running.
+First use may provision matching JVM inspection classes. Linux and macOS can
+require permission setup; **Help → Capture…** opens it on those systems.
+See [external observation](observer/README.md) for setup, validation coverage,
+supported runtimes and enrollment limits.
 
 In **New Session**, select an **Account** and **Client Type**, then press **Launch Session**.
 For OSRS, **Native** selects the Windows-native client and **RuneLite** selects RuneLite.

@@ -20,7 +20,6 @@ import net.rsprox.shared.SessionMonitor
 import net.rsprox.shared.StreamDirection
 import net.rsprox.shared.filters.PropertyFilterSetStore
 import net.rsprox.shared.settings.SettingSetStore
-import java.util.UUID
 
 /** Owns decoding and recording for one connection, independently of the native debugger. */
 internal class ObservedSession(
@@ -50,7 +49,6 @@ internal class ObservedSession(
             filters,
             settings,
             false,
-            recordingFileName = header.fileName().removeSuffix(".bin") + "-${UUID.randomUUID()}.bin",
         )
     private val sanitizer = PacketSanitizer()
     private val client = EmbeddedChannel()
