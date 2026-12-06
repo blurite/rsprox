@@ -1,7 +1,6 @@
 package net.rsprox.gui
 
 import com.formdev.flatlaf.extras.FlatSVGUtils
-import com.formdev.flatlaf.extras.components.FlatButton
 import com.formdev.flatlaf.extras.components.FlatMenuBar
 import com.formdev.flatlaf.util.SystemFileChooser
 import com.formdev.flatlaf.util.UIScale
@@ -11,9 +10,18 @@ import net.rsprox.gui.components.LaunchBar
 import net.rsprox.gui.diagnostics.ApplicationConsole
 import net.rsprox.gui.diagnostics.ConsoleDialog
 import net.rsprox.gui.dialogs.AboutDialog
+import net.rsprox.gui.dialogs.Dialogs
 import net.rsprox.gui.dialogs.SponsorshipDialog
+import net.rsprox.gui.linux.LinuxCapturePermissionDialog
+import net.rsprox.gui.macos.MacCapturePermissionDialog
+import net.rsprox.gui.macos.MacCaptureSetupPrompt
+import net.rsprox.gui.sessions.SessionPanel
 import net.rsprox.gui.sessions.SessionsPanel
 import net.rsprox.gui.sidebar.SideBar
+import net.rsprox.observer.ObservationDiagnostic
+import net.rsprox.observer.ObservationEvent
+import net.rsprox.observer.ObservationListener
+import net.rsprox.observer.ObservationStatus
 import net.rsprox.proxy.ProxyService
 import net.rsprox.proxy.config.BINARY_PATH
 import net.rsprox.proxy.config.ERROR_LOGS_PATH
@@ -26,6 +34,8 @@ import java.awt.event.ComponentEvent
 import java.awt.event.WindowAdapter
 import java.awt.event.WindowEvent
 import java.net.URI
+import java.nio.file.Path
+import java.util.concurrent.Executors
 import java.util.prefs.Preferences
 import javax.swing.BorderFactory
 import javax.swing.JFrame
@@ -45,7 +55,7 @@ public class App {
     private val launchBar: LaunchBar = LaunchBar(sessionsPanel)
     private val sessionWorkspaceLayout: CardLayout = CardLayout()
     private val sessionWorkspacePanel: JPanel = JPanel(sessionWorkspaceLayout)
-    private val replayPanel: ReplayPanel = ReplayPanel { path -> recordRecentReplayDump(path) }
+    private val replayPanel: ReplayPanel = ReplayPanel()
     private val transcriptionManager: TranscriptionManager = TranscriptionManager()
     private val recordingCatalog = service.createRecordingCatalog()
     private val recordingsPanel by lazy {
@@ -55,8 +65,15 @@ public class App {
     }
     public val statusBar: StatusBar = StatusBar(transcriptionManager)
     private var consoleDialog: ConsoleDialog? = null
+    private var closing = false
     private lateinit var sideBar: SideBar
     private lateinit var homePanel: HomePanel
+    private val observationExecutor =
+        Executors.newSingleThreadExecutor { Thread(it, "Capture control").apply { isDaemon = true } }
+
+    @Volatile private var automaticCaptureEnabled = false
+
+    @Volatile private var observationGeneration = 0L
 
     public fun init() {
         installFileChooserStateStore()
@@ -88,6 +105,7 @@ public class App {
         val windowHandler =
             object : WindowAdapter() {
                 override fun windowClosing(e: WindowEvent) {
+                    if (closing) return
                     val confirmed =
                         !service.hasAliveProcesses() ||
                             JOptionPane.showConfirmDialog(
@@ -97,11 +115,22 @@ public class App {
                                 JOptionPane.YES_NO_OPTION,
                             ) == JOptionPane.YES_OPTION
                     if (confirmed) {
-                        try {
-                            recordingCatalog.close()
-                            service.safeShutdown()
-                        } finally {
-                            exitProcess(0)
+                        closing = true
+                        automaticCaptureEnabled = false
+                        observationGeneration++
+                        MacCaptureSetupPrompt.stop(frame)
+                        frame.isEnabled = false
+                        frame.title += " — Closing…"
+                        thread(name = "RSProx shutdown") {
+                            try {
+                                recordingCatalog.close()
+                            } finally {
+                                try {
+                                    service.safeShutdown()
+                                } finally {
+                                    exitProcess(0)
+                                }
+                            }
                         }
                     }
                 }
@@ -152,6 +181,7 @@ public class App {
 
     public fun start() {
         frame.isVisible = true
+        if (service.isAutomaticCaptureEnabled()) applyAutomaticCapture(true, interactive = false)
         recordingCatalog.start()
         thread(isDaemon = true, name = "proxy-target-refresh") {
             if (service.refreshProxyTargetSources()) {
@@ -173,18 +203,132 @@ public class App {
         }
     }
 
+    private fun setAutomaticCapture(enabled: Boolean) {
+        try {
+            service.setAutomaticCaptureEnabled(enabled)
+        } catch (_: Exception) {
+            homePanel.setAutomaticCaptureEnabled(!enabled)
+            Dialogs.showError(
+                frame,
+                "Automatic capture",
+                "Could not save the capture setting. Check that RSProx's data folder is writable and has free space.",
+            )
+            return
+        }
+        applyAutomaticCapture(enabled, interactive = true)
+    }
+
+    private fun applyAutomaticCapture(
+        enabled: Boolean,
+        interactive: Boolean,
+    ) {
+        check(SwingUtilities.isEventDispatchThread())
+        automaticCaptureEnabled = enabled
+        statusBar.automaticCaptureEnabled(enabled)
+        val generation = ++observationGeneration
+        if (enabled) {
+            MacCaptureSetupPrompt.start(frame, statusBar::updateMacCaptureSetup, showIncomplete = interactive)
+            if (interactive && System.getProperty("os.name") == "Linux") {
+                SwingUtilities.invokeLater {
+                    if (isCurrentObservation(generation)) LinuxCapturePermissionDialog.show(frame)
+                }
+            }
+        } else {
+            MacCaptureSetupPrompt.stop(frame)
+            statusBar.clearMacCaptureSetup()
+        }
+        observationExecutor.execute {
+            service.stopClientObservation()
+            if (isCurrentObservation(generation)) startClientObservation(generation)
+        }
+    }
+
+    private fun isCurrentObservation(generation: Long): Boolean =
+        automaticCaptureEnabled && observationGeneration == generation
+
+    private fun startClientObservation(generation: Long) {
+        service.startClientObservation capture@{ client, stop ->
+            var panel: SessionPanel? = null
+            SwingUtilities.invokeAndWait {
+                if (isCurrentObservation(generation)) panel = sessionsPanel.createObservedSession(client, stop)
+            }
+            val session = panel
+            if (session == null) {
+                stop()
+                return@capture object : ObservationListener {
+                    override fun status(
+                        status: ObservationStatus,
+                        message: String,
+                    ) {}
+
+                    override fun event(event: ObservationEvent) {}
+
+                    override fun close() {}
+                }
+            }
+            val listener =
+                if (client.type.isRs3) {
+                    service.createObservedRs3Session(
+                        client,
+                        session.rs3ObservationMonitor(),
+                        session::observationStatus,
+                        stop,
+                        session::observationDiagnostic,
+                    )
+                } else {
+                    service.createObservedSession(
+                        session.observationMonitor(),
+                        session::observationStatus,
+                        client.type,
+                        session::observationDiagnostic,
+                        stop,
+                    )
+                }
+            object : ObservationListener by listener {
+                override fun diagnostic(diagnostic: ObservationDiagnostic) {
+                    session.observationDiagnostic(diagnostic)
+                    if (diagnostic.macHelperMissing != null) {
+                        SwingUtilities.invokeLater {
+                            if (isCurrentObservation(generation)) MacCaptureSetupPrompt.permissionRequired(frame)
+                        }
+                    }
+                }
+
+                override fun event(event: ObservationEvent) {
+                    session.observationDiagnostics?.event(event)
+                    listener.event(event)
+                }
+
+                override fun close() {
+                    try {
+                        listener.close()
+                    } finally {
+                        session.observationStatus(ObservationStatus.STOPPED, "Capture stopped.")
+                    }
+                }
+            }
+        }
+    }
+
+    private fun showCaptureSetup() {
+        val os = System.getProperty("os.name")
+        if (os != "Linux" && !os.startsWith("Mac")) return
+        if (!automaticCaptureEnabled) {
+            sessionsPanel.showHomePanel()
+            homePanel.focusAutomaticCapture()
+            return
+        }
+        when {
+            os.startsWith("Mac") -> MacCapturePermissionDialog.show(frame)
+            os == "Linux" -> LinuxCapturePermissionDialog.show(frame, showStatus = true)
+        }
+    }
+
     private fun setupMenuBar() {
         val menuBar = FlatMenuBar()
         menuBar.createFileMenu()
         menuBar.createThemes()
         menuBar.createHelpItems()
-        menuBar.add(
-            FlatButton().apply {
-                text = "Console"
-                buttonType = FlatButton.ButtonType.toolBarButton
-                addActionListener { showConsole() }
-            },
-        )
         frame.jMenuBar = menuBar
     }
 
@@ -203,7 +347,6 @@ public class App {
             JMenu("File").apply {
                 mnemonic = 'F'.code
 
-                add(JMenuItem("Browse Recordings").apply { addActionListener { openRecordingsPanel() } })
                 add(JMenuItem("Transcript Editor…").apply { addActionListener { TranscriptEditor.configure(frame) } })
 
                 val openBinaryLogsFolder = JMenuItem("Open Binary Logs Folder")
@@ -219,6 +362,16 @@ public class App {
                     this@App.openErrorLogsFolder()
                 }
                 add(openErrorLogsFolder)
+
+                if (System.getProperty("os.name").startsWith("Mac")) {
+                    add(
+                        JMenuItem("Capture permissions…").apply {
+                            addActionListener {
+                                showCaptureSetup()
+                            }
+                        },
+                    )
+                }
 
                 addSeparator()
 
@@ -266,6 +419,16 @@ public class App {
         add(
             JMenu("Help").apply {
                 mnemonic = 'H'.code
+                add(JMenuItem("Console").apply { addActionListener { showConsole() } })
+                val os = System.getProperty("os.name")
+                if (os == "Linux" || os.startsWith("Mac")) {
+                    add(
+                        JMenuItem("Capture…").apply {
+                            addActionListener { showCaptureSetup() }
+                        },
+                    )
+                }
+                addSeparator()
                 val aboutItem = JMenuItem("About")
                 aboutItem.accelerator = KeyStroke.getKeyStroke("F1")
                 aboutItem.mnemonic = 'A'.code
@@ -309,9 +472,10 @@ public class App {
                 osrsRevisions = service.decoderLoader.supportedRevisions,
                 onReplay = { openReplayPanel() },
                 onBrowseRecordings = { openRecordingsPanel() },
-                onReplayDump = { openReplayDump(it) },
                 onOpenLogs = { openBinaryLogsFolder() },
                 onReportBug = { openUrl(BUG_REPORT_URI) },
+                automaticCaptureEnabled = service.isAutomaticCaptureEnabled(),
+                onAutomaticCapture = ::setAutomaticCapture,
             )
         sessionsPanel.installHomePanel(homePanel)
         sessionsPanel.installReplayPanel(replayPanel)
@@ -332,14 +496,9 @@ public class App {
         sessionsPanel.showRecordingsPanel(recordingsPanel)
     }
 
-    private fun openReplayDump(path: java.nio.file.Path) {
+    private fun openReplayDump(path: Path) {
         openReplayPanel()
         replayPanel.openReplayFile(path)
-    }
-
-    private fun recordRecentReplayDump(path: java.nio.file.Path) {
-        RecentReplayDumps.record(path)
-        homePanel.refreshRecentDumps()
     }
 
     private fun openBinaryLogsFolder() {
@@ -351,7 +510,7 @@ public class App {
     }
 
     private fun openFolder(
-        path: java.nio.file.Path,
+        path: Path,
         missingMessage: String,
     ) {
         val file = path.toFile()

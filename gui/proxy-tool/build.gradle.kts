@@ -16,6 +16,9 @@ val swtPlatforms =
     listOf("win32.win32.x86_64", "gtk.linux.x86_64", "gtk.linux.aarch64", "cocoa.macosx.x86_64", "cocoa.macosx.aarch64")
 
 dependencies {
+    implementation(projects.observer)
+    implementation(projects.observer.linux)
+    implementation(projects.observer.macos)
     implementation(projects.gui.splashScreen)
     implementation(libs.bundles.flatlaf)
     implementation(libs.bundles.jackson)

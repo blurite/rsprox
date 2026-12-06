@@ -18,6 +18,8 @@ public data class WorldList(
         parseWorlds(proxyTargetConfig, url),
     )
 
+    public constructor(config: ProxyTargetConfig, bytes: ByteArray) : this(parseWorlds(config, bytes))
+
     public fun encodeLocalized(allocator: ByteBufAllocator): JagByteBuf {
         val capacity = estimateBufferCapacity()
         val buffer = allocator.buffer(capacity).toJagByteBuf()
@@ -101,11 +103,19 @@ public data class WorldList(
             url: URL,
         ): List<World> {
             val bytes = url.readBytes()
-            val buffer = Unpooled.wrappedBuffer(bytes).toJagByteBuf()
-            return decode(
-                config,
-                buffer,
-            )
+            return parseWorlds(config, bytes)
+        }
+
+        private fun parseWorlds(
+            config: ProxyTargetConfig,
+            bytes: ByteArray,
+        ): List<World> {
+            val buffer = Unpooled.wrappedBuffer(bytes)
+            return try {
+                decode(config, buffer.toJagByteBuf())
+            } finally {
+                buffer.release()
+            }
         }
 
         private fun decode(

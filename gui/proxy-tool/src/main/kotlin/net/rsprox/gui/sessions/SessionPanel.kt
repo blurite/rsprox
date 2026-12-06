@@ -12,6 +12,10 @@ import net.rsprox.cache.api.type.ClientScriptDefinitionProvider
 import net.rsprox.gui.App
 import net.rsprox.gui.AppIcons
 import net.rsprox.gui.components.SpecialCharacterHighlighter
+import net.rsprox.gui.diagnostics.ObserverDiagnostics
+import net.rsprox.observer.ObservationDiagnostic
+import net.rsprox.observer.ObservationStatus
+import net.rsprox.observer.ObservedClient
 import net.rsprox.proxy.binary.BinaryHeader
 import net.rsprox.proxy.downloader.JagexNativeClientDownloader
 import net.rsprox.proxy.rs3.Rs3SessionMonitor
@@ -47,13 +51,59 @@ import javax.swing.SwingUtilities
 import javax.swing.tree.TreePath
 import kotlin.time.measureTime
 
-public class SessionPanel(
+public class SessionPanel private constructor(
     public val type: SessionType,
     private val sessionsPanel: SessionsPanel,
     character: JagexCharacter?,
-    private val rs3Beta: Boolean = false,
+    private val rs3Beta: Boolean,
+    private val stopObservation: (() -> Unit)?,
     private val proxyTarget: ProxyTargetConfig = App.service.currentProxyTarget,
+    observedClient: ObservedClient? = null,
 ) : JPanel() {
+    public constructor(
+        type: SessionType,
+        sessionsPanel: SessionsPanel,
+        character: JagexCharacter?,
+        rs3Beta: Boolean = false,
+        proxyTarget: ProxyTargetConfig = App.service.currentProxyTarget,
+    ) : this(type, sessionsPanel, character, rs3Beta, null, proxyTarget)
+
+    internal constructor(
+        sessionsPanel: SessionsPanel,
+        stop: () -> Unit,
+        type: SessionType,
+        client: ObservedClient,
+    ) : this(
+        type,
+        sessionsPanel,
+        null,
+        false,
+        stop,
+        observedClient = client,
+    )
+
+    internal val observationDiagnostics = observedClient?.let { ObserverDiagnostics(it.type, it.identity.pid) }
+
+    internal var observationState: ObservationStatus? =
+        if (stopObservation !=
+            null
+        ) {
+            ObservationStatus.PREPARING
+        } else {
+            null
+        }
+        private set
+    internal var observationMessage: String? =
+        if (stopObservation !=
+            null
+        ) {
+            "Connecting traffic capture to ${type.displayName}."
+        } else {
+            null
+        }
+        private set
+
+    @Volatile private var disposed = false
     private val treeTable = JXTreeTable()
     private val tableModel = DefaultTreeTableModel()
     private val root = DefaultMutableTreeTableNode("Root")
@@ -70,7 +120,7 @@ public class SessionPanel(
     public val isActive: Boolean
         get() = if (type.isRs3) rs3Connected else streamNode != null
     private var portNumber: Int = -1
-    private val launchProgress = if (type.isRs3) Rs3LaunchProgressPanel() else null
+    private val launchProgress = if (type.isRs3 && stopObservation == null) Rs3LaunchProgressPanel() else null
 
     private var rs3ClientScripts = ClientScriptDefinitionProvider.EMPTY
     private var rs3Gamevals = Rs3Gamevals.EMPTY
@@ -167,7 +217,106 @@ public class SessionPanel(
 
         add(toolbar, BorderLayout.SOUTH)
 
-        launchClient(character)
+        if (stopObservation == null) launchClient(character)
+    }
+
+    internal fun rs3ObservationMonitor(): Rs3SessionMonitor {
+        val rs3SessionMonitor = Rs3SessionMonitor()
+        rs3SessionMonitor.stateListener = { state ->
+            SwingUtilities.invokeLater {
+                rs3ClientScripts = state.clientScripts
+                val gamevals = state.packetDefinitions?.gamevals ?: Rs3Gamevals.EMPTY
+                if (rs3Gamevals !== gamevals) {
+                    rs3Gamevals = gamevals
+                    rs3Formatter =
+                        Rs3PropertyFormatter.create(
+                            App.service.settingsStore,
+                            Rs3GamevalLookup(gamevals),
+                        ) { id ->
+                            rs3ClientScripts.getClientScriptDefinition(id)
+                        }
+                }
+                val status = state.status
+                val name = status?.name.orEmpty()
+                val identityChanged =
+                    metrics.username != name ||
+                        metrics.userId != state.userId ||
+                        metrics.userHash != state.userHash
+                rs3Connected = status != null
+                metrics.username = status?.name?.ifBlank { "Connected" }.orEmpty()
+                metrics.userId = state.userId
+                metrics.userHash = state.userHash
+                metrics.worldName =
+                    when {
+                        status == null -> ""
+                        status.world -> "World ${status.endpoint}"
+                        status.endpoint <= 0 -> "Lobby"
+                        else -> "Lobby ${status.endpoint}"
+                    }
+                metrics.bandInPerSec =
+                    state.incomingBytesPerSecond.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+                metrics.bandOutPerSec =
+                    state.outgoingBytesPerSecond.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+                if (identityChanged &&
+                    name.isNotBlank() &&
+                    state.userId != -1L &&
+                    state.userHash != -1L
+                ) {
+                    App.service.updateCredentials(name, state.userId, state.userHash)
+                }
+                if (observationState != ObservationStatus.UNAVAILABLE) {
+                    sessionsPanel.updateTabTitle(
+                        this@SessionPanel,
+                        status?.name?.ifBlank { "RuneScape 3" } ?: "RuneScape 3",
+                    )
+                }
+                notifyMetricsChanged()
+            }
+        }
+        rs3SessionMonitor.listener = { cycle, property ->
+            if (!paused) {
+                transcriptUpdates.submit(property) update@{
+                    if (paused) return@update
+                    if (this@SessionPanel.streamNode?.parent !== root) {
+                        val newStreamNode = StreamTreeTableNode("RS3 Session")
+                        addNodeAndExpand(newStreamNode, root, root.childCount)
+                        this@SessionPanel.streamNode = newStreamNode
+                    }
+                    createMessageNode(checkNotNull(streamNode), cycle, property, rs3Formatter)
+                }
+            }
+        }
+        return rs3SessionMonitor
+    }
+
+    internal fun observationMonitor(): SessionMonitor<BinaryHeader> = UiSessionMonitor()
+
+    internal fun observationStatus(
+        status: ObservationStatus,
+        message: String,
+    ) {
+        SwingUtilities.invokeLater {
+            if (!disposed) {
+                if (observationState == ObservationStatus.FAILED &&
+                    status != ObservationStatus.FAILED
+                ) {
+                    return@invokeLater
+                }
+                observationState = status
+                observationMessage = message
+                observationDiagnostics?.status(status)
+                notifyMetricsChanged()
+            }
+        }
+    }
+
+    internal fun observationDiagnostic(diagnostic: ObservationDiagnostic) {
+        SwingUtilities.invokeLater {
+            if (!disposed) {
+                observationDiagnostics?.diagnostic(diagnostic)
+                notifyMetricsChanged()
+            }
+        }
     }
 
     private fun launchClient(character: JagexCharacter?) {
@@ -178,6 +327,7 @@ public class SessionPanel(
                     try {
                         when (type) {
                             SessionType.Java -> TODO()
+                            SessionType.HDOS -> error("HDOS must be launched externally.")
                             SessionType.Native -> {
                                 portNumber = App.service.allocatePort()
                                 val target = App.service.initializeHttpServer(portNumber, proxyTarget)
@@ -201,68 +351,7 @@ public class SessionPanel(
                             }
 
                             SessionType.RS3, SessionType.RS3_VULKAN -> {
-                                val rs3SessionMonitor = Rs3SessionMonitor()
-                                rs3SessionMonitor.stateListener = { state ->
-                                    SwingUtilities.invokeLater {
-                                        rs3ClientScripts = state.clientScripts
-                                        val gamevals = state.packetDefinitions?.gamevals ?: Rs3Gamevals.EMPTY
-                                        if (rs3Gamevals !== gamevals) {
-                                            rs3Gamevals = gamevals
-                                            rs3Formatter =
-                                                Rs3PropertyFormatter.create(
-                                                    App.service.settingsStore,
-                                                    Rs3GamevalLookup(gamevals),
-                                                ) { id ->
-                                                    rs3ClientScripts.getClientScriptDefinition(id)
-                                                }
-                                        }
-                                        val status = state.status
-                                        val name = status?.name.orEmpty()
-                                        val identityChanged =
-                                            metrics.username != name ||
-                                                metrics.userId != state.userId ||
-                                                metrics.userHash != state.userHash
-                                        rs3Connected = status != null
-                                        metrics.username = status?.name?.ifBlank { "Connected" }.orEmpty()
-                                        metrics.userId = state.userId
-                                        metrics.userHash = state.userHash
-                                        metrics.worldName =
-                                            when {
-                                                status == null -> ""
-                                                status.world -> "World ${status.endpoint}"
-                                                else -> "Lobby ${status.endpoint}"
-                                            }
-                                        metrics.bandInPerSec =
-                                            state.incomingBytesPerSecond.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-                                        metrics.bandOutPerSec =
-                                            state.outgoingBytesPerSecond.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-                                        if (identityChanged &&
-                                            name.isNotBlank() &&
-                                            state.userId != -1L &&
-                                            state.userHash != -1L
-                                        ) {
-                                            App.service.updateCredentials(name, state.userId, state.userHash)
-                                        }
-                                        sessionsPanel.updateTabTitle(
-                                            this@SessionPanel,
-                                            status?.name?.ifBlank { "RuneScape 3" } ?: "RuneScape 3",
-                                        )
-                                        notifyMetricsChanged()
-                                    }
-                                }
-                                rs3SessionMonitor.listener = { cycle, property ->
-                                    if (!paused) {
-                                        transcriptUpdates.submit(property) update@{
-                                            if (paused) return@update
-                                            if (this@SessionPanel.streamNode?.parent !== root) {
-                                                val newStreamNode = StreamTreeTableNode("RS3 Session")
-                                                addNodeAndExpand(newStreamNode, root, root.childCount)
-                                                this@SessionPanel.streamNode = newStreamNode
-                                            }
-                                            createMessageNode(checkNotNull(streamNode), cycle, property, rs3Formatter)
-                                        }
-                                    }
-                                }
+                                val rs3SessionMonitor = rs3ObservationMonitor()
                                 val handle =
                                     App.service.launchRs3Client(
                                         rs3SessionMonitor,
@@ -421,7 +510,8 @@ public class SessionPanel(
         override fun onLogin(header: BinaryHeader) {
             // Create a new root node for the logged in session.
             SwingUtilities.invokeLater {
-                metrics.worldName = "World ${header.worldId} (${header.worldActivity})"
+                metrics.worldName = "World ${header.worldId}" +
+                    if (header.worldActivity.isBlank()) "" else " (${header.worldActivity})"
                 val streamNode = StreamTreeTableNode(header)
                 addNodeAndExpand(streamNode, root, root.childCount)
                 sessionStreamNode = streamNode
@@ -521,8 +611,13 @@ public class SessionPanel(
     }
 
     public fun kill() {
+        disposed = true
         paused = true
         transcriptUpdates.discardPending()
+        if (stopObservation != null) {
+            stopObservation.invoke()
+            return
+        }
         if (portNumber == -1) return
         App.service.killAliveProcess(portNumber)
     }

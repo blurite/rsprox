@@ -21,13 +21,17 @@ public class LiveTranscriberSession(
     private val sessionTracker: SessionTracker,
     internal val cacheProvider: CacheProvider,
     private val unixSocketConnection: UnixSocketConnection?,
+    private val maximumPendingBytes: Int = Int.MAX_VALUE,
+    private val onFailure: (Throwable) -> Unit = {},
 ) {
     @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
     private val lock: Object = Object()
     private val queue: ArrayDeque<PendingEvent> = ArrayDeque()
+    private var pendingBytes: Int = 0
 
     @Volatile
     private var running: Boolean = true
+    private var finished = false
 
     @Volatile private var revision: Int = -1
 
@@ -54,6 +58,12 @@ public class LiveTranscriberSession(
                 payload.release()
                 return
             }
+            val length = payload.readableBytes()
+            if (length > maximumPendingBytes - pendingBytes) {
+                payload.release()
+                throw IllegalStateException("Live transcription cannot keep up with captured traffic.")
+            }
+            pendingBytes += length
             queue.addLast(UnidentifiedPacket(direction, payload))
             lock.notifyAll()
         }
@@ -123,7 +133,9 @@ public class LiveTranscriberSession(
                                 while (queue.isEmpty() && running) {
                                     lock.wait()
                                 }
-                                queue.removeFirstOrNull()
+                                queue.removeFirstOrNull()?.also {
+                                    if (it is UnidentifiedPacket) pendingBytes -= it.payload.readableBytes()
+                                }
                             } ?: break
                         when (next) {
                             is UnidentifiedPacket -> decode(next)
@@ -139,17 +151,35 @@ public class LiveTranscriberSession(
                     flushPackets()
                 } catch (t: Throwable) {
                     logger.error(t) { "Live transcription stopped" }
-                } finally {
-                    synchronized(lock) {
-                        running = false
-                        for (pending in queue) {
-                            if (pending is UnidentifiedPacket) {
-                                pending.payload.release()
-                            }
-                        }
-                        queue.clear()
+                    runCatching { onFailure(t) }.onFailure { error ->
+                        logger.error(error) { "Live transcription failure notification failed" }
                     }
+                } finally {
                     packetList.clear()
+                    val callbacks =
+                        synchronized(lock) {
+                            running = false
+                            finished = true
+                            val callbacks = ArrayList<() -> Unit>()
+                            for (pending in queue) {
+                                if (pending is UnidentifiedPacket) {
+                                    pending.payload.release()
+                                } else if (pending is Flush) {
+                                    callbacks += pending.afterFlush
+                                }
+                            }
+                            queue.clear()
+                            pendingBytes = 0
+                            callbacks
+                        }
+                    // Pending completions also release shared cache leases after a decoding failure.
+                    for (callback in callbacks) {
+                        try {
+                            callback()
+                        } catch (error: Exception) {
+                            logger.error(error) { "Live transcription cleanup failed" }
+                        }
+                    }
                 }
             }
         thread.start()
@@ -158,7 +188,7 @@ public class LiveTranscriberSession(
 
     public fun flush(afterFlush: () -> Unit = {}) {
         synchronized(lock) {
-            if (running) {
+            if (!finished) {
                 // The worker owns packetList and session state, including on disconnect.
                 queue.addLast(Flush(afterFlush))
                 lock.notifyAll()

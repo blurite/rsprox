@@ -14,6 +14,9 @@ import net.rsprox.cache.OldSchoolJs5Framing
 import net.rsprox.cache.api.CacheProvider
 import net.rsprox.cache.live.LiveConnectionInfo
 import net.rsprox.cache.resolver.LiveCacheResolver
+import net.rsprox.observer.ObservationException
+import net.rsprox.observer.ObservationFailureKind
+import net.rsprox.observer.ObservationStage
 import net.rsprox.protocol.session.AttributeMap
 import net.rsprox.protocol.session.Session
 import net.rsprox.proxy.config.BINARY_PATH
@@ -44,6 +47,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.io.path.Path
 import kotlin.io.path.createDirectories
 import kotlin.time.TimeSource
@@ -61,6 +65,9 @@ public data class BinaryBlob(
     private var lastWriteSize = 0
     private var closed = false
     private var liveSession: LiveTranscriberSession? = null
+    private var recordingReservation: RecordingFileReservation? = null
+    private var onRecordingFailure: ((Throwable) -> Unit)? = null
+    private val recordingFailureReported = AtomicBoolean()
 
     @Volatile
     internal var recordingPath: Path? = null
@@ -89,6 +96,19 @@ public data class BinaryBlob(
             packet.release()
             return
         }
+        append(direction, packet)
+    }
+
+    /** Appends an already decoded packet from a transport without a relayed server channel. */
+    @Synchronized
+    public fun append(
+        direction: StreamDirection,
+        packet: ByteBuf,
+    ) {
+        if (closed) {
+            packet.release()
+            throw IllegalStateException("Binary stream is closed.")
+        }
         val bytes = packet.readableBytes()
         if (direction == StreamDirection.SERVER_TO_CLIENT) {
             lastIncomingBytes += bytes
@@ -105,7 +125,12 @@ public data class BinaryBlob(
             this.lastOutgoingBytes = 0
             this.lastBandwidthUpdate = TimeSource.Monotonic.markNow()
         }
-        liveSession?.pass(direction, packet.copy())
+        try {
+            liveSession?.pass(direction, packet.copy())
+        } catch (error: Throwable) {
+            packet.release()
+            throw error
+        }
         stream.append(
             direction,
             packet,
@@ -191,8 +216,13 @@ public data class BinaryBlob(
         )
     }
 
+    @Synchronized
     public fun shutdown() {
-        liveSession?.shutdown()
+        try {
+            liveSession?.shutdown()
+        } finally {
+            recordingReservation?.close()
+        }
     }
 
     @Synchronized
@@ -217,8 +247,20 @@ public data class BinaryBlob(
 
     private fun write() {
         val path = recordingPath ?: return
-        path.parent.createDirectories()
-        write(path)
+        try {
+            path.parent.createDirectories()
+            write(path)
+        } catch (error: Exception) {
+            reportRecordingFailure(error)
+            throw error
+        }
+    }
+
+    private fun reportRecordingFailure(error: Throwable) {
+        val report = onRecordingFailure ?: return
+        if (recordingFailureReported.compareAndSet(false, true)) {
+            report(ObservationException(ObservationFailureKind.RECORDING, ObservationStage.RECORDING_SESSION, error))
+        }
     }
 
     private fun write(path: Path) {
@@ -237,6 +279,7 @@ public data class BinaryBlob(
             header.release()
         }
         streamCopy.readBytes(array, headerBytes, streamBytes)
+        streamCopy.release()
         val parent = path.parent
         val tempFileName = ".${file.name}"
         val tempPath =
@@ -259,12 +302,14 @@ public data class BinaryBlob(
                 array,
                 StandardOpenOption.CREATE,
                 StandardOpenOption.WRITE,
+                StandardOpenOption.TRUNCATE_EXISTING,
                 StandardOpenOption.SYNC,
             )
         } catch (t: Throwable) {
             logger.error(t) {
                 "Unable to write buffer to file $tempPath"
             }
+            reportRecordingFailure(t)
             return
         }
         try {
@@ -277,6 +322,7 @@ public data class BinaryBlob(
             logger.error(t) {
                 "Unable to copy temporary binary file to real file: $tempPath"
             }
+            reportRecordingFailure(t)
         }
     }
 
@@ -293,7 +339,7 @@ public data class BinaryBlob(
             "Stream has already been launched - it is impossible to hook mid-session."
         }
         try {
-            recordingPath = binaryFolder?.let { BINARY_PATH.resolve(it).resolve(header.fileName()) }
+            prepareRecordingPath(binaryFolder)
             val masterIndex =
                 Js5MasterIndex.trimmed(
                     header.revision,
@@ -314,50 +360,94 @@ public data class BinaryBlob(
                 CacheProvider {
                     cache
                 }
-            monitor.onCacheUpdate(provider)
-            decoderLoader.load(provider, header.revision)
-            val latestPlugin = decoderLoader.getDecoderOrNull(header.revision, provider)
-            if (latestPlugin == null) {
-                logger.info { "Plugin for ${header.revision} missing, no live transcriber hooked." }
-                return
-            }
-            val transcriberProvider = TextTranscriberProvider()
-            val consumers = TextMessageConsumerContainer(emptyList())
-            val session = Session(header.localPlayerIndex, AttributeMap())
-            val decodingSession = DecodingSession(this, latestPlugin)
-            val state = SessionState(header.revision, settings)
-            val runner =
-                transcriberProvider.provide(
-                    consumers,
-                    provider,
-                    monitor,
-                    filters,
-                    settings,
-                    NopBinaryIndex,
-                    state,
-                )
-            val sessionTracker =
-                SessionTracker(
-                    state,
-                    provider.get(),
-                    monitor,
-                )
-            val liveSession =
-                LiveTranscriberSession(
-                    session,
-                    decodingSession,
-                    runner,
-                    sessionTracker,
-                    provider,
-                    unixSocketConnection,
-                )
-            this.liveSession = liveSession
-            liveSession.setRevision(header.revision)
+            initializeLiveTranscriber(provider, decoderLoader, unixSocketConnection)
         } catch (t: Throwable) {
             logger.error(t) {
                 "Unable to hook a live transcriber."
             }
         }
+    }
+
+    public fun hookLiveTranscriber(
+        cache: CacheProvider,
+        decoderLoader: DecoderLoader,
+        binaryFolder: String?,
+        maximumPendingBytes: Int = Int.MAX_VALUE,
+        onFailure: (Throwable) -> Unit = {},
+    ) {
+        check(liveSession == null && stream.isEmpty()) { "Live session has already started." }
+        onRecordingFailure = onFailure
+        prepareRecordingPath(binaryFolder)
+        initializeLiveTranscriber(cache, decoderLoader, null, maximumPendingBytes, onFailure)
+    }
+
+    private fun prepareRecordingPath(binaryFolder: String?) {
+        check(recordingReservation == null) { "Recording path is already reserved." }
+        try {
+            recordingReservation =
+                binaryFolder?.let { RecordingFileReservation.create(BINARY_PATH.resolve(it), header.fileName()) }
+        } catch (error: Exception) {
+            if (onRecordingFailure != null) {
+                throw ObservationException(ObservationFailureKind.RECORDING, ObservationStage.RECORDING_SESSION, error)
+            }
+            throw error
+        }
+        recordingPath = recordingReservation?.target
+    }
+
+    public fun flush(afterFlush: () -> Unit) {
+        val session = liveSession
+        if (session == null) afterFlush() else session.flush(afterFlush)
+    }
+
+    private fun initializeLiveTranscriber(
+        provider: CacheProvider,
+        decoderLoader: DecoderLoader,
+        unixSocketConnection: UnixSocketConnection?,
+        maximumPendingBytes: Int = Int.MAX_VALUE,
+        onFailure: (Throwable) -> Unit = {},
+    ) {
+        monitor.onCacheUpdate(provider)
+        decoderLoader.load(provider, header.revision)
+        val latestPlugin = decoderLoader.getDecoderOrNull(header.revision, provider)
+        if (latestPlugin == null) {
+            logger.info { "Plugin for ${header.revision} missing, no live transcriber hooked." }
+            return
+        }
+        val transcriberProvider = TextTranscriberProvider()
+        val consumers = TextMessageConsumerContainer(emptyList())
+        val session = Session(header.localPlayerIndex, AttributeMap())
+        val decodingSession = DecodingSession(this, latestPlugin)
+        val state = SessionState(header.revision, settings)
+        val runner =
+            transcriberProvider.provide(
+                consumers,
+                provider,
+                monitor,
+                filters,
+                settings,
+                NopBinaryIndex,
+                state,
+            )
+        val sessionTracker =
+            SessionTracker(
+                state,
+                provider.get(),
+                monitor,
+            )
+        val liveSession =
+            LiveTranscriberSession(
+                session,
+                decodingSession,
+                runner,
+                sessionTracker,
+                provider,
+                unixSocketConnection,
+                maximumPendingBytes,
+                onFailure,
+            )
+        this.liveSession = liveSession
+        liveSession.setRevision(header.revision)
     }
 
     public companion object {

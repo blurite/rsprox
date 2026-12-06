@@ -9,6 +9,19 @@ import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprox.cache.Js5MasterIndex
 import net.rsprox.cache.store.ReplayDiskCacheProvider
 import net.rsprox.cache.store.ReplayDiskCacheStore
+import net.rsprox.observer.ClientObserver
+import net.rsprox.observer.ManagedClientRegistry
+import net.rsprox.observer.ObservationDiagnostic
+import net.rsprox.observer.ObservationListener
+import net.rsprox.observer.ObservationListenerFactory
+import net.rsprox.observer.ObservationOptions
+import net.rsprox.observer.ObservationStatus
+import net.rsprox.observer.ObservedClient
+import net.rsprox.observer.ObservedClientType
+import net.rsprox.observer.hdos.HdosDiscovery
+import net.rsprox.observer.nativeclient.NativeDiscovery
+import net.rsprox.observer.nativeclient.Rs3Discovery
+import net.rsprox.observer.runelite.RuneLiteDiscovery
 import net.rsprox.patch.NativeClientType
 import net.rsprox.patch.native.Rs3LoginPorts
 import net.rsprox.patch.native.Rs3PatchOptions
@@ -38,6 +51,7 @@ import net.rsprox.proxy.config.JAGEX_ACCOUNTS_FILE
 import net.rsprox.proxy.config.JavConfig
 import net.rsprox.proxy.config.PROPERTIES_FILE
 import net.rsprox.proxy.config.ProxyProperties
+import net.rsprox.proxy.config.ProxyProperty.Companion.APP_AUTOMATIC_CAPTURE
 import net.rsprox.proxy.config.ProxyProperty.Companion.APP_HEIGHT
 import net.rsprox.proxy.config.ProxyProperty.Companion.APP_MAXIMIZED
 import net.rsprox.proxy.config.ProxyProperty.Companion.APP_POSITION_X
@@ -75,6 +89,9 @@ import net.rsprox.proxy.futures.asCompletableFuture
 import net.rsprox.proxy.http.GamePackProvider
 import net.rsprox.proxy.http.REPLAY_WORLDLIST_ENDPOINT
 import net.rsprox.proxy.huffman.HuffmanProvider
+import net.rsprox.proxy.observer.NativeSessionContext
+import net.rsprox.proxy.observer.ObservedCacheStore
+import net.rsprox.proxy.observer.ObservedClientSession
 import net.rsprox.proxy.plugin.DecoderLoader
 import net.rsprox.proxy.replay.ReplayCacheProvider
 import net.rsprox.proxy.replay.ReplayPlaybackSession
@@ -90,6 +107,8 @@ import net.rsprox.proxy.rs3.Rs3ProtocolRevision
 import net.rsprox.proxy.rs3.Rs3SessionMonitor
 import net.rsprox.proxy.rs3.config.Rs3JavConfig
 import net.rsprox.proxy.rs3.launcher.Rs3OfficialLauncher
+import net.rsprox.proxy.rs3.observer.Rs3ObservedClientSession
+import net.rsprox.proxy.rs3.observer.Rs3ObservedResources
 import net.rsprox.proxy.rs3.relay.Rs3Endpoint
 import net.rsprox.proxy.rs3.relay.Rs3RelayPorts
 import net.rsprox.proxy.rs3.relay.Rs3RelayServer
@@ -147,6 +166,7 @@ import java.nio.file.StandardOpenOption.CREATE_NEW
 import java.nio.file.StandardOpenOption.WRITE
 import java.time.Instant
 import java.util.concurrent.Callable
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ForkJoinPool
 import java.util.concurrent.TimeUnit
@@ -163,6 +183,7 @@ import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.moveTo
+import kotlin.io.path.name
 import kotlin.io.path.nameWithoutExtension
 import kotlin.io.path.notExists
 import kotlin.io.path.readBytes
@@ -177,6 +198,92 @@ public class ProxyService(
     private val forwardProcessOutput: (InputStream, Boolean) -> Unit,
 ) {
     public constructor(allocator: ByteBufAllocator) : this(allocator, ::copyProcessOutput)
+
+    private val managedClients = ManagedClientRegistry()
+    private val observedCaches = ObservedCacheStore()
+    private val observedRs3Resources = Rs3ObservedResources()
+    private val nativeSessionContext = NativeSessionContext { proxyTargets.first() }
+    private var clientObserver: ClientObserver? = null
+    private var observationClosed = false
+
+    @Synchronized
+    public fun startClientObservation(factory: ObservationListenerFactory) {
+        if (observationClosed || !isAutomaticCaptureEnabled() || clientObserver != null) return
+        try {
+            clientObserver =
+                ClientObserver.start(
+                    ObservationOptions(CONFIGURATION_PATH.resolve("observer")),
+                    managedClients,
+                    factory,
+                    listOf(
+                        RuneLiteDiscovery::create,
+                        HdosDiscovery::create,
+                        NativeDiscovery::create,
+                        Rs3Discovery::create,
+                    ),
+                )
+        } catch (error: Exception) {
+            logger.warn(error) { "Automatic client observation is unavailable." }
+        }
+    }
+
+    @Synchronized
+    public fun stopClientObservation() {
+        val observer = clientObserver
+        clientObserver = null
+        observer?.close()
+    }
+
+    @Synchronized
+    private fun closeClientObservation() {
+        observationClosed = true
+        stopClientObservation()
+        nativeSessionContext.close()
+        observedRs3Resources.close()
+    }
+
+    public fun createObservedSession(
+        monitor: SessionMonitor<BinaryHeader>,
+        status: (ObservationStatus, String) -> Unit,
+        type: ObservedClientType = ObservedClientType.RUNELITE,
+        diagnostic: (ObservationDiagnostic) -> Unit = {},
+        stop: () -> Unit = {},
+    ): ObservationListener =
+        ObservedClientSession(
+            observedCaches,
+            decoderLoader,
+            monitor,
+            filterSetStore,
+            settingsStore,
+            properties.getProperty(BINARY_WRITE_INTERVAL_SECONDS),
+            status,
+            type.displayName,
+            if (type in setOf(ObservedClientType.NATIVE, ObservedClientType.HDOS)) {
+                nativeSessionContext::resolve
+            } else {
+                { context, _ -> context }
+            },
+            diagnostic,
+            stop,
+        )
+
+    public fun createObservedRs3Session(
+        client: ObservedClient,
+        monitor: Rs3SessionMonitor,
+        status: (ObservationStatus, String) -> Unit,
+        stop: () -> Unit,
+        diagnostic: (ObservationDiagnostic) -> Unit = {},
+    ): ObservationListener =
+        Rs3ObservedClientSession(
+            client,
+            observedRs3Resources,
+            monitor,
+            filterSetStore,
+            settingsStore,
+            status,
+            stop,
+            diagnostic,
+        )
 
     public val decoderLoader: DecoderLoader = DecoderLoader()
     private lateinit var bootstrapFactory: BootstrapFactory
@@ -541,6 +648,19 @@ public class ProxyService(
         return properties.getPropertyOrNull(APP_THEME) ?: "RuneLite"
     }
 
+    public fun isAutomaticCaptureEnabled(): Boolean = properties.getPropertyOrNull(APP_AUTOMATIC_CAPTURE) ?: false
+
+    public fun setAutomaticCaptureEnabled(enabled: Boolean) {
+        val previous = isAutomaticCaptureEnabled()
+        properties.setProperty(APP_AUTOMATIC_CAPTURE, enabled)
+        try {
+            properties.saveProperties(PROPERTIES_FILE)
+        } catch (error: Exception) {
+            properties.setProperty(APP_AUTOMATIC_CAPTURE, previous)
+            throw error
+        }
+    }
+
     public fun hasSeenSponsorshipMessage(): Boolean {
         return properties.getPropertyOrNull(APP_SPONSORSHIP_SHOWN) ?: false
     }
@@ -680,6 +800,7 @@ public class ProxyService(
     private fun setShutdownHook() {
         Runtime.getRuntime().addShutdownHook(
             Thread {
+                closeClientObservation()
                 if (hasAliveProcesses()) {
                     logger.debug {
                         "Unsafe shutdown detected - attempting to shut down gracefully"
@@ -752,16 +873,36 @@ public class ProxyService(
     }
 
     public fun safeShutdown() {
+        closeClientObservation()
+        val flushed = ArrayList<CompletableFuture<Void>>()
         for (connection in connections.listConnections()) {
             closeActiveChannel(connection.clientChannel)
             closeActiveChannel(connection.serverChannel)
+            val completion = CompletableFuture<Void>()
+            flushed += completion
             try {
-                connection.blob.close()
-                connection.blob.shutdown()
+                try {
+                    connection.blob.close()
+                } finally {
+                    try {
+                        connection.blob.shutdown()
+                    } finally {
+                        connection.blob.flush { completion.complete(null) }
+                    }
+                }
             } catch (t: Throwable) {
+                completion.complete(null)
                 logger.error(t) {
                     "Unable to close blob ${connection.blob}"
                 }
+            }
+        }
+        // A relayed session can reuse the same decoder/cache as an observed one.
+        CompletableFuture.allOf(*flushed.toTypedArray()).whenComplete { _, _ ->
+            try {
+                observedCaches.close()
+            } catch (error: Exception) {
+                logger.error(error) { "Unable to close observed caches" }
             }
         }
         killAliveProcesses()
@@ -1294,7 +1435,10 @@ public class ProxyService(
                 onProcessStart =
                     officialLauncher?.let { native ->
                         { parent ->
-                            native.attach(parent) { child -> processes[localPorts.primary] = listOf(child, parent) }
+                            native.attach(parent) { child ->
+                                managedClients.register(child)
+                                processes[localPorts.primary] = listOf(child, parent)
+                            }
                         }
                     },
             )
@@ -1384,7 +1528,10 @@ public class ProxyService(
                     },
                     onProcessStart = {
                         parent ->
-                        client.attach(parent) { child -> processes[port] = listOf(child, parent) }
+                        client.attach(parent) { child ->
+                            managedClients.register(child)
+                            processes[port] = listOf(child, parent)
+                        }
                     },
                 )
                 return client
@@ -1835,6 +1982,7 @@ public class ProxyService(
             }
         }
         val process = builder.startWithConsoleOutput(forwardProcessOutput)
+        managedClients.register(process.toHandle())
         // Wait for up to half a second for the process to launch, after which we can determine if it's still alive
         process.waitFor(500, TimeUnit.MILLISECONDS)
         // If the process encountered an error during the launching (e.g. exe couldn't be launched), the failure

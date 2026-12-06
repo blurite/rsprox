@@ -1,5 +1,6 @@
 package net.rsprox.proxy.config
 
+import net.rsprox.proxy.config.ProxyProperty.Companion.APP_AUTOMATIC_CAPTURE
 import net.rsprox.proxy.config.ProxyProperty.Companion.APP_HEIGHT
 import net.rsprox.proxy.config.ProxyProperty.Companion.APP_THEME
 import net.rsprox.proxy.config.ProxyProperty.Companion.APP_WIDTH
@@ -104,6 +105,7 @@ public value class ProxyProperties private constructor(
             properties.setValue(BINARY_WRITE_INTERVAL_SECONDS, 5 * 60)
             // gui
             properties.setValue(APP_THEME, "RuneLite")
+            properties.setValue(APP_AUTOMATIC_CAPTURE, false)
             properties.setValue(APP_WIDTH, 800)
             properties.setValue(APP_HEIGHT, 600)
             // other

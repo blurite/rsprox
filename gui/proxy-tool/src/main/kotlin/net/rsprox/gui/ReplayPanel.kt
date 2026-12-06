@@ -72,9 +72,7 @@ import kotlin.io.path.exists
 import kotlin.io.path.name
 import kotlin.math.roundToInt
 
-public class ReplayPanel(
-    private val onReplayLoaded: (Path) -> Unit = {},
-) : JPanel() {
+public class ReplayPanel : JPanel() {
     private var replaySession: ReplayPlaybackSession? = null
     private var selectedPath: Path? = null
     private val recentReplayCaches = RecentReplayCaches()
@@ -227,7 +225,6 @@ public class ReplayPanel(
                     replaySession = session
                     updateLoadedMetadata(session)
                     transcribeReplay()
-                    onReplayLoaded(path)
                     true
                 }
             if (!accepted) session.close()

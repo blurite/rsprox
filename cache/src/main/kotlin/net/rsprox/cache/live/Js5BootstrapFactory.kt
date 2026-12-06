@@ -6,13 +6,20 @@ import io.netty.channel.ChannelOption
 import io.netty.channel.MultiThreadIoEventLoopGroup
 import io.netty.channel.nio.NioIoHandler
 import io.netty.channel.socket.nio.NioSocketChannel
+import java.util.concurrent.TimeUnit
 
 internal class Js5BootstrapFactory(
     private val allocator: ByteBufAllocator,
-) {
+) : AutoCloseable {
+    private val group = MultiThreadIoEventLoopGroup(1, NioIoHandler.newFactory())
+
+    override fun close() {
+        group.shutdownGracefully(0, 2, TimeUnit.SECONDS)
+    }
+
     fun createClientBootstrap(downloader: Js5GroupDownloader): Bootstrap {
         return Bootstrap()
-            .group(MultiThreadIoEventLoopGroup(1, NioIoHandler.newFactory()))
+            .group(group)
             .channel(NioSocketChannel::class.java)
             .option(ChannelOption.ALLOCATOR, allocator)
             .option(ChannelOption.AUTO_READ, true)

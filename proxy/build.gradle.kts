@@ -4,6 +4,10 @@ import java.nio.file.Path
 import kotlin.streams.toList
 
 dependencies {
+    implementation(projects.observer)
+    implementation(projects.observer.runelite)
+    implementation(projects.observer.hdos)
+    implementation(projects.observer.native)
     implementation(platform(rootProject.libs.netty.bom))
     implementation(rootProject.libs.netty.buffer)
     implementation(rootProject.libs.netty.transport)

@@ -15,6 +15,7 @@ public object AppIcons {
     public val Filter: FlatSVGIcon = loadSvgIcon("filter")
     public val FreeToPlayWorld: FlatSVGIcon = loadSvgIcon("free-to-play-world")
     public val Heart: FlatSVGIcon = loadSvgIcon("heart")
+    public val HDOS: ImageIcon = loadIcon("hdos")
     public val Java: ImageIcon = loadIcon("java")
     public val MembersWorld: FlatSVGIcon = loadSvgIcon("members-world")
     public val Native: ImageIcon = loadIcon("native")

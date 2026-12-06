@@ -2,8 +2,8 @@ package net.rsprox.proxy.socks
 
 import com.github.michaelbull.logging.InlineLogger
 import io.netty.bootstrap.Bootstrap
-import io.netty.buffer.Unpooled
 import io.netty.bootstrap.ServerBootstrap
+import io.netty.buffer.Unpooled
 import io.netty.channel.Channel
 import io.netty.channel.ChannelFuture
 import io.netty.channel.ChannelFutureListener
@@ -103,6 +103,7 @@ public class SocksRelayServer : AutoCloseable {
             client: Channel,
             request: Socks5CommandRequest,
         ) {
+            client.config().isAutoRead = false
             if (request.type() != Socks5CommandType.CONNECT) {
                 fail(client, Socks5CommandStatus.COMMAND_UNSUPPORTED, request)
                 return
@@ -173,7 +174,12 @@ public class SocksRelayServer : AutoCloseable {
                 fail(client, Socks5CommandStatus.HOST_UNREACHABLE, request, future.cause())
                 return
             }
-            val response = DefaultSocks5CommandResponse(Socks5CommandStatus.SUCCESS, Socks5AddressType.IPv4, "0.0.0.0", 0)
+            val response =
+                DefaultSocks5CommandResponse(Socks5CommandStatus.SUCCESS, Socks5AddressType.IPv4, "0.0.0.0", 0)
+            // Install both directions before the client can send data in response to success.
+            val pipeline = client.pipeline()
+            pipeline.addLast(RelayHandler(outbound))
+            outbound.pipeline().addLast(RelayHandler(client))
             client.writeAndFlush(response).addListener(
                 ChannelFutureListener { written ->
                     if (!written.isSuccess) {
@@ -181,13 +187,9 @@ public class SocksRelayServer : AutoCloseable {
                         client.close()
                         return@ChannelFutureListener
                     }
-                    val pipeline = client.pipeline()
                     pipeline.remove(Socks5ServerEncoder::class.java)
                     pipeline.remove(Socks5CommandRequestDecoder::class.java)
                     pipeline.remove(HandshakeHandler::class.java)
-                    client.config().isAutoRead = false
-                    pipeline.addLast(RelayHandler(outbound))
-                    outbound.pipeline().addLast(RelayHandler(client))
                     client.read()
                     outbound.read()
                 },
