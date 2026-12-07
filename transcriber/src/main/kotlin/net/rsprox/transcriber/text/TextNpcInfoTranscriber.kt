@@ -78,6 +78,11 @@ public class TextNpcInfoTranscriber(
         get() = checkNotNull(sessionState.root.last())
     private val filters: PropertyFilterSet
         get() = filterSetStore.getActive()
+
+    private fun includePacket(filter: PropertyFilter): Boolean {
+        return sessionState.retainedTranscript.include(filter, filters)
+    }
+
     private val settings: SettingSet
         get() = settingSetStore.getActive()
 
@@ -196,16 +201,21 @@ public class TextNpcInfoTranscriber(
     }
 
     private fun npcInfoUpdate(message: NpcInfo) {
-        if (!filters[PropertyFilter.NPC_INFO]) return omit()
+        if (!includePacket(PropertyFilter.NPC_INFO)) return omit()
+        val retention = sessionState.retainedTranscript
+        val retaining = retention.enabled
+        retention.hideEmpty = Setting.NPC_INFO_HIDE_EMPTY
         val world = sessionState.getActiveWorld()
         val group =
             root.group {
                 for ((index, update) in message.updates) {
                     when (update) {
                         is NpcUpdateType.Active -> {
-                            val skipMovement = !filters[PropertyFilter.NPC_MOVEMENT]
-                            val skipExtendedInfo = !filters[PropertyFilter.NPC_EXT_INFO]
-                            if (skipMovement && (skipExtendedInfo || update.extendedInfo.isEmpty())) {
+                            val hasExtendedInfo = update.extendedInfo.isNotEmpty()
+                            if (!retaining &&
+                                !filters[PropertyFilter.NPC_MOVEMENT] &&
+                                (!filters[PropertyFilter.NPC_EXT_INFO] || !hasExtendedInfo)
+                            ) {
                                 continue
                             }
                             val npc = world.getNpc(index)
@@ -224,52 +234,62 @@ public class TextNpcInfoTranscriber(
                                     MoveSpeed.WALK -> "WALK"
                                     MoveSpeed.RUN -> "RUN"
                                 }
-                            group(movementType) {
-                                npc(index)
-                                if (update.steps.isNotEmpty()) {
-                                    coordGrid(update.level, update.x, update.z, "newcoord")
-                                    if (update.steps.size == 1) {
-                                        val stepcode = update.steps.first()
-                                        val step = NpcInfoStep.entries.first { it.id == stepcode }
-                                        namedEnum("step", step)
-                                    } else {
-                                        check(update.steps.size == 2)
-                                        val (stepcode1, stepcode2) = update.steps
-                                        val step1 = NpcInfoStep.entries.first { it.id == stepcode1 }
-                                        val step2 = NpcInfoStep.entries.first { it.id == stepcode2 }
-                                        namedEnum("step1", step1)
-                                        namedEnum("step2", step2)
+                            val movement =
+                                group(movementType) {
+                                    npc(index)
+                                    if (update.steps.isNotEmpty()) {
+                                        coordGrid(update.level, update.x, update.z, "newcoord")
+                                        if (update.steps.size == 1) {
+                                            val stepcode = update.steps.first()
+                                            val step = NpcInfoStep.entries.first { it.id == stepcode }
+                                            namedEnum("step", step)
+                                        } else {
+                                            check(update.steps.size == 2)
+                                            val (stepcode1, stepcode2) = update.steps
+                                            val step1 = NpcInfoStep.entries.first { it.id == stepcode1 }
+                                            val step2 = NpcInfoStep.entries.first { it.id == stepcode2 }
+                                            namedEnum("step1", step1)
+                                            namedEnum("step2", step2)
+                                        }
+                                    } else if (coordShift) {
+                                        coordGrid(update.level, update.x, update.z, "newcoord")
                                     }
-                                } else if (coordShift) {
-                                    coordGrid(update.level, update.x, update.z, "newcoord")
+                                    appendWhen(PropertyFilter.NPC_EXT_INFO) {
+                                        appendExtendedInfo(npc, update.extendedInfo)
+                                    }
                                 }
-                                if (!skipExtendedInfo) {
-                                    appendExtendedInfo(npc, update.extendedInfo)
-                                }
+                            retention.require(movement) {
+                                it[PropertyFilter.NPC_MOVEMENT] || (hasExtendedInfo && it[PropertyFilter.NPC_EXT_INFO])
                             }
                         }
                         NpcUpdateType.HighResolutionToLowResolution -> {
-                            if (filters[PropertyFilter.NPC_DEL]) {
+                            appendWhen(PropertyFilter.NPC_DEL) {
                                 group("DEL") {
                                     npc(index)
                                 }
                             }
                         }
                         is NpcUpdateType.LowResolutionToHighResolution -> {
-                            val skipAdd = !filters[PropertyFilter.NPC_ADD]
-                            val skipExtendedInfo = !filters[PropertyFilter.NPC_EXT_INFO]
-                            if (skipAdd && (skipExtendedInfo || update.extendedInfo.isEmpty())) {
+                            val hasExtendedInfo = update.extendedInfo.isNotEmpty()
+                            if (!retaining &&
+                                !filters[PropertyFilter.NPC_ADD] &&
+                                (!filters[PropertyFilter.NPC_EXT_INFO] || !hasExtendedInfo)
+                            ) {
                                 continue
                             }
                             val npc = world.getNpc(index)
-                            group("ADD") {
-                                npc(index)
-                                filteredInt("creationcycle", update.spawnCycle, 0)
-                                any("spawnangle", jagAngleToDirectionInWords(update.angle))
-                                filteredBoolean("jump", update.jump)
-                                if (!skipExtendedInfo) {
-                                    appendExtendedInfo(npc, update.extendedInfo)
+                            val add =
+                                group("ADD") {
+                                    npc(index)
+                                    filteredInt("creationcycle", update.spawnCycle, 0)
+                                    any("spawnangle", jagAngleToDirectionInWords(update.angle))
+                                    filteredBoolean("jump", update.jump)
+                                    appendWhen(PropertyFilter.NPC_EXT_INFO) {
+                                        appendExtendedInfo(npc, update.extendedInfo)
+                                    }
                                 }
+                            retention.require(add) {
+                                it[PropertyFilter.NPC_ADD] || (hasExtendedInfo && it[PropertyFilter.NPC_EXT_INFO])
                             }
                         }
                         NpcUpdateType.Idle -> {
@@ -283,7 +303,7 @@ public class TextNpcInfoTranscriber(
         // If no children were added to the root group, it means no npcs are being updated
         // In this case, remove the empty line that the group is generating
         if (children.isEmpty()) {
-            if (settings[Setting.NPC_INFO_HIDE_EMPTY]) {
+            if (!retaining && settings[Setting.NPC_INFO_HIDE_EMPTY]) {
                 return omit()
             }
             root.children.clear()
@@ -292,6 +312,13 @@ public class TextNpcInfoTranscriber(
         // Remove the empty line generated by the wrapper group
         root.children.clear()
         root.children.addAll(children)
+    }
+
+    private fun Property.appendWhen(
+        filter: PropertyFilter,
+        block: Property.() -> Unit,
+    ) {
+        with(sessionState.retainedTranscript) { this@appendWhen.appendWhen(filter, filters, block) }
     }
 
     private fun jagAngleToDirectionInWords(angle: Int): String {
@@ -315,153 +342,153 @@ public class TextNpcInfoTranscriber(
         for (info in extendedInfo) {
             when (info) {
                 is ExactMoveExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_EXACTMOVE]) {
+                    appendWhen(PropertyFilter.NPC_EXACTMOVE) {
                         group("EXACT_MOVE") {
                             exactMove(npc, info)
                         }
                     }
                 }
                 is FacePathingEntityExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_FACING]) {
+                    appendWhen(PropertyFilter.NPC_FACING) {
                         group("FACE_PATHINGENTITY") {
                             facePathingEntity(npc, info)
                         }
                     }
                 }
                 is FaceExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_FACING]) {
+                    appendWhen(PropertyFilter.NPC_FACING) {
                         group("FACING") {
                             facing(npc, info)
                         }
                     }
                 }
                 is HitExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_HITS]) {
+                    appendWhen(PropertyFilter.NPC_HITS) {
                         hits(npc, info)
                     }
                 }
                 is HitmarkExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_HITS]) {
+                    appendWhen(PropertyFilter.NPC_HITS) {
                         hitmarks(npc, info)
                     }
                 }
                 is HeadbarExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_HITS]) {
+                    appendWhen(PropertyFilter.NPC_HITS) {
                         headbars(npc, info)
                     }
                 }
                 is SayExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_SAY]) {
+                    appendWhen(PropertyFilter.NPC_SAY) {
                         group("SAY") {
                             say(npc, info)
                         }
                     }
                 }
                 is SequenceExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_SEQUENCE]) {
+                    appendWhen(PropertyFilter.NPC_SEQUENCE) {
                         group("SEQUENCE") {
                             sequence(npc, info)
                         }
                     }
                 }
                 is TintingExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_TINTING]) {
+                    appendWhen(PropertyFilter.NPC_TINTING) {
                         group("TINTING") {
                             tinting(npc, info)
                         }
                     }
                 }
                 is TransparencyExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_TINTING]) {
+                    appendWhen(PropertyFilter.NPC_TINTING) {
                         group("TRANSPARENCY") {
                             transparency(npc, info)
                         }
                     }
                 }
                 is FreezeExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_TINTING]) {
+                    appendWhen(PropertyFilter.NPC_TINTING) {
                         group("FREEZE") {
                             freeze(npc, info)
                         }
                     }
                 }
                 is SpotanimExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_SPOTANIMS]) {
+                    appendWhen(PropertyFilter.NPC_SPOTANIMS) {
                         spotanim(npc, info)
                     }
                 }
                 is OldSpotanimExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_SPOTANIMS]) {
+                    appendWhen(PropertyFilter.NPC_SPOTANIMS) {
                         group("OLD_SPOTANIM") {
                             oldSpotanim(npc, info)
                         }
                     }
                 }
                 is BaseAnimationSetExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_BAS]) {
+                    appendWhen(PropertyFilter.NPC_BAS) {
                         group("BAS") {
                             baseAnimationSet(npc, info)
                         }
                     }
                 }
                 is BodyCustomisationExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_BODY_CUSTOMISATION]) {
+                    appendWhen(PropertyFilter.NPC_BODY_CUSTOMISATION) {
                         group("BODY_CUSTOMISATION") {
                             bodyCustomisation(npc, info)
                         }
                     }
                 }
                 is HeadCustomisationExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_HEAD_CUSTOMISATION]) {
+                    appendWhen(PropertyFilter.NPC_HEAD_CUSTOMISATION) {
                         group("HEAD_CUSTOMISATION") {
                             headCustomisation(npc, info)
                         }
                     }
                 }
                 is CombatLevelChangeExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_LEVEL_CHANGE]) {
+                    appendWhen(PropertyFilter.NPC_LEVEL_CHANGE) {
                         group("LEVEL_CHANGE") {
                             combatLevelChange(npc, info)
                         }
                     }
                 }
                 is EnabledOpsExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_ENABLED_OPS]) {
+                    appendWhen(PropertyFilter.NPC_ENABLED_OPS) {
                         group("ENABLED_OPS") {
                             enabledOps(npc, info)
                         }
                     }
                 }
                 is FaceCoordExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_FACING]) {
+                    appendWhen(PropertyFilter.NPC_FACING) {
                         group("FACE_COORD") {
                             faceCoord(npc, info)
                         }
                     }
                 }
                 is FaceAngleExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_FACING]) {
+                    appendWhen(PropertyFilter.NPC_FACING) {
                         group("FACE_ANGLE") {
                             faceAngle(npc, info)
                         }
                     }
                 }
                 is NameChangeExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_NAME_CHANGE]) {
+                    appendWhen(PropertyFilter.NPC_NAME_CHANGE) {
                         group("NAME_CHANGE") {
                             nameChange(npc, info)
                         }
                     }
                 }
                 is TransformationExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_TRANSFORMATION]) {
+                    appendWhen(PropertyFilter.NPC_TRANSFORMATION) {
                         group("TRANSFORMATION") {
                             transformation(npc, info)
                         }
                     }
                 }
                 is HeadIconCustomisationExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_HEADICON_CUSTOMISATION]) {
+                    appendWhen(PropertyFilter.NPC_HEADICON_CUSTOMISATION) {
                         group("HEADICON_CUSTOMISATION") {
                             headIconCustomisation(npc, info)
                         }

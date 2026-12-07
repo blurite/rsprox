@@ -7,6 +7,7 @@ import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.PlayerUpdateT
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.extendedinfo.PlayerExtendedInfo
 import net.rsprox.shared.ScriptVarType
 import net.rsprox.shared.filters.PropertyFilter
+import net.rsprox.shared.filters.PropertyFilterSet
 import net.rsprox.shared.filters.PropertyFilterSetStore
 import net.rsprox.shared.property.ChildProperty
 import net.rsprox.shared.property.Property
@@ -50,7 +51,10 @@ public class TextRs3PlayerInfoTranscriber(
     override fun playerInfo(message: PlayerInfo) {
         val filters = filterSetStore.getActive()
         val settings = settingSetStore.getActive()
-        if (!filters[PropertyFilter.PLAYER_INFO]) return sessionState.deleteRoot()
+        val retention = sessionState.retainedTranscript
+        if (!retention.include(PropertyFilter.PLAYER_INFO, filters)) return sessionState.deleteRoot()
+        val retaining = retention.enabled
+        retention.hideEmpty = Setting.PLAYER_INFO_HIDE_EMPTY
         for ((index, update) in message.updates) {
             if (settings[Setting.PLAYER_INFO_LOCAL_PLAYER_ONLY] && index != sessionState.localPlayerIndex) continue
             val extendedInfo =
@@ -60,52 +64,24 @@ public class TextRs3PlayerInfoTranscriber(
                     is PlayerUpdateType.HighResolutionMovement -> update.extendedInfo
                     else -> emptyList()
                 }
-            val visibleInfo =
-                extendedInfo.filter {
-                    when (it) {
-                        is PlayerExtendedInfo.Hits ->
-                            filters[PropertyFilter.PLAYER_HITS] && (it.hits.isNotEmpty() || it.headbars.isNotEmpty())
-                        is PlayerExtendedInfo.UndecodedAppearance, is PlayerExtendedInfo.Appearance ->
-                            filters[PropertyFilter.PLAYER_APPEARANCE]
-                        is PlayerExtendedInfo.FaceEntity, is PlayerExtendedInfo.FaceAngle ->
-                            filters[PropertyFilter.PLAYER_FACING]
-                        is PlayerExtendedInfo.Tinting -> filters[PropertyFilter.PLAYER_TINTING]
-                        is PlayerExtendedInfo.Sequence -> filters[PropertyFilter.PLAYER_SEQUENCE]
-                        is PlayerExtendedInfo.Spotanims ->
-                            filters[PropertyFilter.PLAYER_SPOTANIMS] &&
-                                (it.removals.isNotEmpty() || it.additions.isNotEmpty())
-                        is PlayerExtendedInfo.ExactMove -> filters[PropertyFilter.PLAYER_EXACTMOVE]
-                        is PlayerExtendedInfo.SayV1, is PlayerExtendedInfo.SayV2 -> filters[PropertyFilter.PLAYER_SAY]
-                        is PlayerExtendedInfo.Variables ->
-                            filters[if (it.full) PropertyFilter.PLAYER_VARP_FULL else PropertyFilter.PLAYER_VARP_DELTA]
-                        is PlayerExtendedInfo.Attachments -> filters[PropertyFilter.PLAYER_ATTACHMENTS]
-                        is PlayerExtendedInfo.ClanMember -> filters[PropertyFilter.PLAYER_CLAN_MEMBER]
-                        is PlayerExtendedInfo.PlayerStatus -> filters[PropertyFilter.PLAYER_STATUS]
-                        is PlayerExtendedInfo.HeadIcons -> filters[PropertyFilter.PLAYER_HEAD_ICONS]
-                        is PlayerExtendedInfo.UnusedMask16 -> filters[PropertyFilter.PLAYER_UNUSED_MASK_16]
-                        is PlayerExtendedInfo.UnusedFields -> filters[PropertyFilter.PLAYER_UNUSED_FIELDS]
-                        is PlayerExtendedInfo.Unused ->
-                            filters[
-                                when (it.kind) {
-                                    PlayerExtendedInfo.Unused.Kind.UNUSED_MASK_2 -> PropertyFilter.PLAYER_UNUSED_MASK_2
-                                    PlayerExtendedInfo.Unused.Kind.UNUSED_MASK_8 -> PropertyFilter.PLAYER_UNUSED_MASK_8
-                                    PlayerExtendedInfo.Unused.Kind.UNUSED_MASK_12 -> PropertyFilter.PLAYER_UNUSED_MASK_12
-                                    PlayerExtendedInfo.Unused.Kind.UNUSED_MASK_13 -> PropertyFilter.PLAYER_UNUSED_MASK_13
-                                    PlayerExtendedInfo.Unused.Kind.UNUSED_MASK_20 -> PropertyFilter.PLAYER_UNUSED_MASK_20
-                                    PlayerExtendedInfo.Unused.Kind.UNUSED_MASK_24 -> PropertyFilter.PLAYER_UNUSED_MASK_24
-                                },
-                            ]
-                    }
+            val masks =
+                extendedInfo.mapNotNull { info ->
+                    maskFilter(info)?.let { info to it }
                 }
-            val showMasks = filters[PropertyFilter.PLAYER_EXT_INFO] && visibleInfo.isNotEmpty()
-            val showUpdate =
+            val maskFilters = masks.map { it.second }.distinct()
+            val showMasks = filters[PropertyFilter.PLAYER_EXT_INFO] && maskFilters.any { filters[it] }
+            val updateFilter =
                 when (update) {
-                    is PlayerUpdateType.LowResolutionToHighResolution -> filters[PropertyFilter.PLAYER_ADD]
-                    is PlayerUpdateType.HighResolutionToLowResolution -> filters[PropertyFilter.PLAYER_DEL]
-                    is PlayerUpdateType.HighResolutionMovement -> filters[PropertyFilter.PLAYER_MOVEMENT]
-                    else -> false
+                    is PlayerUpdateType.LowResolutionToHighResolution -> PropertyFilter.PLAYER_ADD
+                    is PlayerUpdateType.HighResolutionToLowResolution -> PropertyFilter.PLAYER_DEL
+                    is PlayerUpdateType.HighResolutionMovement -> PropertyFilter.PLAYER_MOVEMENT
+                    else -> null
                 }
-            if (!showUpdate && !showMasks) continue
+            if (retaining) {
+                if (updateFilter == null && masks.isEmpty()) continue
+            } else if (updateFilter?.let { filters[it] } != true && !showMasks) {
+                continue
+            }
             // Movement is committed after transcription; use this update's destination for mask offsets.
             val baseCoord =
                 when (update) {
@@ -127,32 +103,83 @@ public class TextRs3PlayerInfoTranscriber(
                         if (update.teleport) "TELEPORT" else Rs3MovementMode.fromId(update.movementMode)?.name ?: "MOVE"
                     else -> "IDLE"
                 }
-            root.group(label) {
-                player(index)
-                if (showUpdate) {
-                    when (update) {
-                        is PlayerUpdateType.LowResolutionToHighResolution -> {
-                            coordGrid(update.level, update.x, update.z)
-                            appendMovementMode(update.movementMode)
-                        }
-                        is PlayerUpdateType.HighResolutionMovement -> {
-                            coordGrid(update.level, update.x, update.z, "newcoord")
-                            if (Rs3MovementMode.fromId(update.movementMode) == null) {
-                                appendMovementMode(update.movementMode)
-                            }
-                            if (update.steps.size > 1) {
-                                group("steps") {
-                                    for (step in update.steps) group { coordGrid(update.level, step.x, step.z) }
+            val row =
+                root.group(label) {
+                    player(index)
+                    if (updateFilter != null) {
+                        appendWhen(updateFilter, filters) {
+                            when (update) {
+                                is PlayerUpdateType.LowResolutionToHighResolution -> {
+                                    coordGrid(update.level, update.x, update.z)
+                                    appendMovementMode(update.movementMode)
                                 }
+                                is PlayerUpdateType.HighResolutionMovement -> {
+                                    coordGrid(update.level, update.x, update.z, "newcoord")
+                                    if (Rs3MovementMode.fromId(update.movementMode) == null) {
+                                        appendMovementMode(update.movementMode)
+                                    }
+                                    if (update.steps.size > 1) {
+                                        group("steps") {
+                                            for (step in update.steps) group { coordGrid(update.level, step.x, step.z) }
+                                        }
+                                    }
+                                }
+                                else -> Unit
                             }
                         }
-                        else -> Unit
+                    }
+                    appendWhen(PropertyFilter.PLAYER_EXT_INFO, filters) {
+                        for ((info, filter) in masks) appendWhen(filter, filters) { extendedInfo(info, baseCoord) }
                     }
                 }
-                if (showMasks) for (info in visibleInfo) extendedInfo(info, baseCoord)
+            retention.require(row) { active ->
+                updateFilter?.let { active[it] } == true ||
+                    (active[PropertyFilter.PLAYER_EXT_INFO] && maskFilters.any { active[it] })
             }
         }
-        if (root.children.isEmpty() && settings[Setting.PLAYER_INFO_HIDE_EMPTY]) sessionState.deleteRoot()
+        if (!retaining && root.children.isEmpty() && settings[Setting.PLAYER_INFO_HIDE_EMPTY]) sessionState.deleteRoot()
+    }
+
+    private fun maskFilter(info: PlayerExtendedInfo): PropertyFilter? {
+        return when (info) {
+            is PlayerExtendedInfo.Hits ->
+                if (info.hits.isEmpty() && info.headbars.isEmpty()) null else PropertyFilter.PLAYER_HITS
+            is PlayerExtendedInfo.UndecodedAppearance,
+            is PlayerExtendedInfo.Appearance,
+            -> PropertyFilter.PLAYER_APPEARANCE
+            is PlayerExtendedInfo.FaceEntity, is PlayerExtendedInfo.FaceAngle -> PropertyFilter.PLAYER_FACING
+            is PlayerExtendedInfo.Tinting -> PropertyFilter.PLAYER_TINTING
+            is PlayerExtendedInfo.Sequence -> PropertyFilter.PLAYER_SEQUENCE
+            is PlayerExtendedInfo.Spotanims ->
+                if (info.removals.isEmpty() && info.additions.isEmpty()) null else PropertyFilter.PLAYER_SPOTANIMS
+            is PlayerExtendedInfo.ExactMove -> PropertyFilter.PLAYER_EXACTMOVE
+            is PlayerExtendedInfo.SayV1, is PlayerExtendedInfo.SayV2 -> PropertyFilter.PLAYER_SAY
+            is PlayerExtendedInfo.Variables ->
+                if (info.full) PropertyFilter.PLAYER_VARP_FULL else PropertyFilter.PLAYER_VARP_DELTA
+            is PlayerExtendedInfo.Attachments -> PropertyFilter.PLAYER_ATTACHMENTS
+            is PlayerExtendedInfo.ClanMember -> PropertyFilter.PLAYER_CLAN_MEMBER
+            is PlayerExtendedInfo.PlayerStatus -> PropertyFilter.PLAYER_STATUS
+            is PlayerExtendedInfo.HeadIcons -> PropertyFilter.PLAYER_HEAD_ICONS
+            is PlayerExtendedInfo.UnusedMask16 -> PropertyFilter.PLAYER_UNUSED_MASK_16
+            is PlayerExtendedInfo.UnusedFields -> PropertyFilter.PLAYER_UNUSED_FIELDS
+            is PlayerExtendedInfo.Unused ->
+                when (info.kind) {
+                    PlayerExtendedInfo.Unused.Kind.UNUSED_MASK_2 -> PropertyFilter.PLAYER_UNUSED_MASK_2
+                    PlayerExtendedInfo.Unused.Kind.UNUSED_MASK_8 -> PropertyFilter.PLAYER_UNUSED_MASK_8
+                    PlayerExtendedInfo.Unused.Kind.UNUSED_MASK_12 -> PropertyFilter.PLAYER_UNUSED_MASK_12
+                    PlayerExtendedInfo.Unused.Kind.UNUSED_MASK_13 -> PropertyFilter.PLAYER_UNUSED_MASK_13
+                    PlayerExtendedInfo.Unused.Kind.UNUSED_MASK_20 -> PropertyFilter.PLAYER_UNUSED_MASK_20
+                    PlayerExtendedInfo.Unused.Kind.UNUSED_MASK_24 -> PropertyFilter.PLAYER_UNUSED_MASK_24
+                }
+        }
+    }
+
+    private fun Property.appendWhen(
+        filter: PropertyFilter,
+        active: PropertyFilterSet,
+        block: Property.() -> Unit,
+    ) {
+        with(sessionState.retainedTranscript) { this@appendWhen.appendWhen(filter, active, block) }
     }
 
     private fun Property.appendExactMove(
@@ -208,7 +235,12 @@ public class TextRs3PlayerInfoTranscriber(
                         info.payload.joinToString(" ") { (it.toInt() and 255).toString(16).padStart(2, '0') },
                     )
                 }
-            is PlayerExtendedInfo.Appearance -> appendAppearance(info, filterSetStore.getActive())
+            is PlayerExtendedInfo.Appearance ->
+                appendAppearance(
+                    info,
+                    filterSetStore.getActive(),
+                    sessionState.retainedTranscript,
+                )
             is PlayerExtendedInfo.Hits -> appendHits(info)
             is PlayerExtendedInfo.Variables ->
                 group(if (info.full) "VARP_FULL" else "VARP_DELTA") {
@@ -217,7 +249,12 @@ public class TextRs3PlayerInfoTranscriber(
                             varp("varp", entry.id)
                             when (val value = entry.value) {
                                 is PlayerExtendedInfo.VariableValue.IntegerValue ->
-                                    appendVariableInt(sessionState.packetDefinitions, Rs3VariableDomain.PLAYER, entry.id, value.value)
+                                    appendVariableInt(
+                                        sessionState.packetDefinitions,
+                                        Rs3VariableDomain.PLAYER,
+                                        entry.id,
+                                        value.value,
+                                    )
                                 is PlayerExtendedInfo.VariableValue.LongValue -> long("value", value.value)
                                 is PlayerExtendedInfo.VariableValue.StringValue -> string("value", value.value)
                                 is PlayerExtendedInfo.VariableValue.Coordinate ->

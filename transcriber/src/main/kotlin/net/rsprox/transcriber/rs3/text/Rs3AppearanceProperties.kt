@@ -14,13 +14,21 @@ import net.rsprox.shared.property.group
 import net.rsprox.shared.property.int
 import net.rsprox.shared.property.scriptVarType
 import net.rsprox.shared.property.string
+import net.rsprox.transcriber.text.PacketTranscriptRetention
 
 internal fun Property.appendAppearance(
     info: PlayerExtendedInfo.Appearance,
     filters: PropertyFilterSet,
+    retention: PacketTranscriptRetention,
 ) {
+    fun Property.appendWhen(
+        filter: PropertyFilter,
+        block: Property.() -> Unit,
+    ) {
+        with(retention) { this@appendWhen.appendWhen(filter, filters, block) }
+    }
     group("APPEARANCE") {
-        if (filters[PropertyFilter.PLAYER_APPEARANCE_DETAILS]) {
+        appendWhen(PropertyFilter.PLAYER_APPEARANCE_DETAILS) {
             group("DETAILS") {
                 string("name", info.name)
                 int("combatlevel", info.combatLevel)
@@ -30,7 +38,7 @@ internal fun Property.appendAppearance(
                 int("gender", info.gender)
             }
         }
-        if (filters[PropertyFilter.PLAYER_APPEARANCE_STATUS]) {
+        appendWhen(PropertyFilter.PLAYER_APPEARANCE_STATUS) {
             group("STATUS") {
                 // Do not reduce this to hidden: native consumers distinguish == 1 from != 0.
                 filteredInt("visibility", info.visibility, 0)
@@ -60,8 +68,9 @@ internal fun Property.appendAppearance(
                 info.renderAnimationSet,
             ),
             filters,
+            retention,
         )
-        if (filters[PropertyFilter.PLAYER_APPEARANCE_NAME_EXTRAS]) {
+        appendWhen(PropertyFilter.PLAYER_APPEARANCE_NAME_EXTRAS) {
             group("NAME_EXTRAS") {
                 filteredInt("title", info.title ?: -1, -1)
                 // This selects a title enum, not whether the title is a prefix or suffix.
@@ -134,35 +143,49 @@ internal fun Property.appendAppearanceBody(info: AppearanceBody) {
 private fun Property.appendAppearanceBodyDetails(
     info: AppearanceBody,
     filters: PropertyFilterSet?,
+    retention: PacketTranscriptRetention? = null,
 ) {
-    fun enabled(filter: PropertyFilter): Boolean = filters?.get(filter) ?: true
+    fun appendWhen(
+        filter: PropertyFilter,
+        block: Property.() -> Unit,
+    ) {
+        if (filters == null || retention == null) {
+            block()
+        } else {
+            with(retention) { this@appendAppearanceBodyDetails.appendWhen(filter, filters, block) }
+        }
+    }
 
-    if (enabled(PropertyFilter.PLAYER_APPEARANCE_EQUIPMENT) && info.equipment.any { it.kind == Equipment.Kind.ITEM }) {
-        group("EQUIPMENT") {
-            for (entry in info.equipment) {
-                if (entry.kind == Equipment.Kind.ITEM) {
-                    group {
-                        // Physical cache slot: RS3's slots must not be assigned OSRS's enum blindly.
-                        int("slot", entry.slot)
-                        scriptVarType("id", ScriptVarType.OBJ, entry.id)
+    if (info.equipment.any { it.kind == Equipment.Kind.ITEM }) {
+        appendWhen(PropertyFilter.PLAYER_APPEARANCE_EQUIPMENT) {
+            group("EQUIPMENT") {
+                for (entry in info.equipment) {
+                    if (entry.kind == Equipment.Kind.ITEM) {
+                        group {
+                            // Physical cache slot: RS3's slots must not be assigned OSRS's enum blindly.
+                            int("slot", entry.slot)
+                            scriptVarType("id", ScriptVarType.OBJ, entry.id)
+                        }
                     }
                 }
             }
         }
     }
-    if (enabled(PropertyFilter.PLAYER_APPEARANCE_IDENTKIT) && info.equipment.any { it.kind == Equipment.Kind.KIT }) {
-        group("IDENTKIT") {
-            for (entry in info.equipment) {
-                if (entry.kind == Equipment.Kind.KIT) {
-                    group {
-                        int("slot", entry.slot)
-                        scriptVarType("id", ScriptVarType.IDKIT, entry.id)
+    if (info.equipment.any { it.kind == Equipment.Kind.KIT }) {
+        appendWhen(PropertyFilter.PLAYER_APPEARANCE_IDENTKIT) {
+            group("IDENTKIT") {
+                for (entry in info.equipment) {
+                    if (entry.kind == Equipment.Kind.KIT) {
+                        group {
+                            int("slot", entry.slot)
+                            scriptVarType("id", ScriptVarType.IDKIT, entry.id)
+                        }
                     }
                 }
             }
         }
     }
-    if (enabled(PropertyFilter.PLAYER_APPEARANCE_COLOURS)) {
+    appendWhen(PropertyFilter.PLAYER_APPEARANCE_COLOURS) {
         group("COLOURS") {
             for (index in info.primaryColours.indices) {
                 group {
@@ -173,19 +196,21 @@ private fun Property.appendAppearanceBodyDetails(
             }
         }
     }
-    if (enabled(PropertyFilter.PLAYER_APPEARANCE_BAS)) {
+    appendWhen(PropertyFilter.PLAYER_APPEARANCE_BAS) {
         group("BAS") { scriptVarType("id", ScriptVarType.BAS, info.renderAnimationSet) }
     }
-    if (enabled(PropertyFilter.PLAYER_APPEARANCE_OBJ_TYPE_CUSTOMIZATION) && info.customisations.isNotEmpty()) {
-        group("CUSTOMISATIONS") {
-            for (entry in info.customisations) {
-                group {
-                    int("slot", entry.slot)
-                    filteredInt("flags", entry.flags, 0)
-                    modelPairs("BODY_MODELS", entry.bodyModels)
-                    modelPairs("HEAD_MODELS", entry.headModels)
-                    palette("RECOLOURS", entry.recolours, ScriptVarType.INT)
-                    palette("RETEXTURES", entry.retextures, ScriptVarType.MATERIAL)
+    if (info.customisations.isNotEmpty()) {
+        appendWhen(PropertyFilter.PLAYER_APPEARANCE_OBJ_TYPE_CUSTOMIZATION) {
+            group("CUSTOMISATIONS") {
+                for (entry in info.customisations) {
+                    group {
+                        int("slot", entry.slot)
+                        filteredInt("flags", entry.flags, 0)
+                        modelPairs("BODY_MODELS", entry.bodyModels)
+                        modelPairs("HEAD_MODELS", entry.headModels)
+                        palette("RECOLOURS", entry.recolours, ScriptVarType.INT)
+                        palette("RETEXTURES", entry.retextures, ScriptVarType.MATERIAL)
+                    }
                 }
             }
         }

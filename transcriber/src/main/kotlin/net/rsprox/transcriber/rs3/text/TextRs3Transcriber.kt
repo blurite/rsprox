@@ -13,6 +13,9 @@ import net.rsprox.transcriber.rs3.Rs3Transcriber
 import net.rsprox.transcriber.rs3.interfaces.Rs3ClientPacketTranscriber
 import net.rsprox.transcriber.rs3.interfaces.Rs3ServerPacketTranscriber
 import net.rsprox.transcriber.rs3.state.Rs3SessionState
+import net.rsprox.transcriber.text.MonitoredMessageConsumerContainer
+import net.rsprox.transcriber.text.ServerTranscriptProjection
+import net.rsprox.transcriber.text.isRegexSkipped
 
 public class TextRs3Transcriber(
     private val sessionState: Rs3SessionState,
@@ -45,6 +48,11 @@ public class TextRs3Transcriber(
             settingSetStore,
         )
 
+    init {
+        sessionState.retainedTranscript.monitor =
+            (consumers as? MonitoredMessageConsumerContainer)?.retainedTranscriptMonitor
+    }
+
     override fun npcInfo(message: NpcInfo) {
         npcInfoTranscriber.npcInfo(message)
     }
@@ -60,6 +68,7 @@ public class TextRs3Transcriber(
         } else if (sessionState.cycle == 0 && settings[Setting.SKIP_FIRST_TICK]) {
             return false
         }
+        sessionState.retainedTranscript.begin()
         sessionState.setRoot()
         return true
     }
@@ -73,42 +82,24 @@ public class TextRs3Transcriber(
     }
 
     override fun onTranscribeEnd() {
-        val root: List<RootProperty> = sessionState.root
-        if (root.isEmpty()) return
+        val properties: List<RootProperty> = sessionState.root
+        val retained = sessionState.retainedTranscript
         // A consumer callback may start another transcript. Do not iterate or clear its live roots.
         sessionState.root = mutableListOf()
         val cycle = sessionState.cycle
+        val root =
+            if (retained.enabled) {
+                retained.publish(
+                    cycle,
+                    properties,
+                    ServerTranscriptProjection(filterSetStore.getActive(), settingSetStore::getActive),
+                )
+            } else {
+                properties
+            }
         for (property in root) {
-            if (isRegexSkipped(property)) continue
+            if (property.isRegexSkipped(filterSetStore.getActive().getRegexFilters(), formatter)) continue
             consumers.publish(formatter, cycle, property)
         }
-    }
-
-    private fun isRegexSkipped(property: RootProperty): Boolean {
-        val name = property.prot.lowercase()
-        val filters =
-            filterSetStore
-                .getActive()
-                .getRegexFilters()
-                .filter { it.protName == name }
-        if (filters.isEmpty()) {
-            return false
-        }
-        val formatted = formatter.format(property)
-        for (filter in filters) {
-            if (filter.perLine) {
-                for (line in formatted) {
-                    if (filter.regex.containsMatchIn(line)) {
-                        return true
-                    }
-                }
-            } else {
-                val combined = formatted.joinToString(separator = System.lineSeparator())
-                if (filter.regex.containsMatchIn(combined)) {
-                    return true
-                }
-            }
-        }
-        return false
     }
 }

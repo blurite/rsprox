@@ -9,6 +9,8 @@ public class MonitoredMessageConsumerContainer(
     private val root: TextMessageConsumerContainer,
     private val monitor: SessionMonitor<*>,
 ) : MessageConsumerContainer {
+    internal val retainedTranscriptMonitor: RetainedTranscriptMonitor? = monitor as? RetainedTranscriptMonitor
+
     override fun publish(
         formatter: PropertyTreeFormatter,
         cycle: Int,

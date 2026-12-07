@@ -8,7 +8,7 @@ import net.rsprox.shared.settings.SettingSet
 public class IdentifiedWorldEntityProperty(
     override val propertyName: String,
     index: Int,
-    private val id: Int,
+    public val id: Int,
     level: Int,
     x: Int,
     z: Int,

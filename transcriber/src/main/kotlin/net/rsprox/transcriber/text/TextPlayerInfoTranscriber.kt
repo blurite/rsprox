@@ -73,6 +73,10 @@ public class TextPlayerInfoTranscriber(
     private val filters: PropertyFilterSet
         get() = filterSetStore.getActive()
 
+    private fun includePacket(filter: PropertyFilter): Boolean {
+        return sessionState.retainedTranscript.include(filter, filters)
+    }
+
     private val settings: SettingSet
         get() = settingSetStore.getActive()
 
@@ -184,7 +188,10 @@ public class TextPlayerInfoTranscriber(
     }
 
     private fun logPlayerInfo(message: PlayerInfoV2) {
-        if (!filters[PropertyFilter.PLAYER_INFO]) return omit()
+        if (!includePacket(PropertyFilter.PLAYER_INFO)) return omit()
+        val retention = sessionState.retainedTranscript
+        val retaining = retention.enabled
+        retention.hideEmpty = Setting.PLAYER_INFO_HIDE_EMPTY
         val localPlayerOnly = settings[Setting.PLAYER_INFO_LOCAL_PLAYER_ONLY]
         val group =
             root.group {
@@ -195,20 +202,21 @@ public class TextPlayerInfoTranscriber(
                             // no-op
                         }
                         is PlayerUpdateType.HighResolutionIdle -> {
-                            val skipExtendedInfo = !filters[PropertyFilter.PLAYER_EXT_INFO]
-                            if (skipExtendedInfo || update.extendedInfo.isEmpty()) {
-                                continue
-                            }
-                            val player = sessionState.getPlayer(index)
-                            group("IDLE") {
-                                player(index)
-                                appendExtendedInfo(player, update.extendedInfo)
+                            if (update.extendedInfo.isEmpty()) continue
+                            appendWhen(PropertyFilter.PLAYER_EXT_INFO) {
+                                val player = sessionState.getPlayer(index)
+                                group("IDLE") {
+                                    player(index)
+                                    appendExtendedInfo(player, update.extendedInfo)
+                                }
                             }
                         }
                         is PlayerUpdateType.HighResolutionMovement -> {
-                            val skipMovement = !filters[PropertyFilter.PLAYER_MOVEMENT]
-                            val skipExtendedInfo = !filters[PropertyFilter.PLAYER_EXT_INFO]
-                            if (skipMovement && (skipExtendedInfo || update.extendedInfo.isEmpty())) {
+                            val hasExtendedInfo = update.extendedInfo.isNotEmpty()
+                            if (!retaining &&
+                                !filters[PropertyFilter.PLAYER_MOVEMENT] &&
+                                (!filters[PropertyFilter.PLAYER_EXT_INFO] || !hasExtendedInfo)
+                            ) {
                                 continue
                             }
                             val player = sessionState.getPlayer(index)
@@ -221,33 +229,44 @@ public class TextPlayerInfoTranscriber(
                                     MoveSpeed.TELEPORT -> "TELEPORT"
                                     MoveSpeed.STATIONARY -> "STATIONARY"
                                 }
-                            group(label) {
-                                player(index)
-                                coordGrid("newcoord", update.coord)
-                                if (!skipExtendedInfo) {
-                                    appendExtendedInfo(player, update.extendedInfo)
+                            val movement =
+                                group(label) {
+                                    player(index)
+                                    coordGrid("newcoord", update.coord)
+                                    appendWhen(PropertyFilter.PLAYER_EXT_INFO) {
+                                        appendExtendedInfo(player, update.extendedInfo)
+                                    }
                                 }
+                            retention.require(movement) {
+                                it[PropertyFilter.PLAYER_MOVEMENT] ||
+                                    (hasExtendedInfo && it[PropertyFilter.PLAYER_EXT_INFO])
                             }
                         }
                         is PlayerUpdateType.HighResolutionToLowResolution -> {
-                            if (filters[PropertyFilter.PLAYER_DEL]) {
+                            appendWhen(PropertyFilter.PLAYER_DEL) {
                                 group("DEL") {
                                     player(index)
                                 }
                             }
                         }
                         is PlayerUpdateType.LowResolutionToHighResolution -> {
-                            val skipAdd = !filters[PropertyFilter.PLAYER_ADD]
-                            val skipExtendedInfo = !filters[PropertyFilter.PLAYER_EXT_INFO]
-                            if (skipAdd && (skipExtendedInfo || update.extendedInfo.isEmpty())) {
+                            val hasExtendedInfo = update.extendedInfo.isNotEmpty()
+                            if (!retaining &&
+                                !filters[PropertyFilter.PLAYER_ADD] &&
+                                (!filters[PropertyFilter.PLAYER_EXT_INFO] || !hasExtendedInfo)
+                            ) {
                                 continue
                             }
                             val player = sessionState.getPlayer(index)
-                            group("ADD") {
-                                player(index)
-                                if (!skipExtendedInfo) {
-                                    appendExtendedInfo(player, update.extendedInfo)
+                            val add =
+                                group("ADD") {
+                                    player(index)
+                                    appendWhen(PropertyFilter.PLAYER_EXT_INFO) {
+                                        appendExtendedInfo(player, update.extendedInfo)
+                                    }
                                 }
+                            retention.require(add) {
+                                it[PropertyFilter.PLAYER_ADD] || (hasExtendedInfo && it[PropertyFilter.PLAYER_EXT_INFO])
                             }
                         }
                     }
@@ -257,7 +276,7 @@ public class TextPlayerInfoTranscriber(
         // If no children were added to the root group, it means no players are being updated
         // In this case, remove the empty line that the group is generating
         if (children.isEmpty()) {
-            if (settings[Setting.PLAYER_INFO_HIDE_EMPTY]) {
+            if (!retaining && settings[Setting.PLAYER_INFO_HIDE_EMPTY]) {
                 return omit()
             }
             root.children.clear()
@@ -268,6 +287,13 @@ public class TextPlayerInfoTranscriber(
         root.children.addAll(children)
     }
 
+    private fun Property.appendWhen(
+        filter: PropertyFilter,
+        block: Property.() -> Unit,
+    ) {
+        with(sessionState.retainedTranscript) { this@appendWhen.appendWhen(filter, filters, block) }
+    }
+
     private fun Property.appendExtendedInfo(
         player: Player,
         extendedInfo: List<ExtendedInfo>,
@@ -275,125 +301,125 @@ public class TextPlayerInfoTranscriber(
         for (info in extendedInfo) {
             when (info) {
                 is ChatExtendedInfo -> {
-                    if (filters[PropertyFilter.PLAYER_CHAT]) {
+                    appendWhen(PropertyFilter.PLAYER_CHAT) {
                         group("CHAT") {
                             appendChatExtendedInfo(player, info)
                         }
                     }
                 }
                 is FaceAngleExtendedInfo -> {
-                    if (filters[PropertyFilter.PLAYER_FACING]) {
+                    appendWhen(PropertyFilter.PLAYER_FACING) {
                         group("FACE_ANGLE") {
                             appendFaceAngleExtendedInfo(player, info)
                         }
                     }
                 }
                 is FaceExtendedInfo -> {
-                    if (filters[PropertyFilter.PLAYER_FACING]) {
+                    appendWhen(PropertyFilter.PLAYER_FACING) {
                         group("FACING") {
                             appendFacingExtendedInfo(player, info)
                         }
                     }
                 }
                 is MoveSpeedExtendedInfo -> {
-                    if (filters[PropertyFilter.PLAYER_MOVE_SPEED]) {
+                    appendWhen(PropertyFilter.PLAYER_MOVE_SPEED) {
                         group("MOVE_SPEED") {
                             appendMoveSpeedExtendedInfo(player, info)
                         }
                     }
                 }
                 is TemporaryMoveSpeedExtendedInfo -> {
-                    if (filters[PropertyFilter.PLAYER_MOVE_SPEED]) {
+                    appendWhen(PropertyFilter.PLAYER_MOVE_SPEED) {
                         group("TEMP_MOVE_SPEED") {
                             appendTemporaryMoveSpeedExtendedInfo(player, info)
                         }
                     }
                 }
                 is NameExtrasExtendedInfo -> {
-                    if (filters[PropertyFilter.PLAYER_NAME_EXTRAS]) {
+                    appendWhen(PropertyFilter.PLAYER_NAME_EXTRAS) {
                         group("NAME_EXTRAS") {
                             appendNameExtrasExtendedInfo(player, info)
                         }
                     }
                 }
                 is SayExtendedInfo -> {
-                    if (filters[PropertyFilter.PLAYER_SAY]) {
+                    appendWhen(PropertyFilter.PLAYER_SAY) {
                         group("SAY") {
                             appendSayExtendedInfo(player, info)
                         }
                     }
                 }
                 is SequenceExtendedInfo -> {
-                    if (filters[PropertyFilter.PLAYER_SEQUENCE]) {
+                    appendWhen(PropertyFilter.PLAYER_SEQUENCE) {
                         group("SEQUENCE") {
                             appendSequenceExtendedInfo(player, info)
                         }
                     }
                 }
                 is ExactMoveExtendedInfo -> {
-                    if (filters[PropertyFilter.PLAYER_EXACTMOVE]) {
+                    appendWhen(PropertyFilter.PLAYER_EXACTMOVE) {
                         group("EXACTMOVE") {
                             appendExactMoveExtendedInfo(player, info)
                         }
                     }
                 }
                 is HitExtendedInfo -> {
-                    if (filters[PropertyFilter.PLAYER_HITS]) {
+                    appendWhen(PropertyFilter.PLAYER_HITS) {
                         appendHitExtendedInfo(player, info)
                     }
                 }
                 is HitmarkExtendedInfo -> {
-                    if (filters[PropertyFilter.PLAYER_HITS]) {
+                    appendWhen(PropertyFilter.PLAYER_HITS) {
                         appendHitmarkExtendedInfo(player, info)
                     }
                 }
                 is HeadbarExtendedInfo -> {
-                    if (filters[PropertyFilter.PLAYER_HITS]) {
+                    appendWhen(PropertyFilter.PLAYER_HITS) {
                         appendHeadbarExtendedInfo(player, info)
                     }
                 }
                 is TintingExtendedInfo -> {
-                    if (filters[PropertyFilter.PLAYER_TINTING]) {
+                    appendWhen(PropertyFilter.PLAYER_TINTING) {
                         group("TINTING") {
                             appendTintingExtendedInfo(player, info)
                         }
                     }
                 }
                 is TransparencyExtendedInfo -> {
-                    if (filters[PropertyFilter.PLAYER_TINTING]) {
+                    appendWhen(PropertyFilter.PLAYER_TINTING) {
                         group("TRANSPARENCY") {
                             appendTransparencyExtendedInfo(player, info)
                         }
                     }
                 }
                 is FreezeExtendedInfo -> {
-                    if (filters[PropertyFilter.PLAYER_TINTING]) {
+                    appendWhen(PropertyFilter.PLAYER_TINTING) {
                         group("FREEZE") {
                             appendFreezeExtendedInfo(player, info)
                         }
                     }
                 }
                 is PlayerResetExtendedInfo -> {
-                    if (filters[PropertyFilter.PLAYER_EXT_INFO]) {
+                    appendWhen(PropertyFilter.PLAYER_EXT_INFO) {
                         group("PLAYER_RESET") {
                             appendPlayerResetExtendedInfo(player, info)
                         }
                     }
                 }
                 is SpotanimExtendedInfo -> {
-                    if (filters[PropertyFilter.PLAYER_SPOTANIMS]) {
+                    appendWhen(PropertyFilter.PLAYER_SPOTANIMS) {
                         appendSpotanimExtendedInfo(player, info)
                     }
                 }
                 is FacePathingEntityExtendedInfo -> {
-                    if (filters[PropertyFilter.PLAYER_FACING]) {
+                    appendWhen(PropertyFilter.PLAYER_FACING) {
                         group("FACE_PATHINGENTITY") {
                             appendFacePathingEntityExtendedInfo(player, info)
                         }
                     }
                 }
                 is AppearanceExtendedInfo -> {
-                    if (filters[PropertyFilter.PLAYER_APPEARANCE]) {
+                    appendWhen(PropertyFilter.PLAYER_APPEARANCE) {
                         group("APPEARANCE") {
                             appendAppearanceExtendedInfo(player, info)
                         }
@@ -790,7 +816,7 @@ public class TextPlayerInfoTranscriber(
         if (settings[Setting.PLAYER_EXT_INFO_INLINE]) {
             shortPlayer(player.index)
         }
-        if (filters[PropertyFilter.PLAYER_APPEARANCE_DETAILS]) {
+        appendWhen(PropertyFilter.PLAYER_APPEARANCE_DETAILS) {
             group("DETAILS") {
                 string("name", info.name)
                 int("combatlevel", info.combatLevel)
@@ -799,7 +825,7 @@ public class TextPlayerInfoTranscriber(
                 int("textgender", info.textGender)
             }
         }
-        if (filters[PropertyFilter.PLAYER_APPEARANCE_STATUS]) {
+        appendWhen(PropertyFilter.PLAYER_APPEARANCE_STATUS) {
             val statusGroup =
                 group("STATUS") {
                     filteredBoolean("hidden", info.hidden)
@@ -812,7 +838,7 @@ public class TextPlayerInfoTranscriber(
             }
         }
         if (info.transformedNpcId == -1) {
-            if (filters[PropertyFilter.PLAYER_APPEARANCE_EQUIPMENT]) {
+            appendWhen(PropertyFilter.PLAYER_APPEARANCE_EQUIPMENT) {
                 group("EQUIPMENT") {
                     for ((index, value) in info.identKit.withIndex()) {
                         if (value >= 2048) {
@@ -825,7 +851,7 @@ public class TextPlayerInfoTranscriber(
                     }
                 }
             }
-            if (filters[PropertyFilter.PLAYER_APPEARANCE_IDENTKIT]) {
+            appendWhen(PropertyFilter.PLAYER_APPEARANCE_IDENTKIT) {
                 group("IDENTKIT") {
                     for ((index, value) in info.identKit.withIndex()) {
                         if (value in 256..<2048) {
@@ -838,7 +864,7 @@ public class TextPlayerInfoTranscriber(
                     }
                 }
             }
-            if (filters[PropertyFilter.PLAYER_APPEARANCE_IF_IDENTKIT]) {
+            appendWhen(PropertyFilter.PLAYER_APPEARANCE_IF_IDENTKIT) {
                 group("INTERFACE_IDENTKIT") {
                     for ((index, value) in info.interfaceIdentKit.withIndex()) {
                         if (value in 256..<512) {
@@ -852,14 +878,14 @@ public class TextPlayerInfoTranscriber(
                 }
             }
         }
-        if (filters[PropertyFilter.PLAYER_APPEARANCE_COLOURS]) {
+        appendWhen(PropertyFilter.PLAYER_APPEARANCE_COLOURS) {
             group("COLOURS") {
                 for ((index, value) in info.colours.withIndex()) {
                     int("colour$index", value)
                 }
             }
         }
-        if (filters[PropertyFilter.PLAYER_APPEARANCE_BAS]) {
+        appendWhen(PropertyFilter.PLAYER_APPEARANCE_BAS) {
             group("BAS") {
                 scriptVarType("ready", ScriptVarType.SEQ, info.readyAnim.maxUShortToMinusOne())
                 scriptVarType("turn", ScriptVarType.SEQ, info.turnAnim.maxUShortToMinusOne())
@@ -870,14 +896,14 @@ public class TextPlayerInfoTranscriber(
                 scriptVarType("run", ScriptVarType.SEQ, info.runAnim.maxUShortToMinusOne())
             }
         }
-        if (filters[PropertyFilter.PLAYER_APPEARANCE_NAME_EXTRAS]) {
+        appendWhen(PropertyFilter.PLAYER_APPEARANCE_NAME_EXTRAS) {
             group("NAME_EXTRAS") {
                 string("beforename", info.beforeName)
                 string("aftername", info.afterName)
                 string("afterlevel", info.afterCombatLevel)
             }
         }
-        if (filters[PropertyFilter.PLAYER_APPEARANCE_OBJ_TYPE_CUSTOMIZATION]) {
+        appendWhen(PropertyFilter.PLAYER_APPEARANCE_OBJ_TYPE_CUSTOMIZATION) {
             val objTypeCustomisationGroup =
                 group("OBJ_TYPE_CUSTOMISATION") {
                     boolean("forcemodelrefresh", info.forceModelRefresh)

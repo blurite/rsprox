@@ -4,6 +4,7 @@ import net.rsprox.cache.api.rs3.Rs3PacketDefinitions
 import net.rsprox.cache.api.type.ClientScriptDefinitionProvider
 import net.rsprox.shared.property.ChildProperty
 import net.rsprox.shared.property.RootProperty
+import net.rsprox.transcriber.text.PacketTranscriptRetention
 
 public class Rs3SessionState(
     public val clientScripts: ClientScriptDefinitionProvider = ClientScriptDefinitionProvider.EMPTY,
@@ -29,6 +30,7 @@ public class Rs3SessionState(
     public var currentProt: String = "UNKNOWN"
 
     public var root: MutableList<RootProperty> = mutableListOf()
+    internal val retainedTranscript = PacketTranscriptRetention()
 
     public fun incrementCycle() {
         this.cycle++
