@@ -16,6 +16,12 @@ public interface SettingSet {
         enabled: Boolean,
     )
 
+    public fun set(values: Map<Setting, Boolean>) {
+        for ((setting, enabled) in values) {
+            this[setting] = enabled
+        }
+    }
+
     public fun set(
         category: SettingCategory,
         enabled: Boolean,

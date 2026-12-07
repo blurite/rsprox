@@ -183,6 +183,27 @@ settings above. These output filters do not remove packet data from the underlyi
 
 ![Example](https://media.z-kris.com/2025/08/java_ywUBskAkZ4.gif)
 
+#### Custom dictionary names
+
+**Settings → Logging → Miscellaneous → Dictionary source** applies to both games.
+**Official with custom fallback** uses official names first and checks the custom
+dictionary when an official name is missing.
+
+OSRS reads `~/.rsprox/symbols.properties` and RS3 reads
+`~/.rsprox/symbols-rs3.properties`. Use a separate symbol directory for each
+game and restart RSProx after adding a configuration file. Both files accept
+the same keys. This example reads RS3 symbols from `C:/symbols/rs3`.
+
+```properties
+symbol.root.path=C:/symbols/rs3
+symbol.root.extension=sym
+symbol.root.regex=^(?<ID>[0-9]+)[ ]+(?<NAME>.+)$
+```
+
+With this example, put item names in `obj.sym` as lines such as
+`42 example_item`. RS3 uses gameval categories for filenames such as `obj.sym`,
+`varp.sym`, and `varc.sym`, and reads script names from `clientscript.sym`.
+
 ### Jagex Accounts
 
 Linked Jagex Account characters can be used with both OSRS and RS3. For OSRS RuneLite on the

@@ -11,33 +11,48 @@ import kotlin.io.path.readText
 public object SymbolDictionaryProvider {
     private val DEFAULT_PROPERTIES_CHARSET: Charset = Charsets.ISO_8859_1
     private val CONFIGURATION_PATH: Path = Path(System.getProperty("user.home"), ".rsprox")
-    private val SYMBOLS_PATH: Path = CONFIGURATION_PATH.resolve("symbols.properties")
-    private lateinit var symbolDictionary: SymbolDictionary
+    private val dictionaries = mutableMapOf<Game, SymbolDictionary>()
 
-    private fun loadSymbolDictionary() {
-        if (!::symbolDictionary.isInitialized) {
-            symbolDictionary =
-                if (SYMBOLS_PATH.exists()) {
-                    val properties = Properties()
-                    properties.load(SYMBOLS_PATH.readText().byteInputStream(DEFAULT_PROPERTIES_CHARSET))
-                    val symbolProperties = SymbolProperties.load(properties)
-                    val typeEntries = symbolProperties.buildSymbolTypeEntries()
-                    WatchServiceSymbolDictionary(typeEntries)
-                } else {
-                    SymbolDictionary.EMPTY_SYMBOL_DICTIONARY
-                }
-            symbolDictionary.start()
-        }
+    internal enum class Game(
+        val fileName: String,
+    ) {
+        OSRS("symbols.properties"),
+        RS3("symbols-rs3.properties"),
     }
 
+    internal fun load(
+        directory: Path,
+        game: Game,
+    ): SymbolDictionary {
+        val path = directory.resolve(game.fileName)
+        if (!path.exists()) return SymbolDictionary.EMPTY_SYMBOL_DICTIONARY
+        val properties = Properties()
+        properties.load(path.readText().byteInputStream(DEFAULT_PROPERTIES_CHARSET))
+        val symbolProperties = SymbolProperties.load(properties)
+        val types =
+            when (game) {
+                Game.OSRS -> symbolProperties.buildSymbolTypeEntries()
+                Game.RS3 -> symbolProperties.buildRs3SymbolTypeEntries()
+            }
+        return WatchServiceSymbolDictionary(types)
+    }
+
+    @Synchronized
     public fun stop() {
-        if (::symbolDictionary.isInitialized) {
-            symbolDictionary.stop()
-        }
+        for (dictionary in dictionaries.values) dictionary.stop()
+        dictionaries.clear()
     }
 
     public fun get(): SymbolDictionary {
-        loadSymbolDictionary()
-        return symbolDictionary
+        return get(Game.OSRS)
+    }
+
+    public fun getRs3(): SymbolDictionary {
+        return get(Game.RS3)
+    }
+
+    @Synchronized
+    private fun get(game: Game): SymbolDictionary {
+        return dictionaries.getOrPut(game) { load(CONFIGURATION_PATH, game).also { it.start() } }
     }
 }

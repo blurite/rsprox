@@ -1,6 +1,7 @@
 package net.rsprox.shared.symbols
 
 import com.github.michaelbull.logging.InlineLogger
+import net.rsprox.cache.api.rs3.Rs3Gameval
 import net.rsprox.shared.ScriptVarType
 import net.rsprox.shared.property.SymbolDictionary
 import net.rsprox.shared.property.SymbolType
@@ -105,18 +106,35 @@ public class WatchServiceSymbolDictionary(
         id: Int,
         type: ScriptVarType,
     ): String? {
-        val symbolMap = symbols[SymbolType.ScriptVarTypeSymbol(type)] ?: return null
-        return symbolMap[id]
+        return symbols[SymbolType.ScriptVarTypeSymbol(type)]?.get(id)
+            ?: type.rs3Gameval()?.let { getRs3GamevalName(id, it) }
     }
 
     override fun getVarpName(id: Int): String? {
-        val symbolMap = symbols[SymbolType.VarpSymbol] ?: return null
-        return symbolMap[id]
+        return symbols[SymbolType.VarpSymbol]?.get(id) ?: getRs3GamevalName(id, Rs3Gameval.VARP)
     }
 
     override fun getVarbitName(id: Int): String? {
-        val symbolMap = symbols[SymbolType.VarbitSymbol] ?: return null
-        return symbolMap[id]
+        return symbols[SymbolType.VarbitSymbol]?.get(id) ?: getRs3GamevalName(id, Rs3Gameval.VARBIT)
+    }
+
+    override fun getVarcName(id: Int): String? {
+        return getRs3GamevalName(id, Rs3Gameval.VARC)
+    }
+
+    override fun getVarNpcName(id: Int): String? {
+        return getRs3GamevalName(id, Rs3Gameval.VARNPC)
+    }
+
+    override fun getVarObjName(id: Int): String? {
+        return getRs3GamevalName(id, Rs3Gameval.VAROBJ)
+    }
+
+    override fun getRs3GamevalName(
+        id: Int,
+        type: Rs3Gameval,
+    ): String? {
+        return symbols[SymbolType.Rs3GamevalSymbol(type)]?.get(id)
     }
 
     override fun getScriptName(id: Int): String? {

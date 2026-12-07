@@ -48,6 +48,18 @@ public class DefaultSettingSet(
     }
 
     @Synchronized
+    override fun set(values: Map<Setting, Boolean>) {
+        if (values.isEmpty()) return
+        val updated = filters.toMutableMap()
+        for ((setting, enabled) in values) {
+            updated[setting.name] = enabled
+        }
+        save(updated)
+        filters.putAll(updated)
+        enabledSettings = readEnabledSettings()
+    }
+
+    @Synchronized
     override fun set(
         category: SettingCategory,
         enabled: Boolean,
@@ -111,8 +123,8 @@ public class DefaultSettingSet(
         save()
     }
 
-    private fun save() {
-        path.atomicWrite(buildString(this))
+    private fun save(values: Map<String, Boolean> = filters) {
+        path.atomicWrite(buildString(this, values))
     }
 
     public companion object {
@@ -135,12 +147,15 @@ public class DefaultSettingSet(
             }
         }
 
-        private fun buildString(propertyFilterSet: DefaultSettingSet): String {
+        private fun buildString(
+            propertyFilterSet: DefaultSettingSet,
+            values: Map<String, Boolean>,
+        ): String {
             val builder = StringBuilder()
             builder.append("version=").append(propertyFilterSet.version).appendLine()
             builder.append("creationtime=").append(propertyFilterSet.creationTime).appendLine()
             builder.append("name=").append(propertyFilterSet.name).appendLine()
-            for ((k, v) in propertyFilterSet.filters) {
+            for ((k, v) in values) {
                 builder
                     .append(k)
                     .append('=')

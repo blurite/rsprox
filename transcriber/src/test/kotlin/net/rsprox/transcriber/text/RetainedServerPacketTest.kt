@@ -2,6 +2,8 @@ package net.rsprox.transcriber.text
 
 import net.rsprox.cache.api.Cache
 import net.rsprox.cache.api.CacheProvider
+import net.rsprox.cache.api.rs3.Rs3Gameval
+import net.rsprox.cache.api.type.ClientScriptDefinitionProvider
 import net.rsprox.cache.api.type.VarBitType
 import net.rsprox.protocol.common.CoordGrid
 import net.rsprox.protocol.game.outgoing.model.interfaces.IfOpenTop
@@ -28,12 +30,15 @@ import net.rsprox.shared.property.NopSymbolDictionary
 import net.rsprox.shared.property.OmitFilteredPropertyTreeFormatter
 import net.rsprox.shared.property.PropertyFormatterCollection
 import net.rsprox.shared.property.RootProperty
+import net.rsprox.shared.property.SymbolDictionary
+import net.rsprox.shared.property.regular.Rs3GamevalProperty
 import net.rsprox.shared.settings.NopSettingSet
 import net.rsprox.shared.settings.Setting
 import net.rsprox.shared.settings.SettingSet
 import net.rsprox.shared.settings.SettingSetStore
 import net.rsprox.transcriber.prot.GameServerProt
 import net.rsprox.transcriber.rs3.state.Rs3SessionState
+import net.rsprox.transcriber.rs3.text.Rs3PropertyFormatter
 import net.rsprox.transcriber.rs3.text.TextRs3Transcriber
 import net.rsprox.transcriber.state.SessionState
 import java.lang.reflect.Proxy
@@ -42,6 +47,43 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class RetainedServerPacketTest {
+    @Test
+    fun `rs3 applies all dictionary modes to the same retained values`() {
+        val fixture = Fixture()
+        val official =
+            object : SymbolDictionary by NopSymbolDictionary {
+                override fun getRs3GamevalName(
+                    id: Int,
+                    type: Rs3Gameval,
+                ): String? {
+                    return if (id == 1) "official" else null
+                }
+            }
+        val custom =
+            object : SymbolDictionary by NopSymbolDictionary {
+                override fun getRs3GamevalName(
+                    id: Int,
+                    type: Rs3Gameval,
+                ): String {
+                    return "custom_$id"
+                }
+            }
+        val formatter = fixture.rs3Formatter(official, custom)
+        val row =
+            transcriptRoot("TEST") {
+                child(Rs3GamevalProperty("shared", Rs3Gameval.OBJ, 1))
+                child(Rs3GamevalProperty("fallback", Rs3Gameval.OBJ, 2))
+            }
+
+        assertEquals(listOf("[test] shared=custom_1, fallback=custom_2"), formatter.format(row))
+        fixture.settings += Setting.USE_OFFICIAL_DICTIONARY
+        assertEquals(listOf("[test] shared=official, fallback=2"), formatter.format(row))
+        fixture.settings += Setting.PREFER_OFFICIAL_DICTIONARY
+        assertEquals(listOf("[test] shared=official, fallback=custom_2"), formatter.format(row))
+        fixture.settings += Setting.DISABLE_DICTIONARY_NAMES
+        assertEquals(listOf("[test] shared=1, fallback=2"), formatter.format(row))
+    }
+
     @Test
     fun `same captured values produce filtered and restored rows`() {
         val fixture = Fixture()
@@ -457,6 +499,13 @@ class RetainedServerPacketTest {
                 filterStore,
                 settingStore,
             )
+        }
+
+        fun rs3Formatter(
+            official: SymbolDictionary,
+            custom: SymbolDictionary,
+        ): OmitFilteredPropertyTreeFormatter {
+            return Rs3PropertyFormatter.create(settingStore, official, ClientScriptDefinitionProvider.EMPTY) { custom }
         }
     }
 
