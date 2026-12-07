@@ -12,13 +12,21 @@ internal class RetainedZoneUpdate(
 ) : RetainedServerPacket {
     val submessages: List<EnclosedZoneSubmessage> = submessages.toList()
 
-    fun visibleRow(visibleSubmessages: List<EnclosedZoneSubmessage>): RootProperty {
+    fun historyWeight(): Long {
+        return headerFields.historyWeight() + submessages.sumOf { 1L + it.historyWeight() }
+    }
+
+    fun visibleRow(
+        visibleSubmessages: List<EnclosedZoneSubmessage>,
+        recordOrigin: TranscriptOriginRecorder? = null,
+    ): RootProperty {
         return transcriptRoot(protocol) {
-            headerFields.writeTo(this)
+            headerFields.writeTo(this, recordOrigin)
             for (submessage in visibleSubmessages) {
-                group(submessage.protocol) { submessage.writeTo(this) }
+                val child = group(submessage.protocol) { submessage.writeTo(this, recordOrigin) }
+                recordOrigin?.invoke(child, submessage)
             }
-        }
+        }.also { recordOrigin?.invoke(it, this) }
     }
 }
 
@@ -30,11 +38,18 @@ internal class EnclosedZoneSubmessage(
 ) {
     private val fields = RetainedPropertyFields(build = build)
 
-    fun writeTo(target: Property) {
-        fields.writeTo(target)
+    fun historyWeight(): Long {
+        return fields.historyWeight()
     }
 
-    fun visibleRow(): RootProperty {
-        return transcriptRoot(protocol) { writeTo(this) }
+    fun writeTo(
+        target: Property,
+        recordOrigin: TranscriptOriginRecorder?,
+    ) {
+        fields.writeTo(target, recordOrigin)
+    }
+
+    fun visibleRow(recordOrigin: TranscriptOriginRecorder? = null): RootProperty {
+        return transcriptRoot(protocol) { writeTo(this, recordOrigin) }.also { recordOrigin?.invoke(it, this) }
     }
 }

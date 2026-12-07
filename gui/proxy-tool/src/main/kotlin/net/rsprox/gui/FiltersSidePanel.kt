@@ -42,6 +42,7 @@ import javax.swing.event.DocumentListener
 
 public class FiltersSidePanel(
     private val proxyService: ProxyService,
+    private val onFiltersChanged: () -> Unit = {},
 ) : JPanel() {
     private val presetsBoxModel = DefaultComboBoxModel<String>()
     private val presetsBox = JComboBox(presetsBoxModel)
@@ -218,6 +219,7 @@ public class FiltersSidePanel(
             updateButtonState()
             updateFilterState()
             buildRegexPanel()
+            onFiltersChanged()
         }
     }
 
@@ -250,6 +252,7 @@ public class FiltersSidePanel(
                     val filterStore = proxyService.filterSetStore.getActive()
                     val regexFilter = RegexFilter("prot_name", Regex(""), true)
                     filterStore.addRegexFilter(regexFilter)
+                    onFiltersChanged()
                     regexFiltersContainer.addRegexFilterPanel(regexFilter)
 
                     regexPanel.revalidate()
@@ -272,7 +275,7 @@ public class FiltersSidePanel(
 
     private fun JPanel.addRegexFilterPanel(filter: RegexFilter) {
         val filterStore = proxyService.filterSetStore.getActive()
-        val regexFilterPanel = RegexFilterPanel(filterStore, filter)
+        val regexFilterPanel = RegexFilterPanel(filterStore, filter, onFiltersChanged)
         add(regexFilterPanel, "wrap", 0)
     }
 
@@ -441,6 +444,7 @@ public class FiltersSidePanel(
                 }
                 updateButtonState()
                 updateHeaderCheckbox(category, properties)
+                onFiltersChanged()
             }
             add(checkbox, BorderLayout.EAST)
             headerCheckboxes[category] = checkbox
@@ -512,6 +516,7 @@ public class FiltersSidePanel(
                 val active = proxyService.filterSetStore.getActive()
                 active[property] = checkbox.isSelected
                 updateHeaderCheckbox(category, properties)
+                onFiltersChanged()
             }
             add(checkbox, BorderLayout.EAST)
 
@@ -534,6 +539,7 @@ public class FiltersSidePanel(
             for ((_, headerCheckbox) in headerCheckboxes) {
                 headerCheckbox.isSelected = selected
             }
+            onFiltersChanged()
         }
     }
 

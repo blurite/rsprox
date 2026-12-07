@@ -140,6 +140,23 @@ class RetainedServerPacketTest {
     }
 
     @Test
+    fun `revealing varbits keeps an already visible varp`() {
+        val fixture = Fixture()
+        fixture.enabled += PropertyFilter.VARP
+        fixture.settings += Setting.HIDE_UNNECESSARY_VARPS
+        fixture.state.setVarp(VARP, 7)
+        fixture.begin("VARP_LARGE")
+        val entry = RetainedTranscriptEntry(fixture.transcriber.retainVarp(VARP, 2))
+        val view = fixture.view(entry, reveal = true)
+        val parent = view.rows.single()
+        val varbits = parent.children.filter { it.propertyName == "VARBIT" }
+        assertEquals("VARP_LARGE", parent.prot)
+        assertEquals(false, view.wasFiltered(parent))
+        assertEquals(2, varbits.size)
+        assertTrue(varbits.all(view::wasFiltered))
+    }
+
+    @Test
     fun `enclosed zone submessages keep capture order and coordinates across views`() {
         val fixture = Fixture()
         val world = fixture.state.createWorld(-1)
@@ -197,6 +214,16 @@ class RetainedServerPacketTest {
         fixture.transcriber.updateZonePartialEnclosedV2(message)
         assertEquals(fixture.format(promoted), fixture.format(fixture.state.root))
         assertEquals(listOf("[map_anim] id=416, height=2, coord=(3211, 3220, 0)"), fixture.format(promoted.take(1)))
+        val entry = RetainedTranscriptEntry(retained)
+        val normalView = fixture.view(entry, reveal = false)
+        val revealView = fixture.view(entry, reveal = true)
+        val revealZone = revealView.rows.single()
+        val hiddenLoc = revealZone.children.first { it.propertyName == "LOC_DEL" }
+        val visibleAnim = revealZone.children.first { it.propertyName == "MAP_ANIM" }
+        assertTrue(revealView.wasFiltered(revealZone))
+        assertTrue(revealView.wasFiltered(hiddenLoc))
+        assertEquals(false, revealView.wasFiltered(visibleAnim))
+        assertEquals(normalView.rowKey(normalView.rows.first()), revealView.rowKey(visibleAnim))
 
         // The captured fields and provenance survive both view mutations and moves to another zone.
         promoted
@@ -241,12 +268,18 @@ class RetainedServerPacketTest {
         assertEquals("IF_OPENTOP", packet.protocol)
         assertTrue(monitor.published.isEmpty())
         assertTrue(fixture.project(packet).isEmpty())
+        val unfiltered = fixture.format(fixture.project(packet, ignoreFilters = true))
+        assertEquals(1, unfiltered.size)
+        assertTrue("162" in unfiltered.single())
         fixture.enabled += PropertyFilter.IF_OPENTOP
         val expected = fixture.format(fixture.project(packet))
         assertEquals(1, expected.size)
         assertTrue("162" in expected.single())
         fixture.regexFilters += RegexFilter("if_opentop", Regex("162"), perLine = false)
         assertTrue(fixture.project(packet).isEmpty())
+        assertEquals(unfiltered, fixture.format(fixture.project(packet, ignoreFilters = true)))
+        val reveal = fixture.view(packet, reveal = true)
+        assertTrue(reveal.wasFiltered(reveal.rows.single()))
         fixture.regexFilters.clear()
         assertEquals(expected, fixture.format(fixture.project(packet)))
     }
@@ -370,8 +403,18 @@ class RetainedServerPacketTest {
             return rows.flatMap(formatter::format)
         }
 
-        fun project(entry: RetainedTranscriptEntry): List<RootProperty> {
-            return entry.project(filterSet, settingSet, formatter)
+        fun project(
+            entry: RetainedTranscriptEntry,
+            ignoreFilters: Boolean = false,
+        ): List<RootProperty> {
+            return entry.project(filterSet, settingSet, formatter, ignoreFilters)
+        }
+
+        fun view(
+            entry: RetainedTranscriptEntry,
+            reveal: Boolean,
+        ): RetainedTranscriptView {
+            return entry.view(filterSet, settingSet, formatter, reveal)
         }
 
         fun textTranscriber(monitor: CaptureMonitor): TextTranscriber {

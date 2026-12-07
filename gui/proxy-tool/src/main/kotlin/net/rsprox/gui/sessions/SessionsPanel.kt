@@ -13,6 +13,7 @@ import java.awt.BorderLayout
 import java.awt.Component
 import java.awt.Dimension
 import java.awt.Insets
+import java.awt.event.HierarchyEvent
 import javax.swing.BorderFactory
 import javax.swing.Icon
 import javax.swing.JOptionPane
@@ -26,13 +27,62 @@ public class SessionsPanel(
     private val rs3LaunchWarning = Rs3LaunchWarning()
     private var homeComponent: Component? = null
     private var replayComponent: ReplayPanel? = null
+    private var transcriptRefreshQueued = false
+    private var shiftHeld = false
+    private val shiftPreview =
+        TranscriptShiftPreview(
+            acceptsSource = { source ->
+                isShowing && SwingUtilities.getWindowAncestor(this) === SwingUtilities.getWindowAncestor(source)
+            },
+        ) { held ->
+            shiftHeld = held
+            updateShiftPreview()
+        }
 
     init {
         isTabsClosable = true
         isHasFullBorder = false
         border = BorderFactory.createEmptyBorder()
         trailingComponent = createHomeButtonContainer()
-        addChangeListener { SwingUtilities.invokeLater(::refreshSelectedSessionMetrics) }
+        addChangeListener {
+            SwingUtilities.invokeLater {
+                updateShiftPreview()
+                (selectedComponent as? SessionPanel)?.refreshTranscriptFilters()
+                refreshSelectedSessionMetrics()
+            }
+        }
+        addHierarchyListener { event ->
+            if (event.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong() != 0L && !isShowing) shiftPreview.reset()
+        }
+    }
+
+    override fun addNotify() {
+        super.addNotify()
+        shiftPreview.install()
+    }
+
+    override fun removeNotify() {
+        shiftPreview.uninstall()
+        super.removeNotify()
+    }
+
+    private fun updateShiftPreview() {
+        val selected = selectedComponent
+        for (i in 0 until tabCount) {
+            val panel = getComponentAt(i) as? SessionPanel ?: continue
+            panel.revealFilteredPackets(isShowing && shiftHeld && panel === selected)
+        }
+    }
+
+    internal fun transcriptFiltersChanged() {
+        if (transcriptRefreshQueued) return
+        transcriptRefreshQueued = true
+        SwingUtilities.invokeLater {
+            transcriptRefreshQueued = false
+            for (i in 0 until tabCount) {
+                (getComponentAt(i) as? SessionPanel)?.transcriptFiltersChanged()
+            }
+        }
     }
 
     public fun installHomePanel(component: Component) {

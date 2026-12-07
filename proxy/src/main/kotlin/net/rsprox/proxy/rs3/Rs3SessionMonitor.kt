@@ -7,10 +7,13 @@ import net.rsprox.shared.SessionMonitor
 import net.rsprox.shared.property.ChildProperty
 import net.rsprox.shared.property.RootProperty
 import net.rsprox.shared.property.int
+import net.rsprox.transcriber.text.RetainedTranscriptEntry
+import net.rsprox.transcriber.text.RetainedTranscriptMonitor
 
 public class Rs3SessionMonitor(
     private val nanoTime: () -> Long = System::nanoTime,
-) : SessionMonitor<Unit> {
+) : SessionMonitor<Unit>,
+    RetainedTranscriptMonitor {
     public data class Status(
         public val world: Boolean,
         public val endpoint: Int,
@@ -36,6 +39,12 @@ public class Rs3SessionMonitor(
 
     public var stateListener: ((State) -> Unit)? = null
     public var listener: ((cycle: Int, property: RootProperty) -> Unit)? = null
+    public var retainedListener: ((cycle: Int, entry: RetainedTranscriptEntry) -> Unit)? = null
+
+    override val retainsTranscript: Boolean
+        get() {
+            return retainedListener != null
+        }
 
     @Volatile
     public var state: State = State()
@@ -125,7 +134,7 @@ public class Rs3SessionMonitor(
             }
         marker.int("world", world)
         marker.int("playerindex", localPlayerIndex)
-        onTranscribe(0, marker)
+        listener?.invoke(0, marker)
     }
 
     @Synchronized
@@ -212,6 +221,13 @@ public class Rs3SessionMonitor(
         cycle: Int,
         property: RootProperty,
     ) {
-        listener?.invoke(cycle, property)
+        if (!retainsTranscript) listener?.invoke(cycle, property)
+    }
+
+    override fun onRetainedTranscript(
+        cycle: Int,
+        entry: RetainedTranscriptEntry,
+    ) {
+        retainedListener?.invoke(cycle, entry)
     }
 }

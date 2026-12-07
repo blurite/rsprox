@@ -17,15 +17,19 @@ internal class RetainedVarpChange(
 ) : RetainedServerPacket {
     val varbits: List<VarbitChange> = varbits.toList()
 
-    fun visibleRow(visibleVarbits: List<VarbitChange>): RootProperty {
+    fun visibleRow(
+        visibleVarbits: List<VarbitChange>,
+        recordOrigin: TranscriptOriginRecorder? = null,
+    ): RootProperty {
         return transcriptRoot(protocol) {
             varp("id", id)
             int("old", oldValue)
             int("new", newValue)
             for (change in visibleVarbits) {
-                group("VARBIT") { change.writeTo(this) }
+                val child = group("VARBIT") { change.writeTo(this) }
+                recordOrigin?.invoke(child, change)
             }
-        }
+        }.also { recordOrigin?.invoke(it, this) }
     }
 }
 
@@ -34,8 +38,8 @@ internal data class VarbitChange(
     val oldValue: Int,
     val newValue: Int,
 ) {
-    fun visibleRow(): RootProperty {
-        return transcriptRoot("VARBIT") { writeTo(this) }
+    fun visibleRow(recordOrigin: TranscriptOriginRecorder? = null): RootProperty {
+        return transcriptRoot("VARBIT") { writeTo(this) }.also { recordOrigin?.invoke(it, this) }
     }
 
     fun writeTo(property: Property) {

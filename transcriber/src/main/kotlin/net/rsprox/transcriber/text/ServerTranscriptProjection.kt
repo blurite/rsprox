@@ -7,49 +7,67 @@ import net.rsprox.shared.settings.Setting
 import net.rsprox.shared.settings.SettingSet
 
 internal class ServerTranscriptProjection(
-    private val filters: PropertyFilterSet,
+    private val filters: PropertyFilterSet?,
     private val activeSettings: () -> SettingSet,
 ) {
-    fun project(packet: RetainedServerPacket): List<RootProperty> {
+    fun project(
+        packet: RetainedServerPacket,
+        recordOrigin: TranscriptOriginRecorder? = null,
+        keepVisibleVarp: Boolean = false,
+    ): List<RootProperty> {
         return when (packet) {
-            is RetainedPropertyPacket -> projectProperties(packet)
-            is RetainedVarpChange -> projectVarp { packet }
-            is RetainedZoneUpdate -> visibleZoneRows(packet, packet.submessages.filter { filters[it.filter] })
+            is RetainedPropertyPacket -> projectProperties(packet, recordOrigin)
+            is RetainedVarpChange -> projectVarp(recordOrigin, keepVisibleVarp) { packet }
+            is RetainedZoneUpdate ->
+                visibleZoneRows(
+                    packet,
+                    packet.submessages.filter { includes(it.filter) },
+                    recordOrigin,
+                )
         }
     }
 
-    private fun projectProperties(packet: RetainedPropertyPacket): List<RootProperty> {
-        if (packet.filter != null && !filters[packet.filter]) return emptyList()
-        val fields = packet.fields.visibleFields(filters)
+    private fun projectProperties(
+        packet: RetainedPropertyPacket,
+        recordOrigin: TranscriptOriginRecorder?,
+    ): List<RootProperty> {
+        if (packet.filter != null && !includes(packet.filter)) return emptyList()
+        val fields = packet.fields.visibleFields(filters, recordOrigin)
         if (fields.isEmpty() && packet.hideEmpty?.let { activeSettings()[it] } == true) return emptyList()
-        return listOf(packet.visibleRow(fields))
+        return listOf(packet.visibleRow(fields).also { recordOrigin?.invoke(it, packet) })
     }
 
     /** The streaming text path only constructs the enabled submessages. */
     fun projectZone(capture: (include: (PropertyFilter) -> Boolean) -> RetainedZoneUpdate): List<RootProperty> {
-        val packet = capture(filters::get)
+        val packet = capture(::includes)
         return visibleZoneRows(packet, packet.submessages)
     }
 
     private fun visibleZoneRows(
         packet: RetainedZoneUpdate,
         submessages: List<EnclosedZoneSubmessage>,
+        recordOrigin: TranscriptOriginRecorder? = null,
     ): List<RootProperty> {
-        return if (filters[PropertyFilter.ZONE_HEADER]) {
-            listOf(packet.visibleRow(submessages))
+        return if (includes(PropertyFilter.ZONE_HEADER)) {
+            listOf(packet.visibleRow(submessages, recordOrigin))
         } else {
-            submessages.map(EnclosedZoneSubmessage::visibleRow)
+            submessages.map { it.visibleRow(recordOrigin) }
         }
     }
 
     /** The streaming text path only needs to derive varbits when it will show them. */
-    fun projectVarp(capture: (includeVarbits: Boolean) -> RetainedVarpChange): List<RootProperty> {
-        val showVarps = filters[PropertyFilter.VARP]
-        val showVarbits = filters[PropertyFilter.VARBITS]
+    fun projectVarp(
+        recordOrigin: TranscriptOriginRecorder? = null,
+        keepVisibleVarp: Boolean = false,
+        capture: (includeVarbits: Boolean) -> RetainedVarpChange,
+    ): List<RootProperty> {
+        val showVarps = includes(PropertyFilter.VARP)
+        val showVarbits = includes(PropertyFilter.VARBITS)
         if (!showVarps && !showVarbits) return emptyList()
 
         val packet = capture(showVarbits)
-        if (!showVarbits) return listOf(packet.visibleRow(emptyList()))
+        if (!showVarbits) return listOf(packet.visibleRow(emptyList(), recordOrigin))
+        if (keepVisibleVarp) return listOf(packet.visibleRow(packet.varbits, recordOrigin))
 
         // Legacy output applies both varp display settings when varbits are enabled.
         val settings = activeSettings()
@@ -57,9 +75,13 @@ internal class ServerTranscriptProjection(
         val explainedByVarbits =
             settings[Setting.HIDE_UNNECESSARY_VARPS] && packet.varbits.isNotEmpty() && packet.remainingBits == 0
         return if (showVarps && !sameValue && !explainedByVarbits) {
-            listOf(packet.visibleRow(packet.varbits))
+            listOf(packet.visibleRow(packet.varbits, recordOrigin))
         } else {
-            packet.varbits.map(VarbitChange::visibleRow)
+            packet.varbits.map { it.visibleRow(recordOrigin) }
         }
+    }
+
+    private fun includes(filter: PropertyFilter): Boolean {
+        return filters?.get(filter) ?: true
     }
 }

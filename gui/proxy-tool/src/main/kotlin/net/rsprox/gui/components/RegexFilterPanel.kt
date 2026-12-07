@@ -28,6 +28,7 @@ import javax.swing.undo.UndoManager
 public class RegexFilterPanel(
     private val filterSet: PropertyFilterSet,
     private var currentFilter: RegexFilter,
+    private val onFiltersChanged: () -> Unit = {},
 ) : JPanel() {
     private val protNameLabel = FlatLabel()
     private val regexTextField = FlatTextField()
@@ -52,6 +53,7 @@ public class RegexFilterPanel(
                 addActionListener {
                     // Remove the filter from the filter set.
                     filterSet.removeRegexFilter(currentFilter)
+                    onFiltersChanged()
 
                     // Remove the panel from the parent.
                     val regexFilterPanel = this@RegexFilterPanel
@@ -154,6 +156,7 @@ public class RegexFilterPanel(
             )
         currentFilter = newRegexFilter
         filterSet.replaceRegexFilter(oldRegexFilter, newRegexFilter)
+        onFiltersChanged()
     }
 
     private fun swapEditorWithLabel(

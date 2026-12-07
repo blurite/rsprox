@@ -3,10 +3,17 @@ package net.rsprox.gui.sessions
 import org.jdesktop.swingx.treetable.AbstractMutableTreeTableNode
 import org.jdesktop.swingx.treetable.DefaultTreeTableModel
 import org.jdesktop.swingx.treetable.TreeTableNode
+import javax.swing.tree.TreePath
+
+internal class LiveTranscriptModel : DefaultTreeTableModel() {
+    internal fun refreshRows(stream: TreeTableNode) {
+        modelSupport.fireTreeStructureChanged(TreePath(getPathToRoot(stream)))
+    }
+}
 
 /** Bounds retained rows, including descendants hidden under collapsed groups. Used only by the live UI. */
 internal class LiveTranscriptHistory(
-    private val model: DefaultTreeTableModel,
+    private val model: LiveTranscriptModel,
     private val root: AbstractMutableTreeTableNode,
     private val limit: Int = 5_000,
 ) {
@@ -16,6 +23,34 @@ internal class LiveTranscriptHistory(
 
     internal var rowCount: Int = 0
         private set
+    internal var rebuilding: Boolean = false
+        private set
+
+    internal fun rebuild(
+        retainedStream: AbstractMutableTreeTableNode?,
+        build: () -> Unit,
+    ) {
+        rebuilding = true
+        try {
+            for (index in 0 until root.childCount) {
+                val stream = root.getChildAt(index) as AbstractMutableTreeTableNode
+                while (stream.childCount > 0) stream.remove(0)
+            }
+            rowCount = root.childCount
+            build()
+        } finally {
+            rebuilding = false
+            // A root structure event makes SwingX recreate the table columns.
+            for (index in root.childCount - 1 downTo 0) {
+                val stream = root.getChildAt(index) as AbstractMutableTreeTableNode
+                if (stream.childCount == 0 && stream !== retainedStream) {
+                    remove(stream)
+                } else {
+                    model.refreshRows(stream)
+                }
+            }
+        }
+    }
 
     // Leave room for the stream and tick, and never evict history for a packet that cannot fit.
     internal fun canRetainPacket(node: TreeTableNode): Boolean = count(node) <= limit - 2
@@ -24,8 +59,24 @@ internal class LiveTranscriptHistory(
         node: AbstractMutableTreeTableNode,
         parent: AbstractMutableTreeTableNode,
     ) {
-        model.insertNodeInto(node, parent, parent.childCount)
+        if (rebuilding && parent !== root) {
+            parent.insert(node, parent.childCount)
+        } else {
+            model.insertNodeInto(node, parent, parent.childCount)
+        }
         rowCount += count(node)
+    }
+
+    internal fun removePacket(
+        packet: AbstractMutableTreeTableNode,
+        retainedStream: AbstractMutableTreeTableNode?,
+    ) {
+        val tick = packet.parent as? AbstractMutableTreeTableNode ?: return
+        val stream = tick.parent as? AbstractMutableTreeTableNode ?: return
+        if (stream.parent !== root) return
+        remove(packet)
+        if (tick.childCount == 0) remove(tick)
+        if (stream.childCount == 0 && stream !== retainedStream) remove(stream)
     }
 
     internal fun trim(retainedStream: AbstractMutableTreeTableNode?) {

@@ -47,27 +47,47 @@ internal class RetainedPropertyFields(
             override val children: MutableList<ChildProperty<*>> = mutableListOf()
         }.apply(build).children.toList()
 
-    fun writeTo(target: Property) {
+    fun writeTo(
+        target: Property,
+        recordOrigin: TranscriptOriginRecorder? = null,
+    ) {
         for (field in fields) {
-            target.child(field.copyTree())
+            field.copyTree(null, emptyMap(), recordOrigin)?.let(target::child)
         }
     }
 
-    fun visibleFields(filters: PropertyFilterSet): List<ChildProperty<*>> {
-        return fields.mapNotNull { it.copyTree(filters, rules) }
+    fun visibleFields(
+        filters: PropertyFilterSet?,
+        recordOrigin: TranscriptOriginRecorder?,
+    ): List<ChildProperty<*>> {
+        return fields.mapNotNull { it.copyTree(filters, rules, recordOrigin) }
+    }
+
+    fun historyWeight(): Long {
+        return fields.sumOf { it.historyWeight() }
     }
 }
 
-private fun ChildProperty<*>.copyTree(): ChildProperty<*> {
-    return copyVisibleChildren(children.mapTo(mutableListOf()) { it.copyTree() })
+private fun ChildProperty<*>.historyWeight(): Long {
+    val valueWeight =
+        when (val value = value) {
+            is String -> value.length.toLong() / 64
+            is Collection<*> -> value.size.toLong()
+            else -> 0L
+        }
+    return 1L + valueWeight + children.sumOf { it.historyWeight() }
 }
 
 private fun ChildProperty<*>.copyTree(
-    filters: PropertyFilterSet,
+    filters: PropertyFilterSet?,
     rules: Map<ChildProperty<*>, (PropertyFilterSet) -> Boolean>,
+    recordOrigin: TranscriptOriginRecorder?,
 ): ChildProperty<*>? {
-    if (rules[this]?.invoke(filters) == false) return null
-    return copyVisibleChildren(children.mapNotNullTo(mutableListOf()) { it.copyTree(filters, rules) })
+    if (filters != null && rules[this]?.invoke(filters) == false) return null
+    val visible =
+        copyVisibleChildren(children.mapNotNullTo(mutableListOf()) { it.copyTree(filters, rules, recordOrigin) })
+    if (this is GroupProperty || this is ListProperty || children.isNotEmpty()) recordOrigin?.invoke(visible, this)
+    return visible
 }
 
 private fun ChildProperty<*>.copyVisibleChildren(copiedChildren: MutableList<ChildProperty<*>>): ChildProperty<*> {
