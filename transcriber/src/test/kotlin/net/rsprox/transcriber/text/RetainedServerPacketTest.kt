@@ -285,6 +285,26 @@ class RetainedServerPacketTest {
     }
 
     @Test
+    fun `regex uses the current formatting when projecting an older packet`() {
+        val fixture = Fixture()
+        val monitor = CaptureMonitor()
+        val transcriber = fixture.textTranscriber(monitor)
+        fixture.enabled += PropertyFilter.IF_SETTEXT
+        fixture.regexFilters += RegexFilter("if_settext", Regex("'Welcome'"), perLine = true)
+        fixture.state.currentProt = "IF_SETTEXT"
+        assertTrue(transcriber.onTranscribeStart())
+        transcriber.ifSetText(IfSetText(162, 36, "Welcome"))
+        transcriber.onTranscribeEnd()
+        val packet = monitor.captured.single()
+        assertEquals(1, fixture.view(packet, reveal = false).rows.size)
+
+        fixture.settings += Setting.PREFER_SINGLE_QUOTE_ON_STRINGS
+        assertTrue(fixture.view(packet, reveal = false).rows.isEmpty())
+        val revealed = fixture.view(packet, reveal = true)
+        assertTrue(revealed.wasFiltered(revealed.rows.single()))
+    }
+
+    @Test
     fun `rs3 player movement and masks can be restored independently`() {
         val fixture = Fixture()
         val monitor = CaptureMonitor()

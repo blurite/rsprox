@@ -115,7 +115,7 @@ public class SessionPanel private constructor(
     private val capturedPackets = ArrayDeque<CapturedPacket>()
     private var capturedWeight = 0
     private var showingFilteredPackets = false
-    private var filtersChanged = false
+    private var transcriptRefreshNeeded = false
     private val scrollPane: LiveTranscriptScrollPane
     private val transcriptViewport: LiveTranscriptViewport
     public var metrics: SessionMetrics = SessionMetrics()
@@ -475,24 +475,29 @@ public class SessionPanel private constructor(
         renderPacket(packet)
     }
 
-    internal fun transcriptFiltersChanged() {
-        filtersChanged = true
-        refreshTranscriptFilters()
+    internal fun transcriptViewChanged(includeShiftPreview: Boolean) {
+        transcriptRefreshNeeded = true
+        refreshTranscriptIfNeeded(includeShiftPreview)
     }
 
-    internal fun refreshTranscriptFilters() {
-        if (isShowing && filtersChanged && !showingFilteredPackets) rebuildTranscript()
+    internal fun refreshTranscriptIfNeeded(includeShiftPreview: Boolean = false) {
+        if (transcriptRefreshNeeded &&
+            isShowing &&
+            (!showingFilteredPackets || includeShiftPreview)
+        ) {
+            rebuildTranscript()
+        }
     }
 
     internal fun revealFilteredPackets(reveal: Boolean) {
         if (showingFilteredPackets == reveal) return
         showingFilteredPackets = reveal
-        if (isShowing) rebuildTranscript() else filtersChanged = true
+        if (isShowing) rebuildTranscript() else transcriptRefreshNeeded = true
     }
 
     private fun rebuildTranscript() {
         if (disposed) return
-        filtersChanged = false
+        transcriptRefreshNeeded = false
         val selection =
             treeTable.selectedRows
                 .asSequence()

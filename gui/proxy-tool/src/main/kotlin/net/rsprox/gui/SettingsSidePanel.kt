@@ -10,6 +10,7 @@ import net.rsprox.proxy.ProxyService
 import net.rsprox.shared.settings.Setting
 import net.rsprox.shared.settings.SettingCategory
 import net.rsprox.shared.settings.SettingGroup
+import net.rsprox.shared.settings.SettingSetStore
 import java.awt.BorderLayout
 import java.awt.event.ActionListener
 import java.awt.event.MouseAdapter
@@ -26,9 +27,12 @@ import javax.swing.ScrollPaneConstants
 import javax.swing.SwingUtilities
 import javax.swing.UIManager
 
-public class SettingsSidePanel(
-    private val proxyService: ProxyService,
+public class SettingsSidePanel internal constructor(
+    private val settingsStore: SettingSetStore,
+    private val onSettingsChanged: () -> Unit,
 ) : JPanel() {
+    public constructor(proxyService: ProxyService) : this(proxyService.settingsStore, {})
+
     private val checkboxes = hashMapOf<Setting, JCheckBox>()
     private val settingsPanel = FiltersPanel(SettingGroup.LOGGING)
 
@@ -67,7 +71,7 @@ public class SettingsSidePanel(
     }
 
     private fun updateFilterState() {
-        val active = proxyService.settingsStore.getActive()
+        val active = settingsStore.getActive()
         for ((property, checkbox) in checkboxes) {
             checkbox.isSelected = active[property]
             checkbox.toolTipText = property.tooltip
@@ -145,12 +149,13 @@ public class SettingsSidePanel(
             checkbox.isAllowIndeterminate = false
 
             checkbox.addActionListener {
-                val active = proxyService.settingsStore.getActive()
+                val active = settingsStore.getActive()
                 for (property in properties) {
                     checkboxes[property]?.isSelected = checkbox.isSelected
                     active[property] = checkbox.isSelected
                 }
                 updateHeaderCheckbox(category, properties)
+                onSettingsChanged()
             }
             add(checkbox, BorderLayout.EAST)
             headerCheckboxes[category] = checkbox
@@ -185,7 +190,7 @@ public class SettingsSidePanel(
         ) {
             val checkbox = headerCheckboxes[category] ?: return
 
-            val active = proxyService.settingsStore.getActive()
+            val active = settingsStore.getActive()
             val allSelected = properties.all { active[it] }
             val allUnselected = properties.none { active[it] }
             checkbox.state =
@@ -213,9 +218,10 @@ public class SettingsSidePanel(
 
             val checkbox = JCheckBox()
             checkbox.addActionListener {
-                val active = proxyService.settingsStore.getActive()
+                val active = settingsStore.getActive()
                 active[property] = checkbox.isSelected
                 updateHeaderCheckbox(category, properties)
+                onSettingsChanged()
             }
             add(checkbox, BorderLayout.EAST)
 
@@ -229,7 +235,7 @@ public class SettingsSidePanel(
         }
 
         fun setAll(selected: Boolean) {
-            val active = proxyService.settingsStore.getActive()
+            val active = settingsStore.getActive()
             for ((property, checkbox) in checkboxes) {
                 if (property.group != group) continue
                 checkbox.isSelected = selected
@@ -238,6 +244,7 @@ public class SettingsSidePanel(
             for ((_, headerCheckbox) in headerCheckboxes) {
                 headerCheckbox.isSelected = selected
             }
+            onSettingsChanged()
         }
     }
 

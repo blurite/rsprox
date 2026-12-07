@@ -28,6 +28,7 @@ public class SessionsPanel(
     private var homeComponent: Component? = null
     private var replayComponent: ReplayPanel? = null
     private var transcriptRefreshQueued = false
+    private var refreshShiftPreview = false
     private var shiftHeld = false
     private val shiftPreview =
         TranscriptShiftPreview(
@@ -47,7 +48,7 @@ public class SessionsPanel(
         addChangeListener {
             SwingUtilities.invokeLater {
                 updateShiftPreview()
-                (selectedComponent as? SessionPanel)?.refreshTranscriptFilters()
+                (selectedComponent as? SessionPanel)?.refreshTranscriptIfNeeded()
                 refreshSelectedSessionMetrics()
             }
         }
@@ -75,12 +76,23 @@ public class SessionsPanel(
     }
 
     internal fun transcriptFiltersChanged() {
+        requestTranscriptRefresh(includeShiftPreview = false)
+    }
+
+    internal fun transcriptSettingsChanged() {
+        requestTranscriptRefresh(includeShiftPreview = true)
+    }
+
+    private fun requestTranscriptRefresh(includeShiftPreview: Boolean) {
+        if (includeShiftPreview) refreshShiftPreview = true
         if (transcriptRefreshQueued) return
         transcriptRefreshQueued = true
         SwingUtilities.invokeLater {
             transcriptRefreshQueued = false
+            val includePreview = refreshShiftPreview
+            refreshShiftPreview = false
             for (i in 0 until tabCount) {
-                (getComponentAt(i) as? SessionPanel)?.transcriptFiltersChanged()
+                (getComponentAt(i) as? SessionPanel)?.transcriptViewChanged(includePreview)
             }
         }
     }
