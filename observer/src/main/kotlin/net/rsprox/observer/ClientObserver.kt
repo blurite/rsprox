@@ -27,6 +27,12 @@ public class ClientObserver internal constructor(
     private val managed: ManagedClientRegistry,
     private val listeners: ObservationListenerFactory,
     private val discoveries: List<ProcessDiscovery>,
+    private val createCapture: (
+        ProcessIdentity,
+        LoginCapture,
+        EventMailbox,
+        ObservationOptions,
+    ) -> NetworkObserver = ::createNetworkObserver,
 ) : AutoCloseable {
     private val scanner =
         Executors.newSingleThreadScheduledExecutor {
@@ -104,21 +110,34 @@ public class ClientObserver internal constructor(
             var listener: ObservationListener? = null
             try {
                 listener = listeners.create(process.client, ::stop)
+                val connections = LinkedHashSet<Long>()
                 while (true) {
                     when (val item = mailbox.take() ?: break) {
                         is EventMailbox.Item.Diagnostic -> listener.diagnostic(item.diagnostic)
                         is EventMailbox.Item.Status -> listener.status(item.status, item.message)
+                        is EventMailbox.Item.Recovering -> {
+                            // A fresh capture can reuse connection IDs. Finish the previous attempt first.
+                            for (connection in connections) listener.event(ObservationEvent.Disconnected(connection))
+                            connections.clear()
+                            listener.diagnostic(item.diagnostic)
+                            listener.status(ObservationStatus.WAITING_FOR_LOGIN_SCREEN, item.message)
+                        }
                         is EventMailbox.Item.Event -> {
-                            if (item.event is ObservationEvent.Login) {
-                                try {
-                                    reader?.validate(item.event.snapshot)
-                                } catch (error: Exception) {
-                                    throw ObservationException(
-                                        ObservationFailureKind.LOGIN_CONTEXT,
-                                        ObservationStage.RECOVERING_LOGIN,
-                                        error,
-                                    )
+                            when (val event = item.event) {
+                                is ObservationEvent.Login -> {
+                                    try {
+                                        item.validateLogin?.invoke()
+                                    } catch (error: Exception) {
+                                        throw ObservationException(
+                                            ObservationFailureKind.LOGIN_CONTEXT,
+                                            ObservationStage.RECOVERING_LOGIN,
+                                            error,
+                                        )
+                                    }
+                                    connections.add(event.connection)
                                 }
+                                is ObservationEvent.Bytes -> connections.add(event.connection)
+                                is ObservationEvent.Disconnected -> connections.remove(event.connection)
                             }
                             listener.event(item.event)
                         }
@@ -158,25 +177,35 @@ public class ClientObserver internal constructor(
             var stage = ObservationStage.PREPARING_CLIENT
             try {
                 status(ObservationStatus.PREPARING, "Connecting traffic capture to ${process.client.type.displayName}.")
-                val prepared = prepareWhenAllowed() ?: return
-                prepared.use { memory ->
-                    reader = memory
-                    if (stopped.get()) return
-                    val network =
-                        if (System.getProperty("os.name").startsWith("Mac")) {
-                            MacNetworkObserver(process.client.identity, memory, mailbox, options)
-                        } else if (System.getProperty("os.name") == "Linux") {
-                            LinuxNetworkObserver(process.client.identity, memory, mailbox, options)
-                        } else {
-                            WindowsNetworkObserver(process.client.identity, memory, mailbox)
+                while (!stopped.get()) {
+                    stage = ObservationStage.PREPARING_CLIENT
+                    val prepared = prepareWhenAllowed() ?: return
+                    stage = ObservationStage.CAPTURING_TRAFFIC
+                    val loginFailure =
+                        try {
+                            prepared.use { memory -> observeOnce(memory) }
+                        } finally {
+                            reader = null
                         }
-                    network.use { capture ->
-                        debugger = capture
-                        stage = ObservationStage.CAPTURING_TRAFFIC
-                        if (!stopped.get()) capture.run()
+                    if (stopped.get()) return
+                    if (loginFailure == null) break
+                    logger.log(
+                        Level.WARNING,
+                        "Missed a login for PID ${process.client.identity.pid}; restarting capture.",
+                        loginFailure,
+                    )
+                    mailbox.publish(
+                        EventMailbox.Item.Recovering(
+                            ObservationDiagnostic.from(loginFailure, stage),
+                            "This login could not be recorded. Return to the login screen and wait for capture readiness.",
+                        ),
+                    )
+                    if (!waitToRetryLogin()) {
+                        if (!stopped.get()) status(ObservationStatus.STOPPED, "The client has closed.")
+                        return
                     }
                 }
-                status(ObservationStatus.STOPPED, "Observation stopped.")
+                if (!stopped.get()) status(ObservationStatus.STOPPED, "Observation stopped.")
             } catch (error: Exception) {
                 if (!stopped.get()) {
                     logger.log(Level.WARNING, "Observation failed for PID ${process.client.identity.pid}.", error)
@@ -196,6 +225,30 @@ public class ClientObserver internal constructor(
             }
         }
 
+        private fun observeOnce(memory: LoginCapture): ObservationException? {
+            reader = memory
+            if (stopped.get()) return null
+            try {
+                createCapture(process.client.identity, memory, mailbox, options).use { capture ->
+                    debugger = capture
+                    if (stopped.get()) return null
+                    try {
+                        capture.run()
+                    } catch (error: ObservationException) {
+                        if (error.kind != ObservationFailureKind.LOGIN_CONTEXT ||
+                            error.stage != ObservationStage.RECOVERING_LOGIN
+                        ) {
+                            throw error
+                        }
+                        return error
+                    }
+                }
+            } finally {
+                debugger = null
+            }
+            return null
+        }
+
         private fun threadFinished() {
             if (remainingThreads.decrementAndGet() == 0) {
                 synchronized(clients) { clients.remove(process.client.identity, this) }
@@ -203,6 +256,7 @@ public class ClientObserver internal constructor(
         }
 
         private fun prepareWhenAllowed(): LoginCapture? {
+            var waitingForLoginScreen = false
             while (!stopped.get()) {
                 try {
                     val prepared = process.prepare(options)
@@ -213,6 +267,25 @@ public class ClientObserver internal constructor(
                         )
                     }
                     return prepared
+                } catch (error: ObservationException) {
+                    // The JVM reader reports this pair when preparation needs the client at its login screen.
+                    if (error.kind != ObservationFailureKind.LOGIN_CONTEXT ||
+                        error.stage != ObservationStage.STARTING_READER
+                    ) {
+                        throw error
+                    }
+                    if (!waitingForLoginScreen) {
+                        diagnostic(error)
+                        status(
+                            ObservationStatus.WAITING_FOR_LOGIN_SCREEN,
+                            "Return to the login screen so RSProx can prepare for the next login.",
+                        )
+                        waitingForLoginScreen = true
+                    }
+                    if (!waitToRetryLogin()) {
+                        if (!stopped.get()) status(ObservationStatus.STOPPED, "The client has closed.")
+                        return null
+                    }
                 } catch (error: MacPermissionException) {
                     diagnostic(error)
                     status(ObservationStatus.PERMISSION_REQUIRED, error.message.orEmpty())
@@ -242,6 +315,12 @@ public class ClientObserver internal constructor(
                 }
             }
             return null
+        }
+
+        private fun waitToRetryLogin(): Boolean {
+            if (stopped.get()) return false
+            Thread.sleep(LOGIN_RETRY_MILLIS)
+            return !stopped.get() && ProcessHandle.of(process.client.identity.pid).map { it.isAlive }.orElse(false)
         }
 
         private fun waitForLinuxPermission(): Boolean {
@@ -343,9 +422,24 @@ public class ClientObserver internal constructor(
 
     public companion object {
         private const val PERMISSION_RETRY_MILLIS = 1000L
+        private const val LOGIN_RETRY_MILLIS = 2000L
         private const val BACKEND_CLOSE_MILLIS = 1500L
         private const val SESSION_CLOSE_MILLIS = 6000L
         private val logger: Logger = Logger.getLogger(ClientObserver::class.java.name)
+
+        private fun createNetworkObserver(
+            identity: ProcessIdentity,
+            memory: LoginCapture,
+            mailbox: EventMailbox,
+            options: ObservationOptions,
+        ): NetworkObserver {
+            val os = System.getProperty("os.name")
+            return when {
+                os.startsWith("Mac") -> MacNetworkObserver(identity, memory, mailbox, options)
+                os == "Linux" -> LinuxNetworkObserver(identity, memory, mailbox, options)
+                else -> WindowsNetworkObserver(identity, memory, mailbox)
+            }
+        }
 
         public fun start(
             options: ObservationOptions,

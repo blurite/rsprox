@@ -105,7 +105,7 @@ internal class MacNetworkObserver(
             }
             try {
                 val value = reader.capture(id)
-                mailbox.publish(EventMailbox.Item.Event(ObservationEvent.Login(id, value)))
+                mailbox.publish(EventMailbox.Item.Event(ObservationEvent.Login(id, value)) { reader.validate(value) })
                 captured = true
                 awaitingCapture = false
             } catch (error: IllegalArgumentException) {

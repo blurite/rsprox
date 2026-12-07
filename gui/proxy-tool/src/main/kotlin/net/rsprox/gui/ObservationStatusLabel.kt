@@ -26,6 +26,7 @@ internal class ObservationStatusLabel : FlatLabel() {
         text =
             when (status) {
                 ObservationStatus.PREPARING -> "Connecting…"
+                ObservationStatus.WAITING_FOR_LOGIN_SCREEN -> "Return to login screen"
                 ObservationStatus.PERMISSION_REQUIRED ->
                     if (System.getProperty("os.name").startsWith("Mac")) {
                         "macOS permissions required"
@@ -55,7 +56,11 @@ internal class ObservationStatusLabel : FlatLabel() {
         ) {
             val (key, fallback) =
                 when (status) {
-                    ObservationStatus.PREPARING, ObservationStatus.STARTING, ObservationStatus.PERMISSION_REQUIRED ->
+                    ObservationStatus.PREPARING,
+                    ObservationStatus.STARTING,
+                    ObservationStatus.PERMISSION_REQUIRED,
+                    ObservationStatus.WAITING_FOR_LOGIN_SCREEN,
+                    ->
                         "Actions.Yellow" to 0xE5A50A
                     ObservationStatus.READY, ObservationStatus.DISCONNECTED -> "Actions.Blue" to 0x4C9AFF
                     ObservationStatus.RECORDING -> "Actions.Green" to 0x57AB5A

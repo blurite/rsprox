@@ -657,7 +657,9 @@ internal class WindowsNetworkObserver(
         awaitingInitialization.remove(connection.id)
         refreshIdleThreads(state)
         connection.captured = true
-        publish(ObservationEvent.Login(connection.id, snapshot))
+        mailbox.publish(
+            EventMailbox.Item.Event(ObservationEvent.Login(connection.id, snapshot)) { reader.validate(snapshot) },
+        )
     }
 
     private fun publish(event: ObservationEvent) = mailbox.publish(EventMailbox.Item.Event(event))
