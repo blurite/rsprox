@@ -35,7 +35,16 @@ its worker is active.
 
 Enrollment must finish at the login screen. The footer shows capture status for
 the selected tab. **Waiting for login** means the capture hooks are connected;
-RuneLite's window may still be opening at that point. The memory reader runs with
+RuneLite's window may still be opening at that point.
+
+On Windows, RSProx's taskbar button also shows a yellow underline while an
+enrolled client is preparing and a red underline when capture needs permission
+or has failed, including when RSProx is minimized. The fill indicates status, not
+preparation progress. Ready, recording and idle states have no taskbar highlight.
+The indicator combines all observed tabs; closing a tab removes its contribution,
+and disabling capture clears it. It starts only after client detection, so an
+unchanged taskbar button alone is not confirmation that a new client is ready.
+The memory reader runs with
 the observed client's installed Java executable. If its Serviceability Agent (SA) module is
 missing, RSProx reuses a matching local SDK or retrieves only that module from the
 official Temurin or AdoptOpenJDK ZIP using HTTP byte ranges (about 2 MB for the tested Java 17

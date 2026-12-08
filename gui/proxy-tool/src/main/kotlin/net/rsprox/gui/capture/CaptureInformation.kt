@@ -41,11 +41,19 @@ internal object CaptureInformation {
         <p>Wait for <b>Waiting for login</b> in the client's RSProx tab before logging in.
         Capture needs the start of the connection; if you are already in game, log out first.
         Later logins and world hops are followed in the same tab.</p>
+        ${if (platform == CapturePlatform.WINDOWS) TASKBAR_GUIDANCE else ""}
         <h2>Stopping and recording</h2>
         <p>Switching capture off detaches it and keeps your game clients and captured tabs open.
         Recordings are saved locally and contain gameplay data, including chat.
         If capture fails, use <b>Diagnostics…</b> in that client's tab.</p>
         """.trimIndent()
+
+    private const val TASKBAR_GUIDANCE =
+        """<p>Once a client is detected, RSProx's taskbar button shows a <b>yellow</b> underline while
+        capture is preparing, and a <b>red</b> underline if capture is blocked or failed.
+        These indicate status, not a completion percentage. The highlight clears when capture is ready or idle.
+        This works while RSProx is minimized. With several clients, check the individual tab if the button is
+        yellow or red. An unhighlighted button can also mean that a new client has not been detected yet.</p>"""
 
     private fun platformOverview(platform: CapturePlatform): String =
         when (platform) {

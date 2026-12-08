@@ -354,6 +354,7 @@ public class SessionPanel private constructor(
                 }
                 observationState = status
                 observationMessage = message
+                sessionsPanel.observationStatusChanged(this, status)
                 observationDiagnostics?.status(status)
                 notifyMetricsChanged()
             }

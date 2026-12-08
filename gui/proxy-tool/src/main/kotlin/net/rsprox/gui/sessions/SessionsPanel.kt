@@ -6,6 +6,7 @@ import com.formdev.flatlaf.extras.components.FlatTabbedPane
 import net.rsprox.gui.App
 import net.rsprox.gui.AppIcons
 import net.rsprox.gui.ReplayPanel
+import net.rsprox.observer.ObservationStatus
 import net.rsprox.observer.ObservedClient
 import net.rsprox.proxy.target.ProxyTargetConfig
 import net.rsprox.shared.account.JagexCharacter
@@ -205,9 +206,15 @@ public class SessionsPanel(
     }
 
     override fun removeTabAt(index: Int) {
+        (getComponentAt(index) as? SessionPanel)?.let(app::captureSessionClosed)
         super.removeTabAt(index)
         app.refreshSessionWorkspace()
     }
+
+    internal fun observationStatusChanged(
+        panel: SessionPanel,
+        status: ObservationStatus,
+    ) = app.captureStatusChanged(panel, status)
 
     public fun syncSessionMetricsInfo(panel: SessionPanel) {
         if (panel !== selectedComponent) {

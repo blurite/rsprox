@@ -6,6 +6,7 @@ import com.formdev.flatlaf.util.SystemFileChooser
 import com.formdev.flatlaf.util.UIScale
 import io.netty.buffer.ByteBufAllocator
 import net.miginfocom.swing.MigLayout
+import net.rsprox.gui.capture.CaptureTaskbarIndicator
 import net.rsprox.gui.components.LaunchBar
 import net.rsprox.gui.diagnostics.ApplicationConsole
 import net.rsprox.gui.diagnostics.ConsoleDialog
@@ -51,6 +52,7 @@ import kotlin.system.exitProcess
 
 public class App {
     private val frame: JFrame = JFrame()
+    private val captureTaskbar = CaptureTaskbarIndicator(frame)
     private val sessionsPanel: SessionsPanel = SessionsPanel(this)
     private val launchBar: LaunchBar = LaunchBar(sessionsPanel)
     private val sessionWorkspaceLayout: CardLayout = CardLayout()
@@ -118,6 +120,7 @@ public class App {
                         closing = true
                         automaticCaptureEnabled = false
                         observationGeneration++
+                        captureTaskbar.clear()
                         MacCaptureSetupPrompt.stop(frame)
                         frame.isEnabled = false
                         frame.title += " — Closing…"
@@ -224,6 +227,7 @@ public class App {
     ) {
         check(SwingUtilities.isEventDispatchThread())
         automaticCaptureEnabled = enabled
+        captureTaskbar.clear()
         statusBar.automaticCaptureEnabled(enabled)
         val generation = ++observationGeneration
         if (enabled) {
@@ -250,7 +254,9 @@ public class App {
         service.startClientObservation capture@{ client, stop ->
             var panel: SessionPanel? = null
             SwingUtilities.invokeAndWait {
-                if (isCurrentObservation(generation)) panel = sessionsPanel.createObservedSession(client, stop)
+                if (isCurrentObservation(generation)) {
+                    panel = sessionsPanel.createObservedSession(client, stop).also(captureTaskbar::register)
+                }
             }
             val session = panel
             if (session == null) {
@@ -323,6 +329,13 @@ public class App {
             os == "Linux" -> LinuxCapturePermissionDialog.show(frame, showStatus = true)
         }
     }
+
+    internal fun captureStatusChanged(
+        session: SessionPanel,
+        status: ObservationStatus,
+    ) = captureTaskbar.update(session, status)
+
+    internal fun captureSessionClosed(session: SessionPanel) = captureTaskbar.remove(session)
 
     private fun setupMenuBar() {
         val menuBar = FlatMenuBar()
