@@ -2,6 +2,7 @@ package net.rsprox.gui.sessions
 
 import com.formdev.flatlaf.FlatLaf
 import com.formdev.flatlaf.extras.components.FlatButton
+import com.formdev.flatlaf.extras.components.FlatToggleButton
 import com.formdev.flatlaf.extras.components.FlatToolBar
 import com.formdev.flatlaf.util.ColorFunctions
 import com.github.michaelbull.logging.InlineLogger
@@ -44,6 +45,7 @@ import org.jdesktop.swingx.treetable.DefaultMutableTreeTableNode
 import java.awt.BorderLayout
 import java.awt.Color
 import java.awt.FlowLayout
+import java.awt.event.KeyEvent
 import java.text.SimpleDateFormat
 import java.util.concurrent.ForkJoinPool
 import javax.swing.BorderFactory
@@ -114,6 +116,8 @@ public class SessionPanel private constructor(
     private val transcriptUpdates = LiveTranscriptUpdates()
     private val capturedPackets = ArrayDeque<CapturedPacket>()
     private var capturedWeight = 0
+    private val showFilteredButton = FlatToggleButton()
+    private var previewHeld = false
     private var showingFilteredPackets = false
     private var transcriptRefreshNeeded = false
     private val scrollPane: LiveTranscriptScrollPane
@@ -187,7 +191,7 @@ public class SessionPanel private constructor(
 
         treeTable.expandAll()
         scrollPane =
-            LiveTranscriptScrollPane { showingFilteredPackets }.apply {
+            LiveTranscriptScrollPane().apply {
                 border = BorderFactory.createEmptyBorder()
                 viewportBorder = BorderFactory.createEmptyBorder()
                 verticalScrollBarPolicy = ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS
@@ -239,8 +243,21 @@ public class SessionPanel private constructor(
                 treeTable.expandPath(TreePath(tableModel.getPathToRoot(streamNode)))
             }
         }
-        // make all buttons centered
         toolbar.add(clearAllButton)
+
+        val revealTooltip = "Show filtered-out packets (hold ${KeyEvent.getKeyText(TRANSCRIPT_PREVIEW_KEY)} to preview)"
+        showFilteredButton.apply {
+            buttonType = FlatButton.ButtonType.toolBarButton
+            icon = AppIcons.VisibilityOff
+            selectedIcon = AppIcons.Visibility
+            accessibleContext.accessibleName = "Show filtered-out packets"
+            toolTipText = revealTooltip
+            addActionListener {
+                toolTipText = if (isSelected) "Hide filtered-out packets" else revealTooltip
+                updateFilteredPacketVisibility()
+            }
+        }
+        toolbar.add(showFilteredButton)
 
         add(toolbar, BorderLayout.SOUTH)
 
@@ -475,24 +492,27 @@ public class SessionPanel private constructor(
         renderPacket(packet)
     }
 
-    internal fun transcriptViewChanged(includeShiftPreview: Boolean) {
+    internal fun transcriptViewChanged() {
         transcriptRefreshNeeded = true
-        refreshTranscriptIfNeeded(includeShiftPreview)
+        refreshTranscriptIfNeeded()
     }
 
-    internal fun refreshTranscriptIfNeeded(includeShiftPreview: Boolean = false) {
-        if (transcriptRefreshNeeded &&
-            isShowing &&
-            (!showingFilteredPackets || includeShiftPreview)
-        ) {
+    internal fun refreshTranscriptIfNeeded() {
+        if (transcriptRefreshNeeded && isShowing) {
             rebuildTranscript()
         }
     }
 
-    internal fun revealFilteredPackets(reveal: Boolean) {
+    internal fun setFilterPreviewHeld(held: Boolean) {
+        previewHeld = held
+        updateFilteredPacketVisibility()
+    }
+
+    private fun updateFilteredPacketVisibility() {
+        val reveal = previewHeld || showFilteredButton.isSelected
         if (showingFilteredPackets == reveal) return
         showingFilteredPackets = reveal
-        if (isShowing) rebuildTranscript() else transcriptRefreshNeeded = true
+        transcriptViewChanged()
     }
 
     private fun rebuildTranscript() {

@@ -7,12 +7,14 @@ import java.awt.event.KeyEvent
 import java.beans.PropertyChangeEvent
 import java.beans.PropertyChangeListener
 
-internal class TranscriptShiftPreview(
+internal const val TRANSCRIPT_PREVIEW_KEY = KeyEvent.VK_F3
+
+internal class TranscriptPreviewShortcut(
     private val acceptsSource: (Component) -> Boolean,
     private val onChange: (Boolean) -> Unit,
 ) : KeyEventDispatcher,
     PropertyChangeListener {
-    private val heldKeys = mutableSetOf<Int>()
+    private var held = false
     private var focusManager: KeyboardFocusManager? = null
 
     internal fun install() {
@@ -30,15 +32,21 @@ internal class TranscriptShiftPreview(
     }
 
     override fun dispatchKeyEvent(e: KeyEvent): Boolean {
-        if (e.keyCode != KeyEvent.VK_SHIFT) return false
+        if (e.keyCode != TRANSCRIPT_PREVIEW_KEY) return false
         when (e.id) {
             KeyEvent.KEY_PRESSED -> {
-                if (!acceptsSource(e.component) || e.isControlDown || e.isAltDown || e.isMetaDown) return false
-                val wasHeld = heldKeys.isNotEmpty()
-                heldKeys.add(e.keyLocation)
-                if (!wasHeld) onChange(true)
+                if (!held &&
+                    acceptsSource(e.component) &&
+                    !e.isShiftDown &&
+                    !e.isControlDown &&
+                    !e.isAltDown &&
+                    !e.isMetaDown
+                ) {
+                    held = true
+                    onChange(true)
+                }
             }
-            KeyEvent.KEY_RELEASED -> if (heldKeys.remove(e.keyLocation) && heldKeys.isEmpty()) onChange(false)
+            KeyEvent.KEY_RELEASED -> reset()
         }
         return false
     }
@@ -48,8 +56,8 @@ internal class TranscriptShiftPreview(
     }
 
     internal fun reset() {
-        if (heldKeys.isEmpty()) return
-        heldKeys.clear()
+        if (!held) return
+        held = false
         onChange(false)
     }
 }

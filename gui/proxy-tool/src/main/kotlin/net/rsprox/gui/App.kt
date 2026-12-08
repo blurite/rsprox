@@ -447,12 +447,12 @@ public class App {
                 addButton(
                     AppIcons.Settings,
                     "Settings",
-                    SettingsSidePanel(service.settingsStore, sessionsPanel::transcriptSettingsChanged),
+                    SettingsSidePanel(service.settingsStore, sessionsPanel::transcriptPresentationChanged),
                 )
                 addButton(
                     AppIcons.Filter,
                     "Filters",
-                    FiltersSidePanel(service, sessionsPanel::transcriptFiltersChanged),
+                    FiltersSidePanel(service, sessionsPanel::transcriptPresentationChanged),
                 )
                 @Suppress("LiftReturnOrAssignment")
                 try {

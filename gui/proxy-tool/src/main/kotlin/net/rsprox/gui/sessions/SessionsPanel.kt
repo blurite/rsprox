@@ -28,16 +28,15 @@ public class SessionsPanel(
     private var homeComponent: Component? = null
     private var replayComponent: ReplayPanel? = null
     private var transcriptRefreshQueued = false
-    private var refreshShiftPreview = false
-    private var shiftHeld = false
-    private val shiftPreview =
-        TranscriptShiftPreview(
+    private var previewHeld = false
+    private val previewShortcut =
+        TranscriptPreviewShortcut(
             acceptsSource = { source ->
                 isShowing && SwingUtilities.getWindowAncestor(this) === SwingUtilities.getWindowAncestor(source)
             },
         ) { held ->
-            shiftHeld = held
-            updateShiftPreview()
+            previewHeld = held
+            updateShortcutPreview()
         }
 
     init {
@@ -47,52 +46,45 @@ public class SessionsPanel(
         trailingComponent = createHomeButtonContainer()
         addChangeListener {
             SwingUtilities.invokeLater {
-                updateShiftPreview()
+                updateShortcutPreview()
                 (selectedComponent as? SessionPanel)?.refreshTranscriptIfNeeded()
                 refreshSelectedSessionMetrics()
             }
         }
         addHierarchyListener { event ->
-            if (event.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong() != 0L && !isShowing) shiftPreview.reset()
+            if (event.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong() != 0L &&
+                !isShowing
+            ) {
+                previewShortcut.reset()
+            }
         }
     }
 
     override fun addNotify() {
         super.addNotify()
-        shiftPreview.install()
+        previewShortcut.install()
     }
 
     override fun removeNotify() {
-        shiftPreview.uninstall()
+        previewShortcut.uninstall()
         super.removeNotify()
     }
 
-    private fun updateShiftPreview() {
+    private fun updateShortcutPreview() {
         val selected = selectedComponent
         for (i in 0 until tabCount) {
             val panel = getComponentAt(i) as? SessionPanel ?: continue
-            panel.revealFilteredPackets(isShowing && shiftHeld && panel === selected)
+            panel.setFilterPreviewHeld(isShowing && previewHeld && panel === selected)
         }
     }
 
-    internal fun transcriptFiltersChanged() {
-        requestTranscriptRefresh(includeShiftPreview = false)
-    }
-
-    internal fun transcriptSettingsChanged() {
-        requestTranscriptRefresh(includeShiftPreview = true)
-    }
-
-    private fun requestTranscriptRefresh(includeShiftPreview: Boolean) {
-        if (includeShiftPreview) refreshShiftPreview = true
+    internal fun transcriptPresentationChanged() {
         if (transcriptRefreshQueued) return
         transcriptRefreshQueued = true
         SwingUtilities.invokeLater {
             transcriptRefreshQueued = false
-            val includePreview = refreshShiftPreview
-            refreshShiftPreview = false
             for (i in 0 until tabCount) {
-                (getComponentAt(i) as? SessionPanel)?.transcriptViewChanged(includePreview)
+                (getComponentAt(i) as? SessionPanel)?.transcriptViewChanged()
             }
         }
     }

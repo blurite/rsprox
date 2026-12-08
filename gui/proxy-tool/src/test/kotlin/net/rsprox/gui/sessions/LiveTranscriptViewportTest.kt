@@ -4,7 +4,6 @@ import org.jdesktop.swingx.JXTreeTable
 import org.jdesktop.swingx.treetable.DefaultMutableTreeTableNode
 import java.awt.Dimension
 import java.awt.Point
-import java.awt.event.InputEvent
 import java.awt.event.MouseWheelEvent
 import javax.swing.JPanel
 import javax.swing.JScrollPane
@@ -60,7 +59,7 @@ class LiveTranscriptViewportTest {
             val offset = 3
             val oldY = table.getCellRect(table.getRowForPath(path()), 0, true).y
             scroll.viewport.viewPosition = Point(0, oldY + offset)
-            // A live insert may already have scheduled a viewport adjustment when Shift is pressed.
+            // A live insert may already have scheduled a viewport adjustment when preview starts.
             viewport.beforeUpdate()
             viewport.updateImmediately {
                 history.rebuild(stream) { populate(30) }
@@ -101,21 +100,23 @@ class LiveTranscriptViewportTest {
     }
 
     @Test
-    fun `Shift wheel scrolls vertically during the preview`() {
+    fun `the viewport gets notified before the wheel moves it`() {
         SwingUtilities.invokeAndWait {
             val view = JPanel().apply { preferredSize = Dimension(1_000, 2_000) }
-            val scroll = LiveTranscriptScrollPane { true }.apply { setViewportView(view) }
+            val scroll = LiveTranscriptScrollPane().apply { setViewportView(view) }
             scroll.setSize(300, 180)
             scroll.doLayout()
             scroll.viewport.doLayout()
             scroll.verticalScrollBar.unitIncrement = 16
+            var valueBeforeScroll = -1
+            scroll.beforeWheelScroll = { valueBeforeScroll = scroll.verticalScrollBar.value }
 
             val wheel =
                 MouseWheelEvent(
                     scroll,
                     MouseWheelEvent.MOUSE_WHEEL,
                     0L,
-                    InputEvent.SHIFT_DOWN_MASK,
+                    0,
                     20,
                     20,
                     0,
@@ -126,6 +127,7 @@ class LiveTranscriptViewportTest {
                 )
             scroll.dispatchEvent(wheel)
 
+            assertEquals(0, valueBeforeScroll)
             assertTrue(scroll.verticalScrollBar.value > 0)
             assertEquals(0, scroll.horizontalScrollBar.value)
             assertTrue(wheel.isConsumed)
