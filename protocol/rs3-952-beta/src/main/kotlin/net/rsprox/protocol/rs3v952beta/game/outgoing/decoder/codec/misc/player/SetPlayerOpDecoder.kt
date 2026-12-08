@@ -15,9 +15,9 @@ internal class SetPlayerOpDecoder : ProxyMessageDecoder<SetPlayerOp> {
         session: Session,
     ): SetPlayerOp {
         val text = buffer.gjstr()
-        val priority = buffer.g1() == 0x80
-        val slot = buffer.g1() - 1
         val rawCursor = buffer.g2Alt1()
+        val priority = buffer.g1() == 0
+        val slot = buffer.g1Alt3() - 1
         val cursor = if (rawCursor == 0xFFFF) -1 else rawCursor
         return SetPlayerOp(
             slot,

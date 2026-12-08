@@ -14,10 +14,10 @@ internal class IfSetRetexDecoder : ProxyMessageDecoder<IfSetRetex> {
         buffer: JagByteBuf,
         session: Session,
     ): IfSetRetex {
-        val source = buffer.g2Alt3()
-        val destination = buffer.g2Alt3()
-        val index = buffer.g1Alt1()
-        val componentHash = buffer.g4Alt2().toLong() and 0xFFFF_FFFFL
+        val source = buffer.g2Alt1()
+        val componentHash = buffer.g4Alt1().toLong() and 0xFFFF_FFFFL
+        val destination = buffer.g2Alt1()
+        val index = buffer.g1Alt2()
         return IfSetRetex(destination, index, source, componentHash)
     }
 }

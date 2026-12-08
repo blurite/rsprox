@@ -15,23 +15,23 @@ internal class ProjAnimSpecificV2Decoder : ProxyMessageDecoder<ProjAnimSpecificV
         buffer: JagByteBuf,
         session: Session,
     ): ProjAnimSpecificV2 {
-        val flags = buffer.g1()
-        val target = buffer.g3Alt2()
-        val endHeight = buffer.g2sAlt2()
         val source = buffer.g3Alt1()
-        val deltaZ = buffer.g1Alt1().toByte().toInt()
-        val progress = buffer.g2()
-        val startZ = buffer.g2()
-        val id = buffer.g2Alt1()
-        val startHeight = buffer.g2sAlt3()
-        val angle = buffer.g1Alt3().let { if (it == 255) -1 else it }
-        val startX = buffer.g2Alt3()
-        val startTime = buffer.g2Alt3()
-        val endTime = buffer.g2Alt1()
-        val startOffset = buffer.g3Alt2()
-        val endOffset = buffer.g3Alt3()
-        val level = buffer.g1Alt1()
         val deltaX = buffer.g1Alt3().toByte().toInt()
+        val target = buffer.g3Alt1()
+        val startTime = buffer.g2Alt1()
+        val startHeight = buffer.g2sAlt1()
+        val level = buffer.g1Alt2()
+        val endHeight = buffer.g2sAlt1()
+        val progress = buffer.g2Alt3()
+        val startOffset = buffer.g3Alt2()
+        val endOffset = buffer.g3Alt1()
+        val startX = buffer.g2Alt3()
+        val endTime = buffer.g2()
+        val deltaZ = buffer.g1().toByte().toInt()
+        val startZ = buffer.g2()
+        val id = buffer.g2Alt2()
+        val flags = buffer.g1Alt2()
+        val angle = buffer.g1Alt3().let { if (it == 255) -1 else it }
         return ProjAnimSpecificV2(
             endTime = endTime,
             deltaZ = deltaZ,

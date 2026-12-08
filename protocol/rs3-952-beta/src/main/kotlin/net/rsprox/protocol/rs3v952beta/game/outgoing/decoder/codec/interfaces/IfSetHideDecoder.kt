@@ -15,7 +15,7 @@ internal class IfSetHideDecoder : ProxyMessageDecoder<IfSetHide> {
         session: Session,
     ): IfSetHide {
         val hidden = buffer.g1Alt2() == 1
-        val componentHash = buffer.g4Alt2().toLong() and 0xFFFF_FFFFL
+        val componentHash = buffer.g4Alt1().toLong() and 0xFFFF_FFFFL
         return IfSetHide(
             componentHash,
             hidden,

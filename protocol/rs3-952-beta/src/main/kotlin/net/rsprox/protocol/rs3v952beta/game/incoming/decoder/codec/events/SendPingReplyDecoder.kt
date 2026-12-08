@@ -14,8 +14,8 @@ internal class SendPingReplyDecoder(
         session: Session,
     ): SendPingReply {
         val challengeA = buffer.g4()
-        val challengeB = buffer.g4()
-        val fps = buffer.g1()
+        val fps = buffer.g1Alt2()
+        val challengeB = buffer.g4Alt1()
         return SendPingReply(
             fps,
             challengeA,

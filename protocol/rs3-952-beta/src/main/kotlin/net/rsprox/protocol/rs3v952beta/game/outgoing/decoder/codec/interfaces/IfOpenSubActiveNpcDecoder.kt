@@ -15,12 +15,12 @@ internal class IfOpenSubActiveNpcDecoder : ProxyMessageDecoder<IfOpenSubActiveNp
         session: Session,
     ): IfOpenSubActiveNpc {
         // The native handler skips these fixed spans; preserve bytes without inventing XTEA transforms.
+        val reserved0 = List(4) { buffer.g1() }
+        val childId = buffer.g2Alt2()
+        val reserved1 = List(12) { buffer.g1() }
         val npcIndex = buffer.g2Alt2()
-        val reserved0 = List(12) { buffer.g1() }
-        val componentHash = buffer.g4Alt1().toLong() and 0xFFFF_FFFFL
-        val reserved1 = List(4) { buffer.g1() }
+        val componentHash = buffer.g4Alt3().toLong() and 0xFFFF_FFFFL
         val layer = buffer.g1Alt3()
-        val childId = buffer.g2()
         return IfOpenSubActiveNpc(
             legacyWord0 = null,
             npcIndex = npcIndex,

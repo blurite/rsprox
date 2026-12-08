@@ -15,13 +15,14 @@ internal class IfOpenSubActiveObjDecoder : ProxyMessageDecoder<IfOpenSubActiveOb
         session: Session,
     ): IfOpenSubActiveObj {
         // The native handler skips these fixed spans; preserve bytes without inventing XTEA transforms.
-        val childId = buffer.g2Alt2()
-        val layer = buffer.g1()
-        val objId = buffer.g3Alt2()
+        val layer = buffer.g1Alt3()
         val reserved0 = List(8) { buffer.g1() }
-        val componentHash = buffer.g4Alt3().toLong() and 0xFFFF_FFFFL
-        val coord = buffer.g4()
-        val reserved1 = List(8) { buffer.g1() }
+        val childId = buffer.g2Alt1()
+        val reserved1 = List(4) { buffer.g1() }
+        val objId = buffer.g3Alt1()
+        val componentHash = buffer.g4Alt1().toLong() and 0xFFFF_FFFFL
+        val reserved2 = List(4) { buffer.g1() }
+        val coord = buffer.g4Alt1()
         return IfOpenSubActiveObj(
             componentHash = componentHash,
             childId = childId,
@@ -32,7 +33,7 @@ internal class IfOpenSubActiveObjDecoder : ProxyMessageDecoder<IfOpenSubActiveOb
             extra2 = null,
             extra3 = null,
             extra4 = null,
-            reserved = reserved0 + reserved1,
+            reserved = reserved0 + reserved1 + reserved2,
         )
     }
 }

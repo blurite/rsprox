@@ -14,8 +14,8 @@ internal class IfSetTextFontDecoder : ProxyMessageDecoder<IfSetTextFont> {
         buffer: JagByteBuf,
         session: Session,
     ): IfSetTextFont {
-        val componentHash = buffer.g4Alt2().toLong() and 0xFFFF_FFFFL
-        val fontId = buffer.g4Alt3()
+        val fontId = buffer.g4Alt2()
+        val componentHash = buffer.g4().toLong() and 0xFFFF_FFFFL
         return IfSetTextFont(
             componentHash,
             fontId,

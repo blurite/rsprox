@@ -14,9 +14,9 @@ internal class PointLightColourDecoder : ProxyMessageDecoder<PointLightColour> {
         buffer: JagByteBuf,
         session: Session,
     ): PointLightColour {
-        val colour = buffer.g4Alt3()
-        val duration = buffer.g2Alt1()
-        val id = buffer.g2Alt1().toShort().toInt()
+        val colour = buffer.g4Alt2()
+        val duration = buffer.g2()
+        val id = buffer.g2Alt3().toShort().toInt()
         return PointLightColour(colour, duration, id)
     }
 }

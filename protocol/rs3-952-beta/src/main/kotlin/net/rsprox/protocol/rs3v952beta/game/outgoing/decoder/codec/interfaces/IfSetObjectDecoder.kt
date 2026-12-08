@@ -14,9 +14,9 @@ internal class IfSetObjectDecoder : ProxyMessageDecoder<IfSetObject> {
         buffer: JagByteBuf,
         session: Session,
     ): IfSetObject {
-        val rawObjId = buffer.g3Alt2()
-        val componentHash = buffer.g4Alt3().toLong() and 0xFFFFFFFFL
         val count = buffer.g4Alt3()
+        val rawObjId = buffer.g3()
+        val componentHash = buffer.g4Alt1().toLong() and 0xFFFFFFFFL
         val objId = if (rawObjId == 0xFFFFFF) -1 else rawObjId
         return IfSetObject(
             componentHash,

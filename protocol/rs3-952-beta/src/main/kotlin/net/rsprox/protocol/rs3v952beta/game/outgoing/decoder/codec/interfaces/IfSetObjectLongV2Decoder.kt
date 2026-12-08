@@ -14,10 +14,10 @@ internal class IfSetObjectLongV2Decoder : ProxyMessageDecoder<IfSetObjectLongV2>
         buffer: JagByteBuf,
         session: Session,
     ): IfSetObjectLongV2 {
+        val quantityHigh = buffer.g4Alt1().toLong()
+        val quantityLow = buffer.g4Alt1().toLong() and 0xFFFF_FFFFL
+        val componentHash = buffer.g4Alt3().toLong() and 0xFFFF_FFFFL
         val rawObjId = buffer.g3Alt1()
-        val componentHash = buffer.g4Alt1().toLong() and 0xFFFF_FFFFL
-        val quantityHigh = buffer.g4Alt3().toLong()
-        val quantityLow = buffer.g4Alt3().toLong() and 0xFFFF_FFFFL
         val quantity = (quantityHigh shl 32) or quantityLow
         val objId = if (rawObjId == 0xFFFFFF) -1 else rawObjId
         return IfSetObjectLongV2(

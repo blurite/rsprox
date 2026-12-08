@@ -15,13 +15,14 @@ internal class SpotanimSpecificV2Decoder : ProxyMessageDecoder<SpotanimSpecificV
         buffer: JagByteBuf,
         session: Session,
     ): SpotanimSpecificV2 {
-        val height = buffer.g2sAlt2()
-        val rotationFlags = buffer.g1Alt2()
-        val id = buffer.g2Alt3().let { if (it == 65535) -1 else it }
-        val offset = ProjectileOffset(buffer.g3Alt1())
-        val target = buffer.g4()
-        val packedDelay = buffer.g2Alt3()
-        val slot = buffer.g1Alt2()
+        val target = buffer.g4Alt2()
+        val packedDelay = buffer.g2Alt1()
+        val slot = buffer.g1Alt1()
+        val rotationFlags = buffer.g1Alt1()
+        val packedOffset = buffer.g3Alt3()
+        val id = buffer.g2Alt2().let { if (it == 65535) -1 else it }
+        val height = buffer.g2s()
+        val offset = ProjectileOffset(packedOffset)
         return SpotanimSpecificV2(
             target,
             rotationFlags,

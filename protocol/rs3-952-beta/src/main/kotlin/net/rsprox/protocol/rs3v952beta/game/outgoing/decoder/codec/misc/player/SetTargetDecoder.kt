@@ -14,7 +14,7 @@ internal class SetTargetDecoder : ProxyMessageDecoder<SetTarget> {
         buffer: JagByteBuf,
         session: Session,
     ): SetTarget {
-        val target = buffer.g3Alt3()
+        val target = buffer.g3()
         return SetTarget(
             target,
         )

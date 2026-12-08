@@ -14,10 +14,10 @@ internal class NpcSaySpecificDecoder : ProxyMessageDecoder<NpcSaySpecific> {
         buffer: JagByteBuf,
         session: Session,
     ): NpcSaySpecific {
+        val npcIndex = buffer.g2Alt2()
         val effect = buffer.g1Alt2()
         val text = buffer.gjstr()
-        val npcIndex = buffer.g2Alt3()
-        val colour = buffer.g1Alt3()
+        val colour = buffer.g1Alt1()
         return NpcSaySpecific(text, colour, npcIndex, effect)
     }
 }

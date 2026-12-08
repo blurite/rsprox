@@ -15,7 +15,7 @@ internal class IfMoveSubDecoder : ProxyMessageDecoder<IfMoveSub> {
         session: Session,
     ): IfMoveSub {
         val source = buffer.g4Alt2().toLong() and 0xFFFF_FFFFL
-        val destination = buffer.g4Alt3().toLong() and 0xFFFF_FFFFL
+        val destination = buffer.g4Alt1().toLong() and 0xFFFF_FFFFL
         return IfMoveSub(
             destination,
             source,

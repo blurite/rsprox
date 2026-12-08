@@ -7,8 +7,8 @@ internal enum class GameZoneProt(
     override val opcode: Int,
     override val size: Int,
 ) : ClientProt {
-    SOUND_AREA_V2(3, 11),
-    OBJ_REVEAL_V3(7, Prot.VAR_BYTE),
-    OBJ_REVEAL(12, 8),
-    OBJ_ADD_V2(20, 6),
+    OBJ_REVEAL(4, 8),
+    SOUND_AREA_V2(6, 11),
+    OBJ_ADD_V2(9, 6),
+    OBJ_REVEAL_V3(20, Prot.VAR_BYTE),
 }

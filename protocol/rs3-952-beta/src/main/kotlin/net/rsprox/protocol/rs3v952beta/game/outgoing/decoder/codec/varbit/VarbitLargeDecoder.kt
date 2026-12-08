@@ -15,8 +15,8 @@ internal class VarbitLargeDecoder : ProxyMessageDecoder<VarbitLarge> {
         buffer: JagByteBuf,
         session: Session,
     ): VarbitLarge {
-        val value = buffer.g4Alt2()
-        val id = buffer.g2Alt3()
+        val value = buffer.g4()
+        val id = buffer.g2Alt1()
         session.updateNpcMorphVarbit(id, value)
         return VarbitLarge(
             id,

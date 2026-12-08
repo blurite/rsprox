@@ -14,8 +14,8 @@ internal class VarcLargeDecoder : ProxyMessageDecoder<VarcLarge> {
         buffer: JagByteBuf,
         session: Session,
     ): VarcLarge {
-        val value = buffer.g4Alt2()
         val id = buffer.g2Alt1()
+        val value = buffer.g4Alt2()
         return VarcLarge(
             id,
             value,

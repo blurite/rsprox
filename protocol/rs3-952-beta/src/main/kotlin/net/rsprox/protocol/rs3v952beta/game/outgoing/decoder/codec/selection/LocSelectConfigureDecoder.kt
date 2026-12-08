@@ -14,11 +14,11 @@ internal class LocSelectConfigureDecoder : ProxyMessageDecoder<LocSelectConfigur
         buffer: JagByteBuf,
         session: Session,
     ): LocSelectConfigure {
-        val enabled = buffer.g1Alt2() == 1
-        val count = buffer.g1()
-        val id = buffer.g4Alt3()
         val to = buffer.g4Alt2()
         val from = buffer.g4Alt1()
+        val count = buffer.g1Alt2()
+        val id = buffer.g4Alt2()
+        val enabled = buffer.g1Alt2() == 1
         return LocSelectConfigure(
             id,
             enabled,

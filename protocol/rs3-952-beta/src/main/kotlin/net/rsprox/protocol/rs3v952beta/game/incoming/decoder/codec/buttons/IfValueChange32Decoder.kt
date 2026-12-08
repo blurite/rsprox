@@ -14,9 +14,9 @@ internal class IfValueChange32Decoder(
         session: Session,
     ): IfValueChange32 {
         val value = buffer.g4Alt1()
-        val sub = buffer.g2()
-        val combinedId = buffer.g4Alt3()
+        val combinedId = buffer.g4Alt2()
         val flags = buffer.g1Alt2()
+        val sub = buffer.g2()
         return IfValueChange32(
             value,
             sub,

@@ -13,12 +13,12 @@ internal class IfButtonDDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): IfButtonD {
-        val targetObj = buffer.g3Alt2()
-        val sourceSub = buffer.g2()
-        val sourceObj = buffer.g3Alt2()
-        val targetSub = buffer.g2()
         val targetCombinedId = buffer.g4()
-        val sourceCombinedId = buffer.g4Alt1()
+        val targetSub = buffer.g2()
+        val sourceObj = buffer.g3()
+        val sourceSub = buffer.g2Alt2()
+        val targetObj = buffer.g3Alt1()
+        val sourceCombinedId = buffer.g4()
         return IfButtonD(
             sourceSub,
             sourceCombinedId,

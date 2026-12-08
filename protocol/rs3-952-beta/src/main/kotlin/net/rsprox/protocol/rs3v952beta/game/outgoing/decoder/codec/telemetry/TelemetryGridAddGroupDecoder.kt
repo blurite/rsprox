@@ -14,8 +14,8 @@ internal class TelemetryGridAddGroupDecoder : ProxyMessageDecoder<TelemetryGridA
         buffer: JagByteBuf,
         session: Session,
     ): TelemetryGridAddGroup {
-        val id = buffer.g4()
-        val index = buffer.g1Alt2()
+        val index = buffer.g1Alt3()
+        val id = buffer.g4Alt2()
         return TelemetryGridAddGroup(
             id,
             index,

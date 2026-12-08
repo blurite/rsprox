@@ -13,8 +13,8 @@ internal class ResumePauseButtonDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): ResumePauseButton {
+        val combinedId = buffer.g4Alt2()
         val sub = buffer.g2Alt2()
-        val combinedId = buffer.g4()
         return ResumePauseButton(
             combinedId,
             sub,

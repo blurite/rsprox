@@ -14,10 +14,10 @@ internal class IfSetRecolDecoder : ProxyMessageDecoder<IfSetRecol> {
         buffer: JagByteBuf,
         session: Session,
     ): IfSetRecol {
-        val index = buffer.g1()
+        val index = buffer.g1Alt1()
         val destination = buffer.g2Alt3()
-        val source = buffer.g2Alt3()
-        val componentHash = buffer.g4Alt3().toLong() and 0xFFFF_FFFFL
+        val source = buffer.g2Alt1()
+        val componentHash = buffer.g4Alt2().toLong() and 0xFFFF_FFFFL
         return IfSetRecol(index, componentHash, destination, source)
     }
 }

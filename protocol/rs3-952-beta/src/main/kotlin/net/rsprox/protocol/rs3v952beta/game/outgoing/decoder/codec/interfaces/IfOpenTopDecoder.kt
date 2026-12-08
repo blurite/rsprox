@@ -15,9 +15,8 @@ internal class IfOpenTopDecoder : ProxyMessageDecoder<IfOpenTop> {
         session: Session,
     ): IfOpenTop {
         // The native handler skips these fixed spans; preserve bytes without inventing XTEA transforms.
-        val reserved0 = List(9) { buffer.g1() }
-        val interfaceId = buffer.g2Alt1()
-        val reserved1 = List(8) { buffer.g1() }
-        return IfOpenTop(interfaceId = interfaceId, reserved = reserved0 + reserved1)
+        val interfaceId = buffer.g2Alt3()
+        val reserved = List(17) { buffer.g1() }
+        return IfOpenTop(interfaceId = interfaceId, reserved = reserved)
     }
 }

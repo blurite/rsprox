@@ -15,9 +15,9 @@ internal class IfPlayerDecoder(
         session: Session,
     ): IfPlayer {
         val crmName = buffer.readNativeString()
-        val operation = buffer.g1Alt1()
+        val operation = buffer.g1Alt2()
+        val sub = buffer.g2()
         val combinedId = buffer.g4()
-        val sub = buffer.g2Alt2()
         val crmType = buffer.g1Alt2()
         return IfPlayer(
             crmName,

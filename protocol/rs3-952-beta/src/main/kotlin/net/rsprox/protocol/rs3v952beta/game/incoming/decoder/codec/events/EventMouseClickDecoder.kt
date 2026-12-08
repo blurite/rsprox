@@ -14,7 +14,7 @@ internal class EventMouseClickDecoder(
         session: Session,
     ): EventMouseClick {
         val buttonAndDelta = buffer.g2Alt3()
-        val packedPosition = buffer.g4Alt2()
+        val packedPosition = buffer.g4()
         return EventMouseClick(
             packedPosition,
             buttonAndDelta,

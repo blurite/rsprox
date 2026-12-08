@@ -15,8 +15,8 @@ internal class UpdateInvStopTransmitDecoder : ProxyMessageDecoder<UpdateInvStopT
         session: Session,
     ): UpdateInvStopTransmit {
         // Only bit zero is consumed natively; all byte variants agree on that bit.
-        val inventoryId = buffer.g2Alt1()
         val flags = buffer.g1()
+        val inventoryId = buffer.g2Alt1()
         return UpdateInvStopTransmit(
             inventoryId,
             flags,

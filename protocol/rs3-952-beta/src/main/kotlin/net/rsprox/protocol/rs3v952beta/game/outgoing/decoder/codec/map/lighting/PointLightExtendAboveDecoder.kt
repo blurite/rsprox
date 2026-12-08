@@ -14,8 +14,8 @@ internal class PointLightExtendAboveDecoder : ProxyMessageDecoder<PointLightExte
         buffer: JagByteBuf,
         session: Session,
     ): PointLightExtendAbove {
-        val mode = buffer.g1Alt3()
         val id = buffer.g2().toShort().toInt()
+        val mode = buffer.g1Alt1()
         return PointLightExtendAbove(id, mode)
     }
 }

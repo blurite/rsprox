@@ -14,9 +14,9 @@ internal class IfSetPositionDecoder : ProxyMessageDecoder<IfSetPosition> {
         buffer: JagByteBuf,
         session: Session,
     ): IfSetPosition {
+        val x = buffer.g2sAlt2()
+        val y = buffer.g2s()
         val componentHash = buffer.g4Alt3().toLong() and 0xFFFF_FFFFL
-        val x = buffer.g2s()
-        val y = buffer.g2sAlt3()
         return IfSetPosition(
             componentHash,
             x,

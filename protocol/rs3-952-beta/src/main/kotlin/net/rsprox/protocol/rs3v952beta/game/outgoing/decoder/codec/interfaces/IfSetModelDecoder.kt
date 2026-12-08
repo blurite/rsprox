@@ -14,8 +14,8 @@ internal class IfSetModelDecoder : ProxyMessageDecoder<IfSetModel> {
         buffer: JagByteBuf,
         session: Session,
     ): IfSetModel {
-        val modelId = buffer.g4()
-        val componentHash = buffer.g4Alt1().toLong() and 0xFFFF_FFFFL
+        val componentHash = buffer.g4().toLong() and 0xFFFF_FFFFL
+        val modelId = buffer.g4Alt2()
         return IfSetModel(
             componentHash,
             modelId,

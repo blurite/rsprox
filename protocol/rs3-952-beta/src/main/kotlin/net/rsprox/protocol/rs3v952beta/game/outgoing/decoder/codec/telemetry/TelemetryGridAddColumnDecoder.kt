@@ -14,9 +14,9 @@ internal class TelemetryGridAddColumnDecoder : ProxyMessageDecoder<TelemetryGrid
         buffer: JagByteBuf,
         session: Session,
     ): TelemetryGridAddColumn {
-        val index = buffer.g1Alt3()
-        val id = buffer.g4Alt2()
-        val group = buffer.g1Alt2()
+        val group = buffer.g1Alt3()
+        val index = buffer.g1Alt2()
+        val id = buffer.g4()
         return TelemetryGridAddColumn(
             group,
             id,

@@ -14,11 +14,11 @@ internal class CamShakeDecoder : ProxyMessageDecoder<CamShake> {
         buffer: JagByteBuf,
         session: Session,
     ): CamShake {
-        val frequency = buffer.g1()
-        val randomAmplitude = buffer.g1Alt2()
-        val duration = buffer.g2Alt2()
-        val sineAmplitude = buffer.g1Alt2()
-        val axis = buffer.g1Alt2()
+        val duration = buffer.g2()
+        val sineAmplitude = buffer.g1()
+        val frequency = buffer.g1Alt2()
+        val axis = buffer.g1Alt3()
+        val randomAmplitude = buffer.g1Alt3()
         return CamShake(
             axis,
             randomAmplitude,

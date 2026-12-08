@@ -15,7 +15,7 @@ internal class IfSetTextAntiMacroDecoder : ProxyMessageDecoder<IfSetTextAntiMacr
         session: Session,
     ): IfSetTextAntiMacro {
         val componentHash = buffer.g4().toLong() and 0xFFFF_FFFFL
-        val enabled = buffer.g1Alt3() == 1
+        val enabled = buffer.g1Alt2() == 1
         return IfSetTextAntiMacro(
             componentHash,
             enabled,

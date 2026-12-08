@@ -15,9 +15,9 @@ internal class NpcHeadiconSpecificDecoder : ProxyMessageDecoder<NpcHeadiconSpeci
         session: Session,
     ): NpcHeadiconSpecific {
         val spriteIndex = buffer.g2Alt1().toShort().toInt()
-        val slot = buffer.g1Alt2()
         val npcIndex = buffer.g2()
-        val id = buffer.g4Alt3()
+        val slot = buffer.g1Alt2()
+        val id = buffer.g4Alt2()
         return NpcHeadiconSpecific(
             slot,
             id,

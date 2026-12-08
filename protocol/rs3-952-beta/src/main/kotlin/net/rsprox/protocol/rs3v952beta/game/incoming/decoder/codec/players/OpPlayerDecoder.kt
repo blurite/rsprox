@@ -15,7 +15,7 @@ internal class OpPlayerDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): OpPlayer {
-        val index = buffer.g2Alt3()
+        val index = buffer.g2()
         val run = (buffer.g1() and 1) != 0
         return OpPlayer(
             index,

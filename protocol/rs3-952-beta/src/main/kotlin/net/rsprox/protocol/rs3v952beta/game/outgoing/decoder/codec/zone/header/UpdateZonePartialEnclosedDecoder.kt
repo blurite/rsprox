@@ -35,16 +35,16 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
         buffer: JagByteBuf,
         session: Session,
     ): UpdateZonePartialEnclosed {
-        val zoneZ = buffer.g1Alt1().toByte().toInt()
-        val level = buffer.g1()
-        val zoneX = buffer.g1Alt1().toByte().toInt()
+        val zoneZ = buffer.g1sAlt3()
+        val level = buffer.g1Alt1()
+        val zoneX = buffer.g1s()
         val packets =
             buildList {
                 while (buffer.isReadable) {
                     val selector = buffer.g1()
                     val decoder =
                         requireNotNull(decoders[selector]) {
-                            "Unverified or invalid revision 952 zone selector $selector at byte ${buffer.buffer.readerIndex() - 1}"
+                            "Invalid 952 beta zone selector $selector at byte ${buffer.buffer.readerIndex() - 1}"
                         }
                     add(decoder.decode(buffer, session) as IncomingServerGameMessage)
                 }
@@ -53,30 +53,29 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
     }
 
     private companion object {
-        // Selectors come from the revision 952 native dispatcher.
         val decoders: Map<Int, ProxyMessageDecoder<*>> =
             mapOf(
-                0 to MapProjAnimHalfsqV2Decoder(),
-                1 to ObjDelDecoder(),
-                2 to LocCustomiseDecoder(),
-                3 to SoundAreaV2Decoder(),
-                4 to ObjCountV3Decoder(),
-                5 to ObjAddV3Decoder(),
-                6 to LocDelDecoder(),
-                7 to ObjRevealV3Decoder(),
-                8 to MapAnimV2Decoder(),
-                9 to MapProjAnimHalfsqDecoder(),
-                10 to MapProjAnimDecoder(),
-                11 to MapAnimV1Decoder(),
-                12 to ObjRevealDecoder(),
-                13 to SoundAreaV1Decoder(),
-                14 to ObjCountV2Decoder(),
-                15 to LocAnimDecoder(),
+                0 to LocAddChangeDecoder(),
+                1 to LocDelDecoder(),
+                2 to MapAnimV2Decoder(),
+                3 to MapProjAnimHalfsqV2Decoder(),
+                4 to ObjRevealDecoder(),
+                5 to MapAnimV1Decoder(),
+                6 to SoundAreaV2Decoder(),
+                7 to MapProjAnimDecoder(),
+                8 to ObjAddV3Decoder(),
+                9 to ObjAddV2Decoder(),
+                10 to LocAnimDecoder(),
+                11 to ObjCountV2Decoder(),
+                12 to LocCustomiseDecoder(),
+                13 to MapProjAnimV2Decoder(),
+                14 to LocPrefetchDecoder(),
+                15 to MapProjAnimHalfsqDecoder(),
                 16 to LocPrefetchDecoder(),
-                17 to LocAddChangeDecoder(),
-                18 to MapProjAnimV2Decoder(),
-                19 to LocPrefetchDecoder(),
-                20 to ObjAddV2Decoder(),
+                17 to ObjDelDecoder(),
+                18 to SoundAreaV1Decoder(),
+                19 to ObjCountV3Decoder(),
+                20 to ObjRevealV3Decoder(),
             )
     }
 }

@@ -15,8 +15,8 @@ internal class VarcSmallDecoder : ProxyMessageDecoder<VarcSmall> {
         session: Session,
     ): VarcSmall {
         // Native sign-extends after the byte negation, including 0x80 -> -128.
-        val value = buffer.g1Alt2().toByte().toInt()
-        val id = buffer.g2()
+        val id = buffer.g2Alt3()
+        val value = buffer.g1Alt1().toByte().toInt()
         return VarcSmall(
             id,
             value,

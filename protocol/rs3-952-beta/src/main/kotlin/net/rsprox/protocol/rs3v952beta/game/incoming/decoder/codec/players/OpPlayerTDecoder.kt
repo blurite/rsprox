@@ -13,11 +13,11 @@ internal class OpPlayerTDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): OpPlayerT {
-        val index = buffer.g2Alt1()
-        val selectedObj = buffer.g3()
+        val index = buffer.g2Alt3()
+        val selectedObj = buffer.g3Alt3()
         val selectedSub = buffer.g2Alt1()
-        val controlKey = buffer.g1Alt3()
-        val selectedCombinedId = buffer.g4Alt3()
+        val controlKey = buffer.g1()
+        val selectedCombinedId = buffer.g4()
         return OpPlayerT(
             controlKey,
             index,

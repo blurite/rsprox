@@ -14,8 +14,8 @@ internal class ChatFilterSettingsDecoder : ProxyMessageDecoder<ChatFilterSetting
         buffer: JagByteBuf,
         session: Session,
     ): ChatFilterSettings {
-        val filterSlot1 = buffer.g1Alt3()
         val filterSlot0 = buffer.g1Alt1()
+        val filterSlot1 = buffer.g1Alt1()
         return ChatFilterSettings(
             filterSlot1,
             filterSlot0,

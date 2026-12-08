@@ -14,8 +14,8 @@ internal class VarcStrSmallDecoder : ProxyMessageDecoder<VarcStrSmall> {
         buffer: JagByteBuf,
         session: Session,
     ): VarcStrSmall {
-        val id = buffer.g2()
         val value = buffer.gjstr()
+        val id = buffer.g2Alt3()
         return VarcStrSmall(
             id,
             value,
