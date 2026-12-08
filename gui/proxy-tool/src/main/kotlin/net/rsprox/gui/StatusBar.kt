@@ -59,7 +59,7 @@ public class StatusBar(
         layout =
             MigLayout(
                 "ins 0 n n n, hidemode 3",
-                "[fill][fill][fill][fill]push[fill][fill][fill][]",
+                "[fill][fill][fill][fill][]push[fill][fill][fill]",
                 "[bottom][]",
             )
 
@@ -69,10 +69,10 @@ public class StatusBar(
         add(observationStatus)
         add(userLabel)
         add(worldLabel)
+        add(errorButton)
         add(TranscriptionStatusBarPanel(transcriptionManager))
         add(bandInLabel)
         add(bandOutLabel)
-        add(errorButton)
 
         updateUser("")
         updateWorld("")
