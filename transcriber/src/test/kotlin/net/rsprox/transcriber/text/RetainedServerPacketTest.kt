@@ -47,6 +47,7 @@ import net.rsprox.shared.filters.RegexFilter
 import net.rsprox.shared.property.NopSymbolDictionary
 import net.rsprox.shared.property.OmitFilteredPropertyTreeFormatter
 import net.rsprox.shared.property.PropertyFormatterCollection
+import net.rsprox.shared.property.PropertyTreeFormatter
 import net.rsprox.shared.property.RootProperty
 import net.rsprox.shared.property.SymbolDictionary
 import net.rsprox.shared.property.regular.Rs3GamevalProperty
@@ -54,6 +55,7 @@ import net.rsprox.shared.settings.NopSettingSet
 import net.rsprox.shared.settings.Setting
 import net.rsprox.shared.settings.SettingSet
 import net.rsprox.shared.settings.SettingSetStore
+import net.rsprox.transcriber.MessageConsumer
 import net.rsprox.transcriber.prot.GameServerProt
 import net.rsprox.transcriber.rs3.state.Rs3Npc
 import net.rsprox.transcriber.rs3.state.Rs3Player
@@ -70,6 +72,45 @@ import kotlin.test.assertTrue
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerUpdateType as OsrsPlayerUpdateType
 
 class RetainedServerPacketTest {
+    @Test
+    fun `retained UI can skip legacy rows while a text consumer still receives them`() {
+        val fixture = Fixture()
+        fixture.enabled += PropertyFilter.IF_SETTEXT
+        fixture.state.currentProt = "IF_SETTEXT"
+        val packet = IfSetText(162, 36, "Enter the Theatre")
+        val expected = listOf("[if_settext] com=162:36, text=\"Enter the Theatre\"")
+        val monitor = CaptureMonitor(needsLegacyTranscript = false)
+        val live = fixture.textTranscriber(monitor)
+
+        assertTrue(live.onTranscribeStart())
+        live.ifSetText(packet)
+        live.onTranscribeEnd()
+
+        assertTrue(monitor.published.isEmpty())
+        assertEquals(expected, fixture.format(fixture.project(monitor.captured.single())))
+
+        val lines = mutableListOf<String>()
+        val textConsumer =
+            object : MessageConsumer {
+                override fun consume(
+                    formatter: PropertyTreeFormatter,
+                    cycle: Int,
+                    property: RootProperty,
+                ) {
+                    lines += formatter.format(property)
+                }
+
+                override fun close() {
+                }
+            }
+        val withText = fixture.textTranscriber(monitor, listOf(textConsumer))
+        assertTrue(withText.onTranscribeStart())
+        withText.ifSetText(packet)
+        withText.onTranscribeEnd()
+
+        assertEquals(expected, lines)
+    }
+
     @Test
     fun `osrs actor indicators can be toggled on captured extended info`() {
         val fixture = Fixture(cache = only<Cache>("getNpcType") { null })
@@ -1037,6 +1078,7 @@ class RetainedServerPacketTest {
 
     private class CaptureMonitor(
         override val retainsTranscript: Boolean = true,
+        override val needsLegacyTranscript: Boolean = true,
     ) : SessionMonitor<Unit> by only<SessionMonitor<Unit>>("unused", { error("Unexpected monitor event") }),
         RetainedTranscriptMonitor {
         val captured = mutableListOf<RetainedTranscriptEntry>()
@@ -1124,11 +1166,14 @@ class RetainedServerPacketTest {
             return entry.view(filterSet, settingSet, formatter, reveal)
         }
 
-        fun textTranscriber(monitor: CaptureMonitor): TextTranscriber {
+        fun textTranscriber(
+            monitor: CaptureMonitor,
+            consumers: List<MessageConsumer> = emptyList(),
+        ): TextTranscriber {
             return TextTranscriber(
                 CacheProvider { cache },
                 state,
-                MonitoredMessageConsumerContainer(TextMessageConsumerContainer(emptyList()), monitor),
+                MonitoredMessageConsumerContainer(TextMessageConsumerContainer(consumers), monitor),
                 formatter,
                 filterStore,
                 settingStore,

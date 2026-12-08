@@ -9,6 +9,12 @@ import net.rsprox.transcriber.MessageConsumerContainer
 public open class TextMessageConsumerContainer(
     private val consumers: List<MessageConsumer>,
 ) : MessageConsumerContainer {
+    internal val hasConsumers: Boolean
+        get() {
+            // A subclass can consume properties by overriding publish.
+            return consumers.isNotEmpty() || javaClass != TextMessageConsumerContainer::class.java
+        }
+
     override fun publish(
         formatter: PropertyTreeFormatter,
         cycle: Int,

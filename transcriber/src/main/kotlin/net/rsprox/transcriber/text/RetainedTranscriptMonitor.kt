@@ -15,6 +15,12 @@ public interface RetainedTranscriptMonitor {
             return true
         }
 
+    /** Whether the monitor also consumes projected properties through the legacy callback. */
+    public val needsLegacyTranscript: Boolean
+        get() {
+            return true
+        }
+
     public fun onRetainedTranscript(
         cycle: Int,
         entry: RetainedTranscriptEntry,

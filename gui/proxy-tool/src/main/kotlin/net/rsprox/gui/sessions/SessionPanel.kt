@@ -701,6 +701,8 @@ public class SessionPanel private constructor(
     private inner class UiSessionMonitor :
         SessionMonitor<BinaryHeader>,
         RetainedTranscriptMonitor {
+        override val needsLegacyTranscript: Boolean = false
+
         private var sessionStreamNode: StreamTreeTableNode? = null
         private var lastCacheProvider: CacheProvider? = null
         private val formatter =

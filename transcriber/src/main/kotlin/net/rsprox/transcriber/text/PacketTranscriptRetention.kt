@@ -91,7 +91,7 @@ internal class PacketTranscriptRetention {
     fun publish(
         cycle: Int,
         roots: List<RootProperty>,
-        projection: ServerTranscriptProjection,
+        projection: ServerTranscriptProjection?,
     ): List<RootProperty> {
         val consumer = monitor ?: return roots
         val packets =
@@ -106,6 +106,12 @@ internal class PacketTranscriptRetention {
             }
         val hideWhen = packetVisibilitySetting
         begin()
+        if (projection == null) {
+            for (packet in packets) {
+                consumer.onRetainedTranscript(cycle, RetainedTranscriptEntry(packet, hideWhen))
+            }
+            return emptyList()
+        }
         return buildList {
             for (packet in packets) {
                 consumer.onRetainedTranscript(cycle, RetainedTranscriptEntry(packet, hideWhen))

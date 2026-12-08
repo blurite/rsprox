@@ -65,10 +65,10 @@ public class TextTranscriber private constructor(
     )
 
     override val cache: Cache = cacheProvider.get()
+    private val monitoredConsumers = consumers as? MonitoredMessageConsumerContainer
 
     init {
-        sessionState.retainedTranscript.monitor =
-            (consumers as? MonitoredMessageConsumerContainer)?.retainedTranscriptMonitor
+        sessionState.retainedTranscript.monitor = monitoredConsumers?.retainedTranscriptMonitor
     }
 
     override fun onTranscribeStart(): Boolean {
@@ -87,11 +87,13 @@ public class TextTranscriber private constructor(
         val root =
             if (retained.enabled) {
                 sessionState.root = mutableListOf()
-                retained.publish(
-                    cycle,
-                    properties,
-                    ServerTranscriptProjection(filterSetStore.getActive(), settingSetStore::getActive, formatter),
-                )
+                val projection =
+                    if (monitoredConsumers?.needsLegacyTranscript != false) {
+                        ServerTranscriptProjection(filterSetStore.getActive(), settingSetStore::getActive, formatter)
+                    } else {
+                        null
+                    }
+                retained.publish(cycle, properties, projection)
             } else {
                 properties
             }

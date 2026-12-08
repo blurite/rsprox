@@ -46,6 +46,11 @@ public class Rs3SessionMonitor(
             return retainedListener != null
         }
 
+    override val needsLegacyTranscript: Boolean
+        get() {
+            return !retainsTranscript && listener != null
+        }
+
     @Volatile
     public var state: State = State()
         private set
