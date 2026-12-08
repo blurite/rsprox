@@ -34,7 +34,6 @@ import net.rsprox.shared.property.Property
 import net.rsprox.shared.property.RootProperty
 import net.rsprox.shared.property.any
 import net.rsprox.shared.property.boolean
-import net.rsprox.shared.property.coordGridProperty
 import net.rsprox.shared.property.filteredBoolean
 import net.rsprox.shared.property.filteredInt
 import net.rsprox.shared.property.filteredScriptVarType
@@ -45,7 +44,6 @@ import net.rsprox.shared.property.identifiedNpc
 import net.rsprox.shared.property.identifiedPlayer
 import net.rsprox.shared.property.int
 import net.rsprox.shared.property.namedEnum
-import net.rsprox.shared.property.regular.ScriptVarTypeProperty
 import net.rsprox.shared.property.scriptVarType
 import net.rsprox.shared.property.shortPlayer
 import net.rsprox.shared.property.string
@@ -95,36 +93,33 @@ public class TextPlayerInfoTranscriber(
     private fun Property.npc(index: Int): ChildProperty<*> {
         val world = sessionState.getActiveWorld()
         val npc = world.getNpcOrNull(index) ?: return unidentifiedNpc(index)
-        val finalIndex =
-            if (settings[Setting.HIDE_NPC_INDICES]) {
-                Int.MIN_VALUE
-            } else {
-                index
-            }
+        val finalIndex = sessionState.retainedTranscript.actorIndex(index, settings, Setting.HIDE_NPC_INDICES)
         val multinpc = sessionState.resolveMultinpc(npc.id, cache)
-        val coord = sessionState.getActiveWorld().getInstancedCoordOrSelf(npc.coord)
+        val coordinate = world.captureInstanceCoord(npc.coord)
         val angle = npc.angle
-        return if (multinpc != null) {
-            identifiedMultinpc(
-                finalIndex,
-                npc.id,
-                multinpc.id,
-                multinpc.name,
-                coord.level,
-                coord.x,
-                coord.z,
-                angle,
-            )
-        } else {
-            identifiedNpc(
-                finalIndex,
-                npc.id,
-                npc.name ?: "null",
-                coord.level,
-                coord.x,
-                coord.z,
-                angle,
-            )
+        return appendInstanceCoordinate(coordinate, settings, sessionState.retainedTranscript.enabled) { coord ->
+            if (multinpc != null) {
+                identifiedMultinpc(
+                    finalIndex,
+                    npc.id,
+                    multinpc.id,
+                    multinpc.name,
+                    coord.level,
+                    coord.x,
+                    coord.z,
+                    angle,
+                )
+            } else {
+                identifiedNpc(
+                    finalIndex,
+                    npc.id,
+                    npc.name ?: "null",
+                    coord.level,
+                    coord.x,
+                    coord.z,
+                    angle,
+                )
+            }
         }
     }
 
@@ -133,24 +128,27 @@ public class TextPlayerInfoTranscriber(
         name: String = "player",
     ): ChildProperty<*> {
         val player = sessionState.getPlayerOrNull(index)
-        val finalIndex =
-            if (settings[Setting.PLAYER_HIDE_INDEX]) {
-                Int.MIN_VALUE
-            } else {
-                index
-            }
+        val finalIndex = sessionState.retainedTranscript.actorIndex(index, settings, Setting.PLAYER_HIDE_INDEX)
         return if (player != null) {
-            val coord = sessionState.getActiveWorld().getInstancedCoordOrSelf(player.coord)
-            identifiedPlayer(
-                finalIndex,
-                player.name,
-                coord.level,
-                coord.x,
-                coord.z,
-                name,
-            )
+            val coordinate = sessionState.getActiveWorld().captureInstanceCoord(player.coord)
+            appendInstanceCoordinate(coordinate, settings, sessionState.retainedTranscript.enabled) { coord ->
+                identifiedPlayer(
+                    finalIndex,
+                    player.name,
+                    coord.level,
+                    coord.x,
+                    coord.z,
+                    name,
+                )
+            }
         } else {
             unidentifiedPlayer(index, name)
+        }
+    }
+
+    private fun Property.appendActorIndicator(index: Int) {
+        appendWhenSettingEnabled(Setting.PLAYER_EXT_INFO_INLINE, settings, sessionState.retainedTranscript.enabled) {
+            shortPlayer(index)
         }
     }
 
@@ -177,9 +175,9 @@ public class TextPlayerInfoTranscriber(
     private fun Property.coordGrid(
         name: String,
         coordGrid: CoordGrid,
-    ): ScriptVarTypeProperty<*> {
-        val coord = sessionState.getActiveWorld().getInstancedCoordOrSelf(coordGrid)
-        return coordGridProperty(coord.level, coord.x, coord.z, name)
+    ): ChildProperty<*> {
+        val coordinate = sessionState.getActiveWorld().captureInstanceCoord(coordGrid)
+        return appendInstanceCoordGrid(coordinate, settings, sessionState.retainedTranscript.enabled, name)
     }
 
     override fun playerInfoV2(message: PlayerInfoV2) {
@@ -192,11 +190,13 @@ public class TextPlayerInfoTranscriber(
         val retention = sessionState.retainedTranscript
         val retaining = retention.enabled
         retention.hideEmpty = Setting.PLAYER_INFO_HIDE_EMPTY
-        val localPlayerOnly = settings[Setting.PLAYER_INFO_LOCAL_PLAYER_ONLY]
+        val localPlayerOnly = !retaining && settings[Setting.PLAYER_INFO_LOCAL_PLAYER_ONLY]
+        val localPlayerIndex = sessionState.localPlayerIndex
         val group =
             root.group {
                 for ((index, update) in message.updates) {
-                    if (localPlayerOnly && index != sessionState.localPlayerIndex) continue
+                    if (localPlayerOnly && index != localPlayerIndex) continue
+                    val firstField = children.size
                     when (update) {
                         is PlayerUpdateType.LowResolutionMovement, PlayerUpdateType.LowResolutionIdle -> {
                             // no-op
@@ -268,6 +268,11 @@ public class TextPlayerInfoTranscriber(
                             retention.require(add) {
                                 it[PropertyFilter.PLAYER_ADD] || (hasExtendedInfo && it[PropertyFilter.PLAYER_EXT_INFO])
                             }
+                        }
+                    }
+                    if (retaining && index != localPlayerIndex) {
+                        for (field in firstField until children.size) {
+                            retention.markOtherPlayerUpdate(children[field])
                         }
                     }
                 }
@@ -434,9 +439,7 @@ public class TextPlayerInfoTranscriber(
         player: Player,
         info: ChatExtendedInfo,
     ) {
-        if (settings[Setting.PLAYER_EXT_INFO_INLINE]) {
-            shortPlayer(player.index)
-        }
+        appendActorIndicator(player.index)
         string("text", info.text)
         filteredBoolean("autotyper", info.autotyper)
         filteredInt("colour", info.colour, 0)
@@ -449,9 +452,7 @@ public class TextPlayerInfoTranscriber(
         player: Player,
         info: FaceAngleExtendedInfo,
     ) {
-        if (settings[Setting.PLAYER_EXT_INFO_INLINE]) {
-            shortPlayer(player.index)
-        }
+        appendActorIndicator(player.index)
         int("angle", info.angle)
     }
 
@@ -459,9 +460,7 @@ public class TextPlayerInfoTranscriber(
         player: Player,
         info: FaceExtendedInfo,
     ) {
-        if (settings[Setting.PLAYER_EXT_INFO_INLINE]) {
-            shortPlayer(player.index)
-        }
+        appendActorIndicator(player.index)
         when (val type = info.faceType) {
             is FaceExtendedInfo.AngleFaceType -> {
                 int("angle", type.angle)
@@ -533,9 +532,7 @@ public class TextPlayerInfoTranscriber(
         player: Player,
         info: MoveSpeedExtendedInfo,
     ) {
-        if (settings[Setting.PLAYER_EXT_INFO_INLINE]) {
-            shortPlayer(player.index)
-        }
+        appendActorIndicator(player.index)
         namedEnum("speed", getMoveSpeed(info.speed))
     }
 
@@ -543,9 +540,7 @@ public class TextPlayerInfoTranscriber(
         player: Player,
         info: TemporaryMoveSpeedExtendedInfo,
     ) {
-        if (settings[Setting.PLAYER_EXT_INFO_INLINE]) {
-            shortPlayer(player.index)
-        }
+        appendActorIndicator(player.index)
         namedEnum("speed", getMoveSpeed(info.speed))
     }
 
@@ -553,9 +548,7 @@ public class TextPlayerInfoTranscriber(
         player: Player,
         info: NameExtrasExtendedInfo,
     ) {
-        if (settings[Setting.PLAYER_EXT_INFO_INLINE]) {
-            shortPlayer(player.index)
-        }
+        appendActorIndicator(player.index)
         string("beforename", info.beforeName)
         string("aftername", info.afterName)
         string("afterlevel", info.afterCombatLevel)
@@ -565,9 +558,7 @@ public class TextPlayerInfoTranscriber(
         player: Player,
         info: SayExtendedInfo,
     ) {
-        if (settings[Setting.PLAYER_EXT_INFO_INLINE]) {
-            shortPlayer(player.index)
-        }
+        appendActorIndicator(player.index)
         string("text", info.text)
     }
 
@@ -575,9 +566,7 @@ public class TextPlayerInfoTranscriber(
         player: Player,
         info: SequenceExtendedInfo,
     ) {
-        if (settings[Setting.PLAYER_EXT_INFO_INLINE]) {
-            shortPlayer(player.index)
-        }
+        appendActorIndicator(player.index)
         scriptVarType("id", ScriptVarType.SEQ, info.id.maxUShortToMinusOne())
         filteredInt("delay", info.delay, 0)
     }
@@ -586,22 +575,13 @@ public class TextPlayerInfoTranscriber(
         player: Player,
         info: ExactMoveExtendedInfo,
     ) {
-        if (settings[Setting.PLAYER_EXT_INFO_INLINE]) {
-            shortPlayer(player.index)
-        }
+        appendActorIndicator(player.index)
         val activeWorld = sessionState.getActiveWorld()
-        val baseCoord = activeWorld.getInstancedCoordOrSelf(player.coord)
-        val to1 = CoordGrid(baseCoord.level, baseCoord.x - info.deltaX2, baseCoord.z - info.deltaZ2)
-        coordGridProperty(to1.level, to1.x, to1.z, "to1")
-        val subtractDelay1 = settings[Setting.EXACTMOVE_SUBTRACT_FIRST_DELAY]
-        val labelDelay1 = if (subtractDelay1) "delay" else "delay1"
-        int(labelDelay1, info.delay1)
-        val to2 = CoordGrid(baseCoord.level, baseCoord.x - info.deltaX1, baseCoord.z - info.deltaZ1)
-        coordGridProperty(to2.level, to2.x, to2.z, "to2")
-        if (subtractDelay1) {
-            int("duration", info.delay2 - info.delay1)
-        } else {
-            int("delay2", info.delay2)
+        val baseCoord = activeWorld.captureInstanceCoord(player.coord)
+        val retaining = sessionState.retainedTranscript.enabled
+        appendInstanceCoordGrid(baseCoord.offset(-info.deltaX2, -info.deltaZ2), settings, retaining, "to1")
+        appendExactMoveDelays(info.delay1, info.delay2, settings, retaining) {
+            appendInstanceCoordGrid(baseCoord.offset(-info.deltaX1, -info.deltaZ1), settings, retaining, "to2")
         }
         int("angle", info.direction)
     }
@@ -612,9 +592,7 @@ public class TextPlayerInfoTranscriber(
     ) {
         for (hit in info.hits) {
             group("HIT") {
-                if (settings[Setting.PLAYER_EXT_INFO_INLINE]) {
-                    shortPlayer(player.index)
-                }
+                appendActorIndicator(player.index)
                 scriptVarType("id", ScriptVarType.HITMARK, hit.type)
                 int("value", hit.value)
                 if (hit.soakType != -1) {
@@ -626,9 +604,7 @@ public class TextPlayerInfoTranscriber(
         }
         for (headbar in info.headbars) {
             group("HEADBAR") {
-                if (settings[Setting.PLAYER_EXT_INFO_INLINE]) {
-                    shortPlayer(player.index)
-                }
+                appendActorIndicator(player.index)
                 scriptVarType("id", ScriptVarType.HEADBAR, headbar.type)
                 if (headbar.startFill == -1 &&
                     headbar.endFill == -1 &&
@@ -659,9 +635,7 @@ public class TextPlayerInfoTranscriber(
     ) {
         for (hit in info.hits) {
             group("HIT") {
-                if (settings[Setting.PLAYER_EXT_INFO_INLINE]) {
-                    shortPlayer(player.index)
-                }
+                appendActorIndicator(player.index)
                 scriptVarType("id", ScriptVarType.HITMARK, hit.type)
                 int("value", hit.value)
                 filteredInt("delay", hit.delay, 0)
@@ -676,9 +650,7 @@ public class TextPlayerInfoTranscriber(
     ) {
         for (headbar in info.headbars) {
             group("HEADBAR") {
-                if (settings[Setting.PLAYER_EXT_INFO_INLINE]) {
-                    shortPlayer(player.index)
-                }
+                appendActorIndicator(player.index)
                 scriptVarType("id", ScriptVarType.HEADBAR, headbar.type)
                 if (headbar.startFill == -1 &&
                     headbar.endFill == -1 &&
@@ -707,9 +679,7 @@ public class TextPlayerInfoTranscriber(
         player: Player,
         info: TransparencyExtendedInfo,
     ) {
-        if (settings[Setting.PLAYER_EXT_INFO_INLINE]) {
-            shortPlayer(player.index)
-        }
+        appendActorIndicator(player.index)
         int("start", info.start)
         int("end", info.end)
         int("starttransparency", info.startTransparency and 0xFF)
@@ -721,9 +691,7 @@ public class TextPlayerInfoTranscriber(
         player: Player,
         info: FreezeExtendedInfo,
     ) {
-        if (settings[Setting.PLAYER_EXT_INFO_INLINE]) {
-            shortPlayer(player.index)
-        }
+        appendActorIndicator(player.index)
         int("delay", info.delay)
         int("duration", info.duration)
         boolean("cancelsequence", info.cancelSequence)
@@ -733,9 +701,7 @@ public class TextPlayerInfoTranscriber(
         player: Player,
         info: PlayerResetExtendedInfo,
     ) {
-        if (settings[Setting.PLAYER_EXT_INFO_INLINE]) {
-            shortPlayer(player.index)
-        }
+        appendActorIndicator(player.index)
         int("value", info.value)
     }
 
@@ -743,9 +709,7 @@ public class TextPlayerInfoTranscriber(
         player: Player,
         info: TintingExtendedInfo,
     ) {
-        if (settings[Setting.PLAYER_EXT_INFO_INLINE]) {
-            shortPlayer(player.index)
-        }
+        appendActorIndicator(player.index)
         int("start", info.start)
         int("end", info.end)
         int("hue", info.hue)
@@ -760,9 +724,7 @@ public class TextPlayerInfoTranscriber(
     ) {
         for ((slot, spotanim) in info.spotanims) {
             group("SPOTANIM") {
-                if (settings[Setting.PLAYER_EXT_INFO_INLINE]) {
-                    shortPlayer(player.index)
-                }
+                appendActorIndicator(player.index)
                 filteredInt("slot", slot, 0)
                 scriptVarType("id", ScriptVarType.SPOTANIM, spotanim.id.maxUShortToMinusOne())
                 filteredInt("delay", spotanim.delay, 0)
@@ -779,9 +741,7 @@ public class TextPlayerInfoTranscriber(
         player: Player,
         info: FacePathingEntityExtendedInfo,
     ) {
-        if (settings[Setting.PLAYER_EXT_INFO_INLINE]) {
-            shortPlayer(player.index)
-        }
+        appendActorIndicator(player.index)
         if (info.index == 0xFFFFFF) {
             any<Any>("entity", null)
         } else {
@@ -813,9 +773,7 @@ public class TextPlayerInfoTranscriber(
         player: Player,
         info: AppearanceExtendedInfo,
     ) {
-        if (settings[Setting.PLAYER_EXT_INFO_INLINE]) {
-            shortPlayer(player.index)
-        }
+        appendActorIndicator(player.index)
         appendWhen(PropertyFilter.PLAYER_APPEARANCE_DETAILS) {
             group("DETAILS") {
                 string("name", info.name)

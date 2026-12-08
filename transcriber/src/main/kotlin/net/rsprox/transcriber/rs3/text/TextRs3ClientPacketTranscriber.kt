@@ -99,19 +99,14 @@ import net.rsprox.shared.property.filteredBoolean
 import net.rsprox.shared.property.filteredInt
 import net.rsprox.shared.property.filteredScriptVarType
 import net.rsprox.shared.property.group
-import net.rsprox.shared.property.identifiedPlayer
 import net.rsprox.shared.property.int
 import net.rsprox.shared.property.long
 import net.rsprox.shared.property.regular.AnyProperty
-import net.rsprox.shared.property.regular.ScriptVarTypeProperty
 import net.rsprox.shared.property.script
 import net.rsprox.shared.property.scriptVarType
 import net.rsprox.shared.property.shortNpc
-import net.rsprox.shared.property.shortPlayer
 import net.rsprox.shared.property.string
 import net.rsprox.shared.property.unidentifiedNpc
-import net.rsprox.shared.property.unidentifiedPlayer
-import net.rsprox.shared.settings.Setting
 import net.rsprox.shared.settings.SettingSet
 import net.rsprox.shared.settings.SettingSetStore
 import net.rsprox.transcriber.rs3.interfaces.Rs3ClientPacketTranscriber
@@ -123,13 +118,16 @@ public class TextRs3ClientPacketTranscriber(
     private val settingSetStore: SettingSetStore,
 ) : Rs3ClientPacketTranscriber {
     private val coordinates = Rs3CoordinateProperties(sessionState, settingSetStore)
+    private val entities = Rs3EntityProperties(sessionState, settingSetStore)
 
     private fun Property.coordGrid(
         level: Int,
         x: Int,
         z: Int,
         name: String = "coord",
-    ): ScriptVarTypeProperty<*> = coordinates.append(this, level, x, z, name)
+    ): ChildProperty<*> {
+        return coordinates.append(this, level, x, z, name)
+    }
 
     private val root: RootProperty
         get() =
@@ -157,18 +155,7 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     private fun Property.player(index: Int): ChildProperty<*> {
-        val player = sessionState.getPlayerOrNull(index) ?: return unidentifiedPlayer(index)
-        if (player.name == null || player.level == null || player.x == null || player.z == null) {
-            return shortPlayer(index, player.name)
-        }
-        val finalIndex =
-            if (settings[Setting.PLAYER_HIDE_INDEX]) {
-                Int.MIN_VALUE
-            } else {
-                index
-            }
-        val coord = coordinates.translate(CoordGrid(player.level, player.x, player.z))
-        return identifiedPlayer(finalIndex, player.name, coord.level, coord.x, coord.z)
+        return entities.player(this, index)
     }
 
     override fun if3Button(message: If3Button) {

@@ -10,11 +10,12 @@ public class TranscriptRowKey internal constructor(
     private val source: Any,
 ) {
     override fun equals(other: Any?): Boolean {
-        return other is TranscriptRowKey && source === other.source
+        if (other !is TranscriptRowKey) return false
+        return source === other.source || (source is BuildAreaRowOrigin && source == other.source)
     }
 
     override fun hashCode(): Int {
-        return System.identityHashCode(source)
+        return if (source is BuildAreaRowOrigin) source.hashCode() else System.identityHashCode(source)
     }
 }
 

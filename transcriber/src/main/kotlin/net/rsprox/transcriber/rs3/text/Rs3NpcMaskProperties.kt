@@ -12,13 +12,16 @@ import net.rsprox.shared.property.int
 import net.rsprox.shared.property.scriptVarType
 import net.rsprox.shared.property.string
 import net.rsprox.shared.property.varnpc
+import net.rsprox.shared.settings.SettingSet
+import net.rsprox.transcriber.text.appendExactMoveDelays
 
 internal fun Property.appendNpcMask(
     mask: NpcMask,
     entities: Rs3EntityProperties,
     coordinates: Rs3CoordinateProperties,
     baseCoord: CoordGrid,
-    subtractFirstDelay: Boolean,
+    settings: SettingSet,
+    retaining: Boolean,
 ) {
     // Like OSRS, emit each hit, headbar and spotanim as its own extended-info entry.
     if (mask is NpcMask.Hits) {
@@ -63,18 +66,14 @@ internal fun Property.appendNpcMask(
                     baseCoord.z + mask.deltaZ1,
                     "to1",
                 )
-                int(if (subtractFirstDelay) "delay" else "delay1", mask.delay1)
-                coordinates.append(
-                    this,
-                    baseCoord.level + mask.deltaLevel2,
-                    baseCoord.x + mask.deltaX2,
-                    baseCoord.z + mask.deltaZ2,
-                    "to2",
-                )
-                if (subtractFirstDelay) {
-                    int("duration", mask.delay2 - mask.delay1)
-                } else {
-                    int("delay2", mask.delay2)
+                appendExactMoveDelays(mask.delay1, mask.delay2, settings, retaining) {
+                    coordinates.append(
+                        this,
+                        baseCoord.level + mask.deltaLevel2,
+                        baseCoord.x + mask.deltaX2,
+                        baseCoord.z + mask.deltaZ2,
+                        "to2",
+                    )
                 }
                 int("angle", mask.angle)
             }

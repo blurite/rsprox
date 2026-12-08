@@ -72,10 +72,10 @@ public class TextTranscriber private constructor(
     }
 
     override fun onTranscribeStart(): Boolean {
-        if (sessionState.cycle == 0 && settingSetStore.getActive()[Setting.SKIP_FIRST_TICK]) {
-            return false
-        }
-        sessionState.retainedTranscript.begin()
+        val retention = sessionState.retainedTranscript
+        val hideWhen = if (sessionState.cycle == 0) Setting.SKIP_FIRST_TICK else null
+        if (!retention.enabled && hideWhen != null && settingSetStore.getActive()[hideWhen]) return false
+        retention.begin(hideWhen)
         sessionState.setRoot()
         return true
     }
@@ -90,7 +90,7 @@ public class TextTranscriber private constructor(
                 retained.publish(
                     cycle,
                     properties,
-                    ServerTranscriptProjection(filterSetStore.getActive(), settingSetStore::getActive),
+                    ServerTranscriptProjection(filterSetStore.getActive(), settingSetStore::getActive, formatter),
                 )
             } else {
                 properties

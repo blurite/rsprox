@@ -4,6 +4,7 @@ import net.rsprox.shared.filters.PropertyFilter
 import net.rsprox.shared.property.Property
 import net.rsprox.shared.property.RootProperty
 import net.rsprox.shared.property.group
+import net.rsprox.shared.settings.SettingSet
 
 internal class RetainedZoneUpdate(
     override val protocol: String,
@@ -18,12 +19,13 @@ internal class RetainedZoneUpdate(
 
     fun visibleRow(
         visibleSubmessages: List<EnclosedZoneSubmessage>,
+        settings: SettingSet,
         recordOrigin: TranscriptOriginRecorder? = null,
     ): RootProperty {
         return transcriptRoot(protocol) {
-            headerFields.writeTo(this, recordOrigin)
+            headerFields.writeTo(this, recordOrigin, settings)
             for (submessage in visibleSubmessages) {
-                val child = group(submessage.protocol) { submessage.writeTo(this, recordOrigin) }
+                val child = group(submessage.protocol) { submessage.writeTo(this, recordOrigin, settings) }
                 recordOrigin?.invoke(child, submessage)
             }
         }.also { recordOrigin?.invoke(it, this) }
@@ -45,11 +47,17 @@ internal class EnclosedZoneSubmessage(
     fun writeTo(
         target: Property,
         recordOrigin: TranscriptOriginRecorder?,
+        settings: SettingSet,
     ) {
-        fields.writeTo(target, recordOrigin)
+        fields.writeTo(target, recordOrigin, settings)
     }
 
-    fun visibleRow(recordOrigin: TranscriptOriginRecorder? = null): RootProperty {
-        return transcriptRoot(protocol) { writeTo(this, recordOrigin) }.also { recordOrigin?.invoke(it, this) }
+    fun visibleRow(
+        settings: SettingSet,
+        recordOrigin: TranscriptOriginRecorder? = null,
+    ): RootProperty {
+        return transcriptRoot(
+            protocol,
+        ) { writeTo(this, recordOrigin, settings) }.also { recordOrigin?.invoke(it, this) }
     }
 }

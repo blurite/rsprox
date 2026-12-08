@@ -3,6 +3,7 @@ package net.rsprox.transcriber.text
 import net.rsprot.crypto.xtea.XteaKey
 import net.rsprox.cache.api.Cache
 import net.rsprox.cache.api.type.VarBitType
+import net.rsprox.protocol.common.CoordFine
 import net.rsprox.protocol.common.CoordGrid
 import net.rsprox.protocol.game.outgoing.model.camera.CamLookAt
 import net.rsprox.protocol.game.outgoing.model.camera.CamLookAtCycles
@@ -225,9 +226,6 @@ import net.rsprox.shared.property.RootProperty
 import net.rsprox.shared.property.any
 import net.rsprox.shared.property.boolean
 import net.rsprox.shared.property.com
-import net.rsprox.shared.property.coordGridProperty
-import net.rsprox.shared.property.createScriptVarType
-import net.rsprox.shared.property.decimalCoordGridProperty
 import net.rsprox.shared.property.enum
 import net.rsprox.shared.property.filteredAny
 import net.rsprox.shared.property.filteredBoolean
@@ -247,10 +245,7 @@ import net.rsprox.shared.property.inter
 import net.rsprox.shared.property.list
 import net.rsprox.shared.property.long
 import net.rsprox.shared.property.namedEnum
-import net.rsprox.shared.property.regular.DecimalCoordGridProperty
 import net.rsprox.shared.property.regular.GroupProperty
-import net.rsprox.shared.property.regular.ScriptVarTypeProperty
-import net.rsprox.shared.property.regular.ZoneCoordProperty
 import net.rsprox.shared.property.script
 import net.rsprox.shared.property.scriptVarType
 import net.rsprox.shared.property.string
@@ -259,7 +254,6 @@ import net.rsprox.shared.property.unidentifiedPlayer
 import net.rsprox.shared.property.unidentifiedWorldEntity
 import net.rsprox.shared.property.varbit
 import net.rsprox.shared.property.varp
-import net.rsprox.shared.property.zoneCoordGrid
 import net.rsprox.shared.settings.Setting
 import net.rsprox.shared.settings.SettingSet
 import net.rsprox.shared.settings.SettingSetStore
@@ -301,36 +295,33 @@ public class TextServerPacketTranscriber(
     private fun Property.npc(index: Int): ChildProperty<*> {
         val world = sessionState.getActiveWorld()
         val npc = world.getNpcOrNull(index) ?: return unidentifiedNpc(index)
-        val finalIndex =
-            if (settings[Setting.HIDE_NPC_INDICES]) {
-                Int.MIN_VALUE
-            } else {
-                index
-            }
+        val finalIndex = sessionState.retainedTranscript.actorIndex(index, settings, Setting.HIDE_NPC_INDICES)
         val multinpc = sessionState.resolveMultinpc(npc.id, cache)
-        val coord = sessionState.getActiveWorld().getInstancedCoordOrSelf(npc.coord)
+        val coordinate = world.captureInstanceCoord(npc.coord)
         val angle = npc.angle
-        return if (multinpc != null) {
-            identifiedMultinpc(
-                finalIndex,
-                npc.id,
-                multinpc.id,
-                multinpc.name,
-                coord.level,
-                coord.x,
-                coord.z,
-                angle,
-            )
-        } else {
-            identifiedNpc(
-                finalIndex,
-                npc.id,
-                npc.name ?: "null",
-                coord.level,
-                coord.x,
-                coord.z,
-                angle,
-            )
+        return appendInstanceCoordinate(coordinate, settings, sessionState.retainedTranscript.enabled) { coord ->
+            if (multinpc != null) {
+                identifiedMultinpc(
+                    finalIndex,
+                    npc.id,
+                    multinpc.id,
+                    multinpc.name,
+                    coord.level,
+                    coord.x,
+                    coord.z,
+                    angle,
+                )
+            } else {
+                identifiedNpc(
+                    finalIndex,
+                    npc.id,
+                    npc.name ?: "null",
+                    coord.level,
+                    coord.x,
+                    coord.z,
+                    angle,
+                )
+            }
         }
     }
 
@@ -339,22 +330,19 @@ public class TextServerPacketTranscriber(
         name: String = "player",
     ): ChildProperty<*> {
         val player = sessionState.getPlayerOrNull(index)
-        val finalIndex =
-            if (settings[Setting.PLAYER_HIDE_INDEX]) {
-                Int.MIN_VALUE
-            } else {
-                index
-            }
+        val finalIndex = sessionState.retainedTranscript.actorIndex(index, settings, Setting.PLAYER_HIDE_INDEX)
         return if (player != null) {
-            val coord = sessionState.getActiveWorld().getInstancedCoordOrSelf(player.coord)
-            identifiedPlayer(
-                finalIndex,
-                player.name,
-                coord.level,
-                coord.x,
-                coord.z,
-                name,
-            )
+            val coordinate = sessionState.getActiveWorld().captureInstanceCoord(player.coord)
+            appendInstanceCoordinate(coordinate, settings, sessionState.retainedTranscript.enabled) { coord ->
+                identifiedPlayer(
+                    finalIndex,
+                    player.name,
+                    coord.level,
+                    coord.x,
+                    coord.z,
+                    name,
+                )
+            }
         } else {
             unidentifiedPlayer(index, name)
         }
@@ -394,36 +382,23 @@ public class TextServerPacketTranscriber(
         level: Int = -1,
     ): CoordGrid {
         val world = sessionState.getActiveWorld()
-        val coord =
-            world.relativizeBuildAreaCoord(
-                xInBuildArea,
-                zInBuildArea,
-                if (level == -1) sessionState.level() else level,
-            )
-        return world.getInstancedCoordOrSelf(coord)
+        return world.relativizeBuildAreaCoord(
+            xInBuildArea,
+            zInBuildArea,
+            if (level == -1) sessionState.level() else level,
+        )
     }
 
-    private fun Property.coordGrid(coordGrid: CoordGrid): ScriptVarTypeProperty<*> {
-        val coord = sessionState.getActiveWorld().getInstancedCoordOrSelf(coordGrid)
-        return coordGridProperty(coord.level, coord.x, coord.z)
+    private fun Property.coordGrid(coordGrid: CoordGrid): ChildProperty<*> {
+        return coordGrid("coord", coordGrid)
     }
 
     private fun Property.coordGrid(
         name: String,
         coordGrid: CoordGrid,
-    ): ScriptVarTypeProperty<*> {
-        val coord = sessionState.getActiveWorld().getInstancedCoordOrSelf(coordGrid)
-        return coordGridProperty(coord.level, coord.x, coord.z, name)
-    }
-
-    private fun Property.decimalCoordGrid(
-        name: String,
-        coordGrid: CoordGrid,
-        fineX: Int,
-        fineZ: Int,
-    ): DecimalCoordGridProperty {
-        val coord = sessionState.getActiveWorld().getInstancedCoordOrSelf(coordGrid)
-        return decimalCoordGridProperty(coord.level, coord.x, coord.z, fineX, fineZ, name)
+    ): ChildProperty<*> {
+        val coordinate = sessionState.getActiveWorld().captureInstanceCoord(coordGrid)
+        return appendInstanceCoordGrid(coordinate, settings, sessionState.retainedTranscript.enabled, name)
     }
 
     private fun Property.coordGrid(
@@ -431,18 +406,9 @@ public class TextServerPacketTranscriber(
         x: Int,
         z: Int,
         name: String = "coord",
-    ): ScriptVarTypeProperty<*> {
-        val coord = sessionState.getActiveWorld().getInstancedCoordOrSelf(CoordGrid(level, x, z))
-        return coordGridProperty(coord.level, coord.x, coord.z, name)
-    }
-
-    private fun Property.zoneCoord(
-        name: String,
-        level: Int,
-        zoneX: Int,
-        zoneZ: Int,
-    ): ZoneCoordProperty {
-        return zoneCoordGrid(level, zoneX shl 3, zoneZ shl 3, name)
+    ): ChildProperty<*> {
+        val coordinate = sessionState.getActiveWorld().captureInstanceCoord(CoordGrid(level, x, z))
+        return appendInstanceCoordGrid(coordinate, settings, sessionState.retainedTranscript.enabled, name)
     }
 
     override fun camLookAt(message: CamLookAt) {
@@ -1248,19 +1214,29 @@ public class TextServerPacketTranscriber(
         transcribeWorldEntityInfo(message)
     }
 
-    private fun useDecimalWorldEntityCoords(): Boolean {
-        return settings[Setting.WORLDENTITY_INFO_DECIMAL_COORDS] &&
-            !settings[Setting.CONVERT_COORD_TO_JAGCOORD]
-    }
-
     private fun transcribeWorldEntityInfo(message: WorldEntityInfoMessage) {
         if (!includePacket(PropertyFilter.WORLDENTITY_INFO)) return omit()
-        if (settings[Setting.WORLDENTITY_INFO_HIDE_EMPTY]) {
+        val retention = sessionState.retainedTranscript
+        retention.hideEmpty = Setting.WORLDENTITY_INFO_HIDE_EMPTY
+        if (!retention.enabled && settings[Setting.WORLDENTITY_INFO_HIDE_EMPTY]) {
             if (message.updates.all { it.value == WorldEntityUpdateType.Idle }) {
                 return omit()
             }
         }
-        val decimalCoords = useDecimalWorldEntityCoords()
+        val decimalCoords = settings.useDecimalWorldEntityCoordinates()
+
+        fun Property.appendFinePosition(
+            fine: CoordFine,
+            grid: CoordGrid? = null,
+        ) {
+            val coordinate = grid?.let { sessionState.getActiveWorld().captureInstanceCoord(it) }
+            if (retention.enabled) {
+                child(RetainedWorldEntityCoordinates(coordinate, fine))
+            } else {
+                appendWorldEntityCoordinates(coordinate?.visible(settings), fine, decimalCoords)
+            }
+        }
+
         val group =
             root.group {
                 for ((index, update) in message.updates) {
@@ -1271,20 +1247,7 @@ public class TextServerPacketTranscriber(
                                 worldentity(index)
                                 int("angle", update.angle)
                                 val world = sessionState.getWorld(index)
-                                val coordGrid = update.coordFine.toCoordGrid(world.level)
-                                val coordFine = update.coordFine
-                                val coordFineX = coordFine.x and 0x7F
-                                val coordFineY = coordFine.y
-                                val coordFineZ = coordFine.z and 0x7F
-                                if (decimalCoords) {
-                                    decimalCoordGrid("newcoord", coordGrid, coordFineX, coordFineZ)
-                                    filteredInt("finey", coordFineY, 0)
-                                } else {
-                                    coordGrid("newcoord", coordGrid)
-                                    int("finex", coordFineX)
-                                    filteredInt("finey", coordFineY, 0)
-                                    int("finez", coordFineZ)
-                                }
+                                appendFinePosition(update.coordFine, update.coordFine.toCoordGrid(world.level))
                             }
                         }
                         WorldEntityUpdateType.HighResolutionToLowResolution -> {
@@ -1299,17 +1262,7 @@ public class TextServerPacketTranscriber(
                             group("ADD") {
                                 worldentity(index)
                                 int("angle", update.angle)
-                                val coordFine = update.coordFine
-                                val coordFineX = coordFine.x and 0x7F
-                                val coordFineY = coordFine.y
-                                val coordFineZ = coordFine.z and 0x7F
-                                if (decimalCoords) {
-                                    filteredInt("finey", coordFineY, 0)
-                                } else {
-                                    int("finex", coordFineX)
-                                    filteredInt("finey", coordFineY, 0)
-                                    int("finez", coordFineZ)
-                                }
+                                appendFinePosition(update.coordFine)
                             }
                         }
                         is WorldEntityUpdateType.ActiveV1 -> {
@@ -1333,17 +1286,7 @@ public class TextServerPacketTranscriber(
                                 worldentity(index)
                                 int("priority", update.priority)
                                 int("angle", update.angle)
-                                val coordFine = update.coordFine
-                                val coordFineX = coordFine.x and 0x7F
-                                val coordFineY = coordFine.y
-                                val coordFineZ = coordFine.z and 0x7F
-                                if (decimalCoords) {
-                                    filteredInt("finey", coordFineY, 0)
-                                } else {
-                                    int("finex", coordFineX)
-                                    filteredInt("finey", coordFineY, 0)
-                                    int("finez", coordFineZ)
-                                }
+                                appendFinePosition(update.coordFine)
                             }
                         }
 
@@ -1353,20 +1296,7 @@ public class TextServerPacketTranscriber(
                                 worldentity(index)
                                 int("angle", update.angle)
                                 val world = sessionState.getWorld(index)
-                                val coordGrid = update.coordFine.toCoordGrid(world.level)
-                                val coordFine = update.coordFine
-                                val coordFineX = coordFine.x and 0x7F
-                                val coordFineY = coordFine.y
-                                val coordFineZ = coordFine.z and 0x7F
-                                if (decimalCoords) {
-                                    decimalCoordGrid("newcoord", coordGrid, coordFineX, coordFineZ)
-                                    filteredInt("finey", coordFineY, 0)
-                                } else {
-                                    coordGrid("newcoord", coordGrid)
-                                    int("finex", coordFineX)
-                                    filteredInt("finey", coordFineY, 0)
-                                    int("finez", coordFineZ)
-                                }
+                                appendFinePosition(update.coordFine, update.coordFine.toCoordGrid(world.level))
                                 logWorldEntityExtendedInfo(update.extendedInfo)
                             }
                         }
@@ -1381,17 +1311,7 @@ public class TextServerPacketTranscriber(
                                 worldentity(index)
                                 int("priority", update.priority)
                                 int("angle", update.angle)
-                                val coordFine = update.coordFine
-                                val coordFineX = coordFine.x and 0x7F
-                                val coordFineY = coordFine.y
-                                val coordFineZ = coordFine.z and 0x7F
-                                if (decimalCoords) {
-                                    filteredInt("finey", coordFineY, 0)
-                                } else {
-                                    int("finex", coordFineX)
-                                    filteredInt("finey", coordFineY, 0)
-                                    int("finez", coordFineZ)
-                                }
+                                appendFinePosition(update.coordFine)
                                 logWorldEntityExtendedInfo(update.extendedInfo)
                             }
                         }
@@ -1990,76 +1910,9 @@ public class TextServerPacketTranscriber(
         root.int("zonex", message.zoneX)
         root.int("zonez", message.zoneZ)
         root.boolean("reload", message.reload)
-        val world = sessionState.getWorld(-1)
-        world.consistentRegion = false
-        val mapsquares = mutableSetOf<Int>()
-        root.group("BUILD_AREA") {
-            val startZoneX = message.zoneX - 6
-            val startZoneZ = message.zoneZ - 6
-            for (level in 0..<4) {
-                val simpleBlock = message.buildArea.calculateSimpleBlockOrNull(level)
-                if (simpleBlock != null && settings[Setting.COLLAPSE_INSTANCE_ZONES]) {
-                    world.consistentRegion = true
-                    // Collect xteas anyway
-                    for (level in 0..<4) {
-                        for (zoneX in startZoneX..(message.zoneX + 6)) {
-                            for (zoneZ in startZoneZ..(message.zoneZ + 6)) {
-                                val block = message.buildArea[level, zoneX - startZoneX, zoneZ - startZoneZ]
-                                // Invalid zone
-                                if (block.mapsquareId == 32767) continue
-                                mapsquares += block.mapsquareId
-                            }
-                        }
-                    }
-
-                    group {
-                        val sw = message.buildArea[simpleBlock.level, simpleBlock.minX, simpleBlock.minZ]
-                        val widthInZones = (simpleBlock.maxX - simpleBlock.minX) + 1
-                        val lengthInZones = (simpleBlock.maxZ - simpleBlock.minZ) + 1
-                        zoneCoord("minsource", sw.level, sw.zoneX, sw.zoneZ)
-                        zoneCoord(
-                            "mindest",
-                            simpleBlock.level,
-                            simpleBlock.minX + startZoneX,
-                            simpleBlock.minZ + startZoneZ,
-                        )
-                        int("widthinzones", widthInZones)
-                        int("lengthinzones", lengthInZones)
-                        // Always consistent rotation 0 here
-                        int("rotation", sw.rotation)
-                        filteredInt("firstbit", sw.packed and 0x1, 0)
-                    }
-                } else {
-                    for (zoneX in startZoneX..(message.zoneX + 6)) {
-                        for (zoneZ in startZoneZ..(message.zoneZ + 6)) {
-                            val block = message.buildArea[level, zoneX - startZoneX, zoneZ - startZoneZ]
-                            // Invalid zone
-                            if (block.mapsquareId == 32767) continue
-                            mapsquares += block.mapsquareId
-                            group {
-                                zoneCoord("source", block.level, block.zoneX, block.zoneZ)
-                                zoneCoord("dest", level, zoneX, zoneZ)
-                                int("rotation", block.rotation)
-                                filteredInt("firstbit", block.packed and 0x1, 0)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        val iterator = message.keys.listIterator()
-        root.group("KEYS") {
-            for (mapsquareId in mapsquares) {
-                val key = iterator.next()
-                group {
-                    int("mapsquareid", mapsquareId)
-                    any("key", key.key.contentToString())
-                }
-            }
-        }
-        check(!iterator.hasNext()) {
-            "Xtea keys leftover"
-        }
+        val area = OsrsBuildArea(message.buildArea, message.zoneX - 6, message.zoneZ - 6, 13, 13, true)
+        root.appendOsrsBuildArea(area)
+        root.appendBuildAreaKeys(area.mapsquares(), message.keys)
     }
 
     override fun rebuildRegionV2(message: RebuildRegionV2) {
@@ -2067,49 +1920,7 @@ public class TextServerPacketTranscriber(
         root.int("zonex", message.zoneX)
         root.int("zonez", message.zoneZ)
         root.boolean("reload", message.reload)
-        val world = sessionState.getWorld(-1)
-        world.consistentRegion = false
-        root.group("BUILD_AREA") {
-            val startZoneX = message.zoneX - 6
-            val startZoneZ = message.zoneZ - 6
-            for (level in 0..<4) {
-                val simpleBlock = message.buildArea.calculateSimpleBlockOrNull(level)
-                if (simpleBlock != null && settings[Setting.COLLAPSE_INSTANCE_ZONES]) {
-                    world.consistentRegion = true
-                    group {
-                        val sw = message.buildArea[simpleBlock.level, simpleBlock.minX, simpleBlock.minZ]
-                        val widthInZones = (simpleBlock.maxX - simpleBlock.minX) + 1
-                        val lengthInZones = (simpleBlock.maxZ - simpleBlock.minZ) + 1
-                        zoneCoord("minsource", sw.level, sw.zoneX, sw.zoneZ)
-                        zoneCoord(
-                            "mindest",
-                            simpleBlock.level,
-                            simpleBlock.minX + startZoneX,
-                            simpleBlock.minZ + startZoneZ,
-                        )
-                        int("widthinzones", widthInZones)
-                        int("lengthinzones", lengthInZones)
-                        // Always consistent rotation 0 here
-                        int("rotation", sw.rotation)
-                        filteredInt("firstbit", sw.packed and 0x1, 0)
-                    }
-                } else {
-                    for (zoneX in startZoneX..(message.zoneX + 6)) {
-                        for (zoneZ in startZoneZ..(message.zoneZ + 6)) {
-                            val block = message.buildArea[level, zoneX - startZoneX, zoneZ - startZoneZ]
-                            // Invalid zone
-                            if (block.mapsquareId == 32767) continue
-                            group {
-                                zoneCoord("source", block.level, block.zoneX, block.zoneZ)
-                                zoneCoord("dest", level, zoneX, zoneZ)
-                                int("rotation", block.rotation)
-                                filteredInt("firstbit", block.packed and 0x1, 0)
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        root.appendOsrsBuildArea(OsrsBuildArea(message.buildArea, message.zoneX - 6, message.zoneZ - 6, 13, 13, true))
     }
 
     private fun rebuildWorldEntity(
@@ -2131,69 +1942,35 @@ public class TextServerPacketTranscriber(
         if (playerInfoInitBlock != null) {
             root.coordGrid("localplayercoord", playerInfoInitBlock.localPlayerCoord)
         }
-        val mapsquares = mutableSetOf<Int>()
-        root.group("BUILD_AREA") {
-            for (level in 0..<4) {
-                val simpleBlock = buildArea.calculateSimpleBlockOrNull(level)
-                if (simpleBlock != null && settings[Setting.COLLAPSE_INSTANCE_ZONES]) {
-                    // Collect xteas anyway
-                    for (x in 0..<(sizeX / 8)) {
-                        for (z in 0..<(sizeZ / 8)) {
-                            val block = buildArea[level, x, z]
-                            // Invalid zone
-                            if (block.mapsquareId == 32767) continue
-                            mapsquares += block.mapsquareId
-                        }
-                    }
-                    group {
-                        val sw = buildArea[simpleBlock.level, simpleBlock.minX, simpleBlock.minZ]
-                        val widthInZones = (simpleBlock.maxX - simpleBlock.minX) + 1
-                        val lengthInZones = (simpleBlock.maxZ - simpleBlock.minZ) + 1
-                        zoneCoord("minsource", sw.level, sw.zoneX, sw.zoneZ)
-                        zoneCoord(
-                            "mindest",
-                            simpleBlock.level,
-                            simpleBlock.minX + baseZoneX,
-                            simpleBlock.minZ + baseZoneZ,
-                        )
-                        int("widthinzones", widthInZones)
-                        int("lengthinzones", lengthInZones)
-                        // Always consistent rotation 0 here
-                        int("rotation", sw.rotation)
-                        filteredInt("firstbit", sw.packed and 0x1, 0)
-                    }
-                } else {
-                    for (x in 0..<(sizeX / 8)) {
-                        for (z in 0..<(sizeZ / 8)) {
-                            val block = buildArea[level, x, z]
-                            // Invalid zone
-                            if (block.mapsquareId == 32767) continue
-                            mapsquares += block.mapsquareId
-                            group {
-                                zoneCoord("source", block.level, block.zoneX, block.zoneZ)
-                                zoneCoord("dest", level, baseZoneX + x, baseZoneZ + z)
-                                int("rotation", block.rotation)
-                            }
-                        }
-                    }
+        val area = OsrsBuildArea(buildArea, baseZoneX, baseZoneZ, sizeX / 8, sizeZ / 8, false)
+        root.appendOsrsBuildArea(area)
+        if (keys.isNotEmpty()) root.appendBuildAreaKeys(area.mapsquares(), keys)
+    }
+
+    private fun Property.appendOsrsBuildArea(area: OsrsBuildArea) {
+        appendInstanceBuildArea(
+            sessionState.retainedTranscript.enabled,
+            settings[Setting.COLLAPSE_INSTANCE_ZONES],
+            5L * area.expandedZoneCount,
+            area::writeZones,
+        )
+    }
+
+    private fun Property.appendBuildAreaKeys(
+        mapsquares: Set<Int>,
+        keys: List<XteaKey>,
+    ) {
+        val iterator = keys.listIterator()
+        group("KEYS") {
+            for (mapsquareId in mapsquares) {
+                val key = iterator.next()
+                group {
+                    int("mapsquareid", mapsquareId)
+                    any("key", key.key.contentToString())
                 }
             }
         }
-        if (keys.isNotEmpty()) {
-            val iterator = keys.listIterator()
-            root.group("KEYS") {
-                for (mapsquareId in mapsquares) {
-                    val key = iterator.next()
-                    group {
-                        int("mapsquareid", mapsquareId)
-                        any("key", key.key.contentToString())
-                    }
-                }
-            }
-            check(!iterator.hasNext()) {
-                "Xtea keys leftover"
-            }
-        }
+        check(!iterator.hasNext()) { "Xtea keys leftover" }
     }
 
     override fun rebuildWorldEntity(message: RebuildWorldEntity) {
@@ -2528,198 +2305,21 @@ public class TextServerPacketTranscriber(
         root.string("message", message.message)
     }
 
-    private fun String.quote(quoteChar: Char): String {
-        return "${quoteChar}$this$quoteChar"
-    }
-
-    private fun inferClientScriptTypes(message: RunClientScript): CharArray {
-        if (!settings[Setting.INFER_CLIENTSCRIPT_TYPES]) return message.types
-        return ClientScriptTypes.infer(cache.getClientScriptDefinition(message.id), message.types, message.values)
-    }
-
     override fun runClientScript(message: RunClientScript) {
         if (!includePacket(PropertyFilter.RUNCLIENTSCRIPT)) return omit()
         root.script("id", message.id)
-        val parameterTypes = inferClientScriptTypes(message)
-        if (parameterTypes.isEmpty() || message.values.isEmpty()) {
-            return
-        }
-        val quoteChar =
-            if (settings[Setting.PREFER_SINGLE_QUOTE_ON_STRINGS]) {
-                '\''
+        val retention = sessionState.retainedTranscript
+        val activeSettings = settings
+        val types =
+            if (message.types.isNotEmpty() && (retention.enabled || activeSettings[Setting.INFER_CLIENTSCRIPT_TYPES])) {
+                ClientScriptTypes.infer(cache.getClientScriptDefinition(message.id), message.types, message.values)
             } else {
-                '"'
+                message.types
             }
-        if (settings[Setting.COLLAPSE_CLIENTSCRIPT_PARAMS]) {
-            val types =
-                parameterTypes.joinToString { char ->
-                    when (char) {
-                        'X' -> "stringarray"
-                        'W' -> "intarray"
-                        else -> {
-                            val type =
-                                ScriptVarType.entries.first { type ->
-                                    type.char == char
-                                }
-                            type.fullName
-                        }
-                    }
-                }
-            val values = mutableListOf<String>()
-            for (i in parameterTypes.indices) {
-                val char = parameterTypes[i]
-                if (char == 'W') {
-                    val array = message.values[i] as IntArray
-                    values += "int${array.contentToString()}"
-                    continue
-                }
-                if (char == 'X') {
-                    @Suppress("UNCHECKED_CAST")
-                    val array = message.values[i] as Array<String>
-                    val joined = array.joinToString(prefix = "[", postfix = "]") { it.quote(quoteChar) }
-                    values += "string$joined"
-                    continue
-                }
-                val value = message.values[i].toString()
-                val type =
-                    if (char == 'Ï') {
-                        ScriptVarType.LONG
-                    } else {
-                        ScriptVarType.entries.first { type ->
-                            type.char == char
-                        }
-                    }
-                val property =
-                    createScriptVarType(
-                        "",
-                        type,
-                        when (type) {
-                            ScriptVarType.STRING -> value
-                            ScriptVarType.LONG -> value.toLong()
-                            else -> value.toInt()
-                        },
-                    )
-                val formatter = formatterCollection.getTypedFormatter(property.javaClass)
-                val result = formatter?.format(property) ?: property.value
-                values += result.toString()
-            }
-            val valuesString = values.toString()
-            val length = types.length + valuesString.length
-            if (length <= 75) {
-                root.any("types", "[$types]")
-                root.any("values", valuesString)
-                return
-            }
-            root.list("types") {
-                for (i in parameterTypes.indices) {
-                    when (val char = parameterTypes[i]) {
-                        'W' -> {
-                            any("", "intarray")
-                        }
-                        'X' -> {
-                            any("", "stringarray")
-                        }
-                        else -> {
-                            val type =
-                                if (char == 'Ï') {
-                                    ScriptVarType.LONG
-                                } else {
-                                    ScriptVarType.entries.first { type ->
-                                        type.char == char
-                                    }
-                                }
-                            enum("", type)
-                        }
-                    }
-                }
-            }
-            root.list("values") {
-                for (i in parameterTypes.indices) {
-                    val char = parameterTypes[i]
-                    val value = message.values[i]
-                    when (char) {
-                        'W' -> {
-                            val array = value as IntArray
-                            any("", "int${array.contentToString()}")
-                        }
-                        'X' -> {
-                            @Suppress("UNCHECKED_CAST")
-                            val array = value as Array<String>
-                            val joined = array.joinToString(prefix = "[", postfix = "]") { it.quote(quoteChar) }
-                            any("", "string$joined")
-                        }
-                        else -> {
-                            val type =
-                                if (char == 'Ï') {
-                                    ScriptVarType.LONG
-                                } else {
-                                    ScriptVarType.entries.first { type ->
-                                        type.char == char
-                                    }
-                                }
-                            val valueString = value.toString()
-                            scriptVarType(
-                                "",
-                                type,
-                                when (type) {
-                                    ScriptVarType.STRING -> valueString
-                                    ScriptVarType.LONG -> valueString.toLong()
-                                    else -> valueString.toInt()
-                                },
-                            )
-                        }
-                    }
-                }
-            }
-            return
-        }
-        root.group("PARAMS") {
-            for (i in parameterTypes.indices) {
-                val char = parameterTypes[i]
-                val value = message.values[i]
-                when (char) {
-                    'W' -> {
-                        val array = value as IntArray
-                        group {
-                            any("", "intarray")
-                            any("", "int${array.contentToString()}")
-                        }
-                    }
-
-                    'X' -> {
-                        @Suppress("UNCHECKED_CAST")
-                        val array = value as Array<String>
-                        group {
-                            any("", "stringarray")
-                            val joined = array.joinToString(prefix = "[", postfix = "]") { it.quote(quoteChar) }
-                            any("", "string$joined")
-                        }
-                    }
-                    else -> {
-                        val type =
-                            if (char == 'Ï') {
-                                ScriptVarType.LONG
-                            } else {
-                                ScriptVarType.entries.first { type ->
-                                    type.char == char
-                                }
-                            }
-                        val valueString = value.toString()
-                        group {
-                            enum("type", type)
-                            scriptVarType(
-                                "value",
-                                type,
-                                when (type) {
-                                    ScriptVarType.STRING -> valueString
-                                    ScriptVarType.LONG -> valueString.toLong()
-                                    else -> valueString.toInt()
-                                },
-                            )
-                        }
-                    }
-                }
-            }
+        if (retention.enabled) {
+            retention.capture(RetainedClientScript(root.prot, message, types, isRs3 = false))
+        } else {
+            root.appendOsrsClientScriptArguments(types, message.values, activeSettings, formatterCollection)
         }
     }
 

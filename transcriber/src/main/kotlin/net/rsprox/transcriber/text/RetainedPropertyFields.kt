@@ -33,6 +33,9 @@ import net.rsprox.shared.property.regular.VarbitProperty
 import net.rsprox.shared.property.regular.VarcProperty
 import net.rsprox.shared.property.regular.VarpProperty
 import net.rsprox.shared.property.regular.ZoneCoordProperty
+import net.rsprox.shared.settings.Setting
+import net.rsprox.shared.settings.SettingSet
+import net.rsprox.transcriber.rs3.text.RetainedTelemetryLabel
 import java.text.NumberFormat
 import java.util.IdentityHashMap
 
@@ -49,18 +52,27 @@ internal class RetainedPropertyFields(
 
     fun writeTo(
         target: Property,
-        recordOrigin: TranscriptOriginRecorder? = null,
+        recordOrigin: TranscriptOriginRecorder?,
+        settings: SettingSet,
     ) {
         for (field in fields) {
-            field.copyTree(null, emptyMap(), recordOrigin)?.let(target::child)
+            field.copyTo(target.children, null, emptyMap(), recordOrigin, settings)
         }
     }
 
     fun visibleFields(
         filters: PropertyFilterSet?,
         recordOrigin: TranscriptOriginRecorder?,
+        settings: SettingSet,
+        hiddenFields: Set<ChildProperty<*>>,
     ): List<ChildProperty<*>> {
-        return fields.mapNotNull { it.copyTree(filters, rules, recordOrigin) }
+        return buildList {
+            for (field in fields) {
+                if (field !in hiddenFields) {
+                    field.copyTo(this, filters, rules, recordOrigin, settings)
+                }
+            }
+        }
     }
 
     fun historyWeight(): Long {
@@ -69,6 +81,8 @@ internal class RetainedPropertyFields(
 }
 
 private fun ChildProperty<*>.historyWeight(): Long {
+    if (this is RetainedBuildArea) return historyWeight
+    if (this is RetainedWorldEntityCoordinates) return if (grid == null) 3L else 4L
     val valueWeight =
         when (val value = value) {
             is String -> value.length.toLong() / 64
@@ -78,16 +92,41 @@ private fun ChildProperty<*>.historyWeight(): Long {
     return 1L + valueWeight + children.sumOf { it.historyWeight() }
 }
 
-private fun ChildProperty<*>.copyTree(
+private fun ChildProperty<*>.copyTo(
+    target: MutableList<ChildProperty<*>>,
     filters: PropertyFilterSet?,
     rules: Map<ChildProperty<*>, (PropertyFilterSet) -> Boolean>,
     recordOrigin: TranscriptOriginRecorder?,
-): ChildProperty<*>? {
-    if (filters != null && rules[this]?.invoke(filters) == false) return null
-    val visible =
-        copyVisibleChildren(children.mapNotNullTo(mutableListOf()) { it.copyTree(filters, rules, recordOrigin) })
+    settings: SettingSet,
+) {
+    if (filters != null && rules[this]?.invoke(filters) == false) return
+    if (this is RetainedBuildArea) {
+        target += visibleProperty(settings[Setting.COLLAPSE_INSTANCE_ZONES], recordOrigin)
+        return
+    }
+    if (this is RetainedSettingProperty) {
+        visibleProperty(settings)?.copyTo(target, filters, rules, recordOrigin, settings)
+        return
+    }
+    if (this is RetainedTelemetryLabel) {
+        target += visibleProperty(settings)
+        return
+    }
+    if (this is RetainedWorldEntityCoordinates) {
+        writeTo(target, settings)
+        return
+    }
+    if (this is RetainedExactMoveDelay) {
+        target += visibleProperty(settings[Setting.EXACTMOVE_SUBTRACT_FIRST_DELAY])
+        return
+    }
+    val copiedChildren = mutableListOf<ChildProperty<*>>()
+    for (child in children) {
+        child.copyTo(copiedChildren, filters, rules, recordOrigin, settings)
+    }
+    val visible = copyVisibleChildren(copiedChildren)
     if (this is GroupProperty || this is ListProperty || children.isNotEmpty()) recordOrigin?.invoke(visible, this)
-    return visible
+    target += visible
 }
 
 private fun ChildProperty<*>.copyVisibleChildren(copiedChildren: MutableList<ChildProperty<*>>): ChildProperty<*> {

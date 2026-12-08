@@ -6,6 +6,7 @@ import net.rsprox.protocol.game.outgoing.model.map.util.BuildArea
 import net.rsprox.shared.settings.Setting
 import net.rsprox.shared.settings.SettingSet
 import net.rsprox.shared.settings.SettingSetStore
+import net.rsprox.transcriber.text.InstanceCoordinate
 
 public class World(
     public val index: Int,
@@ -26,13 +27,24 @@ public class World(
     private val npcs: MutableMap<Int, Npc> = mutableMapOf()
     private var rebuildRegionBuildArea: BuildArea? = null
     public var activeLevel: Int = 0
-    public var consistentRegion: Boolean = false
+    private var consistentRegion: Boolean = false
 
     private val settings: SettingSet
         get() = settingSetStore.getActive()
 
     public fun setBuildArea(buildArea: BuildArea?) {
+        setBuildArea(buildArea, allowApproximateTranslation = false)
+    }
+
+    internal fun setBuildArea(
+        buildArea: BuildArea?,
+        allowApproximateTranslation: Boolean,
+    ) {
         this.rebuildRegionBuildArea = buildArea
+        this.consistentRegion =
+            allowApproximateTranslation &&
+            buildArea != null &&
+            (0..<4).any { buildArea.calculateSimpleBlockOrNull(it) != null }
     }
 
     public fun rebuild(southWestCoord: CoordGrid) {
@@ -80,14 +92,31 @@ public class World(
     }
 
     public fun instanceCoord(coordGrid: CoordGrid): CoordGrid? {
+        if (!settings[Setting.TRANSLATE_INSTANCED_COORDS]) return null
+        return resolveInstanceCoord(coordGrid, consistentRegion && settings[Setting.COLLAPSE_INSTANCE_ZONES])
+    }
+
+    internal fun captureInstanceCoord(coord: CoordGrid): InstanceCoordinate {
+        val outside = coord.x - buildAreaSouthWestCoord.x !in 0..<104 || coord.z - buildAreaSouthWestCoord.z !in 0..<104
+        return InstanceCoordinate(
+            coord,
+            resolveInstanceCoord(coord, consistentRegion),
+            requiresCollapsedZones = outside,
+        )
+    }
+
+    private fun resolveInstanceCoord(
+        coordGrid: CoordGrid,
+        allowApproximateTranslation: Boolean,
+    ): CoordGrid? {
         val buildArea = this.rebuildRegionBuildArea
-        if (buildArea == null || coordGrid.x < 6400 || !settings[Setting.TRANSLATE_INSTANCED_COORDS]) {
+        if (buildArea == null || coordGrid.x < 6400) {
             return null
         }
         val localX = coordGrid.x - buildAreaSouthWestCoord.x
         val localZ = coordGrid.z - buildAreaSouthWestCoord.z
         if (localX !in 0..<104 || localZ !in 0..<104) {
-            if (consistentRegion) {
+            if (allowApproximateTranslation) {
                 // Anchor against the centre of the build area as that is guaranteed
                 // to always exist (local player is here during map reload)
                 val offset = 6

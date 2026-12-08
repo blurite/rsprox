@@ -8,34 +8,63 @@ import net.rsprox.shared.property.group
 import net.rsprox.shared.property.int
 import net.rsprox.shared.property.zoneCoordGrid
 import net.rsprox.transcriber.rs3.state.Rs3SceneBounds
+import net.rsprox.transcriber.text.appendInstanceBuildArea
 
 internal fun Property.appendBuildArea(
     message: RebuildRegion,
     bounds: Rs3SceneBounds?,
     collapse: Boolean,
+    retaining: Boolean = false,
 ) {
-    group("BUILD_AREA") {
-        for ((level, plane) in message.templates.withIndex()) {
-            val rectangle = if (collapse) plane.simpleRectangle() else null
-            if (rectangle != null) {
-                group {
-                    templateSource("minsource", plane[rectangle.minX][rectangle.minZ])
-                    templateDestination("mindest", bounds, level, rectangle.minX, rectangle.minZ)
-                    int("widthinzones", rectangle.maxX - rectangle.minX + 1)
-                    int("lengthinzones", rectangle.maxZ - rectangle.minZ + 1)
-                    int("rotation", 0)
-                    filteredInt("firstbit", plane[rectangle.minX][rectangle.minZ] and 1, 0)
-                }
-            } else {
-                for ((x, row) in plane.withIndex()) {
-                    for ((z, template) in row.withIndex()) {
-                        if (template == -1) continue
-                        group {
-                            templateSource("source", template)
-                            templateDestination("dest", bounds, level, x, z)
-                            int("rotation", template ushr 1 and 3)
-                            filteredInt("firstbit", template and 1, 0)
+    val templates = if (retaining) message.templates.map { plane -> plane.map { it.toList() } } else message.templates
+    val zoneWeight =
+        if (retaining) {
+            templates.sumOf { plane ->
+                plane.sumOf { row ->
+                    row.sumOf {
+                        if (it ==
+                            -1
+                        ) {
+                            1L
+                        } else {
+                            5L
                         }
+                    }
+                }
+            }
+        } else {
+            0L
+        }
+    appendInstanceBuildArea(retaining, collapse, zoneWeight) { collapsed ->
+        writeBuildAreaZones(templates, bounds, collapsed)
+    }
+}
+
+private fun Property.writeBuildAreaZones(
+    templates: List<List<List<Int>>>,
+    bounds: Rs3SceneBounds?,
+    collapse: Boolean,
+) {
+    for ((level, plane) in templates.withIndex()) {
+        val rectangle = if (collapse) plane.simpleRectangle() else null
+        if (rectangle != null) {
+            group {
+                templateSource("minsource", plane[rectangle.minX][rectangle.minZ])
+                templateDestination("mindest", bounds, level, rectangle.minX, rectangle.minZ)
+                int("widthinzones", rectangle.maxX - rectangle.minX + 1)
+                int("lengthinzones", rectangle.maxZ - rectangle.minZ + 1)
+                int("rotation", 0)
+                filteredInt("firstbit", plane[rectangle.minX][rectangle.minZ] and 1, 0)
+            }
+        } else {
+            for ((x, row) in plane.withIndex()) {
+                for ((z, template) in row.withIndex()) {
+                    if (template == -1) continue
+                    group {
+                        templateSource("source", template)
+                        templateDestination("dest", bounds, level, x, z)
+                        int("rotation", template ushr 1 and 3)
+                        filteredInt("firstbit", template and 1, 0)
                     }
                 }
             }

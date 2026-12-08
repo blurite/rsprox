@@ -62,13 +62,15 @@ public class TextRs3Transcriber(
     }
 
     override fun onTranscribeStart(): Boolean {
-        val settings = settingSetStore.getActive()
-        if (sessionState.isLobby) {
-            if (settings[Setting.HIDE_RS3_LOBBY]) return false
-        } else if (sessionState.cycle == 0 && settings[Setting.SKIP_FIRST_TICK]) {
-            return false
-        }
-        sessionState.retainedTranscript.begin()
+        val retention = sessionState.retainedTranscript
+        val hideWhen =
+            when {
+                sessionState.isLobby -> Setting.HIDE_RS3_LOBBY
+                sessionState.cycle == 0 -> Setting.SKIP_FIRST_TICK
+                else -> null
+            }
+        if (!retention.enabled && hideWhen != null && settingSetStore.getActive()[hideWhen]) return false
+        retention.begin(hideWhen)
         sessionState.setRoot()
         return true
     }
@@ -92,7 +94,7 @@ public class TextRs3Transcriber(
                 retained.publish(
                     cycle,
                     properties,
-                    ServerTranscriptProjection(filterSetStore.getActive(), settingSetStore::getActive),
+                    ServerTranscriptProjection(filterSetStore.getActive(), settingSetStore::getActive, formatter),
                 )
             } else {
                 properties

@@ -22,7 +22,6 @@ import net.rsprox.shared.property.group
 import net.rsprox.shared.property.int
 import net.rsprox.shared.property.namedEnum
 import net.rsprox.shared.property.regular.AnyProperty
-import net.rsprox.shared.property.regular.ScriptVarTypeProperty
 import net.rsprox.shared.property.scriptVarType
 import net.rsprox.shared.settings.Setting
 import net.rsprox.shared.settings.SettingSet
@@ -43,7 +42,9 @@ public class TextRs3NpcInfoTranscriber(
         x: Int,
         z: Int,
         name: String = "coord",
-    ): ScriptVarTypeProperty<*> = coordinates.append(this, level, x, z, name)
+    ): ChildProperty<*> {
+        return coordinates.append(this, level, x, z, name)
+    }
 
     private val root: RootProperty
         get() =
@@ -127,7 +128,8 @@ public class TextRs3NpcInfoTranscriber(
                     entities,
                     coordinates,
                     baseCoord,
-                    settings[Setting.EXACTMOVE_SUBTRACT_FIRST_DELAY],
+                    settings,
+                    sessionState.retainedTranscript.enabled,
                 )
             is AnimationExtendedInfo -> {
                 group("ANIMATION") {

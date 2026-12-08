@@ -2,6 +2,8 @@ package net.rsprox.transcriber.text
 
 import net.rsprox.shared.filters.PropertyFilter
 import net.rsprox.shared.filters.PropertyFilterSet
+import net.rsprox.shared.property.OmitFilteredPropertyTreeFormatter
+import net.rsprox.shared.property.PropertyTreeFormatter
 import net.rsprox.shared.property.RootProperty
 import net.rsprox.shared.settings.Setting
 import net.rsprox.shared.settings.SettingSet
@@ -9,14 +11,22 @@ import net.rsprox.shared.settings.SettingSet
 internal class ServerTranscriptProjection(
     private val filters: PropertyFilterSet?,
     private val activeSettings: () -> SettingSet,
+    private val formatter: PropertyTreeFormatter? = null,
 ) {
     fun project(
         packet: RetainedServerPacket,
         recordOrigin: TranscriptOriginRecorder? = null,
         keepVisibleVarp: Boolean = false,
+        hideWhen: Setting? = null,
     ): List<RootProperty> {
+        if (hideWhen != null && activeSettings()[hideWhen]) return emptyList()
         return when (packet) {
             is RetainedPropertyPacket -> projectProperties(packet, recordOrigin)
+            is RetainedClientScript -> {
+                if (!includes(PropertyFilter.RUNCLIENTSCRIPT)) return emptyList()
+                val valueFormatters = (formatter as? OmitFilteredPropertyTreeFormatter)?.propertyFormatterCollection
+                listOf(packet.visibleRow(activeSettings(), valueFormatters, recordOrigin))
+            }
             is RetainedVarpChange -> projectVarp(recordOrigin, keepVisibleVarp) { packet }
             is RetainedZoneUpdate ->
                 visibleZoneRows(
@@ -32,8 +42,15 @@ internal class ServerTranscriptProjection(
         recordOrigin: TranscriptOriginRecorder?,
     ): List<RootProperty> {
         if (packet.filter != null && !includes(packet.filter)) return emptyList()
-        val fields = packet.fields.visibleFields(filters, recordOrigin)
-        if (fields.isEmpty() && packet.hideEmpty?.let { activeSettings()[it] } == true) return emptyList()
+        val settings = activeSettings()
+        val hiddenFields =
+            if (packet.otherPlayerUpdates.isNotEmpty() && settings[Setting.PLAYER_INFO_LOCAL_PLAYER_ONLY]) {
+                packet.otherPlayerUpdates
+            } else {
+                emptySet()
+            }
+        val fields = packet.fields.visibleFields(filters, recordOrigin, settings, hiddenFields)
+        if (fields.isEmpty() && packet.hideEmpty?.let { settings[it] } == true) return emptyList()
         return listOf(packet.visibleRow(fields).also { recordOrigin?.invoke(it, packet) })
     }
 
@@ -48,10 +65,11 @@ internal class ServerTranscriptProjection(
         submessages: List<EnclosedZoneSubmessage>,
         recordOrigin: TranscriptOriginRecorder? = null,
     ): List<RootProperty> {
+        val settings = activeSettings()
         return if (includes(PropertyFilter.ZONE_HEADER)) {
-            listOf(packet.visibleRow(submessages, recordOrigin))
+            listOf(packet.visibleRow(submessages, settings, recordOrigin))
         } else {
-            submessages.map { it.visibleRow(recordOrigin) }
+            submessages.map { it.visibleRow(settings, recordOrigin) }
         }
     }
 

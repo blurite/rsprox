@@ -16,11 +16,11 @@ public class IdentifiedPlayerProperty(
     override fun formattedValue(
         settings: SettingSet,
         dictionary: SymbolDictionary,
-    ): String =
-        buildString {
+    ): String {
+        return buildString {
             append('(')
 
-            if (index != Int.MIN_VALUE) {
+            if (index != Int.MIN_VALUE && !settings[Setting.PLAYER_HIDE_INDEX]) {
                 append("index=$index, ")
             }
 
@@ -35,4 +35,5 @@ public class IdentifiedPlayerProperty(
 
             append(')')
         }
+    }
 }

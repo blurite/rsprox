@@ -4,6 +4,7 @@ import net.rsprox.shared.filters.PropertyFilterSet
 import net.rsprox.shared.property.Property
 import net.rsprox.shared.property.PropertyTreeFormatter
 import net.rsprox.shared.property.RootProperty
+import net.rsprox.shared.settings.Setting
 import net.rsprox.shared.settings.SettingSet
 import java.util.IdentityHashMap
 
@@ -22,6 +23,7 @@ public interface RetainedTranscriptMonitor {
 
 public class RetainedTranscriptEntry internal constructor(
     private val packet: RetainedServerPacket,
+    private val hideWhen: Setting? = null,
 ) {
     public val protocol: String
         get() {
@@ -34,7 +36,13 @@ public class RetainedTranscriptEntry internal constructor(
         formatter: PropertyTreeFormatter,
         ignoreFilters: Boolean = false,
     ): List<RootProperty> {
-        if (ignoreFilters) return ServerTranscriptProjection(null) { settings }.project(packet)
+        if (ignoreFilters) {
+            return ServerTranscriptProjection(
+                null,
+                { settings },
+                formatter,
+            ).project(packet, hideWhen = hideWhen)
+        }
         return projectFiltered(filters, settings, formatter, null)
     }
 
@@ -59,7 +67,12 @@ public class RetainedTranscriptEntry internal constructor(
         // Enabling varbits can hide their Varp parent under a display setting.
         val keepVisibleVarp = packet is RetainedVarpChange && filtered.any { it.prot == packet.protocol }
         keys.clear()
-        val revealed = ServerTranscriptProjection(null) { settings }.project(packet, record, keepVisibleVarp)
+        val revealed =
+            ServerTranscriptProjection(
+                null,
+                { settings },
+                formatter,
+            ).project(packet, record, keepVisibleVarp, hideWhen)
         return RetainedTranscriptView(revealed, keys, visibleKeys)
     }
 
@@ -70,7 +83,9 @@ public class RetainedTranscriptEntry internal constructor(
         record: TranscriptOriginRecorder?,
     ): List<RootProperty> {
         val regexFilters = filters.getRegexFilters()
-        return ServerTranscriptProjection(filters) { settings }.project(packet, record).filterNot {
+        return ServerTranscriptProjection(filters, {
+            settings
+        }, formatter).project(packet, record, hideWhen = hideWhen).filterNot {
             it.isRegexSkipped(regexFilters, formatter)
         }
     }
@@ -81,6 +96,7 @@ public class RetainedTranscriptEntry internal constructor(
             val fields =
                 when (packet) {
                     is RetainedPropertyPacket -> packet.fields.historyWeight()
+                    is RetainedClientScript -> packet.historyWeight()
                     is RetainedZoneUpdate -> packet.historyWeight()
                     is RetainedVarpChange -> 3L + 4L * packet.varbits.size
                 }

@@ -14,6 +14,7 @@ import net.rsprox.shared.property.unidentifiedPlayer
 import net.rsprox.shared.settings.Setting
 import net.rsprox.shared.settings.SettingSetStore
 import net.rsprox.transcriber.rs3.state.Rs3SessionState
+import net.rsprox.transcriber.text.appendInstanceCoordinate
 
 internal class Rs3EntityProperties(
     private val state: Rs3SessionState,
@@ -29,9 +30,16 @@ internal class Rs3EntityProperties(
         if (player.name == null || player.level == null || player.x == null || player.z == null) {
             return property.shortPlayer(index, player.name)
         }
-        val visibleIndex = if (settingSetStore.getActive()[Setting.PLAYER_HIDE_INDEX]) Int.MIN_VALUE else index
-        val coord = coordinates.translate(CoordGrid(player.level, player.x, player.z))
-        return property.identifiedPlayer(visibleIndex, player.name, coord.level, coord.x, coord.z)
+        val visibleIndex =
+            state.retainedTranscript.actorIndex(
+                index,
+                settingSetStore.getActive(),
+                Setting.PLAYER_HIDE_INDEX,
+            )
+        val coord = coordinates.capture(CoordGrid(player.level, player.x, player.z))
+        return property.appendInstanceCoordinate(coord, settingSetStore.getActive(), state.retainedTranscript.enabled) {
+            identifiedPlayer(visibleIndex, player.name, it.level, it.x, it.z)
+        }
     }
 
     fun npc(
@@ -40,17 +48,16 @@ internal class Rs3EntityProperties(
     ): ChildProperty<*> {
         val npc = state.getActiveWorld().getNpcOrNull(index) ?: return property.unidentifiedNpc(index)
         val position = npc.coord ?: return property.shortNpc(index, npc.id)
-        val coord = coordinates.translate(position)
-        val visibleIndex = if (settingSetStore.getActive()[Setting.HIDE_NPC_INDICES]) Int.MIN_VALUE else index
-        return property.identifiedNpc(
-            visibleIndex,
-            npc.id,
-            npc.name ?: "null",
-            coord.level,
-            coord.x,
-            coord.z,
-            npc.spawnAngle,
-        )
+        val coord = coordinates.capture(position)
+        val visibleIndex =
+            state.retainedTranscript.actorIndex(
+                index,
+                settingSetStore.getActive(),
+                Setting.HIDE_NPC_INDICES,
+            )
+        return property.appendInstanceCoordinate(coord, settingSetStore.getActive(), state.retainedTranscript.enabled) {
+            identifiedNpc(visibleIndex, npc.id, npc.name ?: "null", it.level, it.x, it.z, npc.spawnAngle)
+        }
     }
 
     /** Packed actor identity shared by FACE_ENTITY and SET_TARGET: type byte followed by a 16-bit index. */

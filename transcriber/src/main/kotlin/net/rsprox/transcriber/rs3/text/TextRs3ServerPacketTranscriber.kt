@@ -227,18 +227,17 @@ import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.ProjectileOffset
 import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.SoundAreaV1
 import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.SoundAreaV2
 import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.TextCoord
-import net.rsprox.shared.BaseVarType
 import net.rsprox.shared.ScriptVarType
 import net.rsprox.shared.clientscript.ClientScriptTypes
 import net.rsprox.shared.filters.PropertyFilter
 import net.rsprox.shared.filters.PropertyFilterSet
 import net.rsprox.shared.filters.PropertyFilterSetStore
+import net.rsprox.shared.property.ChildProperty
 import net.rsprox.shared.property.Property
 import net.rsprox.shared.property.RootProperty
 import net.rsprox.shared.property.any
 import net.rsprox.shared.property.boolean
 import net.rsprox.shared.property.coordGridProperty
-import net.rsprox.shared.property.enum
 import net.rsprox.shared.property.filteredAny
 import net.rsprox.shared.property.filteredBoolean
 import net.rsprox.shared.property.filteredInt
@@ -252,7 +251,6 @@ import net.rsprox.shared.property.list
 import net.rsprox.shared.property.long
 import net.rsprox.shared.property.namedEnum
 import net.rsprox.shared.property.regular.AnyProperty
-import net.rsprox.shared.property.regular.ScriptVarTypeProperty
 import net.rsprox.shared.property.script
 import net.rsprox.shared.property.scriptVarType
 import net.rsprox.shared.property.string
@@ -265,9 +263,11 @@ import net.rsprox.shared.settings.SettingSetStore
 import net.rsprox.transcriber.rs3.interfaces.Rs3ServerPacketTranscriber
 import net.rsprox.transcriber.rs3.state.Rs3SessionState
 import net.rsprox.transcriber.text.EnclosedZoneSubmessage
+import net.rsprox.transcriber.text.RetainedClientScript
 import net.rsprox.transcriber.text.RetainedPropertyFields
 import net.rsprox.transcriber.text.RetainedZoneUpdate
 import net.rsprox.transcriber.text.ServerTranscriptProjection
+import net.rsprox.transcriber.text.appendRs3ClientScriptArguments
 import java.text.DecimalFormat
 import java.text.NumberFormat
 
@@ -283,14 +283,18 @@ public class TextRs3ServerPacketTranscriber(
     private fun Property.coordGrid(
         name: String,
         coord: CoordGrid,
-    ): ScriptVarTypeProperty<*> = coordinates.append(this, name, coord)
+    ): ChildProperty<*> {
+        return coordinates.append(this, name, coord)
+    }
 
     private fun Property.coordGrid(
         level: Int,
         x: Int,
         z: Int,
         name: String = "coord",
-    ): ScriptVarTypeProperty<*> = coordinates.append(this, level, x, z, name)
+    ): ChildProperty<*> {
+        return coordinates.append(this, level, x, z, name)
+    }
 
     private val root: RootProperty
         get() =
@@ -2020,8 +2024,10 @@ public class TextRs3ServerPacketTranscriber(
     override fun runClientScript(message: RunClientScript) {
         if (!includePacket(PropertyFilter.RUNCLIENTSCRIPT)) return omit()
         root.script("id", message.id)
+        val retention = sessionState.retainedTranscript
+        val settings = settingSetStore.getActive()
         val types =
-            if (settingSetStore.getActive()[Setting.INFER_CLIENTSCRIPT_TYPES]) {
+            if (message.types.isNotEmpty() && (retention.enabled || settings[Setting.INFER_CLIENTSCRIPT_TYPES])) {
                 ClientScriptTypes.infer(
                     sessionState.clientScripts.getClientScriptDefinition(message.id),
                     message.types,
@@ -2030,36 +2036,10 @@ public class TextRs3ServerPacketTranscriber(
             } else {
                 message.types
             }
-        if (types.isEmpty() || message.values.isEmpty()) return
-        root.any("types", String(types))
-        root.group("PARAMS") {
-            for ((index, value) in message.values.withIndex()) {
-                group {
-                    val type =
-                        when (value) {
-                            is String -> ScriptVarType.STRING
-                            is Long -> {
-                                ScriptVarType.entries.firstOrNull {
-                                    it.char == types[index] && it.baseVarType == BaseVarType.LONG
-                                } ?: ScriptVarType.LONG
-                            }
-                            is Int -> {
-                                ScriptVarType.entries.firstOrNull {
-                                    it.char == types[index] && it.baseVarType == BaseVarType.INTEGER
-                                } ?: ScriptVarType.INT
-                            }
-                            else -> error("Unsupported clientscript parameter type: ${value.javaClass.name}")
-                        }
-                    enum("type", type)
-                    if (type == ScriptVarType.STAT &&
-                        value is Int
-                    ) {
-                        skill("value", value)
-                    } else {
-                        scriptVarType("value", type, value)
-                    }
-                }
-            }
+        if (retention.enabled) {
+            retention.capture(RetainedClientScript(root.prot, message, types, isRs3 = true))
+        } else {
+            root.appendRs3ClientScriptArguments(types, message.values)
         }
     }
 
@@ -2620,6 +2600,7 @@ public class TextRs3ServerPacketTranscriber(
             message,
             sessionState.getActiveWorld().instanceBounds,
             settingSetStore.getActive()[Setting.COLLAPSE_INSTANCE_ZONES],
+            sessionState.retainedTranscript.enabled,
         )
         root.group("DETAILS") {
             int("regionoriginx", message.regionOriginX)

@@ -6,6 +6,7 @@ import net.rsprox.shared.property.ChildProperty
 import net.rsprox.shared.property.Property
 import net.rsprox.shared.property.RootProperty
 import net.rsprox.shared.settings.Setting
+import net.rsprox.shared.settings.SettingSet
 import java.util.IdentityHashMap
 
 /** Tracks the whole-packet rule during dispatch when a consumer requests retained data. */
@@ -18,13 +19,17 @@ internal class PacketTranscriptRetention {
 
     private var packetFilter: PropertyFilter? = null
     private var capturedPacket: RetainedServerPacket? = null
+    private var packetVisibilitySetting: Setting? = null
     private val propertyRules = IdentityHashMap<ChildProperty<*>, (PropertyFilterSet) -> Boolean>()
+    private val otherPlayerUpdates = HashSet<ChildProperty<*>>()
     var hideEmpty: Setting? = null
 
-    fun begin() {
+    fun begin(hideWhen: Setting? = null) {
         packetFilter = null
         capturedPacket = null
+        packetVisibilitySetting = hideWhen
         propertyRules.clear()
+        otherPlayerUpdates.clear()
         hideEmpty = null
     }
 
@@ -41,6 +46,14 @@ internal class PacketTranscriptRetention {
         capturedPacket = packet
     }
 
+    fun actorIndex(
+        index: Int,
+        settings: SettingSet,
+        hideSetting: Setting,
+    ): Int {
+        return if (!enabled && settings[hideSetting]) Int.MIN_VALUE else index
+    }
+
     fun require(
         property: ChildProperty<*>,
         rule: (PropertyFilterSet) -> Boolean,
@@ -48,6 +61,10 @@ internal class PacketTranscriptRetention {
         if (!enabled) return
         val previous = propertyRules[property]
         propertyRules[property] = if (previous == null) rule else { filters -> previous(filters) && rule(filters) }
+    }
+
+    fun markOtherPlayerUpdate(row: ChildProperty<*>) {
+        otherPlayerUpdates += row
     }
 
     fun Property.appendWhen(
@@ -84,13 +101,15 @@ internal class PacketTranscriptRetention {
                     packetFilter,
                     propertyRules,
                     hideEmpty,
+                    otherPlayerUpdates.toSet(),
                 ) { children.addAll(root.children) }
             }
+        val hideWhen = packetVisibilitySetting
         begin()
         return buildList {
             for (packet in packets) {
-                consumer.onRetainedTranscript(cycle, RetainedTranscriptEntry(packet))
-                addAll(projection.project(packet))
+                consumer.onRetainedTranscript(cycle, RetainedTranscriptEntry(packet, hideWhen))
+                addAll(projection.project(packet, hideWhen = hideWhen))
             }
         }
     }

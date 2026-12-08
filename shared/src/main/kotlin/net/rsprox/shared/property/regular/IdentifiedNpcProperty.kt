@@ -19,11 +19,11 @@ public class IdentifiedNpcProperty(
     override fun formattedValue(
         settings: SettingSet,
         dictionary: SymbolDictionary,
-    ): String =
-        buildString {
+    ): String {
+        return buildString {
             append('(')
 
-            if (index != Int.MIN_VALUE) {
+            if (index != Int.MIN_VALUE && !settings[Setting.HIDE_NPC_INDICES]) {
                 append("index=$index, ")
             }
 
@@ -50,4 +50,5 @@ public class IdentifiedNpcProperty(
 
             append(')')
         }
+    }
 }

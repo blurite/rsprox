@@ -13,6 +13,7 @@ internal class RetainedPropertyPacket(
     val filter: PropertyFilter?,
     rules: Map<ChildProperty<*>, (PropertyFilterSet) -> Boolean> = emptyMap(),
     val hideEmpty: Setting? = null,
+    val otherPlayerUpdates: Set<ChildProperty<*>> = emptySet(),
     build: Property.() -> Unit,
 ) : RetainedServerPacket {
     val fields: RetainedPropertyFields = RetainedPropertyFields(rules, build)

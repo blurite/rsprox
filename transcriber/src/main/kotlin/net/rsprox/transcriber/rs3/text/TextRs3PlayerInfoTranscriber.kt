@@ -17,7 +17,6 @@ import net.rsprox.shared.property.boolean
 import net.rsprox.shared.property.group
 import net.rsprox.shared.property.int
 import net.rsprox.shared.property.long
-import net.rsprox.shared.property.regular.ScriptVarTypeProperty
 import net.rsprox.shared.property.scriptVarType
 import net.rsprox.shared.property.string
 import net.rsprox.shared.property.varp
@@ -25,6 +24,7 @@ import net.rsprox.shared.settings.Setting
 import net.rsprox.shared.settings.SettingSetStore
 import net.rsprox.transcriber.rs3.interfaces.Rs3PlayerInfoTranscriber
 import net.rsprox.transcriber.rs3.state.Rs3SessionState
+import net.rsprox.transcriber.text.appendExactMoveDelays
 
 public class TextRs3PlayerInfoTranscriber(
     private val sessionState: Rs3SessionState,
@@ -39,7 +39,9 @@ public class TextRs3PlayerInfoTranscriber(
         x: Int,
         z: Int,
         name: String = "coord",
-    ): ScriptVarTypeProperty<*> = coordinates.append(this, level, x, z, name)
+    ): ChildProperty<*> {
+        return coordinates.append(this, level, x, z, name)
+    }
 
     private val root: RootProperty
         get() = checkNotNull(sessionState.root.lastOrNull()) { "No active transcript root" }
@@ -55,8 +57,10 @@ public class TextRs3PlayerInfoTranscriber(
         if (!retention.include(PropertyFilter.PLAYER_INFO, filters)) return sessionState.deleteRoot()
         val retaining = retention.enabled
         retention.hideEmpty = Setting.PLAYER_INFO_HIDE_EMPTY
+        val localPlayerOnly = !retaining && settings[Setting.PLAYER_INFO_LOCAL_PLAYER_ONLY]
+        val localPlayerIndex = sessionState.localPlayerIndex
         for ((index, update) in message.updates) {
-            if (settings[Setting.PLAYER_INFO_LOCAL_PLAYER_ONLY] && index != sessionState.localPlayerIndex) continue
+            if (localPlayerOnly && index != localPlayerIndex) continue
             val extendedInfo =
                 when (update) {
                     is PlayerUpdateType.HighResolutionIdle -> update.extendedInfo
@@ -136,6 +140,7 @@ public class TextRs3PlayerInfoTranscriber(
                 updateFilter?.let { active[it] } == true ||
                     (active[PropertyFilter.PLAYER_EXT_INFO] && maskFilters.any { active[it] })
             }
+            if (retaining && index != localPlayerIndex) retention.markOtherPlayerUpdate(row)
         }
         if (!retaining && root.children.isEmpty() && settings[Setting.PLAYER_INFO_HIDE_EMPTY]) sessionState.deleteRoot()
     }
@@ -186,7 +191,6 @@ public class TextRs3PlayerInfoTranscriber(
         info: PlayerExtendedInfo.ExactMove,
         baseCoord: CoordGrid?,
     ) {
-        val subtractFirstDelay = settingSetStore.getActive()[Setting.EXACTMOVE_SUBTRACT_FIRST_DELAY]
         if (baseCoord == null) {
             int("deltax1", info.deltaX1)
             int("deltaz1", info.deltaZ1)
@@ -200,23 +204,24 @@ public class TextRs3PlayerInfoTranscriber(
                 "to1",
             )
         }
-        int(if (subtractFirstDelay) "delay" else "delay1", info.delay1)
-        if (baseCoord == null) {
-            int("deltax2", info.deltaX2)
-            int("deltaz2", info.deltaZ2)
-            int("deltalevel2", info.deltaLevel2)
-        } else {
-            coordGrid(
-                baseCoord.level + info.deltaLevel2,
-                baseCoord.x + info.deltaX2,
-                baseCoord.z + info.deltaZ2,
-                "to2",
-            )
-        }
-        if (subtractFirstDelay) {
-            int("duration", info.delay2 - info.delay1)
-        } else {
-            int("delay2", info.delay2)
+        appendExactMoveDelays(
+            info.delay1,
+            info.delay2,
+            settingSetStore.getActive(),
+            sessionState.retainedTranscript.enabled,
+        ) {
+            if (baseCoord == null) {
+                int("deltax2", info.deltaX2)
+                int("deltaz2", info.deltaZ2)
+                int("deltalevel2", info.deltaLevel2)
+            } else {
+                coordGrid(
+                    baseCoord.level + info.deltaLevel2,
+                    baseCoord.x + info.deltaX2,
+                    baseCoord.z + info.deltaZ2,
+                    "to2",
+                )
+            }
         }
         int("angle", info.angle)
     }
