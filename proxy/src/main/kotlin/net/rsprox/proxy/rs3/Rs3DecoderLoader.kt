@@ -22,6 +22,10 @@ import net.rsprox.protocol.rs3v952.ClientPacketDecoderServiceRs3V952
 import net.rsprox.protocol.rs3v952.GameClientProtProviderRs3V952
 import net.rsprox.protocol.rs3v952.GameServerProtProviderRs3V952
 import net.rsprox.protocol.rs3v952.ServerPacketDecoderServiceRs3V952
+import net.rsprox.protocol.rs3v952beta.ClientPacketDecoderServiceRs3V952Beta
+import net.rsprox.protocol.rs3v952beta.GameClientProtProviderRs3V952Beta
+import net.rsprox.protocol.rs3v952beta.GameServerProtProviderRs3V952Beta
+import net.rsprox.protocol.rs3v952beta.ServerPacketDecoderServiceRs3V952Beta
 import net.rsprox.proxy.rs3.protocol.Rs3ProtDecoder
 import net.rsprox.protocol.rs3v950.game.incoming.decoder.prot.GameClientProt as GameClientProt950
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.prot.GameServerProt as GameServerProt950
@@ -33,6 +37,8 @@ import net.rsprox.protocol.rs3v951beta.game.incoming.decoder.prot.GameClientProt
 import net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.prot.GameServerProt as GameServerProt951Beta
 import net.rsprox.protocol.rs3v952.game.incoming.decoder.prot.GameClientProt as GameClientProt952
 import net.rsprox.protocol.rs3v952.game.outgoing.decoder.prot.GameServerProt as GameServerProt952
+import net.rsprox.protocol.rs3v952beta.game.incoming.decoder.prot.GameClientProt as GameClientProt952Beta
+import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.prot.GameServerProt as GameServerProt952Beta
 
 public object Rs3DecoderLoader {
     public fun load(
@@ -118,6 +124,22 @@ public object Rs3DecoderLoader {
                         },
                     serverProtTable =
                         GameServerProt952.entries.filter { it != GameServerProt952.RECONNECT }.associate {
+                            it.opcode to Rs3ProtDecoder.ProtEntry(it.size, it.name)
+                        },
+                )
+            Rs3ProtocolRevision.BETA_952_1 ->
+                Rs3RevisionDecoder(
+                    revision = revision,
+                    clientPacketDecoder = ClientPacketDecoderServiceRs3V952Beta(huffmanCodec),
+                    serverPacketDecoder = ServerPacketDecoderServiceRs3V952Beta(huffmanCodec, serverCipher),
+                    gameClientProtProvider = GameClientProtProviderRs3V952Beta,
+                    gameServerProtProvider = GameServerProtProviderRs3V952Beta,
+                    clientProtTable =
+                        GameClientProt952Beta.entries.associate {
+                            it.opcode to Rs3ProtDecoder.ProtEntry(it.size, it.name)
+                        },
+                    serverProtTable =
+                        GameServerProt952Beta.entries.filter { it != GameServerProt952Beta.RECONNECT }.associate {
                             it.opcode to Rs3ProtDecoder.ProtEntry(it.size, it.name)
                         },
                 )

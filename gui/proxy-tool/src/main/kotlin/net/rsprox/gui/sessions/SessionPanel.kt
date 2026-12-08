@@ -31,6 +31,7 @@ import net.rsprox.shared.property.RootProperty
 import net.rsprox.shared.property.isExcluded
 import net.rsprox.shared.property.regular.GroupProperty
 import net.rsprox.shared.property.regular.ListProperty
+import net.rsprox.shared.settings.Setting
 import net.rsprox.shared.symbols.SymbolDictionaryProvider
 import net.rsprox.transcriber.rs3.text.Rs3PropertyFormatter
 import net.rsprox.transcriber.text.RetainedTranscriptEntry
@@ -116,6 +117,8 @@ public class SessionPanel private constructor(
     private val history = LiveTranscriptHistory(tableModel, root)
     private val transcriptUpdates = LiveTranscriptUpdates()
     private val capturedPackets = ArrayDeque<CapturedPacket>()
+    private val historyWeightLimit = if (type.isRs3) 50_000 else 20_000
+    private val historyTrimTarget = historyWeightLimit * 4 / 5
     private var capturedWeight = 0
     private val showFilteredButton = FlatToggleButton()
     private var previewHeld = false
@@ -492,16 +495,33 @@ public class SessionPanel private constructor(
     private fun recordPacket(packet: CapturedPacket) {
         capturedPackets.addLast(packet)
         capturedWeight += packet.weight
-        if (capturedWeight > HISTORY_WEIGHT_LIMIT) {
+        if (capturedWeight > historyWeightLimit) {
             transcriptViewport.beforeUpdate()
-            while (capturedWeight > HISTORY_TRIM_TARGET && capturedPackets.size > 1) {
-                val expired = capturedPackets.removeFirst()
-                capturedWeight -= expired.weight
-                for (row in expired.rows) history.removePacket(row, streamNode)
-                expired.rows.clear()
+            if (type.isRs3 && App.service.settingsStore.getActive()[Setting.HIDE_RS3_LOBBY]) {
+                // Lobby traffic can arrive after logout. Expire hidden lobby rows before game history.
+                val entries = capturedPackets.iterator()
+                while (capturedWeight > historyTrimTarget && capturedPackets.size > 1 && entries.hasNext()) {
+                    val oldest = entries.next()
+                    if (oldest.entry?.isRs3Lobby != true) continue
+                    entries.remove()
+                    removeCapturedPacket(oldest)
+                }
+            }
+            if (capturedWeight > historyWeightLimit) {
+                while (capturedWeight > historyTrimTarget && capturedPackets.size > 1) {
+                    removeCapturedPacket(capturedPackets.removeFirst())
+                }
             }
         }
-        renderPacket(packet)
+        if (capturedPackets.lastOrNull() === packet) {
+            for (node in projectPacket(packet)) appendMessageNode(packet, node)
+        }
+    }
+
+    private fun removeCapturedPacket(packet: CapturedPacket) {
+        capturedWeight -= packet.weight
+        for (row in packet.rows) history.removePacket(row, streamNode)
+        packet.rows.clear()
     }
 
     internal fun transcriptViewChanged() {
@@ -542,8 +562,10 @@ public class SessionPanel private constructor(
                 path.takeIf { node.childCount > 0 && !treeTable.isExpanded(path) }
             }
         transcriptViewport.updateImmediately {
+            for (packet in capturedPackets) packet.rows.clear()
+            val newest = newestTranscriptRows()
             history.rebuild(streamNode) {
-                for (packet in capturedPackets) renderPacket(packet)
+                for ((packet, node) in newest) appendMessageNode(packet, node)
                 val current = streamNode
                 if (current != null && current.parent !== root) history.insert(current, root)
             }
@@ -610,8 +632,33 @@ public class SessionPanel private constructor(
         return path.parentPath?.let(::restoreTranscriptPath)
     }
 
-    private fun renderPacket(packet: CapturedPacket) {
-        packet.rows.clear()
+    private fun newestTranscriptRows(): ArrayDeque<Pair<CapturedPacket, MessageTreeTableNode>> {
+        val newest = ArrayDeque<Pair<CapturedPacket, MessageTreeTableNode>>()
+        val cycles = mutableMapOf<StreamTreeTableNode, Int>()
+        val current = streamNode
+        // The connected stream still needs a row if it has no visible packets.
+        var remaining = history.limit - if (current == null) 0 else 1
+        for (packet in capturedPackets.asReversed()) {
+            var groupRows = 0
+            if (packet.owner !== current && packet.owner !in cycles) groupRows++
+            if (cycles[packet.owner] != packet.cycle) groupRows++
+            for (node in projectPacket(packet, newestFirst = true)) {
+                val rows = history.countRows(node) + groupRows
+                if (rows > remaining) return newest
+                newest.addFirst(packet to node)
+                remaining -= rows
+                if (remaining == 0) return newest
+                cycles[packet.owner] = packet.cycle
+                groupRows = 0
+            }
+        }
+        return newest
+    }
+
+    private fun projectPacket(
+        packet: CapturedPacket,
+        newestFirst: Boolean = false,
+    ): Sequence<MessageTreeTableNode> {
         val view =
             packet.entry?.view(
                 App.service.filterSetStore.getActive(),
@@ -619,10 +666,9 @@ public class SessionPanel private constructor(
                 packet.formatter,
                 showingFilteredPackets,
             )
-        if (view == null) {
-            createMessageNode(packet, checkNotNull(packet.marker), null)
-        } else {
-            for (property in view.rows) createMessageNode(packet, property, view)
+        val rows = view?.rows ?: listOf(checkNotNull(packet.marker))
+        return (if (newestFirst) rows.asReversed() else rows).asSequence().mapNotNull {
+            createMessageNode(packet, it, view)
         }
     }
 
@@ -630,7 +676,7 @@ public class SessionPanel private constructor(
         capture: CapturedPacket,
         property: RootProperty,
         view: RetainedTranscriptView?,
-    ) {
+    ): MessageTreeTableNode? {
         val formatter = capture.formatter
         val previewText = getPreviewText(property, formatter)
         val rootNode =
@@ -643,12 +689,26 @@ public class SessionPanel private constructor(
             )
         // Build off-model, then notify Swing once instead of once per extended-info row.
         createMessageChildNodes(rootNode, property, formatter, view)
-        if (!history.canRetainPacket(rootNode)) return
+        return rootNode.takeIf(history::canRetainPacket)
+    }
+
+    private fun appendMessageNode(
+        capture: CapturedPacket,
+        node: MessageTreeTableNode,
+    ) {
         val owner = capture.owner
         if (owner.parent !== root) addNodeAndExpand(owner, root, root.childCount)
         val tickNode = findOrCreateTickNode(capture.cycle, owner)
-        addNodeAndExpand(rootNode, tickNode, tickNode.childCount)
-        capture.rows.add(rootNode)
+        addNodeAndExpand(node, tickNode, tickNode.childCount)
+        capture.rows.add(node)
+        if (!history.rebuilding) trimRenderedRows()
+    }
+
+    private fun trimRenderedRows() {
+        history.trim(streamNode) { node ->
+            val row = node as MessageTreeTableNode
+            row.packet?.rows?.remove(row)
+        }
     }
 
     private fun getPreviewText(
@@ -740,7 +800,7 @@ public class SessionPanel private constructor(
                 addNodeAndExpand(streamNode, root, root.childCount)
                 sessionStreamNode = streamNode
                 this@SessionPanel.streamNode = streamNode
-                history.trim(streamNode)
+                trimRenderedRows()
                 notifyMetricsChanged()
             }
         }
@@ -851,8 +911,6 @@ public class SessionPanel private constructor(
     }
 
     private companion object {
-        private const val HISTORY_WEIGHT_LIMIT = 5_000
-        private const val HISTORY_TRIM_TARGET = 4_000
         private const val RS3_LOGIN_MARKER_WEIGHT = 5
 
         private class CapturedPacket(

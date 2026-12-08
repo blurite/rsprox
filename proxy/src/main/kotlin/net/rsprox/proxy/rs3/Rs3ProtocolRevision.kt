@@ -29,9 +29,10 @@ public value class Rs3ProtocolRevision(
         public const val LIVE_952: Int = 952
         public const val BETA_950_1: Int = 950 or (1 shl 16)
         public const val BETA_951_1: Int = 951 or (1 shl 16)
+        public const val BETA_952_1: Int = 952 or (1 shl 16)
 
         public val supportedRevisions: List<Rs3ProtocolRevision> =
-            listOf(LIVE_950, LIVE_951, LIVE_952, BETA_950_1, BETA_951_1).map(::Rs3ProtocolRevision)
+            listOf(LIVE_950, LIVE_951, LIVE_952, BETA_950_1, BETA_951_1, BETA_952_1).map(::Rs3ProtocolRevision)
 
         public fun supported(value: Int): Rs3ProtocolRevision =
             supportedRevisions.firstOrNull { it.value == value }

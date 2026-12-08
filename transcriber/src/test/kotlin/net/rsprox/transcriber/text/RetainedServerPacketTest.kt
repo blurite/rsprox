@@ -891,7 +891,11 @@ class RetainedServerPacketTest {
         world.onTranscribeEnd()
         val (fromLobby, fromWorld) = monitor.captured
         assertTrue(monitor.published.isEmpty())
-        assertTrue(fixture.view(fromLobby, reveal = true).rows.isEmpty())
+        assertTrue(fromLobby.isRs3Lobby)
+        assertFalse(fromWorld.isRs3Lobby)
+        assertTrue(fixture.view(fromLobby, reveal = true).rows.isNotEmpty())
+        assertTrue(fixture.project(fromLobby, ignoreFilters = true).isNotEmpty())
+        assertTrue(fixture.view(fromWorld, reveal = true).rows.isEmpty())
 
         fixture.settings -= Setting.HIDE_RS3_LOBBY
         assertTrue(fixture.project(fromLobby).isNotEmpty())
