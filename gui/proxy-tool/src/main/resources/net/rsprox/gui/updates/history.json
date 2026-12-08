@@ -1,8 +1,9 @@
 [
   {
     "date": "2026-12-08",
-    "title": "Update history and live transcript controls",
+    "title": "RS3 952 beta, update history and live transcript controls",
     "added": [
+      "Capture and transcribe RuneScape 3 revision 952 beta with the OpenGL or Vulkan client.",
       "Browse the update timeline from What's new on the home screen or Update history in Help.",
       "A red dot highlights unread update notes, and a divider separates previously seen posts. Your read history is remembered across restarts.",
       "Change packet filters and formatting settings during a session and apply them to already captured transcript rows.",
@@ -11,10 +12,13 @@
       "See automatic capture's preparing and blocked states on the Windows taskbar while RSProx is minimized; the indicator clears when ready."
     ],
     "improved": [
+      "RS3 keeps more live transcript history in memory while the live view still renders at most 5,000 rows.",
       "Reduced Windows capture overhead during connection changes by avoiding unnecessary debug-register updates.",
       "The home screen is more compact, with replays opened from recordings or drag and drop instead of a separate shortcut."
     ],
     "fixed": [
+      "The Down and Up speed indicators stay on the right of the session footer.",
+      "Hidden RS3 lobby traffic no longer pushes game packets out of the live transcript. The eye button can temporarily reveal retained lobby packets.",
       "Wait for native-client input initialization before attaching capture.",
       "Automatic capture recovers after a login timeout.",
       "Unfiltered transcript previews include fields omitted by the normal display settings."
