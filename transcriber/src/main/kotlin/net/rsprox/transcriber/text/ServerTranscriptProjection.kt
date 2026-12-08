@@ -20,21 +20,26 @@ internal class ServerTranscriptProjection(
         hideWhen: Setting? = null,
     ): List<RootProperty> {
         if (hideWhen != null && activeSettings()[hideWhen]) return emptyList()
-        return when (packet) {
-            is RetainedPropertyPacket -> projectProperties(packet, recordOrigin)
-            is RetainedClientScript -> {
-                if (!includes(PropertyFilter.RUNCLIENTSCRIPT)) return emptyList()
-                val valueFormatters = (formatter as? OmitFilteredPropertyTreeFormatter)?.propertyFormatterCollection
-                listOf(packet.visibleRow(activeSettings(), valueFormatters, recordOrigin))
+        val rows =
+            when (packet) {
+                is RetainedPropertyPacket -> projectProperties(packet, recordOrigin)
+                is RetainedClientScript -> {
+                    if (!includes(PropertyFilter.RUNCLIENTSCRIPT)) return emptyList()
+                    val valueFormatters = (formatter as? OmitFilteredPropertyTreeFormatter)?.propertyFormatterCollection
+                    listOf(packet.visibleRow(activeSettings(), valueFormatters, recordOrigin))
+                }
+                is RetainedVarpChange -> projectVarp(recordOrigin, keepVisibleVarp) { packet }
+                is RetainedZoneUpdate ->
+                    visibleZoneRows(
+                        packet,
+                        packet.submessages.filter { includes(it.filter) },
+                        recordOrigin,
+                    )
             }
-            is RetainedVarpChange -> projectVarp(recordOrigin, keepVisibleVarp) { packet }
-            is RetainedZoneUpdate ->
-                visibleZoneRows(
-                    packet,
-                    packet.submessages.filter { includes(it.filter) },
-                    recordOrigin,
-                )
+        if (filters == null) {
+            for (row in rows) row.revealOmittedFields()
         }
+        return rows
     }
 
     private fun projectProperties(

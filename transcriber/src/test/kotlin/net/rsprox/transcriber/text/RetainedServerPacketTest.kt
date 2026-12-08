@@ -415,6 +415,35 @@ class RetainedServerPacketTest {
     }
 
     @Test
+    fun `reveal shows omitted fields on an otherwise visible packet`() {
+        val fixture = Fixture()
+        val world = fixture.state.createWorld(SessionState.ROOT_WORLD)
+        world.rebuild(CoordGrid(0, 3200, 3200))
+        world.setActiveZone(8, 16, 0)
+        fixture.begin("UPDATE_ZONE_PARTIAL_ENCLOSED_V2")
+        fixture.enabled += listOf(PropertyFilter.ZONE_HEADER, PropertyFilter.OBJ_ADD)
+        fixture.regexFilters += RegexFilter("update_zone_partial_enclosed_v2", Regex("ownership=none"), perLine = true)
+        val item = ObjAddV3(995, 12, 1, 1, OpFlags(31), 0, 0, 0, false)
+        val message = UpdateZonePartialEnclosedV2(8, 16, 0, listOf(item))
+        val entry = RetainedTranscriptEntry(fixture.transcriber.retainEnclosedZone(message))
+        val normal = fixture.format(fixture.view(entry, reveal = false).rows)
+        assertTrue(normal.any { "count=12" in it })
+        assertTrue(normal.none { "opflags=" in it || "ownership=" in it || "reveal=" in it })
+
+        val revealed = fixture.view(entry, reveal = true)
+        val objAdd =
+            revealed.rows
+                .single()
+                .children
+                .single { it.propertyName == "OBJ_ADD_V3" }
+        assertFalse(revealed.wasFiltered(objAdd))
+        val text = fixture.format(revealed.rows)
+        assertTrue(text.any { "opflags=0b11111, reveal=0, despawn=0, ownership=none" in it })
+        assertEquals(text, fixture.format(fixture.project(entry, ignoreFilters = true)))
+        assertEquals(normal, fixture.format(fixture.view(entry, reveal = false).rows))
+    }
+
+    @Test
     fun `enclosed zone submessages keep capture order and coordinates across views`() {
         val fixture = Fixture()
         val world = fixture.state.createWorld(-1)
@@ -752,6 +781,7 @@ class RetainedServerPacketTest {
         assertTrue("newcoord=(3200, 3201, 1), finex=96, finey=25, finez=32" in grid)
         assertTrue("finex=64, finez=0" in grid)
         assertTrue("finey=0" !in grid)
+        assertTrue(fixture.format(fixture.view(entry, reveal = true).rows).any { "finex=64, finey=0, finez=0" in it })
 
         fixture.settings += listOf(Setting.WORLDENTITY_INFO_DECIMAL_COORDS, Setting.CONVERT_COORD_TO_JAGCOORD)
         val jag = text()

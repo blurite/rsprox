@@ -9,6 +9,7 @@ import net.rsprox.shared.property.filtered.FilteredNamedEnumProperty
 import net.rsprox.shared.property.filtered.FilteredScriptVarTypeProperty
 import net.rsprox.shared.property.formatted.FormattedIntProperty
 import net.rsprox.shared.property.formatted.FormattedLongProperty
+import net.rsprox.shared.property.isExcluded
 import net.rsprox.shared.property.regular.AnyProperty
 import net.rsprox.shared.property.regular.DecimalCoordGridProperty
 import net.rsprox.shared.property.regular.EnumProperty
@@ -258,4 +259,24 @@ private fun <T> FilteredScriptVarTypeProperty<T>.copyFilteredScriptVar(
     children: MutableList<ChildProperty<*>>,
 ): FilteredScriptVarTypeProperty<T> {
     return FilteredScriptVarTypeProperty(type, scriptVarType, propertyName, value, filterValue, children)
+}
+
+/** Exposes default-valued fields on a freshly projected tree. */
+internal fun Property.revealOmittedFields() {
+    for (index in children.indices) {
+        val field = children[index]
+        field.revealOmittedFields()
+        if (!field.isExcluded()) continue
+        children[index] =
+            when (field) {
+                is FilteredAnyProperty<*> -> field.withoutFilter()
+                is FilteredNamedEnumProperty<*> -> field.copyNamedEnum(field.children)
+                is FilteredScriptVarTypeProperty<*> -> field.copyScriptVar(field.children)
+                else -> field
+            }
+    }
+}
+
+private fun <T> FilteredAnyProperty<T>.withoutFilter(): AnyProperty<T> {
+    return AnyProperty(propertyName, value, type, children)
 }
