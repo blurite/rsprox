@@ -166,7 +166,11 @@ internal class LinuxNetworkObserver(
                                     reader.loginSent(connection, endpoint, prefix)
                                 }
                                 val snapshot = reader.capture(connection)
-                                mailbox.publish(EventMailbox.Item.Event(ObservationEvent.Login(connection, snapshot)))
+                                mailbox.publish(
+                                    EventMailbox.Item.Event(ObservationEvent.Login(connection, snapshot)) {
+                                        reader.validate(snapshot)
+                                    },
+                                )
                                 synchronized(commandLock) {
                                     if (stopping.get()) return
                                     output.writeByte(Protocol.CAPTURED)

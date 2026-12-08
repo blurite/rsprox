@@ -2,7 +2,7 @@ package net.rsprox.gui.sessions
 
 import com.formdev.flatlaf.FlatLaf
 import com.formdev.flatlaf.extras.components.FlatButton
-import com.formdev.flatlaf.extras.components.FlatScrollPane
+import com.formdev.flatlaf.extras.components.FlatToggleButton
 import com.formdev.flatlaf.extras.components.FlatToolBar
 import com.formdev.flatlaf.util.ColorFunctions
 import com.github.michaelbull.logging.InlineLogger
@@ -32,21 +32,26 @@ import net.rsprox.shared.property.regular.GroupProperty
 import net.rsprox.shared.property.regular.ListProperty
 import net.rsprox.shared.symbols.SymbolDictionaryProvider
 import net.rsprox.transcriber.rs3.text.Rs3PropertyFormatter
+import net.rsprox.transcriber.text.RetainedTranscriptEntry
+import net.rsprox.transcriber.text.RetainedTranscriptMonitor
+import net.rsprox.transcriber.text.RetainedTranscriptView
+import net.rsprox.transcriber.text.TranscriptRowKey
 import org.jdesktop.swingx.JXTreeTable
 import org.jdesktop.swingx.decorator.ColorHighlighter
 import org.jdesktop.swingx.decorator.HighlightPredicate
 import org.jdesktop.swingx.search.TableSearchable
 import org.jdesktop.swingx.treetable.AbstractMutableTreeTableNode
 import org.jdesktop.swingx.treetable.DefaultMutableTreeTableNode
-import org.jdesktop.swingx.treetable.DefaultTreeTableModel
 import java.awt.BorderLayout
 import java.awt.Color
 import java.awt.FlowLayout
+import java.awt.event.KeyEvent
 import java.text.SimpleDateFormat
 import java.util.concurrent.ForkJoinPool
 import javax.swing.BorderFactory
 import javax.swing.JOptionPane
 import javax.swing.JPanel
+import javax.swing.ScrollPaneConstants
 import javax.swing.SwingUtilities
 import javax.swing.tree.TreePath
 import kotlin.time.measureTime
@@ -105,11 +110,17 @@ public class SessionPanel private constructor(
 
     @Volatile private var disposed = false
     private val treeTable = JXTreeTable()
-    private val tableModel = DefaultTreeTableModel()
+    private val tableModel = LiveTranscriptModel()
     private val root = DefaultMutableTreeTableNode("Root")
     private val history = LiveTranscriptHistory(tableModel, root)
     private val transcriptUpdates = LiveTranscriptUpdates()
-    private val scrollPane: FlatScrollPane
+    private val capturedPackets = ArrayDeque<CapturedPacket>()
+    private var capturedWeight = 0
+    private val showFilteredButton = FlatToggleButton()
+    private var previewHeld = false
+    private var showingFilteredPackets = false
+    private var transcriptRefreshNeeded = false
+    private val scrollPane: LiveTranscriptScrollPane
     private val transcriptViewport: LiveTranscriptViewport
     public var metrics: SessionMetrics = SessionMetrics()
 
@@ -145,8 +156,6 @@ public class SessionPanel private constructor(
         treeTable.searchable = TableSearchable(treeTable)
         treeTable.autoResizeMode = JXTreeTable.AUTO_RESIZE_LAST_COLUMN
 
-        treeTable.tableHeader.resizingColumn = treeTable.columnModel.getColumn(1)
-
         treeTable.columnModel.getColumn(0).apply {
             minWidth = 150
             maxWidth = 250
@@ -156,24 +165,44 @@ public class SessionPanel private constructor(
 
         val highlighter = ColorHighlighter(HighlightPredicate.ODD, getOddRowColor(), null)
         treeTable.addHighlighter(highlighter)
+        val revealedPredicate =
+            HighlightPredicate { _, cell ->
+                val row = treeTable.getPathForRow(cell.row)?.lastPathComponent as? MessageTreeTableNode
+                row?.revealed == true
+            }
+        val revealedHighlighter =
+            ColorHighlighter(revealedPredicate).apply {
+                foreground = ColorFunctions.mix(treeTable.foreground, treeTable.background, 0.6f)
+                selectedForeground =
+                    ColorFunctions.mix(treeTable.selectionForeground, treeTable.selectionBackground, 0.75f)
+            }
+        treeTable.addHighlighter(revealedHighlighter)
         treeTable.addHighlighter(SpecialCharacterHighlighter())
 
         treeTable.addPropertyChangeListener { evt ->
             if ("UI" == evt.propertyName) {
                 highlighter.background = getOddRowColor()
+                revealedHighlighter.foreground = ColorFunctions.mix(treeTable.foreground, treeTable.background, 0.6f)
+                revealedHighlighter.selectedForeground =
+                    ColorFunctions.mix(treeTable.selectionForeground, treeTable.selectionBackground, 0.75f)
                 treeTable.repaint()
             }
         }
 
         treeTable.expandAll()
         scrollPane =
-            FlatScrollPane().apply {
+            LiveTranscriptScrollPane().apply {
                 border = BorderFactory.createEmptyBorder()
                 viewportBorder = BorderFactory.createEmptyBorder()
+                verticalScrollBarPolicy = ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS
                 verticalScrollBar.unitIncrement = 16
                 setViewportView(treeTable)
             }
-        transcriptViewport = LiveTranscriptViewport(treeTable, scrollPane)
+        transcriptViewport =
+            LiveTranscriptViewport(treeTable, scrollPane) { path ->
+                restoreTranscriptPath(path) ?: nearestTranscriptPath(path)
+            }
+        scrollPane.beforeWheelScroll = transcriptViewport::beforeUserScroll
         add(scrollPane, BorderLayout.CENTER)
         launchProgress?.let { add(it, BorderLayout.NORTH) }
 
@@ -203,6 +232,8 @@ public class SessionPanel private constructor(
         clearAllButton.toolTipText = "Clear all"
         clearAllButton.addActionListener {
             transcriptUpdates.discardPending()
+            capturedPackets.clear()
+            capturedWeight = 0
             transcriptViewport.followTail()
             val streamNode = this@SessionPanel.streamNode
             history.clear(streamNode)
@@ -212,8 +243,21 @@ public class SessionPanel private constructor(
                 treeTable.expandPath(TreePath(tableModel.getPathToRoot(streamNode)))
             }
         }
-        // make all buttons centered
         toolbar.add(clearAllButton)
+
+        val revealTooltip = "Show filtered-out packets (hold ${KeyEvent.getKeyText(TRANSCRIPT_PREVIEW_KEY)} to preview)"
+        showFilteredButton.apply {
+            buttonType = FlatButton.ButtonType.toolBarButton
+            icon = AppIcons.VisibilityOff
+            selectedIcon = AppIcons.Visibility
+            accessibleContext.accessibleName = "Show filtered-out packets"
+            toolTipText = revealTooltip
+            addActionListener {
+                toolTipText = if (isSelected) "Hide filtered-out packets" else revealTooltip
+                updateFilteredPacketVisibility()
+            }
+        }
+        toolbar.add(showFilteredButton)
 
         add(toolbar, BorderLayout.SOUTH)
 
@@ -277,16 +321,22 @@ public class SessionPanel private constructor(
             if (!paused) {
                 transcriptUpdates.submit(property) update@{
                     if (paused) return@update
-                    if (this@SessionPanel.streamNode?.parent !== root) {
-                        val newStreamNode = StreamTreeTableNode("RS3 Session")
-                        addNodeAndExpand(newStreamNode, root, root.childCount)
-                        this@SessionPanel.streamNode = newStreamNode
-                    }
-                    createMessageNode(checkNotNull(streamNode), cycle, property, rs3Formatter)
+                    recordPacket(
+                        CapturedPacket(rs3Stream(), cycle, rs3Formatter, RS3_LOGIN_MARKER_WEIGHT, marker = property),
+                    )
                 }
             }
         }
+        rs3SessionMonitor.retainedListener = { cycle, entry ->
+            if (!paused) {
+                enqueueTranscript(cycle, entry) { rs3Stream() to rs3Formatter }
+            }
+        }
         return rs3SessionMonitor
+    }
+
+    private fun rs3Stream(): StreamTreeTableNode {
+        return streamNode ?: StreamTreeTableNode("RS3 Session").also { streamNode = it }
     }
 
     internal fun observationMonitor(): SessionMonitor<BinaryHeader> = UiSessionMonitor()
@@ -414,20 +464,179 @@ public class SessionPanel private constructor(
         return alternateRowColor
     }
 
-    private fun createMessageNode(
-        owner: StreamTreeTableNode,
+    private fun enqueueTranscript(
         cycle: Int,
-        property: RootProperty,
-        formatter: OmitFilteredPropertyTreeFormatter,
+        entry: RetainedTranscriptEntry,
+        context: () -> Pair<StreamTreeTableNode, OmitFilteredPropertyTreeFormatter>?,
     ) {
+        val weight = entry.historyWeight
+        transcriptUpdates.submit(weight) update@{
+            if (paused) return@update
+            val (owner, formatter) = context() ?: return@update
+            recordPacket(CapturedPacket(owner, cycle, formatter, weight, entry = entry))
+        }
+    }
+
+    private fun recordPacket(packet: CapturedPacket) {
+        capturedPackets.addLast(packet)
+        capturedWeight += packet.weight
+        if (capturedWeight > HISTORY_WEIGHT_LIMIT) {
+            transcriptViewport.beforeUpdate()
+            while (capturedWeight > HISTORY_TRIM_TARGET && capturedPackets.size > 1) {
+                val expired = capturedPackets.removeFirst()
+                capturedWeight -= expired.weight
+                for (row in expired.rows) history.removePacket(row, streamNode)
+                expired.rows.clear()
+            }
+        }
+        renderPacket(packet)
+    }
+
+    internal fun transcriptViewChanged() {
+        transcriptRefreshNeeded = true
+        refreshTranscriptIfNeeded()
+    }
+
+    internal fun refreshTranscriptIfNeeded() {
+        if (transcriptRefreshNeeded && isShowing) {
+            rebuildTranscript()
+        }
+    }
+
+    internal fun setFilterPreviewHeld(held: Boolean) {
+        previewHeld = held
+        updateFilteredPacketVisibility()
+    }
+
+    private fun updateFilteredPacketVisibility() {
+        val reveal = previewHeld || showFilteredButton.isSelected
+        if (showingFilteredPackets == reveal) return
+        showingFilteredPackets = reveal
+        transcriptViewChanged()
+    }
+
+    private fun rebuildTranscript() {
+        if (disposed) return
+        transcriptRefreshNeeded = false
+        val selection =
+            treeTable.selectedRows
+                .asSequence()
+                .mapNotNull(treeTable::getPathForRow)
+                .toList()
+        val collapsed =
+            (treeTable.rowCount - 1 downTo 0).mapNotNull { row ->
+                val path = treeTable.getPathForRow(row) ?: return@mapNotNull null
+                val node = path.lastPathComponent as AbstractMutableTreeTableNode
+                path.takeIf { node.childCount > 0 && !treeTable.isExpanded(path) }
+            }
+        transcriptViewport.updateImmediately {
+            history.rebuild(streamNode) {
+                for (packet in capturedPackets) renderPacket(packet)
+                val current = streamNode
+                if (current != null && current.parent !== root) history.insert(current, root)
+            }
+            treeTable.expandAll()
+            for (path in collapsed) restoreTranscriptPath(path)?.let(treeTable::collapsePath)
+            for (path in selection) {
+                val row = restoreTranscriptPath(path)?.let(treeTable::getRowForPath) ?: continue
+                if (row >= 0) treeTable.addRowSelectionInterval(row, row)
+            }
+        }
+    }
+
+    private fun restoreTranscriptPath(path: TreePath): TreePath? {
+        val packet = (path.path.getOrNull(3) as? MessageTreeTableNode)?.packet
+        if (packet != null) {
+            val key = (path.lastPathComponent as? MessageTreeTableNode)?.key
+            val row =
+                if (key ==
+                    null
+                ) {
+                    packet.rows.firstOrNull()
+                } else {
+                    packet.rows.firstNotNullOfOrNull { it.findRow(key) }
+                }
+            if (row != null) return TreePath(tableModel.getPathToRoot(row))
+            return null
+        }
+        val stream = path.path.getOrNull(1) as? StreamTreeTableNode
+        if (stream?.parent === root) {
+            val tick = path.path.getOrNull(2) as? TickTreeTableNode
+            if (tick != null) {
+                for (i in 0 until stream.childCount) {
+                    val replacement = stream.getChildAt(i) as TickTreeTableNode
+                    if (replacement.tickNumber ==
+                        tick.tickNumber
+                    ) {
+                        return TreePath(tableModel.getPathToRoot(replacement))
+                    }
+                }
+            }
+            if (path.pathCount == 2) return TreePath(tableModel.getPathToRoot(stream))
+        }
+        return null
+    }
+
+    private fun nearestTranscriptPath(path: TreePath): TreePath? {
+        val tick = path.path.getOrNull(2) as? TickTreeTableNode
+        val row = path.path.getOrNull(3) as? MessageTreeTableNode
+        val firstInTick = if (tick != null && tick.childCount > 0) tick.getChildAt(0) as MessageTreeTableNode else null
+        val packet = (row ?: firstInTick)?.packet
+        if (packet != null) {
+            val index = capturedPackets.indexOf(packet)
+            if (index >= 0) {
+                for (i in index until capturedPackets.size) {
+                    val row = capturedPackets[i].rows.firstOrNull() ?: continue
+                    return TreePath(tableModel.getPathToRoot(row))
+                }
+                for (i in index - 1 downTo 0) {
+                    val row = capturedPackets[i].rows.lastOrNull() ?: continue
+                    return TreePath(tableModel.getPathToRoot(row))
+                }
+            }
+        }
+        return path.parentPath?.let(::restoreTranscriptPath)
+    }
+
+    private fun renderPacket(packet: CapturedPacket) {
+        packet.rows.clear()
+        val view =
+            packet.entry?.view(
+                App.service.filterSetStore.getActive(),
+                App.service.settingsStore.getActive(),
+                packet.formatter,
+                showingFilteredPackets,
+            )
+        if (view == null) {
+            createMessageNode(packet, checkNotNull(packet.marker), null)
+        } else {
+            for (property in view.rows) createMessageNode(packet, property, view)
+        }
+    }
+
+    private fun createMessageNode(
+        capture: CapturedPacket,
+        property: RootProperty,
+        view: RetainedTranscriptView?,
+    ) {
+        val formatter = capture.formatter
         val previewText = getPreviewText(property, formatter)
-        val rootNode = MessageTreeTableNode(previewText, property.prot)
+        val rootNode =
+            MessageTreeTableNode(
+                previewText,
+                property.prot,
+                view?.rowKey(property),
+                view?.wasFiltered(property) == true,
+                capture,
+            )
         // Build off-model, then notify Swing once instead of once per extended-info row.
-        createMessageChildNodes(cycle, rootNode, property, formatter)
+        createMessageChildNodes(rootNode, property, formatter, view)
         if (!history.canRetainPacket(rootNode)) return
-        val tickNode = findOrCreateTickNode(cycle, owner)
+        val owner = capture.owner
+        if (owner.parent !== root) addNodeAndExpand(owner, root, root.childCount)
+        val tickNode = findOrCreateTickNode(capture.cycle, owner)
         addNodeAndExpand(rootNode, tickNode, tickNode.childCount)
-        history.trim(streamNode)
+        capture.rows.add(rootNode)
     }
 
     private fun getPreviewText(
@@ -459,28 +668,27 @@ public class SessionPanel private constructor(
     }
 
     private fun createMessageChildNodes(
-        cycle: Int,
         parentNode: AbstractMutableTreeTableNode,
-        rootProperty: RootProperty,
+        property: Property,
         formatter: OmitFilteredPropertyTreeFormatter,
-        property: Property = rootProperty,
+        view: RetainedTranscriptView?,
         indent: Int = 0,
     ) {
         for (child in property.children) {
             if (child.isExcluded()) continue
             if (child !is GroupProperty && child.children.isEmpty()) continue
             when (child) {
-                is GroupProperty -> {
+                is GroupProperty, is ListProperty -> {
                     val previewText = getPreviewText(child, formatter, indent)
-                    val groupNode = MessageTreeTableNode(previewText, child.propertyName)
+                    val groupNode =
+                        MessageTreeTableNode(
+                            previewText,
+                            child.propertyName,
+                            view?.rowKey(child),
+                            view?.wasFiltered(child) == true,
+                        )
                     parentNode.insert(groupNode, parentNode.childCount)
-                    createMessageChildNodes(cycle, groupNode, rootProperty, formatter, child, indent + 1)
-                }
-
-                is ListProperty -> {
-                    val previewText = getPreviewText(child, formatter, indent)
-                    val groupNode = MessageTreeTableNode(previewText, child.propertyName)
-                    parentNode.insert(groupNode, parentNode.childCount)
+                    if (child is GroupProperty) createMessageChildNodes(groupNode, child, formatter, view, indent + 1)
                 }
 
                 else -> {
@@ -490,7 +698,11 @@ public class SessionPanel private constructor(
         }
     }
 
-    private inner class UiSessionMonitor : SessionMonitor<BinaryHeader> {
+    private inner class UiSessionMonitor :
+        SessionMonitor<BinaryHeader>,
+        RetainedTranscriptMonitor {
+        override val needsLegacyTranscript: Boolean = false
+
         private var sessionStreamNode: StreamTreeTableNode? = null
         private var lastCacheProvider: CacheProvider? = null
         private val formatter =
@@ -561,18 +773,21 @@ public class SessionPanel private constructor(
             metrics.userHash = userHash
         }
 
+        override fun onRetainedTranscript(
+            cycle: Int,
+            entry: RetainedTranscriptEntry,
+        ) {
+            if (paused) return
+            enqueueTranscript(cycle, entry) {
+                sessionStreamNode?.let { it to formatter }
+            }
+        }
+
         override fun onTranscribe(
             cycle: Int,
             property: RootProperty,
         ) {
-            if (paused) return
-            transcriptUpdates.submit(property) update@{
-                if (paused) return@update
-                val owner = sessionStreamNode ?: return@update
-                // The recording may have been cleared or aged out of the live display.
-                if (owner.parent !== root) return@update
-                createMessageNode(owner, cycle, property, formatter)
-            }
+            // The retained callback supplies the live table.
         }
     }
 
@@ -596,8 +811,9 @@ public class SessionPanel private constructor(
         index: Int,
     ) {
         check(index == parent.childCount)
-        transcriptViewport.beforeUpdate()
+        if (!history.rebuilding) transcriptViewport.beforeUpdate()
         history.insert(newChild, parent)
+        if (history.rebuilding) return
         treeTable.expandPath(TreePath(tableModel.getPathToRoot(parent)))
         expandNode(newChild)
     }
@@ -623,6 +839,21 @@ public class SessionPanel private constructor(
     }
 
     private companion object {
+        private const val HISTORY_WEIGHT_LIMIT = 5_000
+        private const val HISTORY_TRIM_TARGET = 4_000
+        private const val RS3_LOGIN_MARKER_WEIGHT = 5
+
+        private class CapturedPacket(
+            val owner: StreamTreeTableNode,
+            val cycle: Int,
+            val formatter: OmitFilteredPropertyTreeFormatter,
+            val weight: Int,
+            val entry: RetainedTranscriptEntry? = null,
+            val marker: RootProperty? = null,
+        ) {
+            val rows = mutableListOf<MessageTreeTableNode>()
+        }
+
         private class StreamTreeTableNode private constructor(
             val header: BinaryHeader?,
             val label: String?,
@@ -655,7 +886,7 @@ public class SessionPanel private constructor(
         }
 
         private class TickTreeTableNode(
-            private val tickNumber: Int,
+            val tickNumber: Int,
         ) : SessionBaseTreeTableNode() {
             override fun getValueAt(column: Int) =
                 when (column) {
@@ -669,11 +900,23 @@ public class SessionPanel private constructor(
 
         private class MessageTreeTableNode(
             private val message: String,
-            private val prot: Any?,
+            private val protocol: Any?,
+            val key: TranscriptRowKey?,
+            val revealed: Boolean,
+            val packet: CapturedPacket? = null,
         ) : SessionBaseTreeTableNode() {
+            fun findRow(key: TranscriptRowKey): MessageTreeTableNode? {
+                if (this.key == key) return this
+                for (index in 0 until childCount) {
+                    val child = getChildAt(index) as MessageTreeTableNode
+                    child.findRow(key)?.let { return it }
+                }
+                return null
+            }
+
             override fun getValueAt(column: Int) =
                 when (column) {
-                    0 -> prot?.toString()?.lowercase()
+                    0 -> protocol?.toString()?.lowercase()
                     1 -> message
                     else -> error("Invalid column index: $column")
                 }

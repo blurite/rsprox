@@ -8,6 +8,7 @@ import net.rsprox.shared.property.ChildProperty
 import net.rsprox.shared.property.RootProperty
 import net.rsprox.shared.settings.SettingSetStore
 import net.rsprox.transcriber.prot.GameServerProt
+import net.rsprox.transcriber.text.PacketTranscriptRetention
 
 public class SessionState(
     public val revision: Int,
@@ -27,6 +28,7 @@ public class SessionState(
     private val cachedVarps: IntArray = IntArray(65536)
     private lateinit var varpToVarbitsMap: Map<Int, List<VarBitType>>
     public var root: MutableList<RootProperty> = mutableListOf()
+    internal val retainedTranscript = PacketTranscriptRetention()
     public var lastConnection: Int = 0
     private val cachedMoveSpeeds: IntArray =
         IntArray(2048) {

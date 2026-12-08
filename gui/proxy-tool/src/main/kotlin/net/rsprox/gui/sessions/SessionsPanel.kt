@@ -13,6 +13,7 @@ import java.awt.BorderLayout
 import java.awt.Component
 import java.awt.Dimension
 import java.awt.Insets
+import java.awt.event.HierarchyEvent
 import javax.swing.BorderFactory
 import javax.swing.Icon
 import javax.swing.JOptionPane
@@ -26,13 +27,66 @@ public class SessionsPanel(
     private val rs3LaunchWarning = Rs3LaunchWarning()
     private var homeComponent: Component? = null
     private var replayComponent: ReplayPanel? = null
+    private var transcriptRefreshQueued = false
+    private var previewHeld = false
+    private val previewShortcut =
+        TranscriptPreviewShortcut(
+            acceptsSource = { source ->
+                isShowing && SwingUtilities.getWindowAncestor(this) === SwingUtilities.getWindowAncestor(source)
+            },
+        ) { held ->
+            previewHeld = held
+            updateShortcutPreview()
+        }
 
     init {
         isTabsClosable = true
         isHasFullBorder = false
         border = BorderFactory.createEmptyBorder()
         trailingComponent = createHomeButtonContainer()
-        addChangeListener { SwingUtilities.invokeLater(::refreshSelectedSessionMetrics) }
+        addChangeListener {
+            SwingUtilities.invokeLater {
+                updateShortcutPreview()
+                (selectedComponent as? SessionPanel)?.refreshTranscriptIfNeeded()
+                refreshSelectedSessionMetrics()
+            }
+        }
+        addHierarchyListener { event ->
+            if (event.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong() != 0L &&
+                !isShowing
+            ) {
+                previewShortcut.reset()
+            }
+        }
+    }
+
+    override fun addNotify() {
+        super.addNotify()
+        previewShortcut.install()
+    }
+
+    override fun removeNotify() {
+        previewShortcut.uninstall()
+        super.removeNotify()
+    }
+
+    private fun updateShortcutPreview() {
+        val selected = selectedComponent
+        for (i in 0 until tabCount) {
+            val panel = getComponentAt(i) as? SessionPanel ?: continue
+            panel.setFilterPreviewHeld(isShowing && previewHeld && panel === selected)
+        }
+    }
+
+    internal fun transcriptPresentationChanged() {
+        if (transcriptRefreshQueued) return
+        transcriptRefreshQueued = true
+        SwingUtilities.invokeLater {
+            transcriptRefreshQueued = false
+            for (i in 0 until tabCount) {
+                (getComponentAt(i) as? SessionPanel)?.transcriptViewChanged()
+            }
+        }
     }
 
     public fun installHomePanel(component: Component) {

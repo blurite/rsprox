@@ -7,12 +7,29 @@ import net.rsprox.shared.property.filtered.FilteredNamedEnumProperty
 import net.rsprox.shared.property.filtered.FilteredScriptVarTypeProperty
 import net.rsprox.shared.property.formatted.FormattedIntProperty
 import net.rsprox.shared.property.formatted.FormattedLongProperty
-import net.rsprox.shared.property.regular.*
+import net.rsprox.shared.property.regular.DecimalCoordGridProperty
+import net.rsprox.shared.property.regular.EnumProperty
+import net.rsprox.shared.property.regular.IdentifiedChildProperty
+import net.rsprox.shared.property.regular.IdentifiedMultinpcProperty
+import net.rsprox.shared.property.regular.IdentifiedNpcProperty
+import net.rsprox.shared.property.regular.IdentifiedPlayerProperty
+import net.rsprox.shared.property.regular.IdentifiedWorldEntityProperty
+import net.rsprox.shared.property.regular.NamedEnumProperty
+import net.rsprox.shared.property.regular.Rs3GamevalProperty
+import net.rsprox.shared.property.regular.ScriptProperty
+import net.rsprox.shared.property.regular.ScriptVarTypeProperty
+import net.rsprox.shared.property.regular.ShortNpcProperty
+import net.rsprox.shared.property.regular.VarNpcProperty
+import net.rsprox.shared.property.regular.VarObjProperty
+import net.rsprox.shared.property.regular.VarbitProperty
+import net.rsprox.shared.property.regular.VarcProperty
+import net.rsprox.shared.property.regular.VarpProperty
+import net.rsprox.shared.property.regular.ZoneCoordProperty
 import net.rsprox.shared.settings.Setting
 import net.rsprox.shared.settings.SettingSet
 import net.rsprox.shared.settings.SettingSetStore
 import net.rsprox.shared.symbols.CacheSymbolDictionary
-import net.rsprox.shared.symbols.CompositeSymbolDictionary
+import net.rsprox.shared.symbols.DictionaryMode
 
 public class PropertyFormatterCollection private constructor(
     private val formatters: Map<Class<*>, PropertyFormatter<*>>,
@@ -58,19 +75,12 @@ public class PropertyFormatterCollection private constructor(
             val settings = settingStore.getActive()
             val cacheSymbolDictionary = CacheSymbolDictionary(cacheProvider, settings)
 
-            fun dictionary(): SymbolDictionary =
-                if (settings[Setting.DISABLE_DICTIONARY_NAMES]) {
-                    NopSymbolDictionary
-                } else if (settings[Setting.PREFER_OFFICIAL_DICTIONARY] && settings[Setting.USE_OFFICIAL_DICTIONARY]) {
-                    CompositeSymbolDictionary(
-                        cacheSymbolDictionary.also { it.start() },
-                        systemDictionary,
-                    )
-                } else if (settings[Setting.USE_OFFICIAL_DICTIONARY]) {
-                    cacheSymbolDictionary.also { it.start() }
-                } else {
-                    systemDictionary
-                }
+            fun dictionary(): SymbolDictionary {
+                return DictionaryMode.from(settings).select(
+                    official = { cacheSymbolDictionary.also { it.start() } },
+                    custom = { systemDictionary },
+                )
+            }
 
             return withDictionary(settings, ::dictionary)
         }

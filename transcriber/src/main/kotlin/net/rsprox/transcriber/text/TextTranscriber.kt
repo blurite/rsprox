@@ -5,7 +5,6 @@ import net.rsprox.cache.api.CacheProvider
 import net.rsprox.shared.filters.PropertyFilterSetStore
 import net.rsprox.shared.property.OmitFilteredPropertyTreeFormatter
 import net.rsprox.shared.property.PropertyTreeFormatter
-import net.rsprox.shared.property.RootProperty
 import net.rsprox.shared.settings.Setting
 import net.rsprox.shared.settings.SettingSetStore
 import net.rsprox.transcriber.MessageConsumerContainer
@@ -66,50 +65,42 @@ public class TextTranscriber private constructor(
     )
 
     override val cache: Cache = cacheProvider.get()
+    private val monitoredConsumers = consumers as? MonitoredMessageConsumerContainer
+
+    init {
+        sessionState.retainedTranscript.monitor = monitoredConsumers?.retainedTranscriptMonitor
+    }
 
     override fun onTranscribeStart(): Boolean {
-        if (sessionState.cycle == 0 && settingSetStore.getActive()[Setting.SKIP_FIRST_TICK]) {
-            return false
-        }
+        val retention = sessionState.retainedTranscript
+        val hideWhen = if (sessionState.cycle == 0) Setting.SKIP_FIRST_TICK else null
+        if (!retention.enabled && hideWhen != null && settingSetStore.getActive()[hideWhen]) return false
+        retention.begin(hideWhen)
         sessionState.setRoot()
         return true
     }
 
     override fun onTranscribeEnd() {
-        val root = sessionState.root
-        if (root.isEmpty()) return
-        for (property in root) {
-            if (isRegexSkipped(property)) continue
-            consumers.publish(formatter, sessionState.cycle, property)
-        }
-        root.clear()
-    }
-
-    private fun isRegexSkipped(property: RootProperty): Boolean {
-        val name = property.prot.lowercase()
-        val filters =
-            filterSetStore
-                .getActive()
-                .getRegexFilters()
-                .filter { it.protName == name }
-        if (filters.isEmpty()) {
-            return false
-        }
-        val formatted = formatter.format(property)
-        for (filter in filters) {
-            if (filter.perLine) {
-                for (line in formatted) {
-                    if (filter.regex.containsMatchIn(line)) {
-                        return true
+        val retained = sessionState.retainedTranscript
+        val properties = sessionState.root
+        val cycle = sessionState.cycle
+        val root =
+            if (retained.enabled) {
+                sessionState.root = mutableListOf()
+                val projection =
+                    if (monitoredConsumers?.needsLegacyTranscript != false) {
+                        ServerTranscriptProjection(filterSetStore.getActive(), settingSetStore::getActive, formatter)
+                    } else {
+                        null
                     }
-                }
+                retained.publish(cycle, properties, projection)
             } else {
-                val combined = formatted.joinToString(separator = System.lineSeparator())
-                if (filter.regex.containsMatchIn(combined)) {
-                    return true
-                }
+                properties
             }
+        for (property in root) {
+            if (property.isRegexSkipped(filterSetStore.getActive().getRegexFilters(), formatter)) continue
+            consumers.publish(formatter, cycle, property)
         }
-        return false
+        properties.clear()
     }
 }

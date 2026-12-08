@@ -22,7 +22,6 @@ import net.rsprox.shared.property.group
 import net.rsprox.shared.property.int
 import net.rsprox.shared.property.namedEnum
 import net.rsprox.shared.property.regular.AnyProperty
-import net.rsprox.shared.property.regular.ScriptVarTypeProperty
 import net.rsprox.shared.property.scriptVarType
 import net.rsprox.shared.settings.Setting
 import net.rsprox.shared.settings.SettingSet
@@ -43,7 +42,9 @@ public class TextRs3NpcInfoTranscriber(
         x: Int,
         z: Int,
         name: String = "coord",
-    ): ScriptVarTypeProperty<*> = coordinates.append(this, level, x, z, name)
+    ): ChildProperty<*> {
+        return coordinates.append(this, level, x, z, name)
+    }
 
     private val root: RootProperty
         get() =
@@ -52,6 +53,11 @@ public class TextRs3NpcInfoTranscriber(
             }
     private val filters: PropertyFilterSet
         get() = filterSetStore.getActive()
+
+    private fun includePacket(filter: PropertyFilter): Boolean {
+        return sessionState.retainedTranscript.include(filter, filters)
+    }
+
     private val settings: SettingSet
         get() = settingSetStore.getActive()
 
@@ -63,7 +69,7 @@ public class TextRs3NpcInfoTranscriber(
         return entities.npc(this, index)
     }
 
-    private fun enabled(info: NpcExtendedInfo): Boolean {
+    private fun filterFor(info: NpcExtendedInfo): PropertyFilter {
         val filter =
             when (info) {
                 is AnimationExtendedInfo -> PropertyFilter.NPC_SEQUENCE
@@ -104,7 +110,7 @@ public class TextRs3NpcInfoTranscriber(
                     }
                 else -> PropertyFilter.NPC_UNKNOWN_EXT_INFO
             }
-        return filters[filter]
+        return filter
     }
 
     private fun Property.extBlock(
@@ -122,7 +128,8 @@ public class TextRs3NpcInfoTranscriber(
                     entities,
                     coordinates,
                     baseCoord,
-                    settings[Setting.EXACTMOVE_SUBTRACT_FIRST_DELAY],
+                    settings,
+                    sessionState.retainedTranscript.enabled,
                 )
             is AnimationExtendedInfo -> {
                 group("ANIMATION") {
@@ -152,7 +159,10 @@ public class TextRs3NpcInfoTranscriber(
     }
 
     override fun npcInfo(message: NpcInfo) {
-        if (!filters[PropertyFilter.NPC_INFO]) return omit()
+        if (!includePacket(PropertyFilter.NPC_INFO)) return omit()
+        val retention = sessionState.retainedTranscript
+        val retaining = retention.enabled
+        retention.hideEmpty = Setting.NPC_INFO_HIDE_EMPTY
         val group =
             root.group {
                 for ((index, update) in message.updates) {
@@ -160,12 +170,17 @@ public class TextRs3NpcInfoTranscriber(
                         NpcUpdateType.Idle -> {
                         }
                         is NpcUpdateType.Active -> {
-                            val skipMovement =
-                                !filters[PropertyFilter.NPC_MOVEMENT] ||
-                                    update.movementType == NpcUpdateType.MovementType.EXT_ONLY
-                            val skipExtendedInfo = !filters[PropertyFilter.NPC_EXT_INFO]
-                            val visibleExtendedInfo = update.extendedInfo.filter(::enabled)
-                            if (skipMovement && (skipExtendedInfo || visibleExtendedInfo.isEmpty())) {
+                            val hasMovement = update.movementType != NpcUpdateType.MovementType.EXT_ONLY
+                            val showMovement = hasMovement && (retaining || filters[PropertyFilter.NPC_MOVEMENT])
+                            val extendedInfo = update.extendedInfo.map { it to filterFor(it) }
+                            val extendedFilters = extendedInfo.map { it.second }.distinct()
+                            val showExtendedInfo =
+                                if (retaining) {
+                                    extendedInfo.isNotEmpty()
+                                } else {
+                                    filters[PropertyFilter.NPC_EXT_INFO] && extendedFilters.any { filters[it] }
+                                }
+                            if (!showMovement && !showExtendedInfo) {
                                 continue
                             }
                             val label =
@@ -175,52 +190,65 @@ public class TextRs3NpcInfoTranscriber(
                                     NpcUpdateType.MovementType.CRAWL -> "CRAWL"
                                     NpcUpdateType.MovementType.EXT_ONLY -> "IDLE"
                                 }
-                            group(label) {
-                                npc(index)
-                                if (!skipMovement) {
-                                    coordGrid(update.level, update.x, update.z, "newcoord")
-                                    update.direction1?.let { first ->
-                                        val second = update.direction2
-                                        if (second == null) {
-                                            namedEnum("step", Rs3NpcStep.entries[first])
-                                        } else {
-                                            namedEnum("step1", Rs3NpcStep.entries[first])
-                                            namedEnum("step2", Rs3NpcStep.entries[second])
+                            val movement =
+                                group(label) {
+                                    npc(index)
+                                    if (hasMovement) {
+                                        appendWhen(PropertyFilter.NPC_MOVEMENT) {
+                                            coordGrid(update.level, update.x, update.z, "newcoord")
+                                            update.direction1?.let { first ->
+                                                val second = update.direction2
+                                                if (second == null) {
+                                                    namedEnum("step", Rs3NpcStep.entries[first])
+                                                } else {
+                                                    namedEnum("step1", Rs3NpcStep.entries[first])
+                                                    namedEnum("step2", Rs3NpcStep.entries[second])
+                                                }
+                                            }
+                                        }
+                                    }
+                                    appendWhen(PropertyFilter.NPC_EXT_INFO) {
+                                        val baseCoord = CoordGrid(update.level, update.x, update.z)
+                                        for ((info, filter) in extendedInfo) {
+                                            appendWhen(filter) { extBlock(info, baseCoord) }
                                         }
                                     }
                                 }
-                                if (!skipExtendedInfo) {
-                                    for (info in visibleExtendedInfo) {
-                                        // Same-frame movement has already changed the native queue's endpoint;
-                                        // sessionState still holds the pre-movement coordinate until after logging.
-                                        extBlock(info, CoordGrid(update.level, update.x, update.z))
-                                    }
-                                }
+                            retention.require(movement) { active ->
+                                (hasMovement && active[PropertyFilter.NPC_MOVEMENT]) ||
+                                    (active[PropertyFilter.NPC_EXT_INFO] && extendedFilters.any { active[it] })
                             }
                         }
                         is NpcUpdateType.Add -> {
-                            val skipAdd = !filters[PropertyFilter.NPC_ADD]
-                            val skipExtendedInfo = !filters[PropertyFilter.NPC_EXT_INFO]
-                            val visibleExtendedInfo = update.extendedInfo.filter(::enabled)
-                            if (skipAdd && (skipExtendedInfo || visibleExtendedInfo.isEmpty())) {
+                            val extendedInfo = update.extendedInfo.map { it to filterFor(it) }
+                            val extendedFilters = extendedInfo.map { it.second }.distinct()
+                            val showExtendedInfo =
+                                filters[PropertyFilter.NPC_EXT_INFO] && extendedFilters.any { filters[it] }
+                            if (!retaining && !filters[PropertyFilter.NPC_ADD] && !showExtendedInfo) {
                                 continue
                             }
-                            group("ADD") {
-                                npc(index)
-                                if (!skipAdd) {
-                                    // Native spawn yaw is direction * pi/4, with the model's half-turn correction.
-                                    namedEnum("spawnangle", Rs3NpcStep.entries[update.direction])
-                                    filteredBoolean("teleport", update.teleport)
-                                }
-                                if (!skipExtendedInfo) {
-                                    for (info in visibleExtendedInfo) {
-                                        extBlock(info, CoordGrid(update.level, update.x, update.z))
+                            val add =
+                                group("ADD") {
+                                    npc(index)
+                                    appendWhen(PropertyFilter.NPC_ADD) {
+                                        // Native spawn yaw is direction * pi/4, with the model's half-turn correction.
+                                        namedEnum("spawnangle", Rs3NpcStep.entries[update.direction])
+                                        filteredBoolean("teleport", update.teleport)
+                                    }
+                                    appendWhen(PropertyFilter.NPC_EXT_INFO) {
+                                        val baseCoord = CoordGrid(update.level, update.x, update.z)
+                                        for ((info, filter) in extendedInfo) {
+                                            appendWhen(filter) { extBlock(info, baseCoord) }
+                                        }
                                     }
                                 }
+                            retention.require(add) { active ->
+                                active[PropertyFilter.NPC_ADD] ||
+                                    (active[PropertyFilter.NPC_EXT_INFO] && extendedFilters.any { active[it] })
                             }
                         }
                         NpcUpdateType.Remove -> {
-                            if (filters[PropertyFilter.NPC_DEL]) {
+                            appendWhen(PropertyFilter.NPC_DEL) {
                                 group("DEL") {
                                     npc(index)
                                 }
@@ -232,7 +260,7 @@ public class TextRs3NpcInfoTranscriber(
 
         val children = group.children
         if (children.isEmpty()) {
-            if (settings[Setting.NPC_INFO_HIDE_EMPTY]) {
+            if (!retaining && settings[Setting.NPC_INFO_HIDE_EMPTY]) {
                 return omit()
             }
             root.children.clear()
@@ -240,5 +268,12 @@ public class TextRs3NpcInfoTranscriber(
         }
         root.children.clear()
         root.children.addAll(children)
+    }
+
+    private fun Property.appendWhen(
+        filter: PropertyFilter,
+        block: Property.() -> Unit,
+    ) {
+        with(sessionState.retainedTranscript) { this@appendWhen.appendWhen(filter, filters, block) }
     }
 }

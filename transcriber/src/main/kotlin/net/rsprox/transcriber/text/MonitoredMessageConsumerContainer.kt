@@ -9,6 +9,14 @@ public class MonitoredMessageConsumerContainer(
     private val root: TextMessageConsumerContainer,
     private val monitor: SessionMonitor<*>,
 ) : MessageConsumerContainer {
+    internal val retainedTranscriptMonitor: RetainedTranscriptMonitor? =
+        (monitor as? RetainedTranscriptMonitor)?.takeIf { it.retainsTranscript }
+
+    internal val needsLegacyTranscript: Boolean
+        get() {
+            return root.hasConsumers || retainedTranscriptMonitor?.needsLegacyTranscript != false
+        }
+
     override fun publish(
         formatter: PropertyTreeFormatter,
         cycle: Int,

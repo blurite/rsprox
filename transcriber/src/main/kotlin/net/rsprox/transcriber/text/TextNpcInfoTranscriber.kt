@@ -41,7 +41,6 @@ import net.rsprox.shared.property.Property
 import net.rsprox.shared.property.RootProperty
 import net.rsprox.shared.property.any
 import net.rsprox.shared.property.boolean
-import net.rsprox.shared.property.coordGridProperty
 import net.rsprox.shared.property.filteredBoolean
 import net.rsprox.shared.property.filteredInt
 import net.rsprox.shared.property.formattedInt
@@ -51,7 +50,6 @@ import net.rsprox.shared.property.identifiedNpc
 import net.rsprox.shared.property.identifiedPlayer
 import net.rsprox.shared.property.int
 import net.rsprox.shared.property.namedEnum
-import net.rsprox.shared.property.regular.ScriptVarTypeProperty
 import net.rsprox.shared.property.scriptVarType
 import net.rsprox.shared.property.shortNpc
 import net.rsprox.shared.property.string
@@ -78,6 +76,11 @@ public class TextNpcInfoTranscriber(
         get() = checkNotNull(sessionState.root.last())
     private val filters: PropertyFilterSet
         get() = filterSetStore.getActive()
+
+    private fun includePacket(filter: PropertyFilter): Boolean {
+        return sessionState.retainedTranscript.include(filter, filters)
+    }
+
     private val settings: SettingSet
         get() = settingSetStore.getActive()
 
@@ -90,6 +93,12 @@ public class TextNpcInfoTranscriber(
             player(ambiguousIndex - 0x10000)
         } else {
             npc(ambiguousIndex)
+        }
+    }
+
+    private fun Property.appendActorIndicator(index: Int) {
+        appendWhenSettingEnabled(Setting.NPC_EXT_INFO_INDICATOR, settings, sessionState.retainedTranscript.enabled) {
+            shortNpc(index)
         }
     }
 
@@ -108,36 +117,33 @@ public class TextNpcInfoTranscriber(
     private fun Property.npc(index: Int): ChildProperty<*> {
         val world = sessionState.getActiveWorld()
         val npc = world.getNpcOrNull(index) ?: return unidentifiedNpc(index)
-        val finalIndex =
-            if (settings[Setting.HIDE_NPC_INDICES]) {
-                Int.MIN_VALUE
-            } else {
-                index
-            }
+        val finalIndex = sessionState.retainedTranscript.actorIndex(index, settings, Setting.HIDE_NPC_INDICES)
         val multinpc = sessionState.resolveMultinpc(npc.id, cache)
-        val coord = sessionState.getActiveWorld().getInstancedCoordOrSelf(npc.coord)
+        val coordinate = world.captureInstanceCoord(npc.coord)
         val angle = npc.angle
-        return if (multinpc != null) {
-            identifiedMultinpc(
-                finalIndex,
-                npc.id,
-                multinpc.id,
-                multinpc.name,
-                coord.level,
-                coord.x,
-                coord.z,
-                angle,
-            )
-        } else {
-            identifiedNpc(
-                finalIndex,
-                npc.id,
-                npc.name ?: "null",
-                coord.level,
-                coord.x,
-                coord.z,
-                angle,
-            )
+        return appendInstanceCoordinate(coordinate, settings, sessionState.retainedTranscript.enabled) { coord ->
+            if (multinpc != null) {
+                identifiedMultinpc(
+                    finalIndex,
+                    npc.id,
+                    multinpc.id,
+                    multinpc.name,
+                    coord.level,
+                    coord.x,
+                    coord.z,
+                    angle,
+                )
+            } else {
+                identifiedNpc(
+                    finalIndex,
+                    npc.id,
+                    npc.name ?: "null",
+                    coord.level,
+                    coord.x,
+                    coord.z,
+                    angle,
+                )
+            }
         }
     }
 
@@ -146,22 +152,19 @@ public class TextNpcInfoTranscriber(
         name: String = "player",
     ): ChildProperty<*> {
         val player = sessionState.getPlayerOrNull(index)
-        val finalIndex =
-            if (settings[Setting.PLAYER_HIDE_INDEX]) {
-                Int.MIN_VALUE
-            } else {
-                index
-            }
+        val finalIndex = sessionState.retainedTranscript.actorIndex(index, settings, Setting.PLAYER_HIDE_INDEX)
         return if (player != null) {
-            val coord = sessionState.getActiveWorld().getInstancedCoordOrSelf(player.coord)
-            identifiedPlayer(
-                finalIndex,
-                player.name,
-                coord.level,
-                coord.x,
-                coord.z,
-                name,
-            )
+            val coordinate = sessionState.getActiveWorld().captureInstanceCoord(player.coord)
+            appendInstanceCoordinate(coordinate, settings, sessionState.retainedTranscript.enabled) { coord ->
+                identifiedPlayer(
+                    finalIndex,
+                    player.name,
+                    coord.level,
+                    coord.x,
+                    coord.z,
+                    name,
+                )
+            }
         } else {
             unidentifiedPlayer(index, name)
         }
@@ -172,9 +175,9 @@ public class TextNpcInfoTranscriber(
         x: Int,
         z: Int,
         name: String = "coord",
-    ): ScriptVarTypeProperty<*> {
-        val coord = sessionState.getActiveWorld().getInstancedCoordOrSelf(CoordGrid(level, x, z))
-        return coordGridProperty(coord.level, coord.x, coord.z, name)
+    ): ChildProperty<*> {
+        val coordinate = sessionState.getActiveWorld().captureInstanceCoord(CoordGrid(level, x, z))
+        return appendInstanceCoordGrid(coordinate, settings, sessionState.retainedTranscript.enabled, name)
     }
 
     override fun npcInfoV6(message: NpcInfo) {
@@ -196,16 +199,21 @@ public class TextNpcInfoTranscriber(
     }
 
     private fun npcInfoUpdate(message: NpcInfo) {
-        if (!filters[PropertyFilter.NPC_INFO]) return omit()
+        if (!includePacket(PropertyFilter.NPC_INFO)) return omit()
+        val retention = sessionState.retainedTranscript
+        val retaining = retention.enabled
+        retention.hideEmpty = Setting.NPC_INFO_HIDE_EMPTY
         val world = sessionState.getActiveWorld()
         val group =
             root.group {
                 for ((index, update) in message.updates) {
                     when (update) {
                         is NpcUpdateType.Active -> {
-                            val skipMovement = !filters[PropertyFilter.NPC_MOVEMENT]
-                            val skipExtendedInfo = !filters[PropertyFilter.NPC_EXT_INFO]
-                            if (skipMovement && (skipExtendedInfo || update.extendedInfo.isEmpty())) {
+                            val hasExtendedInfo = update.extendedInfo.isNotEmpty()
+                            if (!retaining &&
+                                !filters[PropertyFilter.NPC_MOVEMENT] &&
+                                (!filters[PropertyFilter.NPC_EXT_INFO] || !hasExtendedInfo)
+                            ) {
                                 continue
                             }
                             val npc = world.getNpc(index)
@@ -224,52 +232,62 @@ public class TextNpcInfoTranscriber(
                                     MoveSpeed.WALK -> "WALK"
                                     MoveSpeed.RUN -> "RUN"
                                 }
-                            group(movementType) {
-                                npc(index)
-                                if (update.steps.isNotEmpty()) {
-                                    coordGrid(update.level, update.x, update.z, "newcoord")
-                                    if (update.steps.size == 1) {
-                                        val stepcode = update.steps.first()
-                                        val step = NpcInfoStep.entries.first { it.id == stepcode }
-                                        namedEnum("step", step)
-                                    } else {
-                                        check(update.steps.size == 2)
-                                        val (stepcode1, stepcode2) = update.steps
-                                        val step1 = NpcInfoStep.entries.first { it.id == stepcode1 }
-                                        val step2 = NpcInfoStep.entries.first { it.id == stepcode2 }
-                                        namedEnum("step1", step1)
-                                        namedEnum("step2", step2)
+                            val movement =
+                                group(movementType) {
+                                    npc(index)
+                                    if (update.steps.isNotEmpty()) {
+                                        coordGrid(update.level, update.x, update.z, "newcoord")
+                                        if (update.steps.size == 1) {
+                                            val stepcode = update.steps.first()
+                                            val step = NpcInfoStep.entries.first { it.id == stepcode }
+                                            namedEnum("step", step)
+                                        } else {
+                                            check(update.steps.size == 2)
+                                            val (stepcode1, stepcode2) = update.steps
+                                            val step1 = NpcInfoStep.entries.first { it.id == stepcode1 }
+                                            val step2 = NpcInfoStep.entries.first { it.id == stepcode2 }
+                                            namedEnum("step1", step1)
+                                            namedEnum("step2", step2)
+                                        }
+                                    } else if (coordShift) {
+                                        coordGrid(update.level, update.x, update.z, "newcoord")
                                     }
-                                } else if (coordShift) {
-                                    coordGrid(update.level, update.x, update.z, "newcoord")
+                                    appendWhen(PropertyFilter.NPC_EXT_INFO) {
+                                        appendExtendedInfo(npc, update.extendedInfo)
+                                    }
                                 }
-                                if (!skipExtendedInfo) {
-                                    appendExtendedInfo(npc, update.extendedInfo)
-                                }
+                            retention.require(movement) {
+                                it[PropertyFilter.NPC_MOVEMENT] || (hasExtendedInfo && it[PropertyFilter.NPC_EXT_INFO])
                             }
                         }
                         NpcUpdateType.HighResolutionToLowResolution -> {
-                            if (filters[PropertyFilter.NPC_DEL]) {
+                            appendWhen(PropertyFilter.NPC_DEL) {
                                 group("DEL") {
                                     npc(index)
                                 }
                             }
                         }
                         is NpcUpdateType.LowResolutionToHighResolution -> {
-                            val skipAdd = !filters[PropertyFilter.NPC_ADD]
-                            val skipExtendedInfo = !filters[PropertyFilter.NPC_EXT_INFO]
-                            if (skipAdd && (skipExtendedInfo || update.extendedInfo.isEmpty())) {
+                            val hasExtendedInfo = update.extendedInfo.isNotEmpty()
+                            if (!retaining &&
+                                !filters[PropertyFilter.NPC_ADD] &&
+                                (!filters[PropertyFilter.NPC_EXT_INFO] || !hasExtendedInfo)
+                            ) {
                                 continue
                             }
                             val npc = world.getNpc(index)
-                            group("ADD") {
-                                npc(index)
-                                filteredInt("creationcycle", update.spawnCycle, 0)
-                                any("spawnangle", jagAngleToDirectionInWords(update.angle))
-                                filteredBoolean("jump", update.jump)
-                                if (!skipExtendedInfo) {
-                                    appendExtendedInfo(npc, update.extendedInfo)
+                            val add =
+                                group("ADD") {
+                                    npc(index)
+                                    filteredInt("creationcycle", update.spawnCycle, 0)
+                                    any("spawnangle", jagAngleToDirectionInWords(update.angle))
+                                    filteredBoolean("jump", update.jump)
+                                    appendWhen(PropertyFilter.NPC_EXT_INFO) {
+                                        appendExtendedInfo(npc, update.extendedInfo)
+                                    }
                                 }
+                            retention.require(add) {
+                                it[PropertyFilter.NPC_ADD] || (hasExtendedInfo && it[PropertyFilter.NPC_EXT_INFO])
                             }
                         }
                         NpcUpdateType.Idle -> {
@@ -283,7 +301,7 @@ public class TextNpcInfoTranscriber(
         // If no children were added to the root group, it means no npcs are being updated
         // In this case, remove the empty line that the group is generating
         if (children.isEmpty()) {
-            if (settings[Setting.NPC_INFO_HIDE_EMPTY]) {
+            if (!retaining && settings[Setting.NPC_INFO_HIDE_EMPTY]) {
                 return omit()
             }
             root.children.clear()
@@ -292,6 +310,13 @@ public class TextNpcInfoTranscriber(
         // Remove the empty line generated by the wrapper group
         root.children.clear()
         root.children.addAll(children)
+    }
+
+    private fun Property.appendWhen(
+        filter: PropertyFilter,
+        block: Property.() -> Unit,
+    ) {
+        with(sessionState.retainedTranscript) { this@appendWhen.appendWhen(filter, filters, block) }
     }
 
     private fun jagAngleToDirectionInWords(angle: Int): String {
@@ -315,153 +340,153 @@ public class TextNpcInfoTranscriber(
         for (info in extendedInfo) {
             when (info) {
                 is ExactMoveExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_EXACTMOVE]) {
+                    appendWhen(PropertyFilter.NPC_EXACTMOVE) {
                         group("EXACT_MOVE") {
                             exactMove(npc, info)
                         }
                     }
                 }
                 is FacePathingEntityExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_FACING]) {
+                    appendWhen(PropertyFilter.NPC_FACING) {
                         group("FACE_PATHINGENTITY") {
                             facePathingEntity(npc, info)
                         }
                     }
                 }
                 is FaceExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_FACING]) {
+                    appendWhen(PropertyFilter.NPC_FACING) {
                         group("FACING") {
                             facing(npc, info)
                         }
                     }
                 }
                 is HitExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_HITS]) {
+                    appendWhen(PropertyFilter.NPC_HITS) {
                         hits(npc, info)
                     }
                 }
                 is HitmarkExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_HITS]) {
+                    appendWhen(PropertyFilter.NPC_HITS) {
                         hitmarks(npc, info)
                     }
                 }
                 is HeadbarExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_HITS]) {
+                    appendWhen(PropertyFilter.NPC_HITS) {
                         headbars(npc, info)
                     }
                 }
                 is SayExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_SAY]) {
+                    appendWhen(PropertyFilter.NPC_SAY) {
                         group("SAY") {
                             say(npc, info)
                         }
                     }
                 }
                 is SequenceExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_SEQUENCE]) {
+                    appendWhen(PropertyFilter.NPC_SEQUENCE) {
                         group("SEQUENCE") {
                             sequence(npc, info)
                         }
                     }
                 }
                 is TintingExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_TINTING]) {
+                    appendWhen(PropertyFilter.NPC_TINTING) {
                         group("TINTING") {
                             tinting(npc, info)
                         }
                     }
                 }
                 is TransparencyExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_TINTING]) {
+                    appendWhen(PropertyFilter.NPC_TINTING) {
                         group("TRANSPARENCY") {
                             transparency(npc, info)
                         }
                     }
                 }
                 is FreezeExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_TINTING]) {
+                    appendWhen(PropertyFilter.NPC_TINTING) {
                         group("FREEZE") {
                             freeze(npc, info)
                         }
                     }
                 }
                 is SpotanimExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_SPOTANIMS]) {
+                    appendWhen(PropertyFilter.NPC_SPOTANIMS) {
                         spotanim(npc, info)
                     }
                 }
                 is OldSpotanimExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_SPOTANIMS]) {
+                    appendWhen(PropertyFilter.NPC_SPOTANIMS) {
                         group("OLD_SPOTANIM") {
                             oldSpotanim(npc, info)
                         }
                     }
                 }
                 is BaseAnimationSetExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_BAS]) {
+                    appendWhen(PropertyFilter.NPC_BAS) {
                         group("BAS") {
                             baseAnimationSet(npc, info)
                         }
                     }
                 }
                 is BodyCustomisationExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_BODY_CUSTOMISATION]) {
+                    appendWhen(PropertyFilter.NPC_BODY_CUSTOMISATION) {
                         group("BODY_CUSTOMISATION") {
                             bodyCustomisation(npc, info)
                         }
                     }
                 }
                 is HeadCustomisationExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_HEAD_CUSTOMISATION]) {
+                    appendWhen(PropertyFilter.NPC_HEAD_CUSTOMISATION) {
                         group("HEAD_CUSTOMISATION") {
                             headCustomisation(npc, info)
                         }
                     }
                 }
                 is CombatLevelChangeExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_LEVEL_CHANGE]) {
+                    appendWhen(PropertyFilter.NPC_LEVEL_CHANGE) {
                         group("LEVEL_CHANGE") {
                             combatLevelChange(npc, info)
                         }
                     }
                 }
                 is EnabledOpsExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_ENABLED_OPS]) {
+                    appendWhen(PropertyFilter.NPC_ENABLED_OPS) {
                         group("ENABLED_OPS") {
                             enabledOps(npc, info)
                         }
                     }
                 }
                 is FaceCoordExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_FACING]) {
+                    appendWhen(PropertyFilter.NPC_FACING) {
                         group("FACE_COORD") {
                             faceCoord(npc, info)
                         }
                     }
                 }
                 is FaceAngleExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_FACING]) {
+                    appendWhen(PropertyFilter.NPC_FACING) {
                         group("FACE_ANGLE") {
                             faceAngle(npc, info)
                         }
                     }
                 }
                 is NameChangeExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_NAME_CHANGE]) {
+                    appendWhen(PropertyFilter.NPC_NAME_CHANGE) {
                         group("NAME_CHANGE") {
                             nameChange(npc, info)
                         }
                     }
                 }
                 is TransformationExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_TRANSFORMATION]) {
+                    appendWhen(PropertyFilter.NPC_TRANSFORMATION) {
                         group("TRANSFORMATION") {
                             transformation(npc, info)
                         }
                     }
                 }
                 is HeadIconCustomisationExtendedInfo -> {
-                    if (filters[PropertyFilter.NPC_HEADICON_CUSTOMISATION]) {
+                    appendWhen(PropertyFilter.NPC_HEADICON_CUSTOMISATION) {
                         group("HEADICON_CUSTOMISATION") {
                             headIconCustomisation(npc, info)
                         }
@@ -475,22 +500,13 @@ public class TextNpcInfoTranscriber(
         npc: Npc,
         info: ExactMoveExtendedInfo,
     ) {
-        if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-            shortNpc(npc.index)
-        }
+        appendActorIndicator(npc.index)
         val activeWorld = sessionState.getActiveWorld()
-        val baseCoord = activeWorld.getInstancedCoordOrSelf(npc.coord)
-        val to1 = CoordGrid(baseCoord.level, baseCoord.x - info.deltaX2, baseCoord.z - info.deltaZ2)
-        coordGridProperty(to1.level, to1.x, to1.z, "to1")
-        val subtractDelay1 = settings[Setting.EXACTMOVE_SUBTRACT_FIRST_DELAY]
-        val labelDelay1 = if (subtractDelay1) "delay" else "delay1"
-        int(labelDelay1, info.delay1)
-        val to2 = CoordGrid(baseCoord.level, baseCoord.x - info.deltaX1, baseCoord.z - info.deltaZ1)
-        coordGridProperty(to2.level, to2.x, to2.z, "to2")
-        if (subtractDelay1) {
-            int("duration", info.delay2 - info.delay1)
-        } else {
-            int("delay2", info.delay2)
+        val baseCoord = activeWorld.captureInstanceCoord(npc.coord)
+        val retaining = sessionState.retainedTranscript.enabled
+        appendInstanceCoordGrid(baseCoord.offset(-info.deltaX2, -info.deltaZ2), settings, retaining, "to1")
+        appendExactMoveDelays(info.delay1, info.delay2, settings, retaining) {
+            appendInstanceCoordGrid(baseCoord.offset(-info.deltaX1, -info.deltaZ1), settings, retaining, "to2")
         }
         int("angle", info.direction)
     }
@@ -499,9 +515,7 @@ public class TextNpcInfoTranscriber(
         npc: Npc,
         info: FaceExtendedInfo,
     ) {
-        if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-            shortNpc(npc.index)
-        }
+        appendActorIndicator(npc.index)
         when (val type = info.faceType) {
             is FaceExtendedInfo.AngleFaceType -> {
                 int("angle", type.angle)
@@ -546,9 +560,7 @@ public class TextNpcInfoTranscriber(
         npc: Npc,
         info: FacePathingEntityExtendedInfo,
     ) {
-        if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-            shortNpc(npc.index)
-        }
+        appendActorIndicator(npc.index)
         if (info.index == 0xFFFFFF) {
             any<Any>("entity", null)
         } else {
@@ -562,9 +574,7 @@ public class TextNpcInfoTranscriber(
     ) {
         for (hit in info.hits) {
             group("HIT") {
-                if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-                    shortNpc(npc.index)
-                }
+                appendActorIndicator(npc.index)
                 scriptVarType("id", ScriptVarType.HITMARK, hit.type)
                 int("value", hit.value)
                 if (hit.soakType != -1) {
@@ -576,9 +586,7 @@ public class TextNpcInfoTranscriber(
         }
         for (headbar in info.headbars) {
             group("HEADBAR") {
-                if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-                    shortNpc(npc.index)
-                }
+                appendActorIndicator(npc.index)
                 scriptVarType("id", ScriptVarType.HEADBAR, headbar.type)
                 if (headbar.startFill == -1 &&
                     headbar.endFill == -1 &&
@@ -609,9 +617,7 @@ public class TextNpcInfoTranscriber(
     ) {
         for (hit in info.hits) {
             group("HIT") {
-                if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-                    shortNpc(npc.index)
-                }
+                appendActorIndicator(npc.index)
                 scriptVarType("id", ScriptVarType.HITMARK, hit.type)
                 int("value", hit.value)
                 filteredInt("delay", hit.delay, 0)
@@ -626,9 +632,7 @@ public class TextNpcInfoTranscriber(
     ) {
         for (headbar in info.headbars) {
             group("HEADBAR") {
-                if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-                    shortNpc(npc.index)
-                }
+                appendActorIndicator(npc.index)
                 scriptVarType("id", ScriptVarType.HEADBAR, headbar.type)
                 if (headbar.startFill == -1 &&
                     headbar.endFill == -1 &&
@@ -657,9 +661,7 @@ public class TextNpcInfoTranscriber(
         npc: Npc,
         info: SayExtendedInfo,
     ) {
-        if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-            shortNpc(npc.index)
-        }
+        appendActorIndicator(npc.index)
         string("text", info.text)
     }
 
@@ -667,9 +669,7 @@ public class TextNpcInfoTranscriber(
         npc: Npc,
         info: SequenceExtendedInfo,
     ) {
-        if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-            shortNpc(npc.index)
-        }
+        appendActorIndicator(npc.index)
         scriptVarType("id", ScriptVarType.SEQ, info.id.maxUShortToMinusOne())
         filteredInt("delay", info.delay, 0)
     }
@@ -678,9 +678,7 @@ public class TextNpcInfoTranscriber(
         npc: Npc,
         info: TransparencyExtendedInfo,
     ) {
-        if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-            shortNpc(npc.index)
-        }
+        appendActorIndicator(npc.index)
         int("start", info.start)
         int("end", info.end)
         int("starttransparency", info.startTransparency and 0xFF)
@@ -692,9 +690,7 @@ public class TextNpcInfoTranscriber(
         npc: Npc,
         info: FreezeExtendedInfo,
     ) {
-        if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-            shortNpc(npc.index)
-        }
+        appendActorIndicator(npc.index)
         int("delay", info.delay)
         int("duration", info.duration)
         boolean("cancelsequence", info.cancelSequence)
@@ -704,9 +700,7 @@ public class TextNpcInfoTranscriber(
         npc: Npc,
         info: TintingExtendedInfo,
     ) {
-        if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-            shortNpc(npc.index)
-        }
+        appendActorIndicator(npc.index)
         int("start", info.start)
         int("end", info.end)
         int("hue", info.hue)
@@ -721,9 +715,7 @@ public class TextNpcInfoTranscriber(
     ) {
         for ((slot, spotanim) in info.spotanims) {
             group("SPOTANIM") {
-                if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-                    shortNpc(npc.index)
-                }
+                appendActorIndicator(npc.index)
                 filteredInt("slot", slot, 0)
                 scriptVarType("id", ScriptVarType.SPOTANIM, spotanim.id.maxUShortToMinusOne())
                 filteredInt("delay", spotanim.delay, 0)
@@ -740,9 +732,7 @@ public class TextNpcInfoTranscriber(
         npc: Npc,
         info: OldSpotanimExtendedInfo,
     ) {
-        if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-            shortNpc(npc.index)
-        }
+        appendActorIndicator(npc.index)
         scriptVarType("id", ScriptVarType.SPOTANIM, info.id.maxUShortToMinusOne())
         filteredInt("delay", info.delay, 0)
         filteredInt("height", info.height, 0)
@@ -752,9 +742,7 @@ public class TextNpcInfoTranscriber(
         npc: Npc,
         info: BaseAnimationSetExtendedInfo,
     ) {
-        if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-            shortNpc(npc.index)
-        }
+        appendActorIndicator(npc.index)
         val turnleft = info.turnLeftAnim
         val turnright = info.turnRightAnim
         val walk = info.walkAnim
@@ -821,9 +809,7 @@ public class TextNpcInfoTranscriber(
         npc: Npc,
         info: BodyCustomisationExtendedInfo,
     ) {
-        if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-            shortNpc(npc.index)
-        }
+        appendActorIndicator(npc.index)
         when (val type = info.type) {
             is ModelCustomisation -> {
                 type.recolAll?.let { int("recolall", it) }
@@ -897,9 +883,7 @@ public class TextNpcInfoTranscriber(
         npc: Npc,
         info: HeadCustomisationExtendedInfo,
     ) {
-        if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-            shortNpc(npc.index)
-        }
+        appendActorIndicator(npc.index)
         when (val type = info.type) {
             is ModelCustomisation -> {
                 type.recolAll?.let { int("recolall", it) }
@@ -941,9 +925,7 @@ public class TextNpcInfoTranscriber(
         npc: Npc,
         info: CombatLevelChangeExtendedInfo,
     ) {
-        if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-            shortNpc(npc.index)
-        }
+        appendActorIndicator(npc.index)
         formattedInt("level", info.level)
     }
 
@@ -951,9 +933,7 @@ public class TextNpcInfoTranscriber(
         npc: Npc,
         info: EnabledOpsExtendedInfo,
     ) {
-        if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-            shortNpc(npc.index)
-        }
+        appendActorIndicator(npc.index)
         any("opflags", info.value.toFullBinaryString(5))
     }
 
@@ -961,9 +941,7 @@ public class TextNpcInfoTranscriber(
         npc: Npc,
         info: FaceCoordExtendedInfo,
     ) {
-        if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-            shortNpc(npc.index)
-        }
+        appendActorIndicator(npc.index)
         var x = info.x
         if (x == 65535) {
             x = 16383
@@ -980,9 +958,7 @@ public class TextNpcInfoTranscriber(
         npc: Npc,
         info: FaceAngleExtendedInfo,
     ) {
-        if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-            shortNpc(npc.index)
-        }
+        appendActorIndicator(npc.index)
         int("angle", info.angle)
         filteredBoolean("instant", info.instant)
     }
@@ -991,9 +967,7 @@ public class TextNpcInfoTranscriber(
         npc: Npc,
         info: NameChangeExtendedInfo,
     ) {
-        if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-            shortNpc(npc.index)
-        }
+        appendActorIndicator(npc.index)
         string("name", info.name)
     }
 
@@ -1001,9 +975,7 @@ public class TextNpcInfoTranscriber(
         npc: Npc,
         info: TransformationExtendedInfo,
     ) {
-        if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-            shortNpc(npc.index)
-        }
+        appendActorIndicator(npc.index)
         scriptVarType("id", ScriptVarType.NPC, info.id)
     }
 
@@ -1018,9 +990,7 @@ public class TextNpcInfoTranscriber(
                 continue
             }
             group("HEADICON") {
-                if (settings[Setting.NPC_EXT_INFO_INDICATOR]) {
-                    shortNpc(npc.index)
-                }
+                appendActorIndicator(npc.index)
                 int("headiconslot", i)
                 scriptVarType("id", ScriptVarType.GRAPHIC, group)
                 int("spriteindex", index)

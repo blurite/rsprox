@@ -10,6 +10,8 @@ import net.rsprox.proxy.ProxyService
 import net.rsprox.shared.settings.Setting
 import net.rsprox.shared.settings.SettingCategory
 import net.rsprox.shared.settings.SettingGroup
+import net.rsprox.shared.settings.SettingSetStore
+import net.rsprox.shared.symbols.DictionaryMode
 import java.awt.BorderLayout
 import java.awt.event.ActionListener
 import java.awt.event.MouseAdapter
@@ -17,6 +19,7 @@ import java.awt.event.MouseEvent
 import javax.swing.BorderFactory
 import javax.swing.BoxLayout
 import javax.swing.JCheckBox
+import javax.swing.JComboBox
 import javax.swing.JComponent
 import javax.swing.JMenuItem
 import javax.swing.JPanel
@@ -26,10 +29,14 @@ import javax.swing.ScrollPaneConstants
 import javax.swing.SwingUtilities
 import javax.swing.UIManager
 
-public class SettingsSidePanel(
-    private val proxyService: ProxyService,
+public class SettingsSidePanel internal constructor(
+    private val settingsStore: SettingSetStore,
+    private val onSettingsChanged: () -> Unit,
 ) : JPanel() {
+    public constructor(proxyService: ProxyService) : this(proxyService.settingsStore, {})
+
     private val checkboxes = hashMapOf<Setting, JCheckBox>()
+    private val dictionaryMode = JComboBox(DictionaryMode.entries.toTypedArray())
     private val settingsPanel = FiltersPanel(SettingGroup.LOGGING)
 
     init {
@@ -64,14 +71,22 @@ public class SettingsSidePanel(
 
         add(tabbedGroup, "grow, pushy")
         updateFilterState()
+        dictionaryMode.addActionListener {
+            val mode = dictionaryMode.selectedItem as? DictionaryMode ?: return@addActionListener
+            val active = settingsStore.getActive()
+            if (mode == DictionaryMode.from(active)) return@addActionListener
+            mode.save(active)
+            onSettingsChanged()
+        }
     }
 
     private fun updateFilterState() {
-        val active = proxyService.settingsStore.getActive()
+        val active = settingsStore.getActive()
         for ((property, checkbox) in checkboxes) {
             checkbox.isSelected = active[property]
             checkbox.toolTipText = property.tooltip
         }
+        dictionaryMode.selectedItem = DictionaryMode.from(active)
         settingsPanel.updateAllHeaderCheckboxes()
     }
 
@@ -79,16 +94,15 @@ public class SettingsSidePanel(
         private val group: SettingGroup,
     ) : JPanel() {
         private val headerCheckboxes = hashMapOf<SettingCategory, FlatTriStateCheckBox>()
+        private val settingsByCategory =
+            Setting.entries
+                .filter { it.group == group && it !in DictionaryMode.settings }
+                .groupBy { it.category }
 
         init {
             layout = MigLayout("flowy, ins 0, gap 0", "[grow]", "[]")
 
-            val filteredProperties =
-                Setting.entries
-                    .filter { it.group == group }
-                    .groupBy { it.category }
-
-            for ((category, properties) in filteredProperties) {
+            for ((category, properties) in settingsByCategory) {
                 add(createCategoryPanel(category, properties), "growx")
             }
         }
@@ -104,6 +118,9 @@ public class SettingsSidePanel(
             content.layout = BoxLayout(content, BoxLayout.Y_AXIS)
             for (property in properties) {
                 content.add(createPropertyFilterPanel(category, properties, property))
+            }
+            if (category == SettingCategory.MISC) {
+                content.add(createDictionaryPanel())
             }
 
             add(createCategoryHeaderPanel(content, category, properties))
@@ -145,12 +162,13 @@ public class SettingsSidePanel(
             checkbox.isAllowIndeterminate = false
 
             checkbox.addActionListener {
-                val active = proxyService.settingsStore.getActive()
+                val active = settingsStore.getActive()
                 for (property in properties) {
                     checkboxes[property]?.isSelected = checkbox.isSelected
                     active[property] = checkbox.isSelected
                 }
                 updateHeaderCheckbox(category, properties)
+                onSettingsChanged()
             }
             add(checkbox, BorderLayout.EAST)
             headerCheckboxes[category] = checkbox
@@ -185,7 +203,7 @@ public class SettingsSidePanel(
         ) {
             val checkbox = headerCheckboxes[category] ?: return
 
-            val active = proxyService.settingsStore.getActive()
+            val active = settingsStore.getActive()
             val allSelected = properties.all { active[it] }
             val allUnselected = properties.none { active[it] }
             checkbox.state =
@@ -197,8 +215,7 @@ public class SettingsSidePanel(
         }
 
         fun updateAllHeaderCheckboxes() {
-            for (category in headerCheckboxes.keys) {
-                val properties = Setting.entries.filter { it.group == group && it.category == category }
+            for ((category, properties) in settingsByCategory) {
                 updateHeaderCheckbox(category, properties)
             }
         }
@@ -213,9 +230,10 @@ public class SettingsSidePanel(
 
             val checkbox = JCheckBox()
             checkbox.addActionListener {
-                val active = proxyService.settingsStore.getActive()
+                val active = settingsStore.getActive()
                 active[property] = checkbox.isSelected
                 updateHeaderCheckbox(category, properties)
+                onSettingsChanged()
             }
             add(checkbox, BorderLayout.EAST)
 
@@ -229,7 +247,7 @@ public class SettingsSidePanel(
         }
 
         fun setAll(selected: Boolean) {
-            val active = proxyService.settingsStore.getActive()
+            val active = settingsStore.getActive()
             for ((property, checkbox) in checkboxes) {
                 if (property.group != group) continue
                 checkbox.isSelected = selected
@@ -238,6 +256,22 @@ public class SettingsSidePanel(
             for ((_, headerCheckbox) in headerCheckboxes) {
                 headerCheckbox.isSelected = selected
             }
+            onSettingsChanged()
+        }
+    }
+
+    private fun createDictionaryPanel(): JPanel {
+        return JPanel(BorderLayout(0, 3)).apply {
+            border = BorderFactory.createEmptyBorder(5, 5, 5, 5)
+            val label =
+                FlatLabel().apply {
+                    text = "Dictionary source"
+                    labelType = FlatLabel.LabelType.large
+                    labelFor = dictionaryMode
+                }
+            dictionaryMode.toolTipText = "Applies to OSRS and RS3. Each game uses its own custom symbol configuration."
+            add(label, BorderLayout.NORTH)
+            add(dictionaryMode, BorderLayout.CENTER)
         }
     }
 

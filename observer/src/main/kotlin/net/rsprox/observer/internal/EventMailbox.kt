@@ -21,6 +21,12 @@ internal class EventMailbox(
 
         class Event(
             val event: ObservationEvent,
+            val validateLogin: (() -> Unit)? = null,
+        ) : Item()
+
+        class Recovering(
+            val diagnostic: ObservationDiagnostic,
+            val message: String,
         ) : Item()
 
         class Status(
@@ -78,7 +84,7 @@ internal class EventMailbox(
 
     private fun cost(item: Item): Int =
         when (item) {
-            is Item.Status, is Item.Diagnostic -> 0
+            is Item.Status, is Item.Diagnostic, is Item.Recovering -> 0
             is Item.Event ->
                 when (val event = item.event) {
                     is ObservationEvent.Bytes -> event.bytes.size

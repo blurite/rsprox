@@ -13,10 +13,16 @@ internal class LiveTranscriptUpdates {
         property: Property,
         update: () -> Unit,
     ) {
-        val weight = weight(property)
+        submit(weight(property), update)
+    }
+
+    internal fun submit(
+        weight: Int,
+        update: () -> Unit,
+    ) {
         val submittedGeneration =
             synchronized(this) {
-                if (pendingCount >= MAX_PENDING_UPDATES || pendingWeight + weight > MAX_PENDING_WEIGHT) {
+                if (pendingCount >= MAX_PENDING_UPDATES || weight > MAX_PENDING_WEIGHT - pendingWeight) {
                     return
                 }
                 pendingCount++

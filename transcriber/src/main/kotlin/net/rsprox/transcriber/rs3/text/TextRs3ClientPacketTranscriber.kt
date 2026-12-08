@@ -99,19 +99,14 @@ import net.rsprox.shared.property.filteredBoolean
 import net.rsprox.shared.property.filteredInt
 import net.rsprox.shared.property.filteredScriptVarType
 import net.rsprox.shared.property.group
-import net.rsprox.shared.property.identifiedPlayer
 import net.rsprox.shared.property.int
 import net.rsprox.shared.property.long
 import net.rsprox.shared.property.regular.AnyProperty
-import net.rsprox.shared.property.regular.ScriptVarTypeProperty
 import net.rsprox.shared.property.script
 import net.rsprox.shared.property.scriptVarType
 import net.rsprox.shared.property.shortNpc
-import net.rsprox.shared.property.shortPlayer
 import net.rsprox.shared.property.string
 import net.rsprox.shared.property.unidentifiedNpc
-import net.rsprox.shared.property.unidentifiedPlayer
-import net.rsprox.shared.settings.Setting
 import net.rsprox.shared.settings.SettingSet
 import net.rsprox.shared.settings.SettingSetStore
 import net.rsprox.transcriber.rs3.interfaces.Rs3ClientPacketTranscriber
@@ -123,13 +118,16 @@ public class TextRs3ClientPacketTranscriber(
     private val settingSetStore: SettingSetStore,
 ) : Rs3ClientPacketTranscriber {
     private val coordinates = Rs3CoordinateProperties(sessionState, settingSetStore)
+    private val entities = Rs3EntityProperties(sessionState, settingSetStore)
 
     private fun Property.coordGrid(
         level: Int,
         x: Int,
         z: Int,
         name: String = "coord",
-    ): ScriptVarTypeProperty<*> = coordinates.append(this, level, x, z, name)
+    ): ChildProperty<*> {
+        return coordinates.append(this, level, x, z, name)
+    }
 
     private val root: RootProperty
         get() =
@@ -138,6 +136,11 @@ public class TextRs3ClientPacketTranscriber(
             }
     private val filters: PropertyFilterSet
         get() = filterSetStore.getActive()
+
+    private fun includePacket(filter: PropertyFilter): Boolean {
+        return sessionState.retainedTranscript.include(filter, filters)
+    }
+
     private val settings: SettingSet
         get() = settingSetStore.getActive()
 
@@ -152,22 +155,11 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     private fun Property.player(index: Int): ChildProperty<*> {
-        val player = sessionState.getPlayerOrNull(index) ?: return unidentifiedPlayer(index)
-        if (player.name == null || player.level == null || player.x == null || player.z == null) {
-            return shortPlayer(index, player.name)
-        }
-        val finalIndex =
-            if (settings[Setting.PLAYER_HIDE_INDEX]) {
-                Int.MIN_VALUE
-            } else {
-                index
-            }
-        val coord = coordinates.translate(CoordGrid(player.level, player.x, player.z))
-        return identifiedPlayer(finalIndex, player.name, coord.level, coord.x, coord.z)
+        return entities.player(this, index)
     }
 
     override fun if3Button(message: If3Button) {
-        if (!filters[PropertyFilter.IF_BUTTON]) return omit()
+        if (!includePacket(PropertyFilter.IF_BUTTON)) return omit()
         root.component("com", message.combinedId)
         root.filteredInt("sub", message.slot, -1)
         root.filteredScriptVarType("obj", ScriptVarType.OBJ, message.obj, -1)
@@ -175,20 +167,20 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun opNpc(message: OpNpc) {
-        if (!filters[PropertyFilter.OPNPC]) return omit()
+        if (!includePacket(PropertyFilter.OPNPC)) return omit()
         root.npc(message.index)
         root.filteredBoolean("ctrl", message.run)
     }
 
     override fun opLoc(message: OpLoc) {
-        if (!filters[PropertyFilter.OPLOC]) return omit()
+        if (!includePacket(PropertyFilter.OPLOC)) return omit()
         root.scriptVarType("id", ScriptVarType.LOC, message.id)
         root.coordGrid(sessionState.level(), message.x, message.y)
         root.filteredBoolean("ctrl", message.run)
     }
 
     override fun opObj(message: OpObj) {
-        if (!filters[PropertyFilter.OPOBJ]) return omit()
+        if (!includePacket(PropertyFilter.OPOBJ)) return omit()
         root.scriptVarType("id", ScriptVarType.OBJ, message.id)
         root.coordGrid(sessionState.level(), message.x, message.y)
         root.filteredBoolean("ctrl", message.run)
@@ -196,18 +188,18 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun opPlayer(message: OpPlayer) {
-        if (!filters[PropertyFilter.OPPLAYER]) return omit()
+        if (!includePacket(PropertyFilter.OPPLAYER)) return omit()
         root.player(message.index)
         root.filteredBoolean("ctrl", message.run)
     }
 
     override fun eventAppletFocus(message: EventAppletFocus) {
-        if (!filters[PropertyFilter.EVENT_APPLET_FOCUS]) return omit()
+        if (!includePacket(PropertyFilter.EVENT_APPLET_FOCUS)) return omit()
         root.boolean("infocus", message.inFocus)
     }
 
     override fun eventNativeMouseClick(message: EventNativeMouseClick) {
-        if (!filters[PropertyFilter.EVENT_NATIVE_MOUSE_CLICK]) return omit()
+        if (!includePacket(PropertyFilter.EVENT_NATIVE_MOUSE_CLICK)) return omit()
         root.int("lasttransmitted", message.lastTransmittedMouseClick)
         root.int("x", message.x)
         root.int("y", message.y)
@@ -215,13 +207,13 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun moveGameClick(message: MoveGameClick) {
-        if (!filters[PropertyFilter.MOVE_GAMECLICK]) return omit()
+        if (!includePacket(PropertyFilter.MOVE_GAMECLICK)) return omit()
         root.movementCoordinate(message.x, message.y)
         root.filteredBoolean("ctrl", message.run)
     }
 
     override fun moveMinimapClick(message: MoveMinimapClick) {
-        if (!filters[PropertyFilter.MOVE_MINIMAPCLICK]) return omit()
+        if (!includePacket(PropertyFilter.MOVE_MINIMAPCLICK)) return omit()
         root.movementCoordinate(message.x, message.z)
         root.filteredInt("ctrl", message.controlKey, 0)
         root.int("finex", message.playerX)
@@ -231,7 +223,7 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun moveScripted(message: MoveScripted) {
-        if (!filters[PropertyFilter.MOVE_SCRIPTED]) return omit()
+        if (!includePacket(PropertyFilter.MOVE_SCRIPTED)) return omit()
         root.movementCoordinate(message.x, message.z)
         root.int("mode", message.mode)
     }
@@ -252,7 +244,7 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun opNpcT(message: OpNpcT) {
-        if (!filters[PropertyFilter.OPNPCT]) return omit()
+        if (!includePacket(PropertyFilter.OPNPCT)) return omit()
         root.npc(message.index)
         root.filteredInt("ctrl", message.controlKey, 0)
         root.component("com", message.selectedCombinedId)
@@ -261,7 +253,7 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun opPlayerT(message: OpPlayerT) {
-        if (!filters[PropertyFilter.OPPLAYERT]) return omit()
+        if (!includePacket(PropertyFilter.OPPLAYERT)) return omit()
         root.player(message.index)
         root.filteredInt("ctrl", message.controlKey, 0)
         root.component("com", message.selectedCombinedId)
@@ -270,7 +262,7 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun opLocT(message: OpLocT) {
-        if (!filters[PropertyFilter.OPLOCT]) return omit()
+        if (!includePacket(PropertyFilter.OPLOCT)) return omit()
         root.scriptVarType("id", ScriptVarType.LOC, message.id)
         root.coordGrid(sessionState.level(), message.x, message.z)
         root.filteredInt("ctrl", message.controlKey, 0)
@@ -280,7 +272,7 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun opObjT(message: OpObjT) {
-        if (!filters[PropertyFilter.OPOBJT]) return omit()
+        if (!includePacket(PropertyFilter.OPOBJT)) return omit()
         root.scriptVarType("id", ScriptVarType.OBJ, message.id)
         root.coordGrid(sessionState.level(), message.x, message.z)
         root.int("flags", message.flags)
@@ -290,7 +282,7 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun apCoordT(message: ApCoordT) {
-        if (!filters[PropertyFilter.APCOORDT]) return omit()
+        if (!includePacket(PropertyFilter.APCOORDT)) return omit()
         root.coordGrid(sessionState.level(), message.x, message.z)
         root.component("com", message.selectedCombinedId)
         root.filteredInt("sub", message.selectedSub, -1)
@@ -298,7 +290,7 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun ifButtonT(message: IfButtonT) {
-        if (!filters[PropertyFilter.IF_BUTTONT]) return omit()
+        if (!includePacket(PropertyFilter.IF_BUTTONT)) return omit()
         root.component("selectcom", message.selectedCombinedId)
         root.filteredInt("selectedsub", message.selectedSub, -1)
         root.filteredScriptVarType("selectedobj", ScriptVarType.OBJ, message.selectedObj, -1)
@@ -308,7 +300,7 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun ifButtonD(message: IfButtonD) {
-        if (!filters[PropertyFilter.IF_BUTTOND]) return omit()
+        if (!includePacket(PropertyFilter.IF_BUTTOND)) return omit()
         root.component("selectcom", message.sourceCombinedId)
         root.filteredInt("selectedsub", message.sourceSub, -1)
         root.filteredScriptVarType("selectedobj", ScriptVarType.OBJ, message.sourceObj, -1)
@@ -318,13 +310,13 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun eventCameraPosition(message: EventCameraPosition) {
-        if (!filters[PropertyFilter.EVENT_CAMERA_POSITION]) return omit()
+        if (!includePacket(PropertyFilter.EVENT_CAMERA_POSITION)) return omit()
         root.int("yaw", message.yaw)
         root.int("pitch", message.pitch)
     }
 
     override fun windowStatus(message: WindowStatus) {
-        if (!filters[PropertyFilter.WINDOW_STATUS]) return omit()
+        if (!includePacket(PropertyFilter.WINDOW_STATUS)) return omit()
         root.int("windowmode", message.mode)
         root.int("framewidth", message.width)
         root.int("frameheight", message.height)
@@ -332,101 +324,101 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun resumePauseButton(message: ResumePauseButton) {
-        if (!filters[PropertyFilter.RESUME_PAUSEBUTTON]) return omit()
+        if (!includePacket(PropertyFilter.RESUME_PAUSEBUTTON)) return omit()
         root.component("com", message.combinedId)
         root.int("sub", if (message.sub == 65535) -1 else message.sub)
     }
 
     override fun resumePCountDialog(message: ResumePCountDialog) {
-        if (!filters[PropertyFilter.RESUME_P_COUNTDIALOG]) return omit()
+        if (!includePacket(PropertyFilter.RESUME_P_COUNTDIALOG)) return omit()
         root.int("count", message.value)
     }
 
     override fun resumePLongDialog(message: ResumePLongDialog) {
-        if (!filters[PropertyFilter.RESUME_P_LONGDIALOG]) return omit()
+        if (!includePacket(PropertyFilter.RESUME_P_LONGDIALOG)) return omit()
         root.long("count", message.value)
     }
 
     override fun resumePHslDialog(message: ResumePHslDialog) {
-        if (!filters[PropertyFilter.RESUME_P_HSLDIALOG]) return omit()
+        if (!includePacket(PropertyFilter.RESUME_P_HSLDIALOG)) return omit()
         root.int("hsl", message.hsl)
     }
 
     override fun resumePObjDialog(message: ResumePObjDialog) {
-        if (!filters[PropertyFilter.RESUME_P_OBJDIALOG]) return omit()
+        if (!includePacket(PropertyFilter.RESUME_P_OBJDIALOG)) return omit()
         root.scriptVarType("id", ScriptVarType.OBJ, message.obj)
     }
 
     override fun resumePStringDialog(message: ResumePStringDialog) {
-        if (!filters[PropertyFilter.RESUME_P_STRINGDIALOG]) return omit()
+        if (!includePacket(PropertyFilter.RESUME_P_STRINGDIALOG)) return omit()
         root.string("string", message.value)
     }
 
     override fun resumePNameDialog(message: ResumePNameDialog) {
-        if (!filters[PropertyFilter.RESUME_P_NAMEDIALOG]) return omit()
+        if (!includePacket(PropertyFilter.RESUME_P_NAMEDIALOG)) return omit()
         root.string("name", message.value)
     }
 
     override fun resumePClanForumQfcDialog(message: ResumePClanForumQfcDialog) {
-        if (!filters[PropertyFilter.RESUME_P_CLANFORUMQFCDIALOG]) return omit()
+        if (!includePacket(PropertyFilter.RESUME_P_CLANFORUMQFCDIALOG)) return omit()
         root.string("value", message.value)
     }
 
     override fun messagePublic(message: MessagePublic) {
-        if (!filters[PropertyFilter.MESSAGE_PUBLIC]) return omit()
+        if (!includePacket(PropertyFilter.MESSAGE_PUBLIC)) return omit()
         root.children += AnyProperty("colourandeffect", message.colourAndEffect, List::class.java)
         root.string("message", message.message)
     }
 
     override fun messagePrivate(message: MessagePrivate) {
-        if (!filters[PropertyFilter.MESSAGE_PRIVATE_CLIENT]) return omit()
+        if (!includePacket(PropertyFilter.MESSAGE_PRIVATE_CLIENT)) return omit()
         root.string("to", message.recipient)
         root.string("message", message.message)
     }
 
     override fun clientCheat(message: ClientCheat) {
-        if (!filters[PropertyFilter.CLIENT_CHEAT]) return omit()
+        if (!includePacket(PropertyFilter.CLIENT_CHEAT)) return omit()
         root.int("flaga", message.flagA)
         root.int("flagb", message.flagB)
         root.string("command", message.command)
     }
 
     override fun chatSetMode(message: ChatSetMode) {
-        if (!filters[PropertyFilter.CHAT_SETMODE]) return omit()
+        if (!includePacket(PropertyFilter.CHAT_SETMODE)) return omit()
         root.int("channel", message.channel)
         root.int("mode", message.mode)
     }
 
     override fun setChatFilterSettings(message: SetChatFilterSettings) {
-        if (!filters[PropertyFilter.SET_CHATFILTERSETTINGS]) return omit()
+        if (!includePacket(PropertyFilter.SET_CHATFILTERSETTINGS)) return omit()
         root.int("public", message.publicMode)
         root.int("private", message.privateMode)
         root.int("trade", message.tradeMode)
     }
 
     override fun closeModal(message: CloseModal) {
-        if (!filters[PropertyFilter.CLOSE_MODAL]) return omit()
+        if (!includePacket(PropertyFilter.CLOSE_MODAL)) return omit()
     }
 
     override fun abortPDialog(message: AbortPDialog) {
-        if (!filters[PropertyFilter.ABORT_P_DIALOG]) return omit()
+        if (!includePacket(PropertyFilter.ABORT_P_DIALOG)) return omit()
     }
 
     override fun createSuggestNames(message: CreateSuggestNames) {
-        if (!filters[PropertyFilter.CREATE_SUGGEST_NAMES]) return omit()
+        if (!includePacket(PropertyFilter.CREATE_SUGGEST_NAMES)) return omit()
     }
 
     override fun noTimeout(message: NoTimeout) {
-        if (!filters[PropertyFilter.NO_TIMEOUT]) return omit()
+        if (!includePacket(PropertyFilter.NO_TIMEOUT)) return omit()
     }
 
     override fun mapBuildComplete(message: MapBuildComplete) {
-        if (!filters[PropertyFilter.MAP_BUILD_COMPLETE]) return omit()
+        if (!includePacket(PropertyFilter.MAP_BUILD_COMPLETE)) return omit()
         root.int("builddurationmillis", message.buildDurationMillis)
     }
 
     override fun ifPlayer(message: IfPlayer) {
-        if (!filters[PropertyFilter.IF_PLAYER]) return omit()
+        if (!includePacket(PropertyFilter.IF_PLAYER)) return omit()
         root.string("crmname", message.crmName)
         root.component("com", message.combinedId)
         root.int("operation", message.operation)
@@ -435,36 +427,36 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun ignoreListDel(message: IgnoreListDel) {
-        if (!filters[PropertyFilter.IGNORELIST_DEL]) return omit()
+        if (!includePacket(PropertyFilter.IGNORELIST_DEL)) return omit()
         root.string("name", message.name)
     }
 
     override fun friendListAdd(message: FriendListAdd) {
-        if (!filters[PropertyFilter.FRIENDLIST_ADD]) return omit()
+        if (!includePacket(PropertyFilter.FRIENDLIST_ADD)) return omit()
         root.string("name", message.name)
     }
 
     override fun clanChannelKickUser(message: ClanChannelKickUser) {
-        if (!filters[PropertyFilter.CLANCHANNEL_KICKUSER]) return omit()
+        if (!includePacket(PropertyFilter.CLANCHANNEL_KICKUSER)) return omit()
         root.string("name", message.name)
         root.int("clanid", message.channel)
         root.int("memberindex", message.member)
     }
 
     override fun clickWorldMap(message: ClickWorldMap) {
-        if (!filters[PropertyFilter.CLICKWORLDMAP]) return omit()
+        if (!includePacket(PropertyFilter.CLICKWORLDMAP)) return omit()
         root.scriptVarType("coord", ScriptVarType.COORDGRID, message.packedCoordinate)
     }
 
     override fun bugReport(message: BugReport) {
-        if (!filters[PropertyFilter.BUG_REPORT]) return omit()
+        if (!includePacket(PropertyFilter.BUG_REPORT)) return omit()
         root.int("reportcategory", message.reportCategory)
         root.string("details", message.details)
         root.string("summary", message.summary)
     }
 
     override fun ifCrmViewOp(message: IfCrmViewOp) {
-        if (!filters[PropertyFilter.IF_CRMVIEW_OP]) return omit()
+        if (!includePacket(PropertyFilter.IF_CRMVIEW_OP)) return omit()
         root.int("sub", message.sub)
         root.int("crmvalue0", message.crmValue0)
         root.int("crmvalue2", message.crmValue2)
@@ -474,25 +466,25 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun cutscene2DFinished(message: Cutscene2DFinished) {
-        if (!filters[PropertyFilter.CUTSCENE2D_FINISHED]) return omit()
+        if (!includePacket(PropertyFilter.CUTSCENE2D_FINISHED)) return omit()
         root.int("status", message.status)
         root.int("id", message.id)
     }
 
     override fun transmitVarVerifyId(message: TransmitVarVerifyId) {
-        if (!filters[PropertyFilter.TRANSMITVAR_VERIFYID]) return omit()
+        if (!includePacket(PropertyFilter.TRANSMITVAR_VERIFYID)) return omit()
         root.int("verifyid", message.verifyId)
     }
 
     override fun pingStatistics(message: PingStatistics) {
-        if (!filters[PropertyFilter.PING_STATISTICS]) return omit()
+        if (!includePacket(PropertyFilter.PING_STATISTICS)) return omit()
         root.int("latency", message.latency)
         root.int("reserved", message.reserved)
         root.int("fps", message.fps)
     }
 
     override fun gameLogEvent(message: GameLogEvent) {
-        if (!filters[PropertyFilter.GAMELOGEVENT]) return omit()
+        if (!includePacket(PropertyFilter.GAMELOGEVENT)) return omit()
         root.int("id", message.id)
         root.script("script", message.script)
         root.int("value16", message.value16)
@@ -507,7 +499,7 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun unnamedBatch80(message: UnnamedBatch80) {
-        if (!filters[PropertyFilter.PLUGIN_REPORTS]) return omit()
+        if (!includePacket(PropertyFilter.PLUGIN_REPORTS)) return omit()
         root.boolean("complete", message.complete)
         root.group("entries") {
             for (entry in message.entries) {
@@ -522,7 +514,7 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun unnamedEvent92(message: UnnamedEvent92) {
-        if (!filters[PropertyFilter.PLUGIN_REPORTS]) return omit()
+        if (!includePacket(PropertyFilter.PLUGIN_REPORTS)) return omit()
         root.int("field0", message.field0)
         root.int("field1", message.field1)
         root.int("field2", message.field2)
@@ -531,22 +523,22 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun sendEmailValidationCode(message: SendEmailValidationCode) {
-        if (!filters[PropertyFilter.SEND_EMAIL_VALIDATION_CODE]) return omit()
+        if (!includePacket(PropertyFilter.SEND_EMAIL_VALIDATION_CODE)) return omit()
         root.string("code", message.code)
     }
 
     override fun friendListDel(message: FriendListDel) {
-        if (!filters[PropertyFilter.FRIENDLIST_DEL]) return omit()
+        if (!includePacket(PropertyFilter.FRIENDLIST_DEL)) return omit()
         root.string("name", message.name)
     }
 
     override fun clanKickUser(message: ClanKickUser) {
-        if (!filters[PropertyFilter.FRIENDCHAT_KICK]) return omit()
+        if (!includePacket(PropertyFilter.FRIENDCHAT_KICK)) return omit()
         root.string("name", message.name)
     }
 
     override fun affinedClanSettingsSetMutedFromChannel(message: AffinedClanSettingsSetMutedFromChannel) {
-        if (!filters[PropertyFilter.AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL]) return omit()
+        if (!includePacket(PropertyFilter.AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL)) return omit()
         root.string("name", message.name)
         root.int("clanid", message.channel)
         root.int("memberindex", message.member)
@@ -554,12 +546,12 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun faceSquare(message: FaceSquare) {
-        if (!filters[PropertyFilter.FACE_SQUARE]) return omit()
+        if (!includePacket(PropertyFilter.FACE_SQUARE)) return omit()
         root.coordGrid(sessionState.level(), message.x, message.z)
     }
 
     override fun urlRequest(message: UrlRequest) {
-        if (!filters[PropertyFilter.URL_REQUEST]) return omit()
+        if (!includePacket(PropertyFilter.URL_REQUEST)) return omit()
         root.string("url", message.url)
         root.string("texta", message.textA)
         root.string("textb", message.textB)
@@ -567,13 +559,13 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun eventMouseClick(message: EventMouseClick) {
-        if (!filters[PropertyFilter.EVENT_MOUSE_CLICK]) return omit()
+        if (!includePacket(PropertyFilter.EVENT_MOUSE_CLICK)) return omit()
         root.int("packedposition", message.packedPosition)
         root.int("buttonanddelta", message.buttonAndDelta)
     }
 
     override fun clanJoinChatLeaveChat(message: ClanJoinChatLeaveChat) {
-        if (!filters[PropertyFilter.FRIENDCHAT_JOIN_LEAVE]) return omit()
+        if (!includePacket(PropertyFilter.FRIENDCHAT_JOIN_LEAVE)) return omit()
         val name = message.name
         if (name == null) {
             root.boolean("leave", true)
@@ -583,67 +575,67 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun createLogProgress(message: CreateLogProgress) {
-        if (!filters[PropertyFilter.CREATE_LOG_PROGRESS]) return omit()
+        if (!includePacket(PropertyFilter.CREATE_LOG_PROGRESS)) return omit()
         root.int("progress", message.progress)
     }
 
     override fun ignoreSetNotes(message: IgnoreSetNotes) {
-        if (!filters[PropertyFilter.IGNORE_SETNOTES]) return omit()
+        if (!includePacket(PropertyFilter.IGNORE_SETNOTES)) return omit()
         root.string("note", message.note)
         root.string("name", message.name)
     }
 
     override fun affinedClanSettingsAddBannedFromChannel(message: AffinedClanSettingsAddBannedFromChannel) {
-        if (!filters[PropertyFilter.AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL]) return omit()
+        if (!includePacket(PropertyFilter.AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL)) return omit()
         root.string("name", message.name)
         root.int("clanid", message.channel)
         root.int("memberindex", message.member)
     }
 
     override fun friendSetNotes(message: FriendSetNotes) {
-        if (!filters[PropertyFilter.FRIEND_SETNOTES]) return omit()
+        if (!includePacket(PropertyFilter.FRIEND_SETNOTES)) return omit()
         root.string("name", message.name)
         root.string("note", message.note)
     }
 
     override fun sendPingReply(message: SendPingReply) {
-        if (!filters[PropertyFilter.SEND_PING_REPLY]) return omit()
+        if (!includePacket(PropertyFilter.SEND_PING_REPLY)) return omit()
         root.int("fps", message.fps)
         root.int("value1", message.challengeA)
         root.int("value2", message.challengeB)
     }
 
     override fun friendSetRank(message: FriendSetRank) {
-        if (!filters[PropertyFilter.FRIENDCHAT_SETRANK]) return omit()
+        if (!includePacket(PropertyFilter.FRIENDCHAT_SETRANK)) return omit()
         root.string("name", message.name)
         root.int("rank", message.rank)
     }
 
     override fun worldListFetch(message: WorldListFetch) {
-        if (!filters[PropertyFilter.WORLDLIST_FETCH]) return omit()
+        if (!includePacket(PropertyFilter.WORLDLIST_FETCH)) return omit()
         root.int("crc", message.crc)
     }
 
     override fun midiSongStop(message: MidiSongStop) {
-        if (!filters[PropertyFilter.MIDI_SONG_STOP_CLIENT]) return omit()
+        if (!includePacket(PropertyFilter.MIDI_SONG_STOP_CLIENT)) return omit()
         root.scriptVarType("song", ScriptVarType.MIDI, message.song)
     }
 
     override fun ignoreListAdd(message: IgnoreListAdd) {
-        if (!filters[PropertyFilter.IGNORELIST_ADD]) return omit()
+        if (!includePacket(PropertyFilter.IGNORELIST_ADD)) return omit()
         root.string("name", message.name)
         root.int("temporary", message.temporary)
     }
 
     override fun ifTextChange(message: IfTextChange) {
-        if (!filters[PropertyFilter.IF_TEXT_CHANGE]) return omit()
+        if (!includePacket(PropertyFilter.IF_TEXT_CHANGE)) return omit()
         root.component("com", message.combinedId)
         root.int("sub", if (message.sub == 65535) -1 else message.sub)
         root.string("text", message.text)
     }
 
     override fun ifValueChange32(message: IfValueChange32) {
-        if (!filters[PropertyFilter.IF_VALUE_CHANGE_32]) return omit()
+        if (!includePacket(PropertyFilter.IF_VALUE_CHANGE_32)) return omit()
         root.int("value", message.value)
         root.int("sub", message.sub)
         root.component("com", message.combinedId)
@@ -651,13 +643,13 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun locSelectSubmit(message: LocSelectSubmit) {
-        if (!filters[PropertyFilter.LOCSELECT_SUBMIT]) return omit()
+        if (!includePacket(PropertyFilter.LOCSELECT_SUBMIT)) return omit()
         root.int("cursorstyle", message.cursorStyle)
         coordinates.append(root, "coord", CoordGrid(message.packedCoordinate))
     }
 
     override fun eventKeyboard(message: EventKeyboard) {
-        if (!filters[PropertyFilter.EVENT_KEYBOARD]) return omit()
+        if (!includePacket(PropertyFilter.EVENT_KEYBOARD)) return omit()
         // RS3 has a time delta for each key, not a single shared OSRS timestamp.
         root.group("KEYS") {
             for (event in message.events) {
@@ -670,7 +662,7 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun eventMouseMove(message: EventMouseMove) {
-        if (!filters[PropertyFilter.EVENT_MOUSE_MOVE]) return omit()
+        if (!includePacket(PropertyFilter.EVENT_MOUSE_MOVE)) return omit()
         root.int("meanremainder", message.meanRemainder)
         root.int("remainder", message.remainder)
         root.group("MOVEMENTS") {
@@ -695,7 +687,7 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun eventNativeMouseMove(message: EventNativeMouseMove) {
-        if (!filters[PropertyFilter.EVENT_NATIVE_MOUSE_MOVE]) return omit()
+        if (!includePacket(PropertyFilter.EVENT_NATIVE_MOUSE_MOVE)) return omit()
         root.int("meanremainder", message.meanRemainder)
         root.int("remainder", message.remainder)
         root.group("MOVEMENTS") {
@@ -720,7 +712,7 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun sendSnapshot(message: SendSnapshot) {
-        if (!filters[PropertyFilter.SEND_SNAPSHOT]) return omit()
+        if (!includePacket(PropertyFilter.SEND_SNAPSHOT)) return omit()
         root.string("name", message.name)
         root.int("categoryindex", message.categoryIndex)
         root.int("includeimage", message.includeImage)
@@ -728,40 +720,40 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun addNewEmailAddress(message: AddNewEmailAddress) {
-        if (!filters[PropertyFilter.ADD_NEW_EMAIL_ADDRESS]) return omit()
+        if (!includePacket(PropertyFilter.ADD_NEW_EMAIL_ADDRESS)) return omit()
         root.string("email", message.email)
         root.int("flags", message.flags)
     }
 
     override fun changeEmailAddress(message: ChangeEmailAddress) {
-        if (!filters[PropertyFilter.CHANGE_EMAIL_ADDRESS]) return omit()
+        if (!includePacket(PropertyFilter.CHANGE_EMAIL_ADDRESS)) return omit()
         root.string("newemail", message.newEmail)
         root.string("oldemail", message.oldEmail)
     }
 
     override fun uidPassportResendRequest(message: UidPassportResendRequest) {
-        if (!filters[PropertyFilter.UID_PASSPORT_RESEND_REQUEST]) return omit()
+        if (!includePacket(PropertyFilter.UID_PASSPORT_RESEND_REQUEST)) return omit()
     }
 
     override fun messageQuickchatPublic(message: MessageQuickchatPublic) {
-        if (!filters[PropertyFilter.MESSAGE_QUICKCHAT_PUBLIC]) return omit()
+        if (!includePacket(PropertyFilter.MESSAGE_QUICKCHAT_PUBLIC)) return omit()
         root.appendQuickChat(message.phraseId, message.quickChat)
     }
 
     override fun messageQuickchatPrivate(message: MessageQuickchatPrivate) {
-        if (!filters[PropertyFilter.MESSAGE_QUICKCHAT_PRIVATE_CLIENT]) return omit()
+        if (!includePacket(PropertyFilter.MESSAGE_QUICKCHAT_PRIVATE_CLIENT)) return omit()
         root.string("recipient", message.recipient)
         root.appendQuickChat(message.phraseId, message.quickChat)
     }
 
     override fun storeServerPermVarcs(message: StoreServerPermVarcs) {
-        if (!filters[PropertyFilter.STORE_SERVERPERM_VARCS]) return omit()
+        if (!includePacket(PropertyFilter.STORE_SERVERPERM_VARCS)) return omit()
         root.int("complete", message.complete)
         root.appendVariables(message.variables, Rs3VariableDomain.CLIENT)
     }
 
     override fun clientDetailOptionsStatus(message: ClientDetailOptionsStatus) {
-        if (!filters[PropertyFilter.CLIENT_DETAILOPTIONS_STATUS]) return omit()
+        if (!includePacket(PropertyFilter.CLIENT_DETAILOPTIONS_STATUS)) return omit()
         root.int("version", message.version)
         root.int("compatibility1", message.compatibility1)
         root.int("compatibility2", message.compatibility2)
@@ -819,7 +811,7 @@ public class TextRs3ClientPacketTranscriber(
     }
 
     override fun unknownClientOpcode(message: UnknownClientPacket) {
-        if (!filters[PropertyFilter.UNKNOWN_CLIENT_OPCODE_HEX]) return omit()
+        if (!includePacket(PropertyFilter.UNKNOWN_CLIENT_OPCODE_HEX)) return omit()
         if (message is RawUnknownClientPacket) {
             message.decodeFailure?.let { root.string("decodefailure", it) }
         }

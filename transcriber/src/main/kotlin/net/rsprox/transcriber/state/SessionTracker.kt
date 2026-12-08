@@ -27,7 +27,16 @@ import net.rsprox.protocol.game.outgoing.model.interfaces.IfMoveSub
 import net.rsprox.protocol.game.outgoing.model.interfaces.IfOpenSub
 import net.rsprox.protocol.game.outgoing.model.interfaces.IfOpenTop
 import net.rsprox.protocol.game.outgoing.model.interfaces.IfResync
-import net.rsprox.protocol.game.outgoing.model.map.*
+import net.rsprox.protocol.game.outgoing.model.map.RebuildLogin
+import net.rsprox.protocol.game.outgoing.model.map.RebuildLoginV2
+import net.rsprox.protocol.game.outgoing.model.map.RebuildNormalV2
+import net.rsprox.protocol.game.outgoing.model.map.RebuildNormalV3
+import net.rsprox.protocol.game.outgoing.model.map.RebuildRegion
+import net.rsprox.protocol.game.outgoing.model.map.RebuildRegionV2
+import net.rsprox.protocol.game.outgoing.model.map.RebuildWorldEntity
+import net.rsprox.protocol.game.outgoing.model.map.RebuildWorldEntityV2
+import net.rsprox.protocol.game.outgoing.model.map.Reconnect
+import net.rsprox.protocol.game.outgoing.model.map.StaticRebuildMessage
 import net.rsprox.protocol.game.outgoing.model.misc.client.ServerTickEnd
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStat
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStatV2
@@ -94,7 +103,6 @@ public class SessionTracker(
                     message.keys,
                 )
             }
-
         }
     }
 
@@ -121,12 +129,12 @@ public class SessionTracker(
             is RebuildRegion -> {
                 val world = sessionState.getWorld(-1)
                 world.rebuild(CoordGrid(0, (message.zoneX - 6) shl 3, (message.zoneZ - 6) shl 3))
-                world.setBuildArea(message.buildArea)
+                world.setBuildArea(message.buildArea, allowApproximateTranslation = true)
             }
             is RebuildRegionV2 -> {
                 val world = sessionState.getWorld(-1)
                 world.rebuild(CoordGrid(0, (message.zoneX - 6) shl 3, (message.zoneZ - 6) shl 3))
-                world.setBuildArea(message.buildArea)
+                world.setBuildArea(message.buildArea, allowApproximateTranslation = true)
             }
             is RebuildLogin -> {
                 sessionState.overridePlayer(

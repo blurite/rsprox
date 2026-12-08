@@ -35,6 +35,8 @@ public object AppIcons {
     public val Stop: FlatSVGIcon = loadSvgIcon("stop")
     public val Update: FlatSVGIcon = loadSvgIcon("update")
     public val User: FlatSVGIcon = loadSvgIcon("user")
+    public val Visibility: FlatSVGIcon = FlatSVGIcon("icons/visibility.svg")
+    public val VisibilityOff: FlatSVGIcon = FlatSVGIcon("icons/visibility-off.svg")
     public val Web: FlatSVGIcon = loadSvgIcon("web")
 
     // favicons

@@ -6,16 +6,18 @@ import java.awt.event.ComponentAdapter
 import java.awt.event.ComponentEvent
 import javax.swing.JScrollPane
 import javax.swing.SwingUtilities
+import javax.swing.tree.TreePath
 
 /** Keeps model updates from being mistaken for user scrolling. */
 internal class LiveTranscriptViewport(
     private val table: JXTreeTable,
     private val scrollPane: JScrollPane,
+    private val restorePath: (TreePath) -> TreePath?,
 ) {
     private var followingTail = true
-    private var updatePending = false
-    private var previousMaximum = -1
-    private var previousExtent = -1
+    private var pendingScroll: ScrollAnchor? = null
+    private var previousMaximum = scrollPane.verticalScrollBar.model.maximum
+    private var previousExtent = scrollPane.verticalScrollBar.model.extent
 
     init {
         scrollPane.verticalScrollBar.addAdjustmentListener { event ->
@@ -23,14 +25,16 @@ internal class LiveTranscriptViewport(
             val resized = model.maximum != previousMaximum || model.extent != previousExtent
             previousMaximum = model.maximum
             previousExtent = model.extent
-            if (!updatePending && !resized && !event.valueIsAdjusting) {
+            if (event.valueIsAdjusting && pendingScroll == null) {
+                followingTail = false
+            } else if (pendingScroll == null && !resized) {
                 followingTail = model.value + model.extent >= model.maximum
             }
         }
         table.addComponentListener(
             object : ComponentAdapter() {
                 override fun componentResized(e: ComponentEvent) {
-                    if (!updatePending && followingTail) scrollToBottom()
+                    if (pendingScroll == null && followingTail) scrollToBottom()
                 }
             },
         )
@@ -42,32 +46,86 @@ internal class LiveTranscriptViewport(
     }
 
     internal fun beforeUpdate() {
-        if (updatePending) return
-        val position = scrollPane.viewport.viewPosition
-        val row = table.rowAtPoint(position)
-        val anchor = if (row >= 0) table.getPathForRow(row) else null
-        val offset = if (row >= 0) position.y - table.getCellRect(row, 0, true).y else 0
-        updatePending = true
-        // One restoration per queued batch, after Swing has processed the model changes.
+        if (pendingScroll != null || scrollPane.verticalScrollBar.valueIsAdjusting) return
+        val anchor = captureAnchor()
+        pendingScroll = anchor
+        // Coalesce ordinary live packet inserts.
         SwingUtilities.invokeLater {
-            try {
-                if (followingTail) {
-                    scrollToBottom()
-                } else {
-                    val anchorRow = if (anchor != null) table.getRowForPath(anchor) else -1
-                    val y = if (anchorRow >= 0) table.getCellRect(anchorRow, 0, true).y + offset else 0
-                    val maximum = (table.height - scrollPane.viewport.extentSize.height).coerceAtLeast(0)
-                    scrollPane.viewport.viewPosition = Point(position.x, y.coerceIn(0, maximum))
-                }
-            } finally {
-                updatePending = false
+            if (pendingScroll !== anchor) return@invokeLater
+            if (scrollPane.verticalScrollBar.valueIsAdjusting) {
+                followingTail = false
+                beforeUserScroll()
+            } else {
+                restorePosition(anchor)
             }
         }
     }
 
-    private fun scrollToBottom() {
-        if (table.rowCount > 0) {
-            table.scrollRectToVisible(table.getCellRect(table.rowCount - 1, 0, true))
+    internal fun beforeUserScroll() {
+        pendingScroll = null
+    }
+
+    internal fun updateImmediately(update: () -> Unit) {
+        val anchor = pendingScroll ?: captureAnchor()
+        pendingScroll = anchor
+        try {
+            update()
+        } finally {
+            // Finish laying out the replacement and position it before Swing can paint it.
+            restorePosition(anchor)
         }
     }
+
+    private fun captureAnchor(): ScrollAnchor {
+        val position = scrollPane.viewport.viewPosition
+        val row = table.rowAtPoint(Point(0, position.y))
+        val path = if (row >= 0) table.getPathForRow(row) else null
+        val offset = if (row >= 0) position.y - table.getCellRect(row, 0, true).y else 0
+        return ScrollAnchor(position, path, offset)
+    }
+
+    private fun restorePosition(anchor: ScrollAnchor) {
+        try {
+            scrollPane.doLayout()
+            scrollPane.viewport.doLayout()
+            val maximum = maximumY()
+            val y =
+                if (followingTail) {
+                    maximum
+                } else {
+                    val original = anchor.path?.let(table::getRowForPath) ?: -1
+                    val row = if (original >= 0) original else visibleRow(anchor.path?.let(restorePath))
+                    if (row >= 0) table.getCellRect(row, 0, true).y + anchor.offset else anchor.position.y
+                }
+            scrollPane.viewport.viewPosition = Point(anchor.position.x, y.coerceIn(0, maximum))
+        } finally {
+            pendingScroll = null
+        }
+    }
+
+    private fun visibleRow(path: TreePath?): Int {
+        var current = path
+        while (current != null) {
+            val row = table.getRowForPath(current)
+            if (row >= 0) return row
+            current = current.parentPath
+        }
+        return -1
+    }
+
+    private fun maximumY(): Int {
+        val viewport = scrollPane.viewport
+        return (viewport.viewSize.height - viewport.extentSize.height).coerceAtLeast(0)
+    }
+
+    private fun scrollToBottom() {
+        val viewport = scrollPane.viewport
+        viewport.viewPosition = Point(viewport.viewPosition.x, maximumY())
+    }
+
+    private class ScrollAnchor(
+        val position: Point,
+        val path: TreePath?,
+        val offset: Int,
+    )
 }

@@ -1,6 +1,7 @@
 package net.rsprox.shared.symbols
 
 import com.github.michaelbull.logging.InlineLogger
+import net.rsprox.cache.api.rs3.Rs3Gameval
 import net.rsprox.shared.ScriptVarType
 import net.rsprox.shared.property.SymbolType
 import java.nio.file.Path
@@ -36,6 +37,31 @@ public class SymbolProperties(
             }
         }
         return map
+    }
+
+    internal fun buildRs3SymbolTypeEntries(): Map<SymbolType, SymbolTypeEntry> {
+        val types = mutableMapOf<String, SymbolType>()
+        for (type in ScriptVarType.entries) {
+            if (type.rs3Gameval() == null) types[type.name.lowercase()] = SymbolType.ScriptVarTypeSymbol(type)
+        }
+        for (type in Rs3Gameval.entries) {
+            types[type.name.lowercase()] = SymbolType.Rs3GamevalSymbol(type)
+        }
+        types["clientscript"] = SymbolType.ScriptSymbol
+
+        val entries =
+            types.entries.associateTo(mutableMapOf()) { (name, type) ->
+                type to SymbolTypeEntry(rootPath.resolve("$name.$rootExtension"), rootRegex)
+            }
+        for (symbol in symbols) {
+            val type =
+                when (symbol.name) {
+                    "script", "proc" -> SymbolType.ScriptSymbol
+                    else -> types[symbol.name]
+                }
+            if (type != null) entries[type] = SymbolTypeEntry(symbol.path, symbol.regex)
+        }
+        return entries
     }
 
     private fun buildDefaultSymbolTypeEntries(): MutableMap<SymbolType, SymbolTypeEntry> {
