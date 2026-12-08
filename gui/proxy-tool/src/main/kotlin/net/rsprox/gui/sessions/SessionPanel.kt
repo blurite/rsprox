@@ -19,6 +19,7 @@ import net.rsprox.observer.ObservedClient
 import net.rsprox.proxy.binary.BinaryHeader
 import net.rsprox.proxy.downloader.JagexNativeClientDownloader
 import net.rsprox.proxy.rs3.Rs3SessionMonitor
+import net.rsprox.proxy.rs3.UnsupportedRs3RevisionException
 import net.rsprox.proxy.rs3.gameval.Rs3GamevalLookup
 import net.rsprox.proxy.target.ProxyTargetConfig
 import net.rsprox.shared.SessionMonitor
@@ -426,10 +427,20 @@ public class SessionPanel private constructor(
                             }
                         }
                     } catch (e: Exception) {
-                        logger.error(e) {
-                            "Unable to launch $type client"
+                        val unsupported = e as? UnsupportedRs3RevisionException
+                        if (unsupported != null) {
+                            logger.error {
+                                "Unable to launch $type client: ${unsupported.message} " +
+                                    "(protocol key ${unsupported.revision.value})."
+                            }
+                        } else {
+                            logger.error(e) { "Unable to launch $type client" }
                         }
-                        launchProgress?.finish(success = false, failure = e.message)
+                        launchProgress?.finish(
+                            success = false,
+                            failure = e.message,
+                            failureSummary = unsupported?.summary,
+                        )
                         if (!type.isRs3 && proxyTarget.id != 0) {
                             SwingUtilities.invokeLater {
                                 if (sessionsPanel.indexOfComponent(this@SessionPanel) >= 0) {

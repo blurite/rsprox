@@ -12,6 +12,7 @@ import javax.swing.Timer
 /** Launch feedback stays outside the transcript and is independent for each session tab. */
 internal class Rs3LaunchProgressPanel : JPanel(BorderLayout(0, 6)) {
     private val status = JLabel()
+    private val hint = JLabel("First launch may take longer while required files are downloaded.")
     private val bar = JProgressBar(0, 100)
     private val started = System.nanoTime()
     private var progress = Rs3LaunchProgress("Preparing RuneScape 3")
@@ -22,7 +23,7 @@ internal class Rs3LaunchProgressPanel : JPanel(BorderLayout(0, 6)) {
         border = BorderFactory.createEmptyBorder(10, 12, 10, 12)
         add(status, BorderLayout.NORTH)
         add(bar, BorderLayout.CENTER)
-        add(JLabel("First launch may take longer while required files are downloaded."), BorderLayout.SOUTH)
+        add(hint, BorderLayout.SOUTH)
         render()
     }
 
@@ -38,6 +39,7 @@ internal class Rs3LaunchProgressPanel : JPanel(BorderLayout(0, 6)) {
     fun finish(
         success: Boolean,
         failure: String? = null,
+        failureSummary: String? = null,
     ) {
         SwingUtilities.invokeLater {
             if (finished) return@invokeLater
@@ -48,8 +50,14 @@ internal class Rs3LaunchProgressPanel : JPanel(BorderLayout(0, 6)) {
                 isVisible = false
             } else {
                 bar.isVisible = false
-                status.text = "Launch failed during: ${progress.stage}. See the application log for details."
+                status.text = failureSummary ?: "Launch failed during: ${progress.stage}."
                 status.toolTipText = failure
+                hint.text =
+                    if (failureSummary != null) {
+                        "Check for an RSProx update before retrying."
+                    } else {
+                        "See the application log for details."
+                    }
             }
             revalidate()
             repaint()

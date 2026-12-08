@@ -34,9 +34,8 @@ public value class Rs3ProtocolRevision(
             listOf(LIVE_950, LIVE_951, LIVE_952, BETA_950_1, BETA_951_1).map(::Rs3ProtocolRevision)
 
         public fun supported(value: Int): Rs3ProtocolRevision =
-            requireNotNull(supportedRevisions.firstOrNull { it.value == value }) {
-                "Unsupported RS3 protocol revision key: $value"
-            }
+            supportedRevisions.firstOrNull { it.value == value }
+                ?: throw UnsupportedRs3RevisionException(Rs3ProtocolRevision(value))
 
         public fun of(
             wireRevision: Int,

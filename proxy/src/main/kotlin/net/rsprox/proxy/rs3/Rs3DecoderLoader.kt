@@ -121,7 +121,7 @@ public object Rs3DecoderLoader {
                             it.opcode to Rs3ProtDecoder.ProtEntry(it.size, it.name)
                         },
                 )
-            else -> error("Unsupported RS3 protocol revision key: $revision")
+            else -> throw UnsupportedRs3RevisionException(Rs3ProtocolRevision(revision))
         }
     }
 }
