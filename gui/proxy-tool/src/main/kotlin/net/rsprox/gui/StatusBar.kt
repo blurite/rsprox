@@ -71,8 +71,8 @@ public class StatusBar(
         add(worldLabel)
         add(errorButton)
         add(TranscriptionStatusBarPanel(transcriptionManager))
-        add(bandInLabel)
-        add(bandOutLabel)
+        add(bandInLabel, "cell 6 1")
+        add(bandOutLabel, "cell 7 1")
 
         updateUser("")
         updateWorld("")
