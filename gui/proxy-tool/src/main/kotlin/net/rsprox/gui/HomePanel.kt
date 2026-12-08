@@ -55,6 +55,8 @@ public class HomePanel(
             .filter {
                 it.obfuscationVersion == 0
             }.map { it.wireRevision }
+    private val rs3BetaRevisions =
+        Rs3ProtocolRevision.supportedRevisions.filter { it.obfuscationVersion != 0 }.map { it.wireRevision }
     private val versionCheckTimer = Timer(10 * 60 * 1000) { checkLiveVersions() }
     private var versionCheck: SwingWorker<LiveGameRevisions, Void>? = null
     private var captureInformation: CaptureInformationDialog? = null
@@ -156,8 +158,11 @@ public class HomePanel(
     }
 
     internal fun updateLiveVersions(versions: LiveGameRevisions) {
-        osrsVersionWarning.showNewVersion(versions.oldSchool, osrsRevisions.maxOrNull())
-        rs3VersionWarning.showNewVersion(versions.runeScape, rs3LiveRevisions.maxOrNull())
+        osrsVersionWarning.showNewVersions(VersionChannel("OSRS", versions.oldSchool, osrsRevisions))
+        rs3VersionWarning.showNewVersions(
+            VersionChannel("Live", versions.runeScape, rs3LiveRevisions),
+            VersionChannel("Beta", versions.runeScapeBeta, rs3BetaRevisions),
+        )
     }
 
     internal fun focusAutomaticCapture() {
@@ -313,36 +318,50 @@ public class HomePanel(
 
     private fun createSupportedRevisionsSection(): JPanel =
         createPanel("Supported Versions").apply {
-            val rs3Beta =
-                Rs3ProtocolRevision.supportedRevisions
-                    .filter { it.obfuscationVersion != 0 }
-                    .map { it.wireRevision }
-            val games =
-                JPanel(MigLayout("ins 0, gapx 7, gapy 8, fillx, wrap 2", "[grow, fill][]", "[center][center]")).apply {
+            add(
+                JPanel(MigLayout("ins 0, gapy 8, fillx, wrap 1", "[grow, fill]")).apply {
                     isOpaque = false
                     add(
-                        FlatLabel().apply {
-                            text = "Old School RuneScape"
-                            icon = SessionType.Native.icon
-                        },
-                    )
-                    add(versionBadgeRow(revisionBadge(osrsRevisions), osrsVersionWarning), "alignx right")
-                    add(
-                        FlatLabel().apply {
-                            text = "RuneScape 3"
-                            icon = SessionType.RS3.icon
-                        },
-                    )
-                    add(
-                        versionBadgeRow(
-                            rs3Beta.takeIf { it.isNotEmpty() }?.let { revisionBadge(it, beta = true) },
-                            revisionBadge(rs3LiveRevisions),
-                            rs3VersionWarning,
+                        versionGameRow(
+                            "Old School RuneScape",
+                            SessionType.Native,
+                            osrsVersionWarning,
+                            revisionBadge(osrsRevisions),
                         ),
-                        "alignx right",
+                        "growx",
                     )
-                }
-            add(games, "growx, gaptop 6")
+                    add(
+                        versionGameRow(
+                            "RuneScape 3",
+                            SessionType.RS3,
+                            rs3VersionWarning,
+                            rs3BetaRevisions.takeIf { it.isNotEmpty() }?.let { revisionBadge(it, beta = true) },
+                            revisionBadge(rs3LiveRevisions),
+                        ),
+                        "growx",
+                    )
+                },
+                "growx, gaptop 6",
+            )
+        }
+
+    private fun versionGameRow(
+        name: String,
+        type: SessionType,
+        warning: FlatLabel,
+        vararg supported: FlatLabel?,
+    ): JPanel =
+        JPanel(MigLayout("ins 0, gapx 7, fillx, hidemode 3", "[][grow, fill][]", "[center]")).apply {
+            isOpaque = false
+            add(
+                FlatLabel().apply {
+                    text = name
+                    icon = type.icon
+                },
+                "cell 0 0",
+            )
+            add(warning, "cell 1 0, alignx right, growx 0")
+            add(versionBadgeRow(*supported), "cell 2 0, alignx right")
         }
 
     private fun versionBadgeRow(vararg badges: FlatLabel?): JPanel =
@@ -375,20 +394,33 @@ public class HomePanel(
             isVisible = false
         }
 
-    private fun FlatLabel.showNewVersion(
-        current: Int?,
-        latestSupported: Int?,
-    ) {
-        if (current == null || latestSupported == null || current <= latestSupported) {
+    private fun FlatLabel.showNewVersions(vararg channels: VersionChannel) {
+        val unsupported =
+            channels.filter { channel ->
+                val latest = channel.supported.maxOrNull()
+                channel.current != null && latest != null && channel.current > latest
+            }
+        if (unsupported.isEmpty()) {
             isVisible = false
             return
         }
-        text = "$current unsupported"
-        toolTipText =
-            "The official live game is on version $current. This RSProx build supports up to $latestSupported."
-        accessibleContext.accessibleName = toolTipText
+        text = unsupported.joinToString(", ") { "${it.name} ${it.current}" } + " unsupported"
+        val details =
+            unsupported.map {
+                "${it.name} is currently on version ${it.current}. This RSProx build supports ${formatRevisionRanges(
+                    it.supported,
+                )}."
+            }
+        toolTipText = "<html>${details.joinToString("<br>")}</html>"
+        accessibleContext.accessibleName = details.joinToString(" ")
         isVisible = true
     }
+
+    private data class VersionChannel(
+        val name: String,
+        val current: Int?,
+        val supported: List<Int>,
+    )
 
     private fun badge(accent: String): FlatLabel =
         FlatLabel().apply {
