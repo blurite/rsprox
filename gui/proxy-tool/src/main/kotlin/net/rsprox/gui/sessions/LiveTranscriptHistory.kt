@@ -15,7 +15,7 @@ internal class LiveTranscriptModel : DefaultTreeTableModel() {
 internal class LiveTranscriptHistory(
     private val model: LiveTranscriptModel,
     private val root: AbstractMutableTreeTableNode,
-    private val limit: Int = 5_000,
+    internal val limit: Int = 5_000,
 ) {
     init {
         require(limit > 0)
@@ -53,7 +53,7 @@ internal class LiveTranscriptHistory(
     }
 
     // Leave room for the stream and tick, and never evict history for a packet that cannot fit.
-    internal fun canRetainPacket(node: TreeTableNode): Boolean = count(node) <= limit - 2
+    internal fun canRetainPacket(node: TreeTableNode): Boolean = countRows(node) <= limit - 2
 
     internal fun insert(
         node: AbstractMutableTreeTableNode,
@@ -64,7 +64,7 @@ internal class LiveTranscriptHistory(
         } else {
             model.insertNodeInto(node, parent, parent.childCount)
         }
-        rowCount += count(node)
+        rowCount += countRows(node)
     }
 
     internal fun removePacket(
@@ -79,7 +79,10 @@ internal class LiveTranscriptHistory(
         if (stream.childCount == 0 && stream !== retainedStream) remove(stream)
     }
 
-    internal fun trim(retainedStream: AbstractMutableTreeTableNode?) {
+    internal fun trim(
+        retainedStream: AbstractMutableTreeTableNode?,
+        onPacketRemoved: (AbstractMutableTreeTableNode) -> Unit = {},
+    ) {
         if (rowCount <= limit) return
         val target = (limit.toLong() * 4 / 5).toInt().coerceAtLeast(1)
         while (rowCount > target) {
@@ -98,7 +101,9 @@ internal class LiveTranscriptHistory(
             if (root.childCount == 1 && stream.childCount == 1 && tick.childCount == 1 && rowCount <= limit) break
             if (tick.childCount > 0) {
                 // Keep packet subtrees intact rather than leaving orphaned extended-info rows.
-                remove(tick.getChildAt(0) as AbstractMutableTreeTableNode)
+                val packet = tick.getChildAt(0) as AbstractMutableTreeTableNode
+                remove(packet)
+                onPacketRemoved(packet)
             }
             if (tick.childCount == 0) remove(tick)
             // An oversized packet may empty the active stream; future packets still need its node.
@@ -120,9 +125,9 @@ internal class LiveTranscriptHistory(
     }
 
     private fun remove(node: AbstractMutableTreeTableNode) {
-        rowCount -= count(node)
+        rowCount -= countRows(node)
         model.removeNodeFromParent(node)
     }
 
-    private fun count(node: TreeTableNode): Int = 1 + (0 until node.childCount).sumOf { count(node.getChildAt(it)) }
+    internal fun countRows(node: TreeTableNode): Int = 1 + (0 until node.childCount).sumOf { countRows(node.getChildAt(it)) }
 }

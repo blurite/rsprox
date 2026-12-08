@@ -36,6 +36,11 @@ public class RetainedTranscriptEntry internal constructor(
             return packet.protocol
         }
 
+    public val isRs3Lobby: Boolean
+        get() = hideWhen == Setting.HIDE_RS3_LOBBY
+
+    private val revealHideSetting = hideWhen.takeUnless { isRs3Lobby }
+
     public fun project(
         filters: PropertyFilterSet,
         settings: SettingSet,
@@ -47,7 +52,7 @@ public class RetainedTranscriptEntry internal constructor(
                 null,
                 { settings },
                 formatter,
-            ).project(packet, hideWhen = hideWhen)
+            ).project(packet, hideWhen = revealHideSetting)
         }
         return projectFiltered(filters, settings, formatter, null)
     }
@@ -78,7 +83,7 @@ public class RetainedTranscriptEntry internal constructor(
                 null,
                 { settings },
                 formatter,
-            ).project(packet, record, keepVisibleVarp, hideWhen)
+            ).project(packet, record, keepVisibleVarp, revealHideSetting)
         return RetainedTranscriptView(revealed, keys, visibleKeys)
     }
 

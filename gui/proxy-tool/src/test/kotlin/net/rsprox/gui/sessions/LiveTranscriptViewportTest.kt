@@ -17,6 +17,31 @@ import kotlin.test.assertTrue
 
 class LiveTranscriptViewportTest {
     @Test
+    fun `trimming rendered rows removes the oldest packet subtrees`() {
+        SwingUtilities.invokeAndWait {
+            val root = DefaultMutableTreeTableNode("Root")
+            val model = LiveTranscriptModel().apply { setRoot(root) }
+            val history = LiveTranscriptHistory(model, root, limit = 12)
+            val stream = DefaultMutableTreeTableNode("Stream")
+            val tick = DefaultMutableTreeTableNode("Tick")
+            history.insert(stream, root)
+            history.insert(tick, stream)
+
+            val packets = List(12) { index -> DefaultMutableTreeTableNode("Packet $index") }
+            val removed = mutableListOf<Any?>()
+            for (packet in packets) {
+                packet.insert(DefaultMutableTreeTableNode("Details"), 0)
+                history.insert(packet, tick)
+                history.trim(stream) { removed += it.userObject }
+                assertTrue(history.rowCount <= history.limit)
+            }
+            val visible = (0 until tick.childCount).map { tick.getChildAt(it).userObject }
+            assertEquals(packets.map { it.userObject }, removed + visible)
+            assertEquals(2 + visible.size * 2, history.rowCount)
+        }
+    }
+
+    @Test
     fun `revealing earlier rows keeps the reading position and resized columns`() {
         lateinit var checkRestored: () -> Unit
         SwingUtilities.invokeAndWait {
