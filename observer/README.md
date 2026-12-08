@@ -333,6 +333,11 @@ The memory-reader response deadline is 600 ms; the Linux tracing bridge allows
 have a separate three-second reader deadline. Initial reader preparation happens
 before capture is ready and has a longer deadline.
 Native debug handlers do not perform disk, cache, decoding, or Swing work.
+Windows idle-thread refreshes read the live debug registers to repair contexts
+cleared during startup, but skip writes when their breakpoint configuration
+already matches. Finishing a login or closing a socket refreshes other idle
+threads only when it ends an ISAAC-initialization wait. Pending call/initializer
+returns and queued breakpoint hits retain their existing registers.
 Traffic mailboxes and observed transcription queues have byte limits; overflow
 aborts rather than silently losing cipher alignment. Debug-event cleanup restores
 the saved registers, continues pending events, and detaches with process termination

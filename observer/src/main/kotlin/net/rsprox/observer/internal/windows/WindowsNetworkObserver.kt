@@ -467,12 +467,24 @@ internal class WindowsNetworkObserver(
             state.original = longArrayOf(72, 80, 88, 96, 112).map { state.context.getLong(it) }.toLongArray()
         }
         val address = addresses ?: return
+        val idle = idleAddress()
+        val control = idleControl()
+        // Keep reading the live context: Windows can restore a new thread's initial
+        // context after attachment. Skip only a write that would leave it unchanged.
+        if (state.context.getLong(72) == address[0] &&
+            state.context.getLong(80) == address[1] &&
+            state.context.getLong(96) == address[2] &&
+            state.context.getLong(88) == idle &&
+            state.context.getLong(112) and DEBUG_CONTROL_FIXED_BIT.inv() == control
+        ) {
+            return
+        }
         state.context.setLong(72, address[0])
         state.context.setLong(80, address[1])
         state.context.setLong(96, address[2])
-        state.context.setLong(88, idleAddress())
+        state.context.setLong(88, idle)
         state.context.setLong(104, 0)
-        state.context.setLong(112, idleControl())
+        state.context.setLong(112, control)
         state.apply()
     }
 
@@ -698,8 +710,9 @@ internal class WindowsNetworkObserver(
                 if (awaitingInitialization.remove(connection.id)) refreshIdleThreads(state)
             }
             if (connection.closed && connection.calls == 0 && !connection.ended) {
+                val wasAwaitingInitialization = connection.id in awaitingInitialization
                 disconnected(connection)
-                refreshIdleThreads(state)
+                if (wasAwaitingInitialization) refreshIdleThreads(state)
             }
         }
         context.setLong(88, idleAddress())
@@ -711,8 +724,7 @@ internal class WindowsNetworkObserver(
         state: ThreadState,
     ) {
         val snapshot = reader.capture(connection.id)
-        awaitingInitialization.remove(connection.id)
-        refreshIdleThreads(state)
+        if (awaitingInitialization.remove(connection.id)) refreshIdleThreads(state)
         connection.captured = true
         mailbox.publish(
             EventMailbox.Item.Event(ObservationEvent.Login(connection.id, snapshot)) { reader.validate(snapshot) },
@@ -794,5 +806,6 @@ internal class WindowsNetworkObserver(
         private const val UNHANDLED = 0x80010001.toInt()
         private const val BREAK = 0x80000003.toInt()
         private const val STEP = 0x80000004.toInt()
+        private const val DEBUG_CONTROL_FIXED_BIT = 0x400L // DR7 bit 10 reads as one on x86 hardware.
     }
 }
