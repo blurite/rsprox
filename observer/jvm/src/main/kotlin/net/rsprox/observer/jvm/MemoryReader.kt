@@ -274,6 +274,7 @@ internal class MemoryReader(
                         when (input.readUTF()) {
                             "PERMISSION" -> ObservationFailureKind.PERMISSION
                             "LOGIN_REQUIRED" -> ObservationFailureKind.LOGIN_CONTEXT
+                            "INITIALIZING" -> ObservationFailureKind.PREPARATION
                             "LAYOUT" ->
                                 if (preparing) {
                                     ObservationFailureKind.CLIENT_LAYOUT

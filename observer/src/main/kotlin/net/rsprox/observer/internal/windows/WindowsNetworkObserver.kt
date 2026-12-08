@@ -6,6 +6,7 @@ import com.sun.jna.NativeLibrary
 import com.sun.jna.Pointer
 import com.sun.jna.WString
 import com.sun.jna.platform.win32.Win32Exception
+import com.sun.jna.ptr.IntByReference
 import com.sun.jna.ptr.LongByReference
 import net.rsprox.observer.LoginCapture
 import net.rsprox.observer.ObservationEvent
@@ -24,6 +25,7 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.logging.Level
 import java.util.logging.Logger
@@ -103,7 +105,7 @@ internal class WindowsNetworkObserver(
     override fun run() {
         val pid = identity.pid.toInt()
         val handle =
-            kernel.OpenProcess(0x43a, false, pid)
+            kernel.OpenProcess(PROCESS_CAPTURE_ACCESS, false, pid)
                 ?: throw Win32Exception(Native.getLastError())
         process = handle
         var attached = false
@@ -127,6 +129,8 @@ internal class WindowsNetworkObserver(
         val rvas = names.map { Pointer.nativeValue(winsock.getFunction(it)) - localBase }
         Memory(256).use { event ->
             try {
+                check(WindowsApi.identity(handle, identity.pid) == identity) { "Client process identity changed." }
+                if (!awaitStartup()) return
                 check(WindowsApi.identity(handle, identity.pid) == identity) { "Client process identity changed." }
                 if (stopping.get()) return
                 WindowsApi.check(kernel.DebugActiveProcess(pid), "DebugActiveProcess")
@@ -295,6 +299,59 @@ internal class WindowsNetworkObserver(
             publish(ObservationEvent.Disconnected(it.id))
         }
         connections.clear()
+    }
+
+    /** Polling reads only; this must complete before DebugActiveProcess can suspend any client thread. */
+    private fun awaitStartup(): Boolean {
+        val startup = reader.windowsStartup ?: return true
+        mailbox.publish(
+            EventMailbox.Item.Status(
+                ObservationStatus.PREPARING,
+                "Waiting for the client's input setup before capture.",
+            ),
+        )
+        val started = System.nanoTime()
+        val module = LongArray(1)
+        val needed = IntByReference()
+        val handle = checkNotNull(process)
+        while (!stopping.get()) {
+            when (kernel.WaitForSingleObject(handle, 0)) {
+                PROCESS_EXITED -> return false
+                PROCESS_RUNNING -> Unit
+                else -> throw Win32Exception(Native.getLastError())
+            }
+            if (kernel.K32EnumProcessModulesEx(handle, module, Long.SIZE_BYTES, needed, MODULES_64_BIT)) {
+                if (needed.value >= Long.SIZE_BYTES && module[0] != 0L) {
+                    val ready =
+                        try {
+                            startup.ready { rva, length -> read(module[0] + rva, length) }
+                        } catch (error: IllegalArgumentException) {
+                            throw ObservationException(
+                                ObservationFailureKind.CLIENT_LAYOUT,
+                                ObservationStage.ANALYZING_CLIENT,
+                                error,
+                            )
+                        }
+                    if (ready) {
+                        Logger.getLogger(javaClass.name).info(
+                            "Native input setup confirmed before debugger attachment for PID ${identity.pid}.",
+                        )
+                        return true
+                    }
+                }
+            } else if (Native.getLastError() != PARTIAL_COPY) {
+                throw Win32Exception(Native.getLastError())
+            }
+            if (System.nanoTime() - started >= TimeUnit.MINUTES.toNanos(STARTUP_TIMEOUT_MINUTES)) {
+                throw ObservationException(
+                    ObservationFailureKind.PREPARATION,
+                    ObservationStage.PREPARING_CLIENT,
+                    IOException("The client's input setup was not confirmed; no debugger was attached."),
+                )
+            }
+            Thread.sleep(STARTUP_POLL_MILLIS)
+        }
+        return false
     }
 
     private data class Initialization(
@@ -711,6 +768,13 @@ internal class WindowsNetworkObserver(
     }
 
     internal companion object {
+        private const val PROCESS_CAPTURE_ACCESS = 0x10043a // Existing capture rights plus SYNCHRONIZE for exit checks.
+        private const val STARTUP_POLL_MILLIS = 100L
+        private const val STARTUP_TIMEOUT_MINUTES = 2L
+        private const val MODULES_64_BIT = 2
+        private const val PARTIAL_COPY = 299
+        private const val PROCESS_EXITED = 0
+        private const val PROCESS_RUNNING = 258
         private const val CONNECT_INDEX = 3
         private const val EXCEPTION_ADDRESS_OFFSET = 32L
         private const val MAX_INITIALIZATION_PREFIX_BYTES = 256

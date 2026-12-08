@@ -3,6 +3,7 @@ package net.rsprox.observer.nativeclient.internal
 import net.rsprox.observer.IsaacSnapshot
 import net.rsprox.observer.LoginCapture
 import net.rsprox.observer.LoginSnapshot
+import net.rsprox.observer.windows.WindowsStartupPlan
 import java.net.InetSocketAddress
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -13,6 +14,7 @@ internal class NativeLoginCapture(
     private val plan: NativeClientPlan,
     private val rs3: Boolean = false,
     override val networkApi: String = "classic",
+    override val windowsStartup: WindowsStartupPlan? = null,
 ) : LoginCapture {
     override val loginRequestTypes: Set<Int> = if (rs3) setOf(16, 19) else setOf(16, 18)
     override val captureOnLoginRequest: Boolean = rs3

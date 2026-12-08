@@ -34,6 +34,14 @@ public class MemoryReaderMain private constructor(
 ) {
     private class AlreadyConnected : IOException("Observation requires the login screen.")
 
+    private class InitializingContext(
+        message: String,
+    ) : IOException(message)
+
+    private class StartupPending(
+        cause: InitializingContext,
+    ) : IOException("The client is still starting.", cause)
+
     private val mapper = ObjectMapper()
     private val input = DataInputStream(BufferedInputStream(System.`in`))
     private lateinit var client: InstanceKlass
@@ -75,23 +83,31 @@ public class MemoryReaderMain private constructor(
                 memory.invalidate()
                 if (plan.path("roots").isEmpty) {
                     val type = VM.getVM().classLoaderDataGraph.find("client")
-                    if (type !is InstanceKlass || !type.isInitialized) throw IOException("Client is initializing.")
+                    if (type !is InstanceKlass || !type.isInitialized) {
+                        throw InitializingContext("Client is initializing.")
+                    }
                     client = type
                     val state = integer(plan.get("state"))
                     if (state >= 20) throw AlreadyConnected()
-                    if (state != 10 && state != 11) throw IOException("Client has not reached the login screen.")
+                    if (state != 10 && state != 11) {
+                        throw InitializingContext("Client has not reached the login screen.")
+                    }
                     prepareMasterPaths()
                 } else {
                     for (anchor in plan.required("roots")) {
                         val root = binding(anchor)
-                        if (!root.owner.isInitialized) throw IOException("Client is initializing.")
+                        if (!root.owner.isInitialized) throw InitializingContext("Client is initializing.")
                     }
                 }
                 capture(requireCiphers = false)
                 socketApi = networkApi()
                 break
             } catch (error: IOException) {
-                if (error is AlreadyConnected || System.nanoTime() >= deadline) throw error
+                if (error is AlreadyConnected) throw error
+                if (System.nanoTime() >= deadline) {
+                    if (error is InitializingContext) throw StartupPending(error)
+                    throw error
+                }
                 Thread.sleep(100)
             } catch (error: RuntimeException) {
                 if (System.nanoTime() >= deadline) throw error
@@ -142,7 +158,7 @@ public class MemoryReaderMain private constructor(
                 if (field is OopField && field.isStatic) {
                     val file =
                         field.getValue(checkNotNull(launcher).javaMirror)
-                            ?: throw IOException("Launcher repository is initializing.")
+                            ?: throw InitializingContext("Launcher repository is initializing.")
                     val path = (file.klass as InstanceKlass).findField("path", "Ljava/lang/String;") as OopField
                     repository = OopUtilities.stringOopToString(path.getValue(file))
                     if (hdos) repository += "/code"
@@ -150,7 +166,7 @@ public class MemoryReaderMain private constructor(
                 if (repositoryKind != "none" &&
                     repository.isEmpty()
                 ) {
-                    throw IOException("Launcher repository is initializing.")
+                    throw InitializingContext("Launcher repository is initializing.")
                 }
                 return repository
             } catch (error: IOException) {
@@ -165,7 +181,10 @@ public class MemoryReaderMain private constructor(
         deadline: Long,
         error: Exception,
     ) {
-        if (System.nanoTime() >= deadline) throw IOException("Client metadata initialization timed out.", error)
+        if (System.nanoTime() >= deadline) {
+            if (error is InitializingContext) throw StartupPending(error)
+            throw IOException("Client metadata initialization timed out.", error)
+        }
         Thread.sleep(100)
     }
 
@@ -174,9 +193,10 @@ public class MemoryReaderMain private constructor(
         if (VM.getVM().getSystemProperty("java.specification.version") == "11") return "classic"
         val socket =
             VM.getVM().classLoaderDataGraph.find("java/net/SocketImpl") as? InstanceKlass
-                ?: throw IOException("Socket implementation is unavailable.")
+                ?: throw InitializingContext("Socket implementation is initializing.")
         val field = socket.findField("USE_PLAINSOCKETIMPL", "Z")
-        if (!socket.isInitialized || field !is BooleanField) throw IOException("Unsupported socket implementation.")
+        if (!socket.isInitialized) throw InitializingContext("Socket implementation is initializing.")
+        if (field !is BooleanField) throw IOException("Unsupported socket implementation.")
         return if (field.getValue(socket.javaMirror)) {
             "classic"
         } else if (System.getProperty("os.name") == "Linux") {
@@ -193,7 +213,7 @@ public class MemoryReaderMain private constructor(
         return bindings.getOrPut(key) {
             val owner =
                 VM.getVM().classLoaderDataGraph.find(anchor.get("owner").asText()) as? InstanceKlass
-                    ?: throw IOException("Client context class is unavailable.")
+                    ?: throw InitializingContext("Client context class is initializing.")
             val field = owner.findField(anchor.get("name").asText(), anchor.get("descriptor").asText())
             if (field == null || !field.isStatic) throw IOException("Client context field is unavailable.")
             Binding(owner, field)
@@ -401,6 +421,7 @@ public class MemoryReaderMain private constructor(
                             error is LinuxPermissionException ||
                             (error is Win32Exception && error.errorCode in setOf(5, 1314)) -> "PERMISSION"
                         error is AlreadyConnected -> "LOGIN_REQUIRED"
+                        error is StartupPending -> "INITIALIZING"
                         attached -> "LAYOUT"
                         else -> "READER_FAILED"
                     }

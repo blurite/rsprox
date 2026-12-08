@@ -11,6 +11,7 @@ import net.rsprox.observer.macos.MacProcesses
 import net.rsprox.observer.nativeclient.internal.MacNativeDiscovery
 import net.rsprox.observer.nativeclient.internal.NativeLoginCapture
 import net.rsprox.observer.nativeclient.internal.locateNativeClient
+import net.rsprox.observer.nativeclient.internal.locateWindowsStartup
 import net.rsprox.observer.windows.WindowsProcessDiscovery
 
 public object NativeDiscovery {
@@ -26,7 +27,10 @@ public object NativeDiscovery {
                 inspection.parentPid,
             ) {
                 override fun prepare(options: ObservationOptions): LoginCapture =
-                    NativeLoginCapture(locateNativeClient(client.executable))
+                    NativeLoginCapture(
+                        locateNativeClient(client.executable),
+                        windowsStartup = locateWindowsStartup(client.executable),
+                    )
             }
         }
     }

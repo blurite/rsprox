@@ -268,6 +268,16 @@ public class ClientObserver internal constructor(
                     }
                     return prepared
                 } catch (error: ObservationException) {
+                    if (error.kind == ObservationFailureKind.PREPARATION &&
+                        error.stage == ObservationStage.STARTING_READER
+                    ) {
+                        status(ObservationStatus.PREPARING, "Waiting for the client to finish starting before capture.")
+                        if (!waitToRetryLogin()) {
+                            if (!stopped.get()) status(ObservationStatus.STOPPED, "The client has closed.")
+                            return null
+                        }
+                        continue
+                    }
                     // The JVM reader reports this pair when preparation needs the client at its login screen.
                     if (error.kind != ObservationFailureKind.LOGIN_CONTEXT ||
                         error.stage != ObservationStage.STARTING_READER

@@ -12,6 +12,7 @@ import net.rsprox.observer.nativeclient.internal.MacNativeDiscovery
 import net.rsprox.observer.nativeclient.internal.NativeLoginCapture
 import net.rsprox.observer.nativeclient.internal.linksOpenGl
 import net.rsprox.observer.nativeclient.internal.locateNativeClient
+import net.rsprox.observer.nativeclient.internal.locateWindowsStartup
 import net.rsprox.observer.windows.WindowsProcessDiscovery
 import java.nio.file.Files
 
@@ -57,7 +58,8 @@ public object Rs3Discovery {
                 ObservedClient(inspection.identity, inspection.executable, type, beta),
                 inspection.parentPid,
             ) {
-                override fun prepare(options: ObservationOptions): LoginCapture = NativeLoginCapture(plan, rs3 = true)
+                override fun prepare(options: ObservationOptions): LoginCapture =
+                    NativeLoginCapture(plan, rs3 = true, windowsStartup = locateWindowsStartup(client.executable))
             }
         }
     }

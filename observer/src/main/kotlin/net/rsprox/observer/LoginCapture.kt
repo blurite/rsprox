@@ -1,10 +1,15 @@
 package net.rsprox.observer
 
+import net.rsprox.observer.windows.WindowsStartupPlan
 import java.net.InetSocketAddress
 
 /** Client-specific context acquisition, owned by the client's debugger worker. */
 public interface LoginCapture : AutoCloseable {
     public val networkApi: String
+
+    /** Native Windows startup evidence that must be confirmed before debugger attachment. */
+    public val windowsStartup: WindowsStartupPlan?
+        get() = null
 
     /** JVM clients without world metadata need the socket endpoint for cache/world resolution. */
     public val requiresConnectionAddress: Boolean
