@@ -19,6 +19,7 @@ import net.rsprox.gui.macos.MacCaptureSetupPrompt
 import net.rsprox.gui.sessions.SessionPanel
 import net.rsprox.gui.sessions.SessionsPanel
 import net.rsprox.gui.sidebar.SideBar
+import net.rsprox.gui.updates.UpdateHistoryDialog
 import net.rsprox.observer.ObservationDiagnostic
 import net.rsprox.observer.ObservationEvent
 import net.rsprox.observer.ObservationListener
@@ -67,6 +68,7 @@ public class App {
     }
     public val statusBar: StatusBar = StatusBar(transcriptionManager)
     private var consoleDialog: ConsoleDialog? = null
+    private var updateHistoryDialog: UpdateHistoryDialog? = null
     private var closing = false
     private lateinit var sideBar: SideBar
     private lateinit var homePanel: HomePanel
@@ -355,6 +357,23 @@ public class App {
         dialog.isVisible = true
     }
 
+    private fun showUpdateHistory() {
+        val dialog =
+            updateHistoryDialog?.takeIf { it.isDisplayable }
+                ?: try {
+                    UpdateHistoryDialog(frame, homePanel::markUpdateHistoryRead).also { updateHistoryDialog = it }
+                } catch (_: Exception) {
+                    Dialogs.showError(
+                        frame,
+                        "Update history",
+                        "Update history could not be loaded from this RSProx build.",
+                    )
+                    return
+                }
+        dialog.isVisible = true
+        dialog.toFront()
+    }
+
     private fun FlatMenuBar.createFileMenu() {
         add(
             JMenu("File").apply {
@@ -432,6 +451,7 @@ public class App {
         add(
             JMenu("Help").apply {
                 mnemonic = 'H'.code
+                add(JMenuItem("Update history…").apply { addActionListener { showUpdateHistory() } })
                 add(JMenuItem("Console").apply { addActionListener { showConsole() } })
                 val os = System.getProperty("os.name")
                 if (os == "Linux" || os.startsWith("Mac")) {
@@ -491,10 +511,10 @@ public class App {
             HomePanel(
                 launchBar = launchBar,
                 osrsRevisions = service.decoderLoader.supportedRevisions,
-                onReplay = { openReplayPanel() },
                 onBrowseRecordings = { openRecordingsPanel() },
                 onOpenLogs = { openBinaryLogsFolder() },
                 onReportBug = { openUrl(BUG_REPORT_URI) },
+                onUpdateHistory = ::showUpdateHistory,
                 automaticCaptureEnabled = service.isAutomaticCaptureEnabled(),
                 onAutomaticCapture = ::setAutomaticCapture,
             )

@@ -9,6 +9,7 @@ import net.rsprox.gui.capture.CaptureInformationDialog
 import net.rsprox.gui.components.SponsorButton
 import net.rsprox.gui.components.SwitchCheckBox
 import net.rsprox.gui.sessions.SessionType
+import net.rsprox.gui.updates.UpdateHistory
 import net.rsprox.proxy.config.LiveGameRevisions
 import net.rsprox.proxy.rs3.Rs3ProtocolRevision
 import java.awt.Component
@@ -19,7 +20,10 @@ import java.awt.Rectangle
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
 import java.net.URI
+import java.util.logging.Level
+import java.util.logging.Logger
 import javax.swing.BorderFactory
+import javax.swing.Icon
 import javax.swing.JComponent
 import javax.swing.JPanel
 import javax.swing.JScrollPane
@@ -32,10 +36,10 @@ import javax.swing.Timer
 public class HomePanel(
     private val launchBar: JComponent,
     private val osrsRevisions: List<Int>,
-    private val onReplay: () -> Unit,
     private val onBrowseRecordings: () -> Unit,
     private val onOpenLogs: () -> Unit,
     private val onReportBug: () -> Unit,
+    private val onUpdateHistory: () -> Unit,
     automaticCaptureEnabled: Boolean,
     private val onAutomaticCapture: (Boolean) -> Unit,
 ) : JPanel() {
@@ -54,6 +58,13 @@ public class HomePanel(
     private val versionCheckTimer = Timer(10 * 60 * 1000) { checkLiveVersions() }
     private var versionCheck: SwingWorker<LiveGameRevisions, Void>? = null
     private var captureInformation: CaptureInformationDialog? = null
+    private var updateHistoryRead = false
+    private val updateHistoryLink =
+        FlatLabel().apply {
+            text = "What's new"
+            horizontalTextPosition = SwingConstants.LEFT
+            iconTextGap = 7
+        }
 
     init {
         layout = MigLayout("ins 0, gap 0, fill", "[fill, grow]", "[fill, grow]")
@@ -79,6 +90,41 @@ public class HomePanel(
             },
             "grow",
         )
+        checkUnreadUpdates()
+    }
+
+    private fun checkUnreadUpdates() {
+        object : SwingWorker<Boolean, Void>() {
+            override fun doInBackground(): Boolean = UpdateHistory.hasUnreadUpdates()
+
+            override fun done() {
+                if (updateHistoryRead) return
+                val unread = runCatching { get() }.getOrDefault(false)
+                updateHistoryLink.icon = if (unread) AppIcons.Unread else null
+                updateHistoryLink.toolTipText = if (unread) "What's new — Unread updates" else "What's new"
+                updateHistoryLink.accessibleContext.accessibleDescription = if (unread) "Unread updates" else null
+            }
+        }.execute()
+    }
+
+    internal fun markUpdateHistoryRead() {
+        if (updateHistoryRead) return
+        updateHistoryRead = true
+        updateHistoryLink.icon = null
+        updateHistoryLink.toolTipText = "What's new"
+        updateHistoryLink.accessibleContext.accessibleDescription = null
+        object : SwingWorker<Unit, Void>() {
+            override fun doInBackground() {
+                UpdateHistory.markRead()
+            }
+
+            override fun done() {
+                runCatching { get() }.onFailure {
+                    val logger = Logger.getLogger(HomePanel::class.java.name)
+                    logger.log(Level.WARNING, "Could not save update-history read state.", it)
+                }
+            }
+        }.execute()
     }
 
     override fun addNotify() {
@@ -170,14 +216,13 @@ public class HomePanel(
                 "w 500!, growx, top",
             )
             add(
-                JPanel(MigLayout("ins 0, gapy 18, fillx", "[fill, grow]", "[][][][]")).apply {
+                JPanel(MigLayout("ins 0, gapy 18, fillx", "[fill, grow]", "[][][]")).apply {
                     isOpaque = false
                     minimumSize = Dimension(0, 0)
                     add(
                         createActionPanel("Recordings", "Browse saved captures.", onBrowseRecordings),
                         "growx, top, wrap",
                     )
-                    add(createActionPanel("Replay", "Open the replay tool.", onReplay), "growx, top, wrap")
                     add(createAutomaticCaptureSection(), "growx, top, wrap")
                     add(createQuickLinksSection(), "growx, top")
                 },
@@ -384,9 +429,34 @@ public class HomePanel(
     }
 
     private fun createQuickLinksSection(): JPanel {
-        return createPanel("Quick Links", "Common local destinations.").apply {
-            add(createLinkRow("Binary Logs", "Open capture output folder.", onOpenLogs), "growx, gaptop 12, wrap")
-            add(createLinkRow("Report a Bug", "Open RSProx issues.", onReportBug), "growx")
+        return createPanel("Quick Links", "Resources and help.").apply {
+            add(
+                createLinkRow(
+                    updateHistoryLink,
+                    "Browse RSProx update history.",
+                    AppIcons.History.derive(20, 20),
+                    onUpdateHistory,
+                ),
+                "growx, gaptop 12, wrap",
+            )
+            add(
+                createLinkRow(
+                    FlatLabel().apply { text = "Binary Logs" },
+                    "Open capture output folder.",
+                    AppIcons.Folder.derive(20, 20),
+                    onOpenLogs,
+                ),
+                "growx, wrap",
+            )
+            add(
+                createLinkRow(
+                    FlatLabel().apply { text = "Report a Bug" },
+                    "Open RSProx issues.",
+                    AppIcons.Bug.derive(20, 20),
+                    onReportBug,
+                ),
+                "growx",
+            )
         }
     }
 
@@ -442,29 +512,18 @@ public class HomePanel(
     }
 
     private fun createLinkRow(
-        title: String,
+        title: FlatLabel,
         subtitle: String,
+        icon: Icon,
         action: () -> Unit,
     ): JPanel {
-        return createInteractiveRow(
-            title = title,
-            subtitle = subtitle,
-            action = action,
-        )
-    }
-
-    private fun createInteractiveRow(
-        title: String,
-        subtitle: String,
-        action: (() -> Unit)?,
-    ): JPanel {
-        return JPanel(MigLayout("ins 7 4 7 4, gap 8, fillx", "[fill, grow]", "[][]")).apply {
+        return JPanel(MigLayout("ins 7 4 7 4, gap 8, fillx", "[][fill, grow]", "[][]")).apply {
             minimumSize = Dimension(0, 0)
             useStyleClass(STYLE_HOME_ROW)
+            add(FlatLabel().apply { this.icon = icon }, "spany 2, aligny center")
             add(
-                FlatLabel().apply {
-                    text = title
-                    toolTipText = title
+                title.apply {
+                    toolTipText = text
                     horizontalAlignment = SwingConstants.LEFT
                 },
                 "growx, wrap",
@@ -478,7 +537,7 @@ public class HomePanel(
                 },
                 "growx",
             )
-            action?.let { installHoverAction(this, STYLE_HOME_ROW, STYLE_HOME_ROW_HOVER, it) }
+            installHoverAction(this, STYLE_HOME_ROW, STYLE_HOME_ROW_HOVER, action)
         }
     }
 
@@ -491,7 +550,11 @@ public class HomePanel(
         val listener =
             object : MouseAdapter() {
                 override fun mouseClicked(e: MouseEvent) {
-                    if (panel.isEnabled) action()
+                    if (panel.isEnabled) {
+                        panel.useStyleClass(normalStyleClass)
+                        panel.repaint()
+                        action()
+                    }
                 }
 
                 override fun mouseEntered(e: MouseEvent) {

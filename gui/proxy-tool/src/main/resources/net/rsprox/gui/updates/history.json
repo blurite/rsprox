@@ -1,0 +1,1344 @@
+[
+  {
+    "date": "2026-12-08",
+    "title": "Update history and live transcript controls",
+    "added": [
+      "Browse the update timeline from What's new on the home screen or Update history in Help.",
+      "A red dot highlights unread update notes, and a divider separates previously seen posts. Your read history is remembered across restarts.",
+      "Change packet filters and formatting settings during a session and apply them to already captured transcript rows.",
+      "Switch the transcript to an unfiltered view or hold F3 to preview hidden packets and omitted fields.",
+      "Use the same dictionary-source preferences for OSRS and RS3 transcripts.",
+      "See automatic capture's preparing and blocked states on the Windows taskbar while RSProx is minimized; the indicator clears when ready."
+    ],
+    "improved": [
+      "Reduced Windows capture overhead during connection changes by avoiding unnecessary debug-register updates.",
+      "The home screen is more compact, with replays opened from recordings or drag and drop instead of a separate shortcut."
+    ],
+    "fixed": [
+      "Wait for native-client input initialization before attaching capture.",
+      "Automatic capture recovers after a login timeout.",
+      "Unfiltered transcript previews include fields omitted by the normal display settings."
+    ]
+  },
+  {
+    "date": "2026-12-07",
+    "title": "Fresh clientscript metadata",
+    "fixed": [
+      "Rewriting a recording refreshes its archived clientscript metadata instead of retaining outdated names and types."
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "title": "Automatic capture of independently launched clients",
+    "added": [
+      "Opt in to experimental automatic capture from the home screen; capture stays off until enabled.",
+      "Discover supported clients opened normally or through Jagex Launcher, including clients already at their login screen.",
+      "Capture RuneLite, HDOS and native OSRS and RS3 clients on Windows, and RuneLite, HDOS and native RS3 OpenGL on Linux.",
+      "macOS capture supports RuneLite, HDOS, Intel native OSRS and Intel or ARM64 native RS3 OpenGL clients, with additional permission setup.",
+      "Each detected client gets its own tab and capture status, with separate recordings across logins and world hops.",
+      "Linux permission setup offers temporary or persistent access changes, with copyable enable and removal commands.",
+      "macOS setup checks prerequisites, explains Recovery steps and can be reopened through Help after a restart.",
+      "Export diagnostic reports that distinguish permission, client-layout, runtime and capture failures without including account secrets or cipher material.",
+      "Read a platform-specific overview or technical explanation from Automatic Capture's More information control."
+    ],
+    "improved": [
+      "The macOS capture component starts on demand instead of remaining active while RSProx is unused.",
+      "Capture status lives in the session footer and detected tabs use the appropriate client icon.",
+      "OSRS observed recordings use the same compact filename style as RS3 recordings.",
+      "Find capture setup and the application console under Help; recordings remain accessible from the home screen."
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "title": "Faster replay preparation and seeking",
+    "improved": [
+      "Launch the replay client while the transcript is still being prepared.",
+      "OSRS replay seeking sends less packet traffic to the client."
+    ],
+    "fixed": [
+      "Camera messages accept the full range of world entity IDs."
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "title": "Simpler macOS client connections",
+    "improved": [
+      "macOS proxy connections use a local relay instead of requiring additional loopback network aliases."
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "title": "Browse, replay and transcribe saved recordings",
+    "added": [
+      "Browse saved recordings from the home screen, search and sort the catalog, and inspect recording details.",
+      "Replay, transcribe, open an existing transcript or reveal a recording in its folder from the browser.",
+      "Choose what double-clicking a recording does and transcribe multiple selected recordings.",
+      "Import and export RuneLite credentials from the account tools."
+    ],
+    "improved": [
+      "Faster RS3 launches and updated native-client preparation for OSRS and RS3."
+    ],
+    "fixed": [
+      "Replay tabs can be closed normally and closed tabs no longer leave a yellow focus rectangle behind."
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "title": "Jagex sign-in, encrypted accounts and desktop diagnostics",
+    "added": [
+      "Sign into Jagex Accounts through an embedded browser without a local port-80 callback server.",
+      "Link multiple Jagex Accounts in one RSProx instance and manage them in the refreshed account window.",
+      "Store linked account data using operating-system encryption and show account-refresh failures in the UI.",
+      "Inspect application errors and the application console from the desktop interface.",
+      "Supported-version badges show client compatibility, including RS3 revision 952."
+    ],
+    "improved": [
+      "Faster startup and splash-screen handoff; custom-target lookups are deferred until needed.",
+      "Faster filter and setting lookups, with invisible characters shown explicitly in transcript output."
+    ],
+    "fixed": [
+      "Opening the filters panel preserves saved filters, and reconnects are handled safely.",
+      "Prevent competing RSProx instances and skip the shutdown confirmation when no clients are open.",
+      "Report the correct application version when running from an IDE."
+    ]
+  },
+  {
+    "date": "2026-12-01",
+    "title": "Consistent protocol names across revisions",
+    "improved": [
+      "Packet names and version suffixes are consistent across supported OSRS revisions, making transcripts easier to compare."
+    ]
+  },
+  {
+    "date": "2026-11-29",
+    "title": "Replay client revision compatibility",
+    "fixed": [
+      "Replay launch configuration uses a binary-compatible client revision when connecting to the update service."
+    ]
+  },
+  {
+    "date": "2026-11-25",
+    "title": "OSRS revision 243",
+    "added": [
+      "Capture and transcript support for OSRS revision 243."
+    ],
+    "fixed": [
+      "Handle a revision 243 client connecting while the server is still using revision 242's cache handshake."
+    ]
+  },
+  {
+    "date": "2026-11-19",
+    "title": "Newer RS3 live and beta clients",
+    "improved": [
+      "Updated compatibility with the latest RS3 live and beta client builds."
+    ]
+  },
+  {
+    "date": "2026-11-17",
+    "title": "Favourite Jagex Account characters",
+    "added": [
+      "Favourite characters in the Jagex Account character selector for quicker access."
+    ]
+  },
+  {
+    "date": "2026-11-13",
+    "title": "Support continued development",
+    "added": [
+      "A sponsorship section on the home screen links to ways to support RSProx development."
+    ]
+  },
+  {
+    "date": "2026-11-12",
+    "title": "Clearer RS3 and telemetry transcripts",
+    "improved": [
+      "More readable RS3 packet details and telemetry values."
+    ],
+    "fixed": [
+      "Cache-index serialization excludes a derived replay-compatibility property."
+    ]
+  },
+  {
+    "date": "2026-11-04",
+    "title": "Richer RS3 symbols and lighter cache loading",
+    "improved": [
+      "Load newer game values and resolve more RS3 transcript symbols.",
+      "Fetch only the cache groups needed to transcribe a recording."
+    ],
+    "fixed": [
+      "Replay cache lookup can use the preceding compatible cache revision when needed."
+    ]
+  },
+  {
+    "date": "2026-11-03",
+    "title": "OSRS revision 242",
+    "added": [
+      "Capture and transcript support for OSRS revision 242."
+    ],
+    "fixed": [
+      "Use material names for RS3 retexture values."
+    ]
+  },
+  {
+    "date": "2026-10-28",
+    "title": "Updated world-list and RS3 packet handling",
+    "fixed": [
+      "Read RuneLite's updated world-list JSON format.",
+      "Handle additional RS3 messages that the server still sends."
+    ]
+  },
+  {
+    "date": "2026-10-22",
+    "title": "RS3 revision 951 beta",
+    "added": [
+      "Capture RS3 revision 951 beta, including the 951.1 client build."
+    ]
+  },
+  {
+    "date": "2026-10-19",
+    "title": "RS3 revision 951 and replay-world compatibility",
+    "added": [
+      "Capture and transcribe RS3 revision 951 sessions."
+    ],
+    "improved": [
+      "Load RS3 game-value names from the session's cache.",
+      "Preserve the original world's flags in replay clients.",
+      "Limit how many transcript lines are appended at once to keep large updates responsive."
+    ],
+    "fixed": [
+      "Updated compatibility with the current RS3 beta client."
+    ]
+  },
+  {
+    "date": "2026-10-16",
+    "title": "RS3 replays",
+    "added": [
+      "Replay saved RuneScape 3 sessions through a game client."
+    ],
+    "improved": [
+      "Stock-market reset transcripts use clearer output."
+    ]
+  },
+  {
+    "date": "2026-10-08",
+    "title": "RS3 beta-world capture",
+    "added": [
+      "Capture RS3 revision 950 beta worlds and select beta mode from the launch controls."
+    ]
+  },
+  {
+    "date": "2026-09-29",
+    "title": "OSRS revision 241",
+    "added": [
+      "Capture and transcript support for OSRS revision 241."
+    ],
+    "improved": [
+      "Updated RS3 game values for clearer transcript output."
+    ]
+  },
+  {
+    "date": "2026-09-22",
+    "title": "RS3 ping decoding",
+    "fixed": [
+      "Decode echoed values in RS3 ping messages correctly."
+    ]
+  },
+  {
+    "date": "2026-09-20",
+    "title": "RuneScape 3 recording and Windows clients",
+    "added": [
+      "Capture and transcribe RuneScape 3 sessions, starting with revision 950.",
+      "Launch the RS3 OpenGL and Vulkan clients on Windows using the normal game launcher.",
+      "Skip RS3 lobby traffic in transcripts with a dedicated setting."
+    ],
+    "improved": [
+      "Prepare RS3 in the background with progress feedback, and show session identity, world and bandwidth in the desktop UI.",
+      "Resolve available cache game values and support reconnecting sessions.",
+      "Scrub selected sensitive account fields and messages from RS3 recordings."
+    ]
+  },
+  {
+    "date": "2026-09-03",
+    "title": "Local caches for private-server replays",
+    "added": [
+      "Choose a local cache directory when replaying private-server recordings.",
+      "Remember recent replay caches and prompt for the cache when one is needed.",
+      "Forward replay packet events to compatible RuneLite plugins through the local bridge."
+    ]
+  },
+  {
+    "date": "2026-08-31",
+    "title": "Bug-report packet decoding",
+    "fixed": [
+      "Decode bug-report messages correctly across supported revisions."
+    ]
+  },
+  {
+    "date": "2026-08-05",
+    "title": "Remember the last Jagex character",
+    "improved": [
+      "Client-command transcripts identify the autocomplete field."
+    ],
+    "fixed": [
+      "Respect the account's last-selected RuneScape character preference."
+    ]
+  },
+  {
+    "date": "2026-08-04",
+    "title": "OSRS revision 240",
+    "added": [
+      "Capture and transcribe OSRS revision 240 sessions, including revised entity info, client commands and looping spot animations."
+    ],
+    "fixed": [
+      "Updated bank-PIN and keyboard-data scrubbing for this revision.",
+      "Corrected world-entity removal, low-resolution NPC updates and ambient-sound decoding."
+    ]
+  },
+  {
+    "date": "2026-08-01",
+    "title": "Clientscript names and types",
+    "added": [
+      "Infer clientscript names and types from archived metadata to make transcript output easier to read."
+    ]
+  },
+  {
+    "date": "2026-07-21",
+    "title": "Replay launch and sailing transcript fixes",
+    "improved": [
+      "Facing-reset messages identify instant turns."
+    ],
+    "fixed": [
+      "Replay clients use a stable launch configuration and report launch failures in the logs.",
+      "Keep zone events occurring on boats instead of dropping them from transcripts.",
+      "Resize the Jagex character dropdown correctly and handle invalid tab selections safely."
+    ]
+  },
+  {
+    "date": "2026-07-11",
+    "title": "Better matching of replay clients and caches",
+    "improved": [
+      "Prefer the RSProx cache archive for replays and select a RuneLite bootstrap using the recording timestamp.",
+      "Keep replay-client preferences separate by version."
+    ],
+    "fixed": [
+      "Retain client-to-server messages in replay transcripts."
+    ]
+  },
+  {
+    "date": "2026-07-09",
+    "title": "Replay saved OSRS sessions",
+    "added": [
+      "Open a binary recording and replay its session through an OSRS client.",
+      "Pause, resume, step through ticks, seek along the timeline and choose playback speeds from 0.25x to 8x.",
+      "Follow the transcript alongside replay playback.",
+      "A redesigned home screen brings session launch controls and recording tools together."
+    ],
+    "improved": [
+      "Replay clients use their own RuneLite profile and start in the recording's original window mode."
+    ]
+  },
+  {
+    "date": "2026-06-30",
+    "title": "Additional NPC cache fields",
+    "improved": [
+      "Load the newly added NPC-definition fields from the cache."
+    ]
+  },
+  {
+    "date": "2026-06-24",
+    "title": "OSRS revision 239",
+    "added": [
+      "Capture and transcribe OSRS revision 239 sessions.",
+      "Decode updated camera movement, scripted projectiles, NPC customisation and entity transparency, freeze and reset updates."
+    ]
+  },
+  {
+    "date": "2026-06-16",
+    "title": "More accurate older recordings",
+    "fixed": [
+      "Corrected player-info signed values in older revisions.",
+      "Repaired revision 232 NPC body customisation and world-entity state handling in revisions 233 to 235."
+    ]
+  },
+  {
+    "date": "2026-05-23",
+    "title": "Custom RuneLite bootstraps",
+    "added": [
+      "Configure a custom RuneLite bootstrap for proxy targets."
+    ]
+  },
+  {
+    "date": "2026-05-21",
+    "title": "World-entity interactions and instance copying",
+    "added": [
+      "Decode world-entity interaction operations and examine messages."
+    ],
+    "fixed": [
+      "Corrected instance-copy handling and ambient-sound type names."
+    ]
+  },
+  {
+    "date": "2026-05-06",
+    "title": "OSRS revision 238",
+    "added": [
+      "Capture and transcribe OSRS revision 238 sessions, including revised entity-facing and interface messages."
+    ],
+    "improved": [
+      "Hide default facing values such as a one-tile entity size to reduce transcript clutter."
+    ]
+  },
+  {
+    "date": "2026-05-02",
+    "title": "Less initial transcript clutter",
+    "added": [
+      "A setting to skip logging the first game tick."
+    ]
+  },
+  {
+    "date": "2026-04-30",
+    "title": "OAuth login packet compatibility",
+    "fixed": [
+      "Account for OAuth-token data when advancing the login cipher so subsequent messages decode correctly."
+    ]
+  },
+  {
+    "date": "2026-04-19",
+    "title": "More robust instance-coordinate translation",
+    "improved": [
+      "Translate coordinates outside the immediate build area when the surrounding instance region is consistent."
+    ],
+    "fixed": [
+      "Prevent out-of-bounds errors while translating instance coordinates."
+    ]
+  },
+  {
+    "date": "2026-03-31",
+    "title": "Graceful handling of game outages",
+    "improved": [
+      "Interface-event output uses the clearer script-trigger flag name.",
+      "NPC definitions include their updated interaction options."
+    ],
+    "fixed": [
+      "An unavailable or updating OSRS service no longer crashes the application during startup."
+    ]
+  },
+  {
+    "date": "2026-03-25",
+    "title": "OSRS revision 237 and long clientscript arguments",
+    "added": [
+      "Capture and transcribe OSRS revision 237 sessions, including new rebuild, interaction and long-dialog messages.",
+      "Decode 64-bit integer arguments in clientscript calls."
+    ]
+  },
+  {
+    "date": "2026-03-15",
+    "title": "Clearer instance rebuilds and entity updates",
+    "improved": [
+      "Simplify region and world-entity rebuild output for simple instances.",
+      "Describe NPC spawn direction clearly and show the spawn angle only on the spawn tick."
+    ],
+    "fixed": [
+      "Report when a health bar is removed and decode the player-model copy-objects flag correctly."
+    ]
+  },
+  {
+    "date": "2026-02-25",
+    "title": "Updated native-client and NPC definitions",
+    "fixed": [
+      "Recognize more native-client builds when preparing their login encryption.",
+      "Decode the NPC depth-buffer setting correctly."
+    ]
+  },
+  {
+    "date": "2026-02-03",
+    "title": "OSRS revision 236",
+    "added": [
+      "Capture and transcribe OSRS revision 236 sessions, with updated entity, world and packet layouts."
+    ]
+  },
+  {
+    "date": "2025-12-23",
+    "title": "Clearer interface-event flag names",
+    "improved": [
+      "Interface-event masks identify the clientscript-trigger flag instead of showing an anonymous bit number."
+    ]
+  },
+  {
+    "date": "2025-12-07",
+    "title": "Clearer world-entity rebuilds and teleports",
+    "improved": [
+      "Omit zero vertical fine offsets from coordinate output."
+    ],
+    "fixed": [
+      "Corrected world-entity rebuild transcripts and identify when an entity teleports."
+    ]
+  },
+  {
+    "date": "2025-11-29",
+    "title": "Reconnects do not reuse old traffic",
+    "fixed": [
+      "Ignore packets from stale channels after reconnecting.",
+      "Preserve early world-destruction updates in transcripts."
+    ]
+  },
+  {
+    "date": "2025-11-21",
+    "title": "World-entity hints and instance-state fixes",
+    "added": [
+      "Decode and transcribe hint arrows targeting world entities."
+    ],
+    "fixed": [
+      "Updated NPC-definition decoding and corrected world-entity angle and priority fields.",
+      "Handle instance-coordinate conversions outside the ordinary build area and preserve map order in saved state."
+    ]
+  },
+  {
+    "date": "2025-11-16",
+    "title": "A RuneLite plugin bridge",
+    "added": [
+      "Opt in to a local connection that forwards RSProx packet and synchronization events to compatible RuneLite plugins."
+    ],
+    "fixed": [
+      "Each launched client uses its own HTTP port, avoiding conflicts when running multiple clients."
+    ]
+  },
+  {
+    "date": "2025-11-14",
+    "title": "Coordinate helpers for binary-processing tools",
+    "improved": [
+      "Processing tools can inspect state-iterator entries and translate instanced coordinates to absolute world coordinates."
+    ]
+  },
+  {
+    "date": "2025-11-11",
+    "title": "Process recordings programmatically",
+    "added": [
+      "A binary-processing API exposes timestamped messages and a stateful view of a recorded session for tools built around RSProx."
+    ],
+    "fixed": [
+      "Corrected clan-variable ID decoding and location-update formatting."
+    ]
+  },
+  {
+    "date": "2025-11-02",
+    "title": "Logout and transcript clearing fixes",
+    "fixed": [
+      "Release old connections on logout.",
+      "The clear-transcript action also clears the display while logged out."
+    ]
+  },
+  {
+    "date": "2025-10-30",
+    "title": "Smoother transcript clearing and simpler target revisions",
+    "fixed": [
+      "Clearing a large transcript no longer freezes the UI for as long.",
+      "Native target revisions without a subrevision automatically resolve to the .1 client build."
+    ]
+  },
+  {
+    "date": "2025-10-27",
+    "title": "OSRS revision 235",
+    "added": [
+      "Capture and transcribe OSRS revision 235 sessions."
+    ]
+  },
+  {
+    "date": "2025-10-25",
+    "title": "NPC speech and automatic log cleanup",
+    "added": [
+      "Transcribe NPC speech messages."
+    ],
+    "improved": [
+      "Remove application logs older than 20 days automatically."
+    ],
+    "fixed": [
+      "Corrected signed-value reads and packet names across supported revisions."
+    ]
+  },
+  {
+    "date": "2025-10-17",
+    "title": "Import proxy targets from files or URLs",
+    "added": [
+      "Import a proxy-target configuration from a local YAML file or a direct URL through the launch controls.",
+      "Remember remote configuration sources and refresh imported targets on subsequent starts.",
+      "Accept either a top-level configuration object or an array of targets when importing."
+    ],
+    "fixed": [
+      "Corrected revision 234 location-update coordinates."
+    ]
+  },
+  {
+    "date": "2025-10-15",
+    "title": "Custom game-server ports",
+    "added": [
+      "Set a custom game-server port for an OSRS private-server target instead of requiring port 43594."
+    ]
+  },
+  {
+    "date": "2025-10-09",
+    "title": "OSRS revision 234",
+    "added": [
+      "Capture and transcribe OSRS revision 234 sessions, including revised entity updates and depth-buffer data."
+    ]
+  },
+  {
+    "date": "2025-10-07",
+    "title": "Organized recordings and clearer sign-in errors",
+    "improved": [
+      "Binary recordings are grouped into subdirectories by proxy target.",
+      "Existing recordings are categorized when RSProx starts."
+    ],
+    "fixed": [
+      "Jagex Account callback-server failures produce an error dialog, and sign-in waits for the final response before closing the callback server."
+    ]
+  },
+  {
+    "date": "2025-09-23",
+    "title": "Updated OSRS launch configuration endpoint",
+    "fixed": [
+      "Retrieve OSRS javconfig from the updated official endpoint."
+    ]
+  },
+  {
+    "date": "2025-09-20",
+    "title": "Entity filtering is easier to find",
+    "improved": [
+      "Player and NPC options that select which information is shown live with the packet filters instead of formatting settings.",
+      "NPC head-icon transcripts are easier to read."
+    ],
+    "fixed": [
+      "Native clients from revision 232 onwards use the cache-defined varp count rather than the older patch."
+    ]
+  },
+  {
+    "date": "2025-09-09",
+    "title": "OSRS revision 233",
+    "added": [
+      "Capture and transcribe OSRS revision 233 sessions, including updated world-entity messages and NPC definitions."
+    ]
+  },
+  {
+    "date": "2025-09-06",
+    "title": "More reliable account and projectile handling",
+    "fixed": [
+      "Loading a saved Jagex Account no longer refreshes its characters unnecessarily.",
+      "Corrected map-projectile source-index decoding."
+    ]
+  },
+  {
+    "date": "2025-08-30",
+    "title": "Open saved transcripts in the desktop workspace",
+    "added": [
+      "Open and browse transcripts of saved recordings in the desktop application.",
+      "Custom proxy targets accept both .yaml and .yml configuration files."
+    ],
+    "improved": [
+      "RuneLite bootstrap hashes and gamepack URLs are optional where RSProx can resolve them automatically.",
+      "Check target and javconfig revision compatibility before launching.",
+      "Show a clearer completion page after linking a Jagex Account."
+    ],
+    "fixed": [
+      "Recordings can be handled without a supplied JS5 master index, and cache data is associated with the correct revision decoder."
+    ]
+  },
+  {
+    "date": "2025-08-16",
+    "title": "Cache downloads and clientscript array output",
+    "fixed": [
+      "Cache group downloads wait for outstanding work correctly.",
+      "Clientscript integer and string arrays produce readable transcript output.",
+      "Corrected revision 232 NPC customisation, interface game values and jingle decoding."
+    ]
+  },
+  {
+    "date": "2025-08-06",
+    "title": "OSRS revision 232",
+    "added": [
+      "Capture and transcribe OSRS revision 232 sessions, including revised mouse events and object-customisation messages."
+    ],
+    "fixed": [
+      "Updated interface game-value loading and network error handling."
+    ]
+  },
+  {
+    "date": "2025-07-13",
+    "title": "Faulty targets do not block startup",
+    "fixed": [
+      "A custom proxy target that fails to load no longer prevents the application from starting."
+    ]
+  },
+  {
+    "date": "2025-07-10",
+    "title": "Native clients through Proton",
+    "added": [
+      "Configure OSRS Windows-native client launches through Proton on Linux."
+    ],
+    "fixed": [
+      "Mouse-movement tracking handles timestamp overflows and reports movement more accurately."
+    ]
+  },
+  {
+    "date": "2025-06-27",
+    "title": "Fine-grained world-entity coordinates",
+    "added": [
+      "Show decimal coordinate precision for world entities."
+    ],
+    "fixed": [
+      "The setting for hiding empty world-entity updates works in the intended direction."
+    ]
+  },
+  {
+    "date": "2025-06-13",
+    "title": "Dictionary source preferences",
+    "added": [
+      "Choose whether official dictionary entries take priority over custom entries."
+    ]
+  },
+  {
+    "date": "2025-06-12",
+    "title": "Native revision 231 launching and cache fixes",
+    "fixed": [
+      "Prepare native clients from revision 231 onwards correctly.",
+      "Corrected game-value cache loading and map-projectile decoding, and reduced buffer leaks."
+    ]
+  },
+  {
+    "date": "2025-06-10",
+    "title": "OSRS revision 231 and clientscript arrays",
+    "added": [
+      "Capture and transcribe OSRS revision 231 sessions.",
+      "Decode clientscript array arguments, revised interface updates and new projectile messages."
+    ],
+    "fixed": [
+      "Clan-settings messages respect their selected filters."
+    ]
+  },
+  {
+    "date": "2025-05-24",
+    "title": "Open application logs from the menu",
+    "added": [
+      "Open the application error-log folder directly from RSProx."
+    ]
+  },
+  {
+    "date": "2025-05-17",
+    "title": "NPC spawn directions and exact-movement timing",
+    "added": [
+      "Track an NPC's initial spawn angle in transcript state.",
+      "Optionally express exact-movement end delays relative to their start delay."
+    ]
+  },
+  {
+    "date": "2025-05-10",
+    "title": "Accurate carried-weight output",
+    "fixed": [
+      "Player weight is decoded as a signed value and displayed in kilograms."
+    ]
+  },
+  {
+    "date": "2025-05-08",
+    "title": "Older RuneLite clients for custom targets",
+    "added": [
+      "Launch RuneLite clients for revision 228 and older custom targets."
+    ],
+    "improved": [
+      "Custom target YAML no longer requires a separate target ID."
+    ],
+    "fixed": [
+      "Support larger varp arrays in session state and hide child varbits when their parent varp is filtered out."
+    ]
+  },
+  {
+    "date": "2025-05-03",
+    "title": "Drag-and-drop transcription",
+    "added": [
+      "Drop recording files onto RSProx to start transcription."
+    ]
+  },
+  {
+    "date": "2025-04-27",
+    "title": "More flexible custom RuneLite targets",
+    "added": [
+      "Configure RuneLite bootstrap versions, client naming and launch arguments for custom servers.",
+      "Use RuneLite with additional custom proxy targets."
+    ],
+    "improved": [
+      "Custom RuneLite targets can use their configured world-client port."
+    ]
+  },
+  {
+    "date": "2025-04-19",
+    "title": "Interface objects and location operation flags",
+    "fixed": [
+      "Corrected revision 230 interface-object decoding.",
+      "Include operation flags in location-add and location-change transcripts."
+    ]
+  },
+  {
+    "date": "2025-04-11",
+    "title": "Browser launching on Linux",
+    "fixed": [
+      "Open the sign-in browser for the appropriate desktop user on Linux, including when RSProx was launched through sudo.",
+      "Corrected the revision 230 location-operation decoder."
+    ]
+  },
+  {
+    "date": "2025-04-10",
+    "title": "Official names from cache game values",
+    "added": [
+      "Load Jagex's game-value metadata from the cache and use those names in transcripts."
+    ],
+    "improved": [
+      "Retrieve cache data concurrently instead of waiting for each request in turn."
+    ],
+    "fixed": [
+      "Camera targets accept an absent entity and cache loading requests only the groups still needed."
+    ]
+  },
+  {
+    "date": "2025-04-08",
+    "title": "OSRS revision 230",
+    "added": [
+      "Capture and transcribe OSRS revision 230 sessions."
+    ],
+    "improved": [
+      "Custom targets can infer their revision from javconfig when it is not specified explicitly.",
+      "Updated guidance for using Jagex Accounts on Linux."
+    ]
+  },
+  {
+    "date": "2025-03-28",
+    "title": "More complete health-bar timing",
+    "fixed": [
+      "Include the starting and ending fill values when health-bar timing is displayed."
+    ]
+  },
+  {
+    "date": "2025-03-23",
+    "title": "Contribute map keys to OpenRS2",
+    "added": [
+      "Submit discovered map XTEA keys to OpenRS2 at the end of live OSRS sessions on official game servers.",
+      "Recordings and text transcripts are not uploaded by this contribution."
+    ]
+  },
+  {
+    "date": "2025-03-20",
+    "title": "Sailing and world-entity decoding fixes",
+    "fixed": [
+      "Corrected revision 229 world-entity updates, including entity removal, higher entity indices and camera targets.",
+      "Handle sailing updates without decoder crashes."
+    ]
+  },
+  {
+    "date": "2025-03-12",
+    "title": "Live symbol-dictionary reloads",
+    "added": [
+      "Reload custom symbol dictionaries when their files change, without restarting RSProx."
+    ],
+    "fixed": [
+      "A failed Jagex Account lookup no longer prevents a client from launching without an account."
+    ]
+  },
+  {
+    "date": "2025-03-02",
+    "title": "Additional beta cache archives",
+    "fixed": [
+      "Handle the remaining beta cache archives used by revision 229 and newer worlds."
+    ]
+  },
+  {
+    "date": "2025-02-24",
+    "title": "Correct interface sub-operation details",
+    "fixed": [
+      "Interface sub-operation messages report the correct operation, sub-operation and packet name."
+    ]
+  },
+  {
+    "date": "2025-02-22",
+    "title": "Switch between names and raw IDs",
+    "added": [
+      "Temporarily disable dictionary names without removing the dictionaries, for a less verbose transcript."
+    ],
+    "fixed": [
+      "Corrected revision 229 object customisation, interface-object updates, player operations and interaction-mode output."
+    ]
+  },
+  {
+    "date": "2025-02-18",
+    "title": "OSRS revision 229",
+    "added": [
+      "Capture and transcribe OSRS revision 229 sessions, including updated world-entity, rebuild and camera messages.",
+      "Show the revision alongside custom proxy targets."
+    ],
+    "fixed": [
+      "Repaired RuneLite launch compatibility and recognition of reflection-check and deep-link constants.",
+      "Zone coordinates use the selected Jagex coordinate format."
+    ]
+  },
+  {
+    "date": "2025-02-11",
+    "title": "Jagex-style coordinate formatting",
+    "added": [
+      "Optionally format coordinates using Jagex's packed coordinate notation, including zone coordinates."
+    ]
+  },
+  {
+    "date": "2025-01-26",
+    "title": "Custom proxy targets and concurrent revisions",
+    "added": [
+      "Define multiple proxy targets in YAML and choose one from the launch controls.",
+      "Run clients for different targets and supported revisions at the same time.",
+      "Download historical native clients for custom targets and give each target its own client name."
+    ],
+    "improved": [
+      "Remember the selected target and show progress while loading target configuration."
+    ]
+  },
+  {
+    "date": "2025-01-25",
+    "title": "Keep IDs beside symbolic names",
+    "added": [
+      "Optionally show numeric IDs after resolved symbol names in transcripts."
+    ],
+    "fixed": [
+      "Keep cached NPC IDs in sync after a transformation."
+    ]
+  },
+  {
+    "date": "2025-01-16",
+    "title": "OSRS revision 228",
+    "added": [
+      "Capture and transcribe OSRS revision 228 sessions, including its new location-update messages."
+    ],
+    "improved": [
+      "Regenerating a text transcript updates its modification time so external editors notice the change."
+    ],
+    "fixed": [
+      "Corrected NPC movement-state handling and coordinate translation in client-message transcripts.",
+      "Hiscore replies and requests report their fields correctly."
+    ]
+  },
+  {
+    "date": "2025-01-03",
+    "title": "Capture compatible private servers",
+    "added": [
+      "Connect RSProx to compatible OSRS private servers using a custom host and login encryption key."
+    ]
+  },
+  {
+    "date": "2024-12-23",
+    "title": "Windows stay on screen and NPC movement stays accurate",
+    "improved": [
+      "Map-encryption keys are printed as values rather than quoted strings.",
+      "Operation flags use an unquoted value and NPC animation-state output distinguishes idle animation."
+    ],
+    "fixed": [
+      "Restore RSProx onto a visible monitor when a saved window position is no longer available.",
+      "Corrected NPC teleport, telejump and face-coordinate output."
+    ]
+  },
+  {
+    "date": "2024-12-18",
+    "title": "Faster regular-expression filtering",
+    "improved": [
+      "Regular-expression transcript filtering does less repeated formatting work."
+    ],
+    "fixed": [
+      "Corrected mouse-movement timing in transcripts."
+    ]
+  },
+  {
+    "date": "2024-12-13",
+    "title": "Compatibility with newer native clients",
+    "fixed": [
+      "The native-client preparer recognizes the login encryption structure in newer client builds."
+    ]
+  },
+  {
+    "date": "2024-12-11",
+    "title": "Complete player updates and live packet groups",
+    "fixed": [
+      "A filtered player no longer prevents later players in the same update from being transcribed.",
+      "Live decoding counts only server messages towards packet-group boundaries."
+    ]
+  },
+  {
+    "date": "2024-11-29",
+    "title": "NPC appearance decoding",
+    "fixed": [
+      "Corrected NPC body-customisation decoding."
+    ]
+  },
+  {
+    "date": "2024-11-27",
+    "title": "Preserved presets and accurate packet groups",
+    "fixed": [
+      "Reopening the GUI preserves the selected filter preset.",
+      "Only server messages count towards server packet-group boundaries."
+    ]
+  },
+  {
+    "date": "2024-11-25",
+    "title": "Smaller installers",
+    "improved": [
+      "Installers bundle a smaller Java runtime to reduce download and installation size."
+    ]
+  },
+  {
+    "date": "2024-11-24",
+    "title": "Linux AppImage launching",
+    "fixed": [
+      "RuneLite launches correctly when RSProx itself was started from its Linux AppImage.",
+      "Corrected player-animation delay decoding."
+    ]
+  },
+  {
+    "date": "2024-11-22",
+    "title": "OSRS revision 227",
+    "added": [
+      "Capture and transcribe OSRS revision 227 sessions, with updated keyboard and bank-PIN scrubbing."
+    ],
+    "improved": [
+      "Hide packet-group start markers by default and report the end of each server packet group."
+    ]
+  },
+  {
+    "date": "2024-11-17",
+    "title": "Reuse the installed Java runtime",
+    "improved": [
+      "Launch RSProx and RuneLite using the detected Java executable and forward launcher arguments to RuneLite."
+    ]
+  },
+  {
+    "date": "2024-11-15",
+    "title": "Launcher and installers",
+    "added": [
+      "Install and run RSProx through its launcher and platform installers.",
+      "The launcher downloads application updates and reports artifact-download progress during startup."
+    ]
+  },
+  {
+    "date": "2024-11-12",
+    "title": "Application logs on disk",
+    "added": [
+      "Write application logs to the RSProx logs folder for troubleshooting."
+    ],
+    "fixed": [
+      "Closing RSProx also closes the clients it launched."
+    ]
+  },
+  {
+    "date": "2024-11-03",
+    "title": "Clearer native-client launch failures",
+    "improved": [
+      "Show clearer errors when a game client cannot be launched.",
+      "Check for the native client's required Visual C++ library before attempting to start it."
+    ],
+    "fixed": [
+      "Live transcription receives the correct session monitor."
+    ]
+  },
+  {
+    "date": "2024-11-02",
+    "title": "Transcript file ordering and indexing fixes",
+    "improved": [
+      "Generated text transcripts inherit the source recording's modification date so they stay together when sorted."
+    ],
+    "fixed": [
+      "Corrected error cases when indexing recordings."
+    ]
+  },
+  {
+    "date": "2024-10-21",
+    "title": "Smoother RuneLite preparation",
+    "improved": [
+      "Prefetch the RuneLite gamepack before launch and avoid overlapping preparation tasks."
+    ],
+    "fixed": [
+      "Handle reflection-check construction failures correctly."
+    ]
+  },
+  {
+    "date": "2024-10-17",
+    "title": "OSRS revision 226 and richer appearance data",
+    "added": [
+      "Capture and transcribe OSRS revision 226 sessions.",
+      "Include additional male and female model information in player appearances."
+    ],
+    "fixed": [
+      "Keep NPC IDs visible when no symbol dictionary is available."
+    ]
+  },
+  {
+    "date": "2024-10-06",
+    "title": "Jagex Account management",
+    "added": [
+      "Manage linked Jagex Accounts through the desktop UI."
+    ],
+    "improved": [
+      "Remember the last selected client type for the next launch.",
+      "RuneLite's launcher is downloaded as needed instead of requiring a Git submodule checkout."
+    ]
+  },
+  {
+    "date": "2024-10-03",
+    "title": "Regular-expression transcript filters",
+    "added": [
+      "Create and edit regular-expression filters from the filters panel."
+    ]
+  },
+  {
+    "date": "2024-10-02",
+    "title": "More consistent coordinate output",
+    "improved": [
+      "Coordinate and text values use more consistent formatting across transcripts."
+    ],
+    "fixed": [
+      "Corrected out-of-bounds build-area coordinates, NPC facing coordinates and location-animation identifiers."
+    ]
+  },
+  {
+    "date": "2024-09-18",
+    "title": "Beta-world login and cache support",
+    "fixed": [
+      "Handle beta-world logins and retrieve cache data from the actual world being joined."
+    ]
+  },
+  {
+    "date": "2024-09-13",
+    "title": "OSRS revision 225",
+    "added": [
+      "Capture and transcribe OSRS revision 225 sessions."
+    ]
+  },
+  {
+    "date": "2024-09-08",
+    "title": "Experience changes and more reliable shutdown",
+    "improved": [
+      "Stat updates include the experience gained in each update."
+    ],
+    "fixed": [
+      "Wait for active clients to close before starting the application shutdown timeout."
+    ]
+  },
+  {
+    "date": "2024-09-01",
+    "title": "Readable instance coordinates and less transcript noise",
+    "added": [
+      "Translate coordinates from instanced areas back to their original map locations.",
+      "Hide varp updates that repeat the current value.",
+      "Configure player and NPC presentation from the settings panel."
+    ],
+    "improved": [
+      "Keep short clientscript calls on one line and print absent targets as an unquoted null."
+    ],
+    "fixed": [
+      "Varp changes, exact movement inside instances and map-flag messages are transcribed correctly."
+    ]
+  },
+  {
+    "date": "2024-08-31",
+    "title": "A dedicated transcript settings panel",
+    "added": [
+      "Transcript formatting preferences have their own settings panel, separate from packet-field filters."
+    ],
+    "fixed": [
+      "Inline clientscript arguments render correctly in the desktop transcript.",
+      "Corrected NPC appearance and face-coordinate decoding."
+    ]
+  },
+  {
+    "date": "2024-08-19",
+    "title": "Search transcript filters",
+    "added": [
+      "Search the filters panel to find the settings you need."
+    ],
+    "improved": [
+      "Batch transcription sorts recordings by revision before decoding them.",
+      "Packet-processing tools can preprocess messages before producing their output."
+    ]
+  },
+  {
+    "date": "2024-08-15",
+    "title": "More accurate varbits and transformed NPCs",
+    "fixed": [
+      "Corrected varbit masks and NPC transformation lists containing gaps."
+    ]
+  },
+  {
+    "date": "2024-08-14",
+    "title": "OSRS revision 224",
+    "added": [
+      "Capture and transcribe OSRS revision 224 sessions."
+    ]
+  },
+  {
+    "date": "2024-08-13",
+    "title": "NPC transformations and command-line patching",
+    "added": [
+      "Resolve NPC transformations using the session's varps and varbits.",
+      "Prepare native clients from the command line using a more general patcher."
+    ],
+    "improved": [
+      "Show the numeric NPC ID if a cache name cannot be resolved."
+    ],
+    "fixed": [
+      "Disabled the unreliable native macOS patching path rather than offering a launch that could fail."
+    ]
+  },
+  {
+    "date": "2024-08-11",
+    "title": "Index binary recordings",
+    "added": [
+      "Index a binary recording and collect the referenced game values for further analysis."
+    ],
+    "fixed": [
+      "Transcription tracks open interfaces and the active world more accurately.",
+      "Public-chat messages typed with channel shortcuts decode correctly."
+    ]
+  },
+  {
+    "date": "2024-08-08",
+    "title": "RuneLite theme, recording identity and safer reconnects",
+    "added": [
+      "A RuneLite-inspired application theme.",
+      "Export the recording identity associated with your binaries, separately from game-account login credentials.",
+      "Short player and NPC formats reduce repetition in inline transcript output."
+    ],
+    "improved": [
+      "All recorded keyboard key values are erased, extending the earlier bank-PIN-specific protection."
+    ],
+    "fixed": [
+      "More reliable relogging, world hopping and reconnecting, with bandwidth indicators hidden after logout."
+    ]
+  },
+  {
+    "date": "2024-08-07",
+    "title": "RuneLite client support",
+    "added": [
+      "Launch RuneLite sessions through RSProx.",
+      "A splash screen reports application startup."
+    ],
+    "improved": [
+      "RuneLite launches no longer depend on having port 80 available.",
+      "Restore reconnecting sessions and remember whether the filters panel is open.",
+      "Default filter presets explain how to create an editable custom preset."
+    ],
+    "fixed": [
+      "Zone-message filters and inline extended information respect the selected display options."
+    ]
+  },
+  {
+    "date": "2024-08-04",
+    "title": "More convenient menus and filter controls",
+    "added": [
+      "Enable or disable entire filter groups from their headers and context menus.",
+      "Use keyboard mnemonics to navigate application menus."
+    ],
+    "improved": [
+      "Remember the maximized window state and keep theme changes consistent across trees and transcript rows.",
+      "Filter dialogs open relative to the application window."
+    ]
+  },
+  {
+    "date": "2024-08-03",
+    "title": "A transcript workspace with themes",
+    "added": [
+      "View live packet transcripts in the redesigned desktop workspace, alongside transcript filters.",
+      "Choose an application theme and preserve the window's size and position."
+    ],
+    "improved": [
+      "Indented transcript rows make nested packet data easier to read.",
+      "Follow new rows automatically while at the bottom, and preserve the scroll position while reading older rows."
+    ]
+  },
+  {
+    "date": "2024-08-01",
+    "title": "Detailed filters and compact transcript output",
+    "added": [
+      "Filter individual fields in client, server, player-info and NPC-info messages, and save filter presets.",
+      "Load symbol dictionaries to replace numeric values with meaningful names.",
+      "Show only the local player, hide entity indices or omit player and NPC entries without extended updates.",
+      "Inline player and NPC extended information and clientscript arguments for more compact output.",
+      "Choose to display varbits without also printing their parent varps.",
+      "Track incoming and outgoing bandwidth for each session."
+    ]
+  },
+  {
+    "date": "2024-07-31",
+    "title": "Structured transcript properties",
+    "improved": [
+      "Transcripts use structured, typed properties, preparing packet fields for filtering and more consistent formatting."
+    ]
+  },
+  {
+    "date": "2024-07-25",
+    "title": "Live cache downloads and smoother transcription",
+    "added": [
+      "Fetch required cache groups directly from the game connection during live captures.",
+      "Save newly discovered dictionary entries for later sessions."
+    ],
+    "improved": [
+      "Live transcription runs separately from network handling so formatting does not hold up the connection.",
+      "Try to save recordings during application shutdown, including forced shutdowns."
+    ],
+    "fixed": [
+      "Stop decoding a session after a decoder failure instead of continuing with invalid state."
+    ]
+  },
+  {
+    "date": "2024-07-24",
+    "title": "Cache-backed names and archived cache loading",
+    "added": [
+      "Retrieve archived cache data from OpenRS2 and retain it locally for reuse.",
+      "Use cache definitions to resolve NPC names and decode their updates correctly.",
+      "Show individual varbit changes where the underlying varp can be resolved."
+    ],
+    "fixed": [
+      "Corrected instance-rebuild coordinates and hint-arrow decoding."
+    ]
+  },
+  {
+    "date": "2024-07-23",
+    "title": "Readable packet transcripts",
+    "added": [
+      "Turn captured client and server messages into readable transcripts, including player, NPC and region updates.",
+      "Write transcripts to files or follow them during a session.",
+      "Transcribe existing binaries from the command line and follow live sessions as readable text."
+    ],
+    "improved": [
+      "Warn before closing RSProx while connections are active."
+    ]
+  },
+  {
+    "date": "2024-07-15",
+    "title": "The first desktop launcher",
+    "added": [
+      "Start a native-client capture from a desktop window instead of the command line."
+    ]
+  },
+  {
+    "date": "2024-07-13",
+    "title": "More recording privacy protections",
+    "improved": [
+      "Scrub UID192 and site-settings contents from recordings.",
+      "Erase keyboard input while the bank-PIN interface is open."
+    ]
+  },
+  {
+    "date": "2024-07-09",
+    "title": "Windows native clients and OSRS revision 223",
+    "added": [
+      "Download, prepare and launch the Windows native OSRS client through RSProx.",
+      "Decode OSRS revision 223 client messages, with server-message coverage following over the next few days."
+    ]
+  },
+  {
+    "date": "2024-07-08",
+    "title": "The first binary recordings",
+    "added": [
+      "Record traffic in both directions and save binary sessions in the RSProx user folder.",
+      "Keep capturing when the player hops to another world.",
+      "Erase private-message contents, login information in URL packets and bank-PIN actions from saved recordings."
+    ]
+  }
+]
