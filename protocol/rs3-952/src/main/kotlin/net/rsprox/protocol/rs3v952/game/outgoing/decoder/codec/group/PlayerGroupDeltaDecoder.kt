@@ -19,7 +19,7 @@ internal class PlayerGroupDeltaDecoder : ProxyMessageDecoder<PlayerGroupDelta> {
         buffer: JagByteBuf,
         session: Session,
     ): PlayerGroupDelta {
-        val discardedKey = buffer.g8()
+        val groupKey = buffer.g8()
         val revision = buffer.g4()
         val records = mutableListOf<PlayerGroupDelta.Record>()
         var terminator: Int
@@ -28,40 +28,48 @@ internal class PlayerGroupDeltaDecoder : ProxyMessageDecoder<PlayerGroupDelta> {
             terminator = type
             val record =
                 when (type) {
-                    1 -> {
+                    ADD_MEMBER -> {
                         val sentinel = buffer.g1()
-                        if (sentinel == 255) {
+                        if (sentinel == RECORD_PRESENT) {
                             PlayerGroupDelta.AddMember(buffer.readPlayerGroupMember(true, session))
                         } else {
                             PlayerGroupDelta.Rejected(type, sentinel)
                         }
                     }
-                    2 -> PlayerGroupDelta.RemoveMember(buffer.g2())
-                    3 -> {
+                    REMOVE_MEMBER -> PlayerGroupDelta.RemoveMember(buffer.g2())
+                    ADD_BANNED -> {
                         val sentinel = buffer.g1()
-                        if (sentinel == 255) {
+                        if (sentinel == RECORD_PRESENT) {
                             PlayerGroupDelta.AddBanned(buffer.readNativeString())
                         } else {
                             PlayerGroupDelta.Rejected(type, sentinel)
                         }
                     }
-                    4 -> PlayerGroupDelta.RemoveBanned(buffer.g2())
-                    5 -> PlayerGroupDelta.MemberByte35(buffer.g2(), buffer.g1())
-                    6 -> PlayerGroupDelta.MemberWorld(buffer.g2(), buffer.g2())
-                    7 -> PlayerGroupDelta.MemberOffline(buffer.g2())
-                    8 -> PlayerGroupDelta.MemberState(buffer.g2(), buffer.g1())
-                    9 -> PlayerGroupDelta.AllMembersState2
-                    10 -> PlayerGroupDelta.AllMembersState3
-                    11 -> {
+                    REMOVE_BANNED -> PlayerGroupDelta.RemoveBanned(buffer.g2())
+                    SET_MEMBER_RANK -> {
+                        val memberIndex = buffer.g2()
+                        val rank = buffer.g1()
+                        PlayerGroupDelta.MemberByte35(memberIndex, rank)
+                    }
+                    SET_MEMBER_ONLINE -> PlayerGroupDelta.MemberWorld(buffer.g2(), buffer.g2())
+                    SET_MEMBER_OFFLINE -> PlayerGroupDelta.MemberOffline(buffer.g2())
+                    SET_MEMBER_READY -> {
+                        val memberIndex = buffer.g2()
+                        val ready = buffer.g1()
+                        PlayerGroupDelta.MemberState(memberIndex, ready)
+                    }
+                    SET_GAME_LOADING -> PlayerGroupDelta.AllMembersState2
+                    START_GAME -> PlayerGroupDelta.AllMembersState3
+                    UPDATE_MEMBER_BASE -> {
                         val memberIndex = buffer.g2()
                         PlayerGroupDelta.UpdateMember(
                             memberIndex,
                             buffer.readPlayerGroupMember(false, session),
                         )
                     }
-                    12 -> {
+                    SET_VARIABLE -> {
                         val id = buffer.g2()
-                        if (id == 65535) {
+                        if (id == NO_VARIABLE_ID) {
                             PlayerGroupDelta.NoVariable
                         } else {
                             PlayerGroupDelta.Variable(
@@ -69,16 +77,40 @@ internal class PlayerGroupDeltaDecoder : ProxyMessageDecoder<PlayerGroupDelta> {
                             )
                         }
                     }
-                    13 -> {
-                        // Revision 950 has a three-byte varbit ID, not the older two-byte encoding.
+                    SET_VARBIT -> {
                         val id = buffer.g3()
-                        PlayerGroupDelta.Varbit(id, if (id == 16777215) null else buffer.g4())
+                        PlayerGroupDelta.Varbit(id, if (id == NO_VARBIT_ID) null else buffer.g4())
                     }
-                    14 -> PlayerGroupDelta.MemberByte3c(buffer.g2(), buffer.g1())
+                    SET_MEMBER_TEAM -> {
+                        val memberIndex = buffer.g2()
+                        val team = buffer.g1()
+                        PlayerGroupDelta.MemberByte3c(memberIndex, team)
+                    }
                     else -> break
                 }
             records += record
         }
-        return PlayerGroupDelta(discardedKey, revision, records, terminator)
+        return PlayerGroupDelta(groupKey, revision, records, terminator)
+    }
+
+    private companion object {
+        const val ADD_MEMBER = 1
+        const val REMOVE_MEMBER = 2
+        const val ADD_BANNED = 3
+        const val REMOVE_BANNED = 4
+        const val SET_MEMBER_RANK = 5
+        const val SET_MEMBER_ONLINE = 6
+        const val SET_MEMBER_OFFLINE = 7
+        const val SET_MEMBER_READY = 8
+        const val SET_GAME_LOADING = 9
+        const val START_GAME = 10
+        const val UPDATE_MEMBER_BASE = 11
+        const val SET_VARIABLE = 12
+        const val SET_VARBIT = 13
+        const val SET_MEMBER_TEAM = 14
+
+        const val RECORD_PRESENT = 0xFF
+        const val NO_VARIABLE_ID = 0xFFFF
+        const val NO_VARBIT_ID = 0xFFFFFF
     }
 }

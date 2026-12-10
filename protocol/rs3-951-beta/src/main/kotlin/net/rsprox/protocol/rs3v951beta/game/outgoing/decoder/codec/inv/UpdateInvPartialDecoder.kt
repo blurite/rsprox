@@ -4,8 +4,10 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.inv.INVENTORY_VAR_OBJ_FLAG
+import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.inv.readInventoryQuantity
+import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.inv.readInventoryVarObj
 import net.rsprox.protocol.rs3.game.outgoing.model.inv.UpdateInvPartial
-import net.rsprox.protocol.rs3.game.outgoing.model.inv.util.InvVar
 import net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
 
@@ -19,7 +21,7 @@ internal class UpdateInvPartialDecoder : ProxyMessageDecoder<UpdateInvPartial> {
     ): UpdateInvPartial {
         val inventoryId = buffer.g2()
         val flags = buffer.g1()
-        val hasVars = (flags and 0x2) != 0
+        val hasItemVariables = flags and INVENTORY_VAR_OBJ_FLAG != 0
         val objs =
             buildList {
                 while (buffer.isReadable) {
@@ -29,23 +31,8 @@ internal class UpdateInvPartialDecoder : ProxyMessageDecoder<UpdateInvPartial> {
                         add(UpdateInvPartial.IndexedObj(slot, -1, 0, emptyList()))
                         continue
                     }
-                    var amount = buffer.g1()
-                    if (amount == 0xFF) {
-                        amount = buffer.g4()
-                    }
-                    val vars =
-                        if (hasVars) {
-                            val varCount = buffer.g1()
-                            buildList {
-                                for (v in 0 until varCount) {
-                                    val varId = buffer.g2()
-                                    val varVal = buffer.g4()
-                                    add(InvVar(varId, varVal))
-                                }
-                            }
-                        } else {
-                            emptyList()
-                        }
+                    val amount = buffer.readInventoryQuantity()
+                    val vars = if (hasItemVariables) buffer.readInventoryVarObj() else emptyList()
                     add(UpdateInvPartial.IndexedObj(slot, rawObjId - 1, amount, vars))
                 }
             }

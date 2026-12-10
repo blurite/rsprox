@@ -1,7 +1,7 @@
 package net.rsprox.protocol.rs3.game.outgoing.model.inv
 
 import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
-import net.rsprox.protocol.rs3.game.outgoing.model.inv.util.InvVar
+import net.rsprox.protocol.rs3.game.outgoing.model.inv.util.VarObj
 
 public class UpdateInvPartial(
     public val inventoryId: Int,
@@ -36,7 +36,7 @@ public class UpdateInvPartial(
         public val slot: Int,
         public val id: Int,
         public val count: Int,
-        public val vars: List<InvVar>,
+        public val vars: List<VarObj>,
     ) {
         override fun equals(other: Any?): Boolean {
             if (this === other) return true

@@ -4,6 +4,7 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.common.g1OrMinusOne
 import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.MapProjAnimV2
 import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.ProjectileOffset
 import net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.prot.GameServerProt
@@ -17,7 +18,7 @@ internal class MapProjAnimV2Decoder : ProxyMessageDecoder<MapProjAnimV2> {
         buffer: JagByteBuf,
         session: Session,
     ): MapProjAnimV2 {
-        val coordinate = buffer.g1()
+        val packedCoordinate = buffer.g1()
         val deltaX = buffer.g1s()
         val deltaZ = buffer.g1s()
         val target = buffer.g3()
@@ -26,15 +27,15 @@ internal class MapProjAnimV2Decoder : ProxyMessageDecoder<MapProjAnimV2> {
         val endHeight = buffer.g2s()
         val startTime = buffer.g2()
         val endTime = buffer.g2()
-        val angle = buffer.g1().let { if (it == 255) -1 else it }
+        val angle = buffer.g1OrMinusOne()
         val progress = buffer.g2()
         val unused0 = buffer.g1()
         val unused1 = buffer.g1()
         val unused2 = buffer.g1()
-        val startOffset = buffer.g3()
-        val endOffset = buffer.g3()
+        val startOffset = ProjectileOffset(buffer.g3())
+        val endOffset = ProjectileOffset(buffer.g3())
         return MapProjAnimV2(
-            coordinate = coordinate,
+            coordinate = packedCoordinate,
             deltaX = deltaX,
             deltaZ = deltaZ,
             target = target,
@@ -48,8 +49,8 @@ internal class MapProjAnimV2Decoder : ProxyMessageDecoder<MapProjAnimV2> {
             unused0 = unused0,
             unused1 = unused1,
             unused2 = unused2,
-            startOffset = ProjectileOffset(startOffset),
-            endOffset = ProjectileOffset(endOffset),
+            startOffset = startOffset,
+            endOffset = endOffset,
         )
     }
 }

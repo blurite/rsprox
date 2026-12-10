@@ -1,6 +1,6 @@
 package net.rsprox.protocol.rs3.game.outgoing.model.inv.util
 
-public class InvVar(
+public class VarObj(
     public val varId: Int,
     public val value: Int,
 ) {
@@ -8,7 +8,7 @@ public class InvVar(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as InvVar
+        other as VarObj
 
         if (varId != other.varId) return false
         if (value != other.value) return false
@@ -23,6 +23,6 @@ public class InvVar(
     }
 
     override fun toString(): String {
-        return "InvVar(varId=$varId, value=$value)"
+        return "VarObj(varId=$varId, value=$value)"
     }
 }
