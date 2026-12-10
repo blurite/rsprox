@@ -60,7 +60,7 @@ internal object GameClientProtId {
     const val UNNAMED_BATCH_80: Int = 54
     const val OPPLAYER4: Int = 55
     const val RESUME_P_COUNTDIALOG: Int = 56
-    const val MIDI_SONG_STOP: Int = 57
+    const val SOUND_SONGEND: Int = 57
     const val CHANGE_EMAIL_ADDRESS: Int = 58
     const val MESSAGE_QUICKCHAT_PUBLIC: Int = 59
     const val UNNAMED_EVENT_92: Int = 60

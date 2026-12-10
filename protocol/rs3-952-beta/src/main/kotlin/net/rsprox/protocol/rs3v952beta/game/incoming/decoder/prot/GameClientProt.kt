@@ -108,7 +108,7 @@ public enum class GameClientProt(
     OPLOC5(GameClientProtId.OPLOC5, 9),
     RESUME_P_COUNTDIALOG(GameClientProtId.RESUME_P_COUNTDIALOG, 4),
     CLIENT_CHEAT(GameClientProtId.CLIENT_CHEAT, Prot.VAR_BYTE),
-    MIDI_SONG_STOP(GameClientProtId.MIDI_SONG_STOP, 4),
+    SOUND_SONGEND(GameClientProtId.SOUND_SONGEND, 4),
     IGNORELIST_ADD(GameClientProtId.IGNORELIST_ADD, Prot.VAR_BYTE),
     WINDOW_STATUS(GameClientProtId.WINDOW_STATUS, 6),
     IF_BUTTON3_V2(GameClientProtId.IF_BUTTON3_V2, 9),

@@ -121,7 +121,7 @@ public enum class GameClientProt(
     OPNPC1(GameClientProtId.OPNPC1, 3),
     UNNAMED_OPCODE_109(GameClientProtId.UNNAMED_OPCODE_109, Prot.VAR_SHORT),
     ABORT_P_DIALOG(GameClientProtId.ABORT_P_DIALOG, 0),
-    MIDI_SONG_STOP(GameClientProtId.MIDI_SONG_STOP, 4),
+    SOUND_SONGEND(GameClientProtId.SOUND_SONGEND, 4),
     EVENT_MOUSE_MOVE(GameClientProtId.EVENT_MOUSE_MOVE, Prot.VAR_BYTE),
     CLAN_KICKUSER(GameClientProtId.CLAN_KICKUSER, Prot.VAR_BYTE),
     UNNAMED_OPCODE_114(GameClientProtId.UNNAMED_OPCODE_114, 1),

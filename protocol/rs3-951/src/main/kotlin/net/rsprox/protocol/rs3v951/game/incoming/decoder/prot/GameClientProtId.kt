@@ -114,7 +114,7 @@ internal object GameClientProtId {
     const val OPNPC1: Int = 108
     const val UNNAMED_OPCODE_109: Int = 109
     const val ABORT_P_DIALOG: Int = 110
-    const val MIDI_SONG_STOP: Int = 111
+    const val SOUND_SONGEND: Int = 111
     const val EVENT_MOUSE_MOVE: Int = 112
     const val CLAN_KICKUSER: Int = 113
     const val UNNAMED_OPCODE_114: Int = 114

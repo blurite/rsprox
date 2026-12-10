@@ -62,7 +62,7 @@ internal object GameClientProtId {
     const val AUTO_SETUP_RESULT: Int = 56
     const val IF_VALUE_CHANGE_32: Int = 57
     const val OPLOC2: Int = 58
-    const val MIDI_SONG_STOP: Int = 59
+    const val SOUND_SONGEND: Int = 59
     const val CREATE_LOG_PROGRESS: Int = 60
     const val TRANSMITVAR_VERIFYID: Int = 61
     const val WORLDLIST_FETCH: Int = 62

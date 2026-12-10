@@ -41,9 +41,9 @@ import net.rsprox.protocol.rs3v950beta.game.incoming.decoder.codec.events.EventM
 import net.rsprox.protocol.rs3v950beta.game.incoming.decoder.codec.events.EventNativeMouseClickDecoder
 import net.rsprox.protocol.rs3v950beta.game.incoming.decoder.codec.events.EventNativeMouseMoveDecoder
 import net.rsprox.protocol.rs3v950beta.game.incoming.decoder.codec.events.GameLogEventDecoder
-import net.rsprox.protocol.rs3v950beta.game.incoming.decoder.codec.events.MidiSongStopDecoder
 import net.rsprox.protocol.rs3v950beta.game.incoming.decoder.codec.events.PingStatisticsDecoder
 import net.rsprox.protocol.rs3v950beta.game.incoming.decoder.codec.events.SendPingReplyDecoder
+import net.rsprox.protocol.rs3v950beta.game.incoming.decoder.codec.events.SoundSongEndDecoder
 import net.rsprox.protocol.rs3v950beta.game.incoming.decoder.codec.events.TransmitVarVerifyIdDecoder
 import net.rsprox.protocol.rs3v950beta.game.incoming.decoder.codec.events.UnnamedBatch80Decoder
 import net.rsprox.protocol.rs3v950beta.game.incoming.decoder.codec.events.UnnamedEvent92Decoder
@@ -174,7 +174,7 @@ internal object ClientMessageDecoderRepository {
                 bind(SendPingReplyDecoder(GameClientProt.SEND_PING_REPLY))
                 bind(FriendSetRankDecoder(GameClientProt.FRIEND_SETRANK))
                 bind(WorldListFetchDecoder(GameClientProt.WORLDLIST_FETCH))
-                bind(MidiSongStopDecoder(GameClientProt.MIDI_SONG_STOP))
+                bind(SoundSongEndDecoder(GameClientProt.SOUND_SONGEND))
                 bind(IgnoreListAddDecoder(GameClientProt.IGNORELIST_ADD))
                 bind(IfTextChangeDecoder(GameClientProt.IF_TEXT_CHANGE))
                 bind(IfValueChange32Decoder(GameClientProt.IF_VALUE_CHANGE_32))

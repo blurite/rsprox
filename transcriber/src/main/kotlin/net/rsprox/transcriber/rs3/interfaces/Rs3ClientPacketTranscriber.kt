@@ -38,9 +38,9 @@ import net.rsprox.protocol.rs3.game.incoming.model.events.EventMouseMove
 import net.rsprox.protocol.rs3.game.incoming.model.events.EventNativeMouseClick
 import net.rsprox.protocol.rs3.game.incoming.model.events.EventNativeMouseMove
 import net.rsprox.protocol.rs3.game.incoming.model.events.GameLogEvent
-import net.rsprox.protocol.rs3.game.incoming.model.events.MidiSongStop
 import net.rsprox.protocol.rs3.game.incoming.model.events.PingStatistics
 import net.rsprox.protocol.rs3.game.incoming.model.events.SendPingReply
+import net.rsprox.protocol.rs3.game.incoming.model.events.SoundSongEnd
 import net.rsprox.protocol.rs3.game.incoming.model.events.TransmitVarVerifyId
 import net.rsprox.protocol.rs3.game.incoming.model.events.UnnamedBatch80
 import net.rsprox.protocol.rs3.game.incoming.model.events.UnnamedEvent92
@@ -214,7 +214,7 @@ public interface Rs3ClientPacketTranscriber {
 
     public fun worldListFetch(message: WorldListFetch)
 
-    public fun midiSongStop(message: MidiSongStop)
+    public fun soundSongEnd(message: SoundSongEnd)
 
     public fun ignoreListAdd(message: IgnoreListAdd)
 

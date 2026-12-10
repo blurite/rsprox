@@ -4,6 +4,7 @@ import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.message.IncomingMessage
 import net.rsprox.protocol.game.incoming.model.unknown.UnknownClientPacket
 import net.rsprox.protocol.game.outgoing.model.unknown.UnknownServerPacket
+import net.rsprox.protocol.rs3.game.incoming.model.events.SoundSongEnd
 import net.rsprox.protocol.rs3.game.outgoing.model.appearance.LobbyAppearance
 import net.rsprox.protocol.rs3.game.outgoing.model.appearance.PlayerSnapshot
 import net.rsprox.protocol.rs3.game.outgoing.model.camera.CamForceAngle
@@ -36,7 +37,6 @@ import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.SoundAreaV1
 import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.SoundAreaV2
 import net.rsprox.protocol.rs3.game.incoming.model.chat.MessagePrivate as ClientMessagePrivate
 import net.rsprox.protocol.rs3.game.incoming.model.chat.MessagePublic as ClientMessagePublic
-import net.rsprox.protocol.rs3.game.incoming.model.events.MidiSongStop as ClientMidiSongStop
 import net.rsprox.protocol.rs3.game.incoming.model.misc.client.NoTimeout as ClientNoTimeout
 
 public class Rs3TranscriberPlugin(
@@ -199,8 +199,8 @@ public class Rs3TranscriberPlugin(
                 pass(message, Rs3Transcriber::friendSetRank)
             name == "WORLDLIST_FETCH" ->
                 pass(message, Rs3Transcriber::worldListFetch)
-            name == "MIDI_SONG_STOP" ->
-                pass<ClientMidiSongStop>(message, Rs3Transcriber::midiSongStop)
+            name == "SOUND_SONGEND" ->
+                pass<SoundSongEnd>(message, Rs3Transcriber::soundSongEnd)
             name == "IGNORELIST_ADD" ->
                 pass(message, Rs3Transcriber::ignoreListAdd)
             name == "IF_TEXT_CHANGE" ->

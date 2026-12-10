@@ -104,7 +104,7 @@ internal object GameClientProtId {
     const val OPLOC5: Int = 98
     const val RESUME_P_COUNTDIALOG: Int = 99
     const val CLIENT_CHEAT: Int = 100
-    const val MIDI_SONG_STOP: Int = 101
+    const val SOUND_SONGEND: Int = 101
     const val IGNORELIST_ADD: Int = 102
     const val WINDOW_STATUS: Int = 103
     const val IF_BUTTON3_V2: Int = 104

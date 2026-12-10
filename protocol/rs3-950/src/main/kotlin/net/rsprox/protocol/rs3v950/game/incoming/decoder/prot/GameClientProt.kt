@@ -120,7 +120,7 @@ public enum class GameClientProt(
     OPNPC4(GameClientProtId.OPNPC4, 3),
     WORLDLIST_FETCH(GameClientProtId.WORLDLIST_FETCH, 4),
     UNNAMED_9(GameClientProtId.UNNAMED_9, Prot.VAR_SHORT),
-    MIDI_SONG_STOP(GameClientProtId.MIDI_SONG_STOP, 4),
+    SOUND_SONGEND(GameClientProtId.SOUND_SONGEND, 4),
     IGNORELIST_ADD(GameClientProtId.IGNORELIST_ADD, Prot.VAR_BYTE),
     OPOBJT_V2(GameClientProtId.OPOBJT_V2, 17),
     OPOBJ6_V2(GameClientProtId.OPOBJ6_V2, 8),

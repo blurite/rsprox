@@ -40,10 +40,10 @@ import net.rsprox.protocol.rs3.game.incoming.model.events.EventMouseMove
 import net.rsprox.protocol.rs3.game.incoming.model.events.EventNativeMouseClick
 import net.rsprox.protocol.rs3.game.incoming.model.events.EventNativeMouseMove
 import net.rsprox.protocol.rs3.game.incoming.model.events.GameLogEvent
-import net.rsprox.protocol.rs3.game.incoming.model.events.MidiSongStop
 import net.rsprox.protocol.rs3.game.incoming.model.events.MouseMovement
 import net.rsprox.protocol.rs3.game.incoming.model.events.PingStatistics
 import net.rsprox.protocol.rs3.game.incoming.model.events.SendPingReply
+import net.rsprox.protocol.rs3.game.incoming.model.events.SoundSongEnd
 import net.rsprox.protocol.rs3.game.incoming.model.events.TransmitVarVerifyId
 import net.rsprox.protocol.rs3.game.incoming.model.events.UnnamedBatch80
 import net.rsprox.protocol.rs3.game.incoming.model.events.UnnamedEvent92
@@ -616,7 +616,7 @@ public class TextRs3ClientPacketTranscriber(
         root.int("crc", message.crc)
     }
 
-    override fun midiSongStop(message: MidiSongStop) {
+    override fun soundSongEnd(message: SoundSongEnd) {
         if (!includePacket(PropertyFilter.MIDI_SONG_STOP_CLIENT)) return omit()
         root.scriptVarType("song", ScriptVarType.MIDI, message.song)
     }

@@ -111,7 +111,7 @@ internal object GameClientProtId {
     const val OPNPC4: Int = 107
     const val WORLDLIST_FETCH: Int = 108
     const val UNNAMED_9: Int = 109
-    const val MIDI_SONG_STOP: Int = 110
+    const val SOUND_SONGEND: Int = 110
     const val IGNORELIST_ADD: Int = 111
     const val OPOBJT_V2: Int = 112
     const val OPOBJ6_V2: Int = 113
