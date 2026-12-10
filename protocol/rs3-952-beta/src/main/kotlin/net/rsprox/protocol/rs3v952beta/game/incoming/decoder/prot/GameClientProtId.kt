@@ -1,6 +1,7 @@
 package net.rsprox.protocol.rs3v952beta.game.incoming.decoder.prot
 
 // Verified 952 beta senders; UNNAMED_OPCODE entries retain descriptor metadata only.
+// AUTO_SETUP_RESULT, DIRECTX_FAILURE and MAP_BUILD_STUCK use historical descriptor names.
 internal object GameClientProtId {
     const val OPPLAYERT_V2: Int = 0
     const val EVENT_KEYBOARD: Int = 1
@@ -62,7 +63,7 @@ internal object GameClientProtId {
     const val OPPLAYER1: Int = 57
     const val UNNAMED_OPCODE_58: Int = 58
     const val IF_BUTTON6_V2: Int = 59
-    const val UNNAMED_OPCODE_60: Int = 60
+    const val DIRECTX_FAILURE: Int = 60
     const val RESUME_P_LONGDIALOG: Int = 61
     const val APCOORDT_V2: Int = 62
     const val ADD_NEW_EMAIL_ADDRESS: Int = 63
@@ -78,7 +79,7 @@ internal object GameClientProtId {
     const val OPOBJ2_V2: Int = 73
     const val FRIEND_SETRANK: Int = 74
     const val RESUME_P_CLANFORUMQFCDIALOG: Int = 75
-    const val UNNAMED_OPCODE_76: Int = 76
+    const val MAP_BUILD_STUCK: Int = 76
     const val CLAN_JOINCHAT_LEAVECHAT: Int = 77
     const val FRIEND_SETNOTES: Int = 78
     const val MESSAGE_PUBLIC: Int = 79
@@ -117,7 +118,7 @@ internal object GameClientProtId {
     const val SEND_PING_REPLY: Int = 112
     const val SET_CHATFILTERSETTINGS: Int = 113
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL: Int = 114
-    const val UNNAMED_OPCODE_115: Int = 115
+    const val AUTO_SETUP_RESULT: Int = 115
     const val UNNAMED_OPCODE_116: Int = 116
     const val CUTSCENE2D_FINISHED: Int = 117
     const val UID_PASSPORT_RESEND_REQUEST: Int = 118

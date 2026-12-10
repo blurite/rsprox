@@ -1,6 +1,7 @@
 package net.rsprox.protocol.rs3v951beta.game.incoming.decoder.prot
 
 // Verified 951 senders; UNNAMED_OPCODE entries retain descriptor metadata only.
+// AUTO_SETUP_RESULT, DIRECTX_FAILURE and MAP_BUILD_STUCK use historical descriptor names.
 internal object GameClientProtId {
     const val FRIEND_SETNOTES: Int = 0
     const val RESUME_P_NAMEDIALOG: Int = 1
@@ -44,7 +45,7 @@ internal object GameClientProtId {
     const val EVENT_MOUSE_CLICK: Int = 39
     const val OPLOC3: Int = 40
     const val GAMELOGEVENT: Int = 41
-    const val UNNAMED_OPCODE_42: Int = 42
+    const val MAP_BUILD_STUCK: Int = 42
     const val ABORT_P_DIALOG: Int = 43
     const val FRIENDLIST_DEL: Int = 44
     const val IF_CRMVIEW_OP: Int = 45
@@ -74,7 +75,7 @@ internal object GameClientProtId {
     const val UNNAMED_OPCODE_69: Int = 69
     const val CLAN_JOINCHAT_LEAVECHAT: Int = 70
     const val IF_BUTTON4_V2: Int = 71
-    const val UNNAMED_OPCODE_72: Int = 72
+    const val DIRECTX_FAILURE: Int = 72
     const val RESUME_P_CLANFORUMQFCDIALOG: Int = 73
     const val BUG_REPORT: Int = 74
     const val IF_BUTTON5_V2: Int = 75
@@ -122,7 +123,7 @@ internal object GameClientProtId {
     const val NO_TIMEOUT: Int = 117
     const val OPPLAYER7: Int = 118
     const val IF_BUTTON7_V2: Int = 119
-    const val UNNAMED_OPCODE_120: Int = 120
+    const val AUTO_SETUP_RESULT: Int = 120
     const val UID_PASSPORT_RESEND_REQUEST: Int = 121
     const val OPPLAYER6: Int = 122
     const val UNNAMED_OPCODE_123: Int = 123

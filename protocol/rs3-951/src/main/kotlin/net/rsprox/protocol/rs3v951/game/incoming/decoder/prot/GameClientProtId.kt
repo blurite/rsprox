@@ -1,13 +1,14 @@
 package net.rsprox.protocol.rs3v951.game.incoming.decoder.prot
 
 // Verified 951 senders; UNNAMED_OPCODE entries retain descriptor metadata only.
+// AUTO_SETUP_RESULT, DIRECTX_FAILURE and MAP_BUILD_STUCK use historical descriptor names.
 internal object GameClientProtId {
     const val OPLOC5: Int = 0
     const val CLICKWORLDMAP: Int = 1
-    const val UNNAMED_OPCODE_2: Int = 2
+    const val AUTO_SETUP_RESULT: Int = 2
     const val IF_BUTTON2_V2: Int = 3
     const val MOVE_MINIMAPCLICK: Int = 4
-    const val UNNAMED_OPCODE_5: Int = 5
+    const val DIRECTX_FAILURE: Int = 5
     const val OPOBJ4_V2: Int = 6
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL: Int = 7
     const val IF_TEXT_CHANGE: Int = 8
@@ -67,7 +68,7 @@ internal object GameClientProtId {
     const val RESUME_P_OBJDIALOG: Int = 62
     const val OPPLAYER8: Int = 63
     const val URL_REQUEST: Int = 64
-    const val UNNAMED_OPCODE_65: Int = 65
+    const val MAP_BUILD_STUCK: Int = 65
     const val OPPLAYERT_V2: Int = 66
     const val UNNAMED_OPCODE_67: Int = 67
     const val MESSAGE_PRIVATE: Int = 68

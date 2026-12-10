@@ -1,6 +1,7 @@
 package net.rsprox.protocol.rs3v952.game.incoming.decoder.prot
 
 // Verified 952 senders; UNNAMED_OPCODE entries retain descriptor metadata only.
+// AUTO_SETUP_RESULT, DIRECTX_FAILURE and MAP_BUILD_STUCK use historical descriptor names.
 internal object GameClientProtId {
     const val IF_PLAYER: Int = 0
     const val IF_BUTTOND_V2: Int = 1
@@ -18,7 +19,7 @@ internal object GameClientProtId {
     const val APCOORDT_V2: Int = 13
     const val MESSAGE_QUICKCHAT_PRIVATE: Int = 14
     const val IF_BUTTON2_V2: Int = 15
-    const val UNNAMED_OPCODE_16: Int = 16
+    const val AUTO_SETUP_RESULT: Int = 16
     const val CLICKWORLDMAP: Int = 17
     const val IF_BUTTON3_V2: Int = 18
     const val FRIEND_SETNOTES: Int = 19
@@ -46,7 +47,7 @@ internal object GameClientProtId {
     const val OPNPCT_V2: Int = 41
     const val IF_BUTTON9_V2: Int = 42
     const val OPLOCT_V2: Int = 43
-    const val UNNAMED_OPCODE_44: Int = 44
+    const val DIRECTX_FAILURE: Int = 44
     const val LOCSELECT_SUBMIT: Int = 45
     const val OPNPC5: Int = 46
     const val CHANGE_EMAIL_ADDRESS: Int = 47
@@ -55,7 +56,7 @@ internal object GameClientProtId {
     const val MOVE_MINIMAPCLICK: Int = 50
     const val OPPLAYER7: Int = 51
     const val UID_PASSPORT_RESEND_REQUEST: Int = 52
-    const val UNNAMED_OPCODE_53: Int = 53
+    const val MAP_BUILD_STUCK: Int = 53
     const val SEND_SNAPSHOT: Int = 54
     const val FRIENDLIST_ADD: Int = 55
     const val OPNPC4: Int = 56
