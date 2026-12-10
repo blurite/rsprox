@@ -4,14 +4,14 @@ import net.rsprot.protocol.util.CombinedId
 import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
 
 public data class IfOpenSubActivePlayer(
-    public val legacyWord0: Int?,
-    public val legacyWord1: Int?,
+    public val xtea0: Int?,
+    public val xtea1: Int?,
     public val playerIndex: Int,
     public val destinationCombinedId: CombinedId,
-    public val legacyWord2: Int?,
-    public val legacyWord3: Int?,
+    public val xtea2: Int?,
+    public val xtea3: Int?,
     public val interfaceId: Int,
     public val layer: Int,
-    // Native-skipped bytes in revisions which no longer read the legacy words.
+    // Raw bytes retained where the revision leaves the XTEA fields unread.
     public val reserved: List<Int> = emptyList(),
 ) : IncomingServerGameMessage

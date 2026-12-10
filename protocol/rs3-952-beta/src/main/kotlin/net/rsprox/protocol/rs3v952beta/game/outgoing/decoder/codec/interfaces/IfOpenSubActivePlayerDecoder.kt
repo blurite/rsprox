@@ -24,12 +24,12 @@ internal class IfOpenSubActivePlayerDecoder : ProxyMessageDecoder<IfOpenSubActiv
         val thirdReservedSpan = List(THIRD_RESERVED_SPAN_LENGTH) { buffer.g1() }
         val layer = buffer.g1()
         return IfOpenSubActivePlayer(
-            legacyWord0 = null,
-            legacyWord1 = null,
+            xtea0 = null,
+            xtea1 = null,
             playerIndex = playerIndex,
             destinationCombinedId = destinationCombinedId,
-            legacyWord2 = null,
-            legacyWord3 = null,
+            xtea2 = null,
+            xtea3 = null,
             interfaceId = interfaceId,
             layer = layer,
             reserved = firstReservedSpan + secondReservedSpan + thirdReservedSpan,

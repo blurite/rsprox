@@ -23,13 +23,13 @@ internal class IfOpenSubActiveNpcDecoder : ProxyMessageDecoder<IfOpenSubActiveNp
         val layer = buffer.g1Alt3()
         val interfaceId = buffer.g2()
         return IfOpenSubActiveNpc(
-            legacyWord0 = null,
+            xtea0 = null,
             npcIndex = npcIndex,
             interfaceId = interfaceId,
-            legacyWord1 = null,
+            xtea1 = null,
             destinationCombinedId = destinationCombinedId,
-            legacyWord2 = null,
-            legacyWord3 = null,
+            xtea2 = null,
+            xtea3 = null,
             layer = layer,
             reserved = firstReservedSpan + secondReservedSpan,
         )

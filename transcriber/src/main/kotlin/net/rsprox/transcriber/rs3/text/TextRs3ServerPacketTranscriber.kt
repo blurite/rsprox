@@ -627,7 +627,7 @@ public class TextRs3ServerPacketTranscriber(
         root.int("playerindex", message.playerIndex)
         root.scriptVarType("id", ScriptVarType.INTERFACE, message.interfaceId)
         root.ifType(message.layer)
-        root.xteas(message.legacyWord0, message.legacyWord1, message.legacyWord2, message.legacyWord3)
+        root.xteas(message.xtea0, message.xtea1, message.xtea2, message.xtea3)
         if (message.reserved.isNotEmpty()) {
             root.filteredAny("reserved", message.reserved, List(message.reserved.size) { 0 })
         }
@@ -639,7 +639,7 @@ public class TextRs3ServerPacketTranscriber(
         root.int("npcindex", message.npcIndex)
         root.scriptVarType("id", ScriptVarType.INTERFACE, message.interfaceId)
         root.ifType(message.layer)
-        root.xteas(message.legacyWord0, message.legacyWord1, message.legacyWord2, message.legacyWord3)
+        root.xteas(message.xtea0, message.xtea1, message.xtea2, message.xtea3)
         if (message.reserved.isNotEmpty()) {
             root.filteredAny("reserved", message.reserved, List(message.reserved.size) { 0 })
         }
@@ -651,7 +651,7 @@ public class TextRs3ServerPacketTranscriber(
         root.filteredScriptVarType("previousid", ScriptVarType.INTERFACE, existing, -1)
         root.scriptVarType("id", ScriptVarType.INTERFACE, message.interfaceId)
         message.unused?.let { root.filteredInt("unused", it, 128) }
-        root.xteas(message.legacyWord0, message.legacyWord1, message.legacyWord2, message.legacyWord3)
+        root.xteas(message.xtea0, message.xtea1, message.xtea2, message.xtea3)
         if (message.reserved.isNotEmpty()) {
             root.filteredAny("reserved", message.reserved, List(message.reserved.size) { 0 })
         }
@@ -662,7 +662,7 @@ public class TextRs3ServerPacketTranscriber(
         root.component("com", message.destinationCombinedId)
         root.scriptVarType("id", ScriptVarType.INTERFACE, message.childId)
         root.ifType(message.layer)
-        root.xteas(message.legacyWord0, message.legacyWord1, message.legacyWord2, message.legacyWord3)
+        root.xteas(message.xtea0, message.xtea1, message.xtea2, message.xtea3)
         if (message.reserved.isNotEmpty()) {
             root.filteredAny("reserved", message.reserved, List(message.reserved.size) { 0 })
         }
@@ -1535,7 +1535,7 @@ public class TextRs3ServerPacketTranscriber(
         root.scriptVarType("obj", ScriptVarType.OBJ, message.objId)
         root.ifType(message.layer)
         root.int("coordinate", message.coord)
-        root.xteas(message.extra1, message.extra2, message.extra3, message.extra4)
+        root.xteas(message.xtea0, message.xtea1, message.xtea2, message.xtea3)
         if (message.reserved.isNotEmpty()) {
             root.filteredAny("reserved", message.reserved, List(message.reserved.size) { 0 })
         }
@@ -1550,7 +1550,7 @@ public class TextRs3ServerPacketTranscriber(
         root.int("rotation", message.rotation)
         root.ifType(message.layer)
         root.int("coordinate", message.coord)
-        root.xteas(message.extra1, message.extra2, message.extra3, message.extra4)
+        root.xteas(message.xtea0, message.xtea1, message.xtea2, message.xtea3)
         if (message.reserved.isNotEmpty()) {
             root.filteredAny("reserved", message.reserved, List(message.reserved.size) { 0 })
         }

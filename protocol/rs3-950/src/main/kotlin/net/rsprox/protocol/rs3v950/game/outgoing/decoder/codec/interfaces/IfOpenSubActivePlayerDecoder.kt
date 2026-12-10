@@ -15,21 +15,21 @@ internal class IfOpenSubActivePlayerDecoder : ProxyMessageDecoder<IfOpenSubActiv
         buffer: JagByteBuf,
         session: Session,
     ): IfOpenSubActivePlayer {
-        val legacyWord0 = buffer.g4Alt2()
-        val legacyWord1 = buffer.g4Alt1()
+        val xtea0 = buffer.g4Alt2()
+        val xtea1 = buffer.g4Alt1()
         val playerIndex = buffer.g2()
         val destinationCombinedId = buffer.gCombinedIdAlt3()
-        val legacyWord2 = buffer.g4Alt3()
-        val legacyWord3 = buffer.g4Alt2()
+        val xtea2 = buffer.g4Alt3()
+        val xtea3 = buffer.g4Alt2()
         val interfaceId = buffer.g2Alt1()
         val layer = buffer.g1Alt3()
         return IfOpenSubActivePlayer(
-            legacyWord0 = legacyWord0,
-            legacyWord1 = legacyWord1,
+            xtea0 = xtea0,
+            xtea1 = xtea1,
             playerIndex = playerIndex,
             destinationCombinedId = destinationCombinedId,
-            legacyWord2 = legacyWord2,
-            legacyWord3 = legacyWord3,
+            xtea2 = xtea2,
+            xtea3 = xtea3,
             interfaceId = interfaceId,
             layer = layer,
         )

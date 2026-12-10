@@ -23,12 +23,12 @@ internal class IfOpenSubActivePlayerDecoder : ProxyMessageDecoder<IfOpenSubActiv
         val layer = buffer.g1Alt3()
         val destinationCombinedId = buffer.gCombinedId()
         return IfOpenSubActivePlayer(
-            legacyWord0 = null,
-            legacyWord1 = null,
+            xtea0 = null,
+            xtea1 = null,
             playerIndex = playerIndex,
             destinationCombinedId = destinationCombinedId,
-            legacyWord2 = null,
-            legacyWord3 = null,
+            xtea2 = null,
+            xtea3 = null,
             interfaceId = interfaceId,
             layer = layer,
             reserved = firstReservedSpan + secondReservedSpan,

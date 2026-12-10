@@ -35,10 +35,10 @@ internal class IfOpenSubActiveLocDecoder : ProxyMessageDecoder<IfOpenSubActiveLo
             shape = shape,
             rotation = rotation,
             coord = coord,
-            extra1 = null,
-            extra2 = null,
-            extra3 = null,
-            extra4 = null,
+            xtea0 = null,
+            xtea1 = null,
+            xtea2 = null,
+            xtea3 = null,
             reserved = firstReservedSpan + secondReservedSpan + thirdReservedSpan,
         )
     }

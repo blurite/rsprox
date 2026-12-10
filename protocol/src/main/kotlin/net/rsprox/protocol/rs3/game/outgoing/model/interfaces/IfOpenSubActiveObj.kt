@@ -9,11 +9,11 @@ public class IfOpenSubActiveObj(
     public val objId: Int,
     public val layer: Int,
     public val coord: Int,
-    public val extra1: Int?,
-    public val extra2: Int?,
-    public val extra3: Int?,
-    public val extra4: Int?,
-    // Native-skipped bytes in revisions which no longer read the legacy words.
+    public val xtea0: Int?,
+    public val xtea1: Int?,
+    public val xtea2: Int?,
+    public val xtea3: Int?,
+    // Raw bytes retained where the revision leaves the XTEA fields unread.
     public val reserved: List<Int> = emptyList(),
 ) : IncomingServerGameMessage {
     override fun equals(other: Any?): Boolean {
@@ -27,10 +27,10 @@ public class IfOpenSubActiveObj(
         if (objId != other.objId) return false
         if (layer != other.layer) return false
         if (coord != other.coord) return false
-        if (extra1 != other.extra1) return false
-        if (extra2 != other.extra2) return false
-        if (extra3 != other.extra3) return false
-        if (extra4 != other.extra4) return false
+        if (xtea0 != other.xtea0) return false
+        if (xtea1 != other.xtea1) return false
+        if (xtea2 != other.xtea2) return false
+        if (xtea3 != other.xtea3) return false
 
         if (reserved != other.reserved) return false
 
@@ -43,10 +43,10 @@ public class IfOpenSubActiveObj(
         result = 31 * result + objId
         result = 31 * result + layer
         result = 31 * result + coord
-        result = 31 * result + (extra1 ?: 0)
-        result = 31 * result + (extra2 ?: 0)
-        result = 31 * result + (extra3 ?: 0)
-        result = 31 * result + (extra4 ?: 0)
+        result = 31 * result + (xtea0 ?: 0)
+        result = 31 * result + (xtea1 ?: 0)
+        result = 31 * result + (xtea2 ?: 0)
+        result = 31 * result + (xtea3 ?: 0)
         result = 31 * result + reserved.hashCode()
         return result
     }
@@ -54,7 +54,7 @@ public class IfOpenSubActiveObj(
     override fun toString(): String {
         return "IfOpenSubActiveObj(destinationCombinedId=$destinationCombinedId, " +
             "interfaceId=$interfaceId, objId=$objId, " +
-            "layer=$layer, coord=$coord, extra1=$extra1, extra2=$extra2, extra3=$extra3, " +
-            "extra4=$extra4, reserved=$reserved)"
+            "layer=$layer, coord=$coord, xtea0=$xtea0, xtea1=$xtea1, xtea2=$xtea2, " +
+            "xtea3=$xtea3, reserved=$reserved)"
     }
 }

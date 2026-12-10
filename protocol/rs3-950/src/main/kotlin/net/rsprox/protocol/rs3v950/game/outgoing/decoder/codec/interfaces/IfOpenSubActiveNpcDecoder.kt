@@ -15,22 +15,22 @@ internal class IfOpenSubActiveNpcDecoder : ProxyMessageDecoder<IfOpenSubActiveNp
         buffer: JagByteBuf,
         session: Session,
     ): IfOpenSubActiveNpc {
-        val legacyWord0 = buffer.g4Alt2()
+        val xtea0 = buffer.g4Alt2()
         val npcIndex = buffer.g2Alt2()
         val interfaceId = buffer.g2Alt1()
-        val legacyWord1 = buffer.g4()
+        val xtea1 = buffer.g4()
         val destinationCombinedId = buffer.gCombinedIdAlt3()
-        val legacyWord2 = buffer.g4Alt2()
-        val legacyWord3 = buffer.g4()
+        val xtea2 = buffer.g4Alt2()
+        val xtea3 = buffer.g4()
         val layer = buffer.g1Alt2()
         return IfOpenSubActiveNpc(
-            legacyWord0 = legacyWord0,
+            xtea0 = xtea0,
             npcIndex = npcIndex,
             interfaceId = interfaceId,
-            legacyWord1 = legacyWord1,
+            xtea1 = xtea1,
             destinationCombinedId = destinationCombinedId,
-            legacyWord2 = legacyWord2,
-            legacyWord3 = legacyWord3,
+            xtea2 = xtea2,
+            xtea3 = xtea3,
             layer = layer,
         )
     }

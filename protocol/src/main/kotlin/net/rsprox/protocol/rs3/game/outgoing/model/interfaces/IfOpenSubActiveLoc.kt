@@ -11,10 +11,10 @@ public class IfOpenSubActiveLoc(
     public val shape: Int,
     public val rotation: Int,
     public val coord: Int,
-    public val extra1: Int?,
-    public val extra2: Int?,
-    public val extra3: Int?,
-    public val extra4: Int?,
+    public val xtea0: Int?,
+    public val xtea1: Int?,
+    public val xtea2: Int?,
+    public val xtea3: Int?,
     public val reserved: List<Int> = emptyList(),
 ) : IncomingServerGameMessage {
     override fun equals(other: Any?): Boolean {
@@ -30,10 +30,10 @@ public class IfOpenSubActiveLoc(
         if (shape != other.shape) return false
         if (rotation != other.rotation) return false
         if (coord != other.coord) return false
-        if (extra1 != other.extra1) return false
-        if (extra2 != other.extra2) return false
-        if (extra3 != other.extra3) return false
-        if (extra4 != other.extra4) return false
+        if (xtea0 != other.xtea0) return false
+        if (xtea1 != other.xtea1) return false
+        if (xtea2 != other.xtea2) return false
+        if (xtea3 != other.xtea3) return false
 
         if (reserved != other.reserved) return false
 
@@ -48,10 +48,10 @@ public class IfOpenSubActiveLoc(
         result = 31 * result + shape
         result = 31 * result + rotation
         result = 31 * result + coord
-        result = 31 * result + (extra1 ?: 0)
-        result = 31 * result + (extra2 ?: 0)
-        result = 31 * result + (extra3 ?: 0)
-        result = 31 * result + (extra4 ?: 0)
+        result = 31 * result + (xtea0 ?: 0)
+        result = 31 * result + (xtea1 ?: 0)
+        result = 31 * result + (xtea2 ?: 0)
+        result = 31 * result + (xtea3 ?: 0)
         result = 31 * result + reserved.hashCode()
         return result
     }
@@ -60,6 +60,6 @@ public class IfOpenSubActiveLoc(
         return "IfOpenSubActiveLoc(destinationCombinedId=$destinationCombinedId, " +
             "locId=$locId, interfaceId=$interfaceId, " +
             "layer=$layer, shape=$shape, rotation=$rotation, coord=$coord, " +
-            "extra1=$extra1, extra2=$extra2, extra3=$extra3, extra4=$extra4, reserved=$reserved)"
+            "xtea0=$xtea0, xtea1=$xtea1, xtea2=$xtea2, xtea3=$xtea3, reserved=$reserved)"
     }
 }

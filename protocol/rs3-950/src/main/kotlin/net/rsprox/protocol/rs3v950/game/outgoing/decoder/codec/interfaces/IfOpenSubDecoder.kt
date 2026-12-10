@@ -16,20 +16,20 @@ internal class IfOpenSubDecoder : ProxyMessageDecoder<IfOpenSub> {
         session: Session,
     ): IfOpenSub {
         val destinationCombinedId = buffer.gCombinedId()
-        val legacyWord0 = buffer.g4Alt2()
-        val legacyWord1 = buffer.g4Alt3()
-        val legacyWord2 = buffer.g4Alt3()
+        val xtea0 = buffer.g4Alt2()
+        val xtea1 = buffer.g4Alt3()
+        val xtea2 = buffer.g4Alt3()
         val childId = buffer.g2Alt3()
         val layer = buffer.g1Alt3()
-        val legacyWord3 = buffer.g4Alt2()
+        val xtea3 = buffer.g4Alt2()
         return IfOpenSub(
             destinationCombinedId = destinationCombinedId,
             childId = childId,
             layer = layer,
-            legacyWord0 = legacyWord0,
-            legacyWord1 = legacyWord1,
-            legacyWord2 = legacyWord2,
-            legacyWord3 = legacyWord3,
+            xtea0 = xtea0,
+            xtea1 = xtea1,
+            xtea2 = xtea2,
+            xtea3 = xtea3,
         )
     }
 }
