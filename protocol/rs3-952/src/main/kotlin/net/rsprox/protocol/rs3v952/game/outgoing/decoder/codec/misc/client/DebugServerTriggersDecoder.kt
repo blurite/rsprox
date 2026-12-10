@@ -22,7 +22,14 @@ internal class DebugServerTriggersDecoder : ProxyMessageDecoder<DebugServerTrigg
         val count = (endExclusive - start).coerceAtLeast(0)
         require(count <= buffer.readableBytes() / 3) { "Truncated debug trigger records" }
         // Native skips exactly three bytes per record; do not invent trigger IDs or parameters.
-        val records = List(count) { DebugServerTriggers.Record(buffer.g1(), buffer.g1(), buffer.g1()) }
+        val records =
+            List(count) {
+                DebugServerTriggers.Record(
+                    buffer.g1(),
+                    buffer.g1(),
+                    buffer.g1(),
+                )
+            }
         return DebugServerTriggers(interfaceId, start, endExclusive, records)
     }
 }

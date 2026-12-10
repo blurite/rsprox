@@ -1,7 +1,16 @@
 package net.rsprox.transcriber.rs3.state
 
 import net.rsprot.protocol.message.IncomingMessage
-import net.rsprox.protocol.rs3.game.outgoing.model.telemetry.*
+import net.rsprox.protocol.rs3.game.outgoing.model.telemetry.TelemetryGridAddColumn
+import net.rsprox.protocol.rs3.game.outgoing.model.telemetry.TelemetryGridAddGroup
+import net.rsprox.protocol.rs3.game.outgoing.model.telemetry.TelemetryGridAddRow
+import net.rsprox.protocol.rs3.game.outgoing.model.telemetry.TelemetryGridFull
+import net.rsprox.protocol.rs3.game.outgoing.model.telemetry.TelemetryGridMoveColumn
+import net.rsprox.protocol.rs3.game.outgoing.model.telemetry.TelemetryGridMoveRow
+import net.rsprox.protocol.rs3.game.outgoing.model.telemetry.TelemetryGridRemoveColumn
+import net.rsprox.protocol.rs3.game.outgoing.model.telemetry.TelemetryGridRemoveGroup
+import net.rsprox.protocol.rs3.game.outgoing.model.telemetry.TelemetryGridRemoveRow
+import net.rsprox.protocol.rs3.game.outgoing.model.telemetry.TelemetryGridSetRowPinned
 
 internal class Rs3TelemetryGrid {
     private data class Row(

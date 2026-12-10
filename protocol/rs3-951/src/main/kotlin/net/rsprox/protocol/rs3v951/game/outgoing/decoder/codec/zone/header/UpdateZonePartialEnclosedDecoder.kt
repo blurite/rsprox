@@ -44,7 +44,8 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
                     val selector = buffer.g1()
                     val decoder =
                         requireNotNull(decoders[selector]) {
-                            "Unverified or invalid revision 951 zone selector $selector at byte ${buffer.buffer.readerIndex() - 1}"
+                            "Unverified or invalid revision 951 zone selector $selector" +
+                                " at byte ${buffer.buffer.readerIndex() - 1}"
                         }
                     add(decoder.decode(buffer, session) as IncomingServerGameMessage)
                 }
