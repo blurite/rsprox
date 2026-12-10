@@ -42,11 +42,11 @@ import net.rsprox.protocol.rs3.game.incoming.model.events.EventNativeMouseMove
 import net.rsprox.protocol.rs3.game.incoming.model.events.GameLogEvent
 import net.rsprox.protocol.rs3.game.incoming.model.events.MouseMovement
 import net.rsprox.protocol.rs3.game.incoming.model.events.PingStatistics
+import net.rsprox.protocol.rs3.game.incoming.model.events.PluginEvent
+import net.rsprox.protocol.rs3.game.incoming.model.events.PluginList
 import net.rsprox.protocol.rs3.game.incoming.model.events.SendPingReply
 import net.rsprox.protocol.rs3.game.incoming.model.events.SoundSongEnd
 import net.rsprox.protocol.rs3.game.incoming.model.events.TransmitVarVerifyId
-import net.rsprox.protocol.rs3.game.incoming.model.events.UnnamedBatch80
-import net.rsprox.protocol.rs3.game.incoming.model.events.UnnamedEvent92
 import net.rsprox.protocol.rs3.game.incoming.model.events.WindowStatus
 import net.rsprox.protocol.rs3.game.incoming.model.locs.OpLoc
 import net.rsprox.protocol.rs3.game.incoming.model.locs.OpLocT
@@ -101,7 +101,6 @@ import net.rsprox.shared.property.filteredScriptVarType
 import net.rsprox.shared.property.group
 import net.rsprox.shared.property.int
 import net.rsprox.shared.property.long
-import net.rsprox.shared.property.regular.AnyProperty
 import net.rsprox.shared.property.script
 import net.rsprox.shared.property.scriptVarType
 import net.rsprox.shared.property.shortNpc
@@ -169,28 +168,28 @@ public class TextRs3ClientPacketTranscriber(
     override fun opNpc(message: OpNpc) {
         if (!includePacket(PropertyFilter.OPNPC)) return omit()
         root.npc(message.index)
-        root.filteredBoolean("ctrl", message.run)
+        root.filteredBoolean("ctrl", message.controlKey)
     }
 
     override fun opLoc(message: OpLoc) {
         if (!includePacket(PropertyFilter.OPLOC)) return omit()
         root.scriptVarType("id", ScriptVarType.LOC, message.id)
-        root.coordGrid(sessionState.level(), message.x, message.y)
-        root.filteredBoolean("ctrl", message.run)
+        root.coordGrid(sessionState.level(), message.x, message.z)
+        root.filteredBoolean("ctrl", message.controlKey)
     }
 
     override fun opObj(message: OpObj) {
         if (!includePacket(PropertyFilter.OPOBJ)) return omit()
         root.scriptVarType("id", ScriptVarType.OBJ, message.id)
-        root.coordGrid(sessionState.level(), message.x, message.y)
-        root.filteredBoolean("ctrl", message.run)
+        root.coordGrid(sessionState.level(), message.x, message.z)
+        root.filteredBoolean("ctrl", message.controlKey)
         message.flags?.let { root.int("flags", it) }
     }
 
     override fun opPlayer(message: OpPlayer) {
         if (!includePacket(PropertyFilter.OPPLAYER)) return omit()
         root.player(message.index)
-        root.filteredBoolean("ctrl", message.run)
+        root.filteredBoolean("ctrl", message.controlKey)
     }
 
     override fun eventAppletFocus(message: EventAppletFocus) {
@@ -208,18 +207,19 @@ public class TextRs3ClientPacketTranscriber(
 
     override fun moveGameClick(message: MoveGameClick) {
         if (!includePacket(PropertyFilter.MOVE_GAMECLICK)) return omit()
-        root.movementCoordinate(message.x, message.y)
-        root.filteredBoolean("ctrl", message.run)
+        root.movementCoordinate(message.x, message.z)
+        root.filteredBoolean("ctrl", message.controlKey)
     }
 
     override fun moveMinimapClick(message: MoveMinimapClick) {
         if (!includePacket(PropertyFilter.MOVE_MINIMAPCLICK)) return omit()
         root.movementCoordinate(message.x, message.z)
-        root.filteredInt("ctrl", message.controlKey, 0)
-        root.int("finex", message.playerX)
-        root.int("finez", message.playerZ)
-        root.children += AnyProperty("reserved", message.reservedMinimapMetadata, List::class.java)
-        root.int("sentinel", message.sentinel)
+        root.filteredInt("keycombination", message.keyCombination, 0)
+        root.int("minimapwidth", message.minimapWidth)
+        root.int("minimapheight", message.minimapHeight)
+        root.int("camerangley", message.cameraAngleY)
+        root.int("finex", message.fineX)
+        root.int("finez", message.fineZ)
     }
 
     override fun moveScripted(message: MoveScripted) {
@@ -366,7 +366,8 @@ public class TextRs3ClientPacketTranscriber(
 
     override fun messagePublic(message: MessagePublic) {
         if (!includePacket(PropertyFilter.MESSAGE_PUBLIC)) return omit()
-        root.children += AnyProperty("colourandeffect", message.colourAndEffect, List::class.java)
+        root.filteredInt("colour", message.colour, 0)
+        root.filteredInt("effect", message.effect, 0)
         root.string("message", message.message)
     }
 
@@ -419,11 +420,11 @@ public class TextRs3ClientPacketTranscriber(
 
     override fun ifPlayer(message: IfPlayer) {
         if (!includePacket(PropertyFilter.IF_PLAYER)) return omit()
-        root.string("crmname", message.crmName)
+        root.string("playername", message.playerName)
         root.component("com", message.combinedId)
-        root.int("operation", message.operation)
+        root.int("op", message.op)
         root.int("sub", message.sub)
-        root.int("crmtype", message.crmType)
+        root.int("linktype", message.linkType)
     }
 
     override fun ignoreListDel(message: IgnoreListDel) {
@@ -457,12 +458,12 @@ public class TextRs3ClientPacketTranscriber(
 
     override fun ifCrmViewOp(message: IfCrmViewOp) {
         if (!includePacket(PropertyFilter.IF_CRMVIEW_OP)) return omit()
-        root.int("sub", message.sub)
-        root.int("crmvalue0", message.crmValue0)
-        root.int("crmvalue2", message.crmValue2)
-        root.int("crmvalue1", message.crmValue1)
+        root.int("crmservertarget", message.crmServerTarget)
         root.component("com", message.combinedId)
-        root.int("selectedcrmentry", message.selectedCrmEntry)
+        root.filteredInt("sub", message.sub, -1)
+        root.int("payload1", message.behaviour1)
+        root.int("payload2", message.behaviour2)
+        root.int("payload3", message.behaviour3)
     }
 
     override fun cutscene2DFinished(message: Cutscene2DFinished) {
@@ -498,22 +499,22 @@ public class TextRs3ClientPacketTranscriber(
         }
     }
 
-    override fun unnamedBatch80(message: UnnamedBatch80) {
+    override fun pluginList(message: PluginList) {
         if (!includePacket(PropertyFilter.PLUGIN_REPORTS)) return omit()
-        root.boolean("complete", message.complete)
+        root.boolean("done", message.done)
         root.group("entries") {
             for (entry in message.entries) {
                 group {
-                    int("field0", entry.field0)
-                    int("field1", entry.field1)
-                    int("field2", entry.field2)
-                    int("field3", entry.field3)
+                    int("plugin", entry.pluginId)
+                    int("version", entry.version)
+                    int("sourcehash", entry.sourceHash)
+                    int("enabled", entry.enabled)
                 }
             }
         }
     }
 
-    override fun unnamedEvent92(message: UnnamedEvent92) {
+    override fun pluginEvent(message: PluginEvent) {
         if (!includePacket(PropertyFilter.PLUGIN_REPORTS)) return omit()
         root.int("field0", message.field0)
         root.int("field1", message.field1)
@@ -553,8 +554,8 @@ public class TextRs3ClientPacketTranscriber(
     override fun urlRequest(message: UrlRequest) {
         if (!includePacket(PropertyFilter.URL_REQUEST)) return omit()
         root.string("url", message.url)
-        root.string("texta", message.textA)
-        root.string("textb", message.textB)
+        root.string("target", message.target)
+        root.string("tracking", message.tracking)
         root.int("flags", message.flags)
     }
 
@@ -757,56 +758,56 @@ public class TextRs3ClientPacketTranscriber(
         root.int("version", message.version)
         root.int("compatibility1", message.compatibility1)
         root.int("compatibility2", message.compatibility2)
-        root.int("setting0", message.setting0)
-        root.int("setting1", message.setting1)
-        root.int("setting2", message.setting2)
+        root.int("antialiasingquality", message.antialiasingQuality)
+        root.int("bloom", message.bloom)
+        root.int("brightness", message.brightness)
         root.int("compatibility6", message.compatibility6)
-        root.int("setting3", message.setting3)
-        root.int("setting4", message.setting4)
+        root.int("drawdistance", message.drawDistance)
+        root.int("flickeringeffects", message.flickeringEffects)
         root.int("compatibility9", message.compatibility9)
-        root.int("setting5", message.setting5)
-        root.int("setting6", message.setting6)
+        root.int("groundblending", message.groundBlending)
+        root.int("grounddecor", message.groundDecor)
         root.int("compatibility12", message.compatibility12)
         root.int("compatibility13", message.compatibility13)
         root.int("compatibility14", message.compatibility14)
-        root.int("setting7", message.setting7)
+        root.int("shadowquality", message.shadowQuality)
         root.int("compatibility16", message.compatibility16)
         root.int("compatibility17", message.compatibility17)
         root.int("compatibility18", message.compatibility18)
-        root.int("setting8", message.setting8)
+        root.int("removeroof", message.removeRoof)
         root.int("compatibility20", message.compatibility20)
         root.int("compatibility21", message.compatibility21)
         root.int("compatibility22", message.compatibility22)
-        root.int("setting9", message.setting9)
+        root.int("textures", message.textures)
         root.int("compatibility24", message.compatibility24)
         root.int("compatibility25", message.compatibility25)
         root.int("compatibility26", message.compatibility26)
-        root.int("setting10", message.setting10)
-        root.int("setting11", message.setting11)
-        root.int("setting12", message.setting12)
-        root.int("setting13", message.setting13)
-        root.int("setting14", message.setting14)
-        root.int("setting15", message.setting15)
-        root.int("setting16", message.setting16)
-        root.int("setting17", message.setting17)
-        root.int("setting18", message.setting18)
-        root.int("setting19", message.setting19)
-        root.int("setting20", message.setting20)
-        root.int("setting21", message.setting21)
-        root.int("setting22", message.setting22)
-        root.int("setting23", message.setting23)
-        root.int("setting24", message.setting24)
+        root.int("windowmode", message.windowMode)
+        root.int("shadows", message.shadows)
+        root.int("lightingquality", message.lightingQuality)
+        root.int("antialiasingmode", message.antialiasingMode)
+        root.int("ambientocclusion", message.ambientOcclusion)
+        root.int("reflections", message.reflections)
+        root.int("vsync", message.vsync)
+        root.int("anisotropicfiltering", message.anisotropicFiltering)
+        root.int("volumetriclighting", message.volumetricLighting)
+        root.int("maxforegroundfps", message.maxForegroundFps)
+        root.int("maxbackgroundfps", message.maxBackgroundFps)
+        root.int("gamerenderscale", message.gameRenderScale)
+        root.int("interfacescale", message.interfaceScale)
+        root.int("customcursors", message.customCursors)
+        root.int("autosetup", message.autoSetup)
         root.int("compatibility46", message.compatibility46)
         root.int("compatibility47", message.compatibility47)
         root.int("compatibility48", message.compatibility48)
         root.int("compatibility49", message.compatibility49)
         root.int("compatibility50", message.compatibility50)
         root.int("compatibility51", message.compatibility51)
-        root.int("setting25", message.setting25)
-        root.int("setting26", message.setting26)
-        root.int("setting27", message.setting27)
-        root.int("setting28", message.setting28)
-        root.int("setting29", message.setting29)
+        root.int("maineffectsvolume", message.mainEffectsVolume)
+        root.int("backgroundeffectsvolume", message.backgroundEffectsVolume)
+        root.int("speechvolume", message.speechVolume)
+        root.int("mainmusicvolume", message.mainMusicVolume)
+        root.int("loginmusicvolume", message.loginMusicVolume)
         root.int("compatibility57", message.compatibility57)
     }
 

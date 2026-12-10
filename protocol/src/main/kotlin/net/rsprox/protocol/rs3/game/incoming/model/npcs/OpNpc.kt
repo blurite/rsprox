@@ -7,16 +7,16 @@ import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
 public class OpNpc private constructor(
     private val _index: UShort,
     private val _op: UByte,
-    public val run: Boolean,
+    public val controlKey: Boolean,
 ) : IncomingGameMessage {
     public constructor(
         index: Int,
         op: Int,
-        run: Boolean,
+        controlKey: Boolean,
     ) : this(
         index.toUShort(),
         op.toUByte(),
-        run,
+        controlKey,
     )
 
     public val index: Int
@@ -34,7 +34,7 @@ public class OpNpc private constructor(
 
         if (_index != other._index) return false
         if (_op != other._op) return false
-        if (run != other.run) return false
+        if (controlKey != other.controlKey) return false
 
         return true
     }
@@ -42,9 +42,9 @@ public class OpNpc private constructor(
     override fun hashCode(): Int {
         var result = _index.hashCode()
         result = 31 * result + _op.hashCode()
-        result = 31 * result + run.hashCode()
+        result = 31 * result + controlKey.hashCode()
         return result
     }
 
-    override fun toString(): String = "OpNpc(index=$index, op=$op, run=$run)"
+    override fun toString(): String = "OpNpc(index=$index, op=$op, controlKey=$controlKey)"
 }

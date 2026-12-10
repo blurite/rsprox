@@ -4,8 +4,8 @@ import net.rsprot.protocol.ClientProtCategory
 import net.rsprot.protocol.message.IncomingGameMessage
 import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
 
-/** Lua-plugin event; field meanings remain under investigation. */
-public data class UnnamedEvent92(
+/** A plugin event report. Some field meanings are still unverified. */
+public data class PluginEvent(
     public val field0: Int,
     public val field1: Int,
     public val field2: Int,

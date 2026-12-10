@@ -7,30 +7,30 @@ import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
 public class OpLoc private constructor(
     private val _id: UInt,
     private val _x: UShort,
-    private val _y: UShort,
+    private val _z: UShort,
     private val _op: UByte,
-    public val run: Boolean,
+    public val controlKey: Boolean,
 ) : IncomingGameMessage {
     public constructor(
         id: Int,
         x: Int,
-        y: Int,
+        z: Int,
         op: Int,
-        run: Boolean,
+        controlKey: Boolean,
     ) : this(
         id.toUInt(),
         x.toUShort(),
-        y.toUShort(),
+        z.toUShort(),
         op.toUByte(),
-        run,
+        controlKey,
     )
 
     public val id: Int
         get() = _id.toInt()
     public val x: Int
         get() = _x.toInt()
-    public val y: Int
-        get() = _y.toInt()
+    public val z: Int
+        get() = _z.toInt()
     public val op: Int
         get() = _op.toInt()
     override val category: ClientProtCategory
@@ -44,9 +44,9 @@ public class OpLoc private constructor(
 
         if (_id != other._id) return false
         if (_x != other._x) return false
-        if (_y != other._y) return false
+        if (_z != other._z) return false
         if (_op != other._op) return false
-        if (run != other.run) return false
+        if (controlKey != other.controlKey) return false
 
         return true
     }
@@ -54,11 +54,11 @@ public class OpLoc private constructor(
     override fun hashCode(): Int {
         var result = _id.hashCode()
         result = 31 * result + _x.hashCode()
-        result = 31 * result + _y.hashCode()
+        result = 31 * result + _z.hashCode()
         result = 31 * result + _op.hashCode()
-        result = 31 * result + run.hashCode()
+        result = 31 * result + controlKey.hashCode()
         return result
     }
 
-    override fun toString(): String = "OpLoc(id=$id, x=$x, y=$y, op=$op, run=$run)"
+    override fun toString(): String = "OpLoc(id=$id, x=$x, z=$z, op=$op, controlKey=$controlKey)"
 }

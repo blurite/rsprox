@@ -3,10 +3,6 @@ package net.rsprox.transcriber.rs3.text
 import net.rsprox.cache.api.rs3.Rs3Gameval
 import net.rsprox.cache.api.rs3.Rs3VariableDomain
 import net.rsprox.protocol.common.CoordGrid
-import net.rsprox.protocol.game.outgoing.model.misc.client.MinimapToggle
-import net.rsprox.protocol.game.outgoing.model.misc.client.SiteSettings
-import net.rsprox.protocol.game.outgoing.model.misc.player.ChatFilterSettingsPrivateChat
-import net.rsprox.protocol.game.outgoing.model.misc.player.RunClientScript
 import net.rsprox.protocol.game.outgoing.model.unknown.UnknownServerPacket
 import net.rsprox.protocol.rs3.game.outgoing.model.account.CreateAccountReply
 import net.rsprox.protocol.rs3.game.outgoing.model.account.CreateCheckEmailReply
@@ -95,11 +91,13 @@ import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.Js5Reload
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.Logout
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.LogoutFull
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.LogoutTransfer
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.MinimapToggle
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.NoTimeout
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.ResetAnims
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.SendPing
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.SetDrawOrder
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.ShowFaceHere
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.SiteSettings
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.StoreReset
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.StoreServerpermVarcsAck
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.SyncClock
@@ -110,11 +108,13 @@ import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.Unnamed2
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.UpdateRebootTimer
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.UpdateUid192
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.ChatFilterSettings
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.ChatFilterSettingsPrivateChat
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.ClearPlayerSnapshot
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.JcoinsUpdate
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.LastLoginInfo
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.LoyaltyUpdate
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.MessageGame
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.RunClientScript
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.SetMapFlag
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.SetMoveAction
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.SetNpcAttackPriority
@@ -2037,7 +2037,16 @@ public class TextRs3ServerPacketTranscriber(
                 message.types
             }
         if (retention.enabled) {
-            retention.capture(RetainedClientScript(root.prot, message, types, isRs3 = true))
+            retention.capture(
+                RetainedClientScript(
+                    protocol = root.prot,
+                    id = message.id,
+                    wireTypes = message.types,
+                    arguments = message.values,
+                    inferredTypes = types,
+                    isRs3 = true,
+                ),
+            )
         } else {
             root.appendRs3ClientScriptArguments(types, message.values)
         }

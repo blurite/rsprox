@@ -17,14 +17,14 @@ internal class UrlRequestDecoder(
         session: Session,
     ): UrlRequest {
         val url = buffer.readNativeString()
-        val textA = buffer.readNativeString()
-        val textB = buffer.readNativeString()
+        val target = buffer.readNativeString()
+        val tracking = buffer.readNativeString()
         val flags = buffer.g1()
         return UrlRequest(
-            url,
-            textA,
-            textB,
-            flags,
+            url = url,
+            target = target,
+            tracking = tracking,
+            flags = flags,
         )
     }
 }

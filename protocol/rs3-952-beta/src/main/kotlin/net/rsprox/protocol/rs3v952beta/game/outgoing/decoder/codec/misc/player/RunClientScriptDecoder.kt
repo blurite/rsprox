@@ -3,7 +3,7 @@ package net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.misc.player
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
-import net.rsprox.protocol.game.outgoing.model.misc.player.RunClientScript
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.RunClientScript
 import net.rsprox.protocol.rs3v952beta.buffer.readNativeString
 import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session

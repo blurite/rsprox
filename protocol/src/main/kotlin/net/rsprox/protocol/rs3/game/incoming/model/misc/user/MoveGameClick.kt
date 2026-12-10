@@ -6,23 +6,23 @@ import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
 
 public class MoveGameClick private constructor(
     private val _x: UShort,
-    private val _y: UShort,
-    public val run: Boolean,
+    private val _z: UShort,
+    public val controlKey: Boolean,
 ) : IncomingGameMessage {
     public constructor(
         x: Int,
-        y: Int,
-        run: Boolean,
+        z: Int,
+        controlKey: Boolean,
     ) : this(
         x.toUShort(),
-        y.toUShort(),
-        run,
+        z.toUShort(),
+        controlKey,
     )
 
     public val x: Int
         get() = _x.toInt()
-    public val y: Int
-        get() = _y.toInt()
+    public val z: Int
+        get() = _z.toInt()
     override val category: ClientProtCategory
         get() = GameClientProtCategory.USER_EVENT
 
@@ -33,18 +33,18 @@ public class MoveGameClick private constructor(
         other as MoveGameClick
 
         if (_x != other._x) return false
-        if (_y != other._y) return false
-        if (run != other.run) return false
+        if (_z != other._z) return false
+        if (controlKey != other.controlKey) return false
 
         return true
     }
 
     override fun hashCode(): Int {
         var result = _x.hashCode()
-        result = 31 * result + _y.hashCode()
-        result = 31 * result + run.hashCode()
+        result = 31 * result + _z.hashCode()
+        result = 31 * result + controlKey.hashCode()
         return result
     }
 
-    override fun toString(): String = "MoveGameClick(x=$x, y=$y, run=$run)"
+    override fun toString(): String = "MoveGameClick(x=$x, z=$z, controlKey=$controlKey)"
 }

@@ -1,6 +1,5 @@
 package net.rsprox.transcriber.text
 
-import net.rsprox.protocol.game.outgoing.model.misc.player.RunClientScript
 import net.rsprox.shared.property.PropertyFormatterCollection
 import net.rsprox.shared.property.RootProperty
 import net.rsprox.shared.property.regular.GroupProperty
@@ -11,15 +10,16 @@ import net.rsprox.shared.settings.SettingSet
 
 internal class RetainedClientScript(
     override val protocol: String,
-    message: RunClientScript,
+    private val id: Int,
+    wireTypes: CharArray,
+    arguments: List<Any>,
     inferredTypes: CharArray,
     private val isRs3: Boolean,
 ) : RetainedServerPacket {
-    private val id = message.id
-    private val wireTypes = message.types.copyOf()
+    private val wireTypes = wireTypes.copyOf()
     private val inferredTypes = if (wireTypes.contentEquals(inferredTypes)) wireTypes else inferredTypes.copyOf()
     private val values =
-        message.values.map {
+        arguments.map {
             when (it) {
                 is IntArray -> it.copyOf()
                 is Array<*> -> it.copyOf()

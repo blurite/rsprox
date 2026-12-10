@@ -13,7 +13,7 @@ internal object GameClientProtId {
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL: Int = 7
     const val IF_TEXT_CHANGE: Int = 8
     const val ADD_NEW_EMAIL_ADDRESS: Int = 9
-    const val UNNAMED_BATCH_80: Int = 10
+    const val PLUGIN_LIST: Int = 10
     const val FACE_SQUARE: Int = 11
     const val IF_BUTTOND_V2: Int = 12
     const val IF_BUTTONT_V2: Int = 13
@@ -134,5 +134,5 @@ internal object GameClientProtId {
     const val IF_VALUE_CHANGE_32: Int = 128
     const val MAP_BUILD_COMPLETE: Int = 129
     const val IF_BUTTON7_V2: Int = 130
-    const val UNNAMED_EVENT_92: Int = 131
+    const val PLUGIN_EVENT: Int = 131
 }

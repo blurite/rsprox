@@ -70,6 +70,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerUpdateType as OsrsPlayerUpdateType
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.RunClientScript as Rs3RunClientScript
 
 class RetainedServerPacketTest {
     @Test
@@ -725,7 +726,7 @@ class RetainedServerPacketTest {
         val transcriber = fixture.rs3Transcriber(monitor, state)
         fixture.enabled += PropertyFilter.RUNCLIENTSCRIPT
         assertTrue(transcriber.onTranscribeStart())
-        transcriber.runClientScript(RunClientScript(12, listOf(1)))
+        transcriber.runClientScript(Rs3RunClientScript(12, charArrayOf('i'), listOf(1)))
         transcriber.onTranscribeEnd()
         val entry = monitor.captured.single()
         val initial = fixture.view(entry, reveal = false)

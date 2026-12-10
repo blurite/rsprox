@@ -39,11 +39,11 @@ import net.rsprox.protocol.rs3.game.incoming.model.events.EventNativeMouseClick
 import net.rsprox.protocol.rs3.game.incoming.model.events.EventNativeMouseMove
 import net.rsprox.protocol.rs3.game.incoming.model.events.GameLogEvent
 import net.rsprox.protocol.rs3.game.incoming.model.events.PingStatistics
+import net.rsprox.protocol.rs3.game.incoming.model.events.PluginEvent
+import net.rsprox.protocol.rs3.game.incoming.model.events.PluginList
 import net.rsprox.protocol.rs3.game.incoming.model.events.SendPingReply
 import net.rsprox.protocol.rs3.game.incoming.model.events.SoundSongEnd
 import net.rsprox.protocol.rs3.game.incoming.model.events.TransmitVarVerifyId
-import net.rsprox.protocol.rs3.game.incoming.model.events.UnnamedBatch80
-import net.rsprox.protocol.rs3.game.incoming.model.events.UnnamedEvent92
 import net.rsprox.protocol.rs3.game.incoming.model.events.WindowStatus
 import net.rsprox.protocol.rs3.game.incoming.model.locs.OpLoc
 import net.rsprox.protocol.rs3.game.incoming.model.locs.OpLocT
@@ -180,9 +180,9 @@ public interface Rs3ClientPacketTranscriber {
 
     public fun gameLogEvent(message: GameLogEvent)
 
-    public fun unnamedBatch80(message: UnnamedBatch80)
+    public fun pluginList(message: PluginList)
 
-    public fun unnamedEvent92(message: UnnamedEvent92)
+    public fun pluginEvent(message: PluginEvent)
 
     public fun sendEmailValidationCode(message: SendEmailValidationCode)
 

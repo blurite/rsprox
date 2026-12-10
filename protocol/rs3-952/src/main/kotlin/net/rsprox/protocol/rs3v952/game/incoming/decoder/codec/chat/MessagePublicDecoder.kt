@@ -18,12 +18,13 @@ internal class MessagePublicDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): MessagePublic {
-        // Only the default 0/0 prefix is natively proven; retain both bytes without guessing their roles.
-        val colourAndEffect = List(2) { buffer.g1() }
+        val colour = buffer.g1()
+        val effect = buffer.g1()
         val message = buffer.readNativeHuffman(huffmanCodec)
         return MessagePublic(
-            colourAndEffect,
-            message,
+            colour = colour,
+            effect = effect,
+            message = message,
         )
     }
 }

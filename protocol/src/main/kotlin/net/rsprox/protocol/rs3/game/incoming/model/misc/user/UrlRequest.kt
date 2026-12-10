@@ -6,8 +6,9 @@ import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
 
 public data class UrlRequest(
     public val url: String,
-    public val textA: String,
-    public val textB: String,
+    public val target: String,
+    public val tracking: String,
+    /** Bit 0 opens a new window. Bit 1 uses the shim. */
     public val flags: Int,
 ) : IncomingGameMessage {
     override val category: ClientProtCategory

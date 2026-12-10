@@ -92,7 +92,7 @@ internal object GameClientProtId {
     const val OPPLAYER2: Int = 86
     const val MESSAGE_PUBLIC: Int = 87
     const val OPLOC6: Int = 88
-    const val UNNAMED_BATCH_80: Int = 89
+    const val PLUGIN_LIST: Int = 89
     const val OPLOC5: Int = 90
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL: Int = 91
     const val OPOBJ4_V2: Int = 92
@@ -134,5 +134,5 @@ internal object GameClientProtId {
     const val IF_VALUE_CHANGE_32: Int = 128
     const val CREATE_LOG_PROGRESS: Int = 129
     const val IF_BUTTON6_V2: Int = 130
-    const val UNNAMED_EVENT_92: Int = 131
+    const val PLUGIN_EVENT: Int = 131
 }

@@ -112,7 +112,7 @@ internal object GameClientProtId {
     const val WORLDLIST_FETCH: Int = 106
     const val OPOBJ1_V2: Int = 107
     const val EVENT_MOUSE_CLICK: Int = 108
-    const val UNNAMED_EVENT_92: Int = 109
+    const val PLUGIN_EVENT: Int = 109
     const val IF_BUTTON7_V2: Int = 110
     const val IF_BUTTON4_V2: Int = 111
     const val SEND_PING_REPLY: Int = 112
@@ -126,7 +126,7 @@ internal object GameClientProtId {
     const val OPLOC4: Int = 120
     const val OPPLAYER3: Int = 121
     const val OPNPCT_V2: Int = 122
-    const val UNNAMED_BATCH_80: Int = 123
+    const val PLUGIN_LIST: Int = 123
     const val CREATE_SUGGEST_NAMES: Int = 124
     const val IF_BUTTON10_V2: Int = 125
     const val OPOBJ3_V2: Int = 126

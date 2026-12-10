@@ -57,13 +57,13 @@ internal object GameClientProtId {
     const val OPPLAYER2: Int = 51
     const val CREATE_ACCOUNT: Int = 52
     const val OPPLAYER9: Int = 53
-    const val UNNAMED_BATCH_80: Int = 54
+    const val PLUGIN_LIST: Int = 54
     const val OPPLAYER4: Int = 55
     const val RESUME_P_COUNTDIALOG: Int = 56
     const val SOUND_SONGEND: Int = 57
     const val CHANGE_EMAIL_ADDRESS: Int = 58
     const val MESSAGE_QUICKCHAT_PUBLIC: Int = 59
-    const val UNNAMED_EVENT_92: Int = 60
+    const val PLUGIN_EVENT: Int = 60
     const val ADD_NEW_EMAIL_ADDRESS: Int = 61
     const val RESUME_P_LONGDIALOG: Int = 62
     const val IF_BUTTON1_V2: Int = 63

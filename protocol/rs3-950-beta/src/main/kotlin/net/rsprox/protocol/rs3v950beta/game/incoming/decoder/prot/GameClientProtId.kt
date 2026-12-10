@@ -83,7 +83,7 @@ internal object GameClientProtId {
     const val CUTSCENE2D_FINISHED: Int = 77
     const val MESSAGE_PUBLIC: Int = 78
     const val OPLOC1: Int = 79
-    const val UNNAMED_BATCH_80: Int = 80
+    const val PLUGIN_LIST: Int = 80
     const val OPOBJ5_V2: Int = 81
     const val MOVE_GAMECLICK: Int = 82
     const val UNNAMED_OPCODE_83: Int = 83
@@ -95,7 +95,7 @@ internal object GameClientProtId {
     const val OPPLAYER5: Int = 89
     const val RESUME_P_LONGDIALOG: Int = 90
     const val OPNPC6: Int = 91
-    const val UNNAMED_EVENT_92: Int = 92
+    const val PLUGIN_EVENT: Int = 92
     const val OPOBJ4_V2: Int = 93
     const val RESUME_P_CLANFORUMQFCDIALOG: Int = 94
     const val UNNAMED_OPCODE_95: Int = 95

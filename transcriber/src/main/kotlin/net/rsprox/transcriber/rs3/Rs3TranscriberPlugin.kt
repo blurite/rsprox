@@ -165,10 +165,10 @@ public class Rs3TranscriberPlugin(
                 pass(message, Rs3Transcriber::pingStatistics)
             name == "GAMELOGEVENT" ->
                 pass(message, Rs3Transcriber::gameLogEvent)
-            name == "UNNAMED_BATCH_80" ->
-                pass(message, Rs3Transcriber::unnamedBatch80)
-            name == "UNNAMED_EVENT_92" ->
-                pass(message, Rs3Transcriber::unnamedEvent92)
+            name == "PLUGIN_LIST" ->
+                pass(message, Rs3Transcriber::pluginList)
+            name == "PLUGIN_EVENT" ->
+                pass(message, Rs3Transcriber::pluginEvent)
             name == "SEND_EMAIL_VALIDATION_CODE" ->
                 pass(message, Rs3Transcriber::sendEmailValidationCode)
             name == "FRIENDLIST_DEL" ->

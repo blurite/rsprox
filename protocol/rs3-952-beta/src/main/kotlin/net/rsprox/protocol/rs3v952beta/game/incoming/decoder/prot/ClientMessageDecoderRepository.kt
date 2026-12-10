@@ -42,11 +42,11 @@ import net.rsprox.protocol.rs3v952beta.game.incoming.decoder.codec.events.EventN
 import net.rsprox.protocol.rs3v952beta.game.incoming.decoder.codec.events.EventNativeMouseMoveDecoder
 import net.rsprox.protocol.rs3v952beta.game.incoming.decoder.codec.events.GameLogEventDecoder
 import net.rsprox.protocol.rs3v952beta.game.incoming.decoder.codec.events.PingStatisticsDecoder
+import net.rsprox.protocol.rs3v952beta.game.incoming.decoder.codec.events.PluginEventDecoder
+import net.rsprox.protocol.rs3v952beta.game.incoming.decoder.codec.events.PluginListDecoder
 import net.rsprox.protocol.rs3v952beta.game.incoming.decoder.codec.events.SendPingReplyDecoder
 import net.rsprox.protocol.rs3v952beta.game.incoming.decoder.codec.events.SoundSongEndDecoder
 import net.rsprox.protocol.rs3v952beta.game.incoming.decoder.codec.events.TransmitVarVerifyIdDecoder
-import net.rsprox.protocol.rs3v952beta.game.incoming.decoder.codec.events.UnnamedBatch80Decoder
-import net.rsprox.protocol.rs3v952beta.game.incoming.decoder.codec.events.UnnamedEvent92Decoder
 import net.rsprox.protocol.rs3v952beta.game.incoming.decoder.codec.events.WindowStatusDecoder
 import net.rsprox.protocol.rs3v952beta.game.incoming.decoder.codec.locs.OpLocDecoder
 import net.rsprox.protocol.rs3v952beta.game.incoming.decoder.codec.locs.OpLocTDecoder
@@ -102,10 +102,34 @@ internal object ClientMessageDecoderRepository {
                 bind(If3ButtonDecoder(GameClientProt.IF_BUTTON8_V2, 8))
                 bind(If3ButtonDecoder(GameClientProt.IF_BUTTON9_V2, 9))
                 bind(If3ButtonDecoder(GameClientProt.IF_BUTTON10_V2, 10))
-                for (decoder in OpNpcDecoder.all()) bind(decoder)
-                for (decoder in OpLocDecoder.all()) bind(decoder)
-                for (decoder in OpObjDecoder.all()) bind(decoder)
-                for (decoder in OpPlayerDecoder.all()) bind(decoder)
+                bind(OpNpcDecoder(GameClientProt.OPNPC1, 1))
+                bind(OpNpcDecoder(GameClientProt.OPNPC2, 2))
+                bind(OpNpcDecoder(GameClientProt.OPNPC3, 3))
+                bind(OpNpcDecoder(GameClientProt.OPNPC4, 4))
+                bind(OpNpcDecoder(GameClientProt.OPNPC5, 5))
+                bind(OpNpcDecoder(GameClientProt.OPNPC6, 6))
+                bind(OpLocDecoder(GameClientProt.OPLOC1, 1))
+                bind(OpLocDecoder(GameClientProt.OPLOC2, 2))
+                bind(OpLocDecoder(GameClientProt.OPLOC3, 3))
+                bind(OpLocDecoder(GameClientProt.OPLOC4, 4))
+                bind(OpLocDecoder(GameClientProt.OPLOC5, 5))
+                bind(OpLocDecoder(GameClientProt.OPLOC6, 6))
+                bind(OpObjDecoder(GameClientProt.OPOBJ1_V2, 1))
+                bind(OpObjDecoder(GameClientProt.OPOBJ2_V2, 2))
+                bind(OpObjDecoder(GameClientProt.OPOBJ3_V2, 3))
+                bind(OpObjDecoder(GameClientProt.OPOBJ4_V2, 4))
+                bind(OpObjDecoder(GameClientProt.OPOBJ5_V2, 5))
+                bind(OpObjDecoder(GameClientProt.OPOBJ6_V2, 6))
+                bind(OpPlayerDecoder(GameClientProt.OPPLAYER1, 1))
+                bind(OpPlayerDecoder(GameClientProt.OPPLAYER2, 2))
+                bind(OpPlayerDecoder(GameClientProt.OPPLAYER3, 3))
+                bind(OpPlayerDecoder(GameClientProt.OPPLAYER4, 4))
+                bind(OpPlayerDecoder(GameClientProt.OPPLAYER5, 5))
+                bind(OpPlayerDecoder(GameClientProt.OPPLAYER6, 6))
+                bind(OpPlayerDecoder(GameClientProt.OPPLAYER7, 7))
+                bind(OpPlayerDecoder(GameClientProt.OPPLAYER8, 8))
+                bind(OpPlayerDecoder(GameClientProt.OPPLAYER9, 9))
+                bind(OpPlayerDecoder(GameClientProt.OPPLAYER10, 10))
                 bind(EventAppletFocusDecoder(GameClientProt.EVENT_APPLET_FOCUS))
                 bind(EventNativeMouseClickDecoder(GameClientProt.EVENT_NATIVE_MOUSE_CLICK))
                 bind(MoveGameClickDecoder(GameClientProt.MOVE_GAMECLICK))
@@ -149,8 +173,8 @@ internal object ClientMessageDecoderRepository {
                 bind(TransmitVarVerifyIdDecoder(GameClientProt.TRANSMITVAR_VERIFYID))
                 bind(PingStatisticsDecoder(GameClientProt.PING_STATISTICS))
                 bind(GameLogEventDecoder(GameClientProt.GAMELOGEVENT))
-                bind(UnnamedBatch80Decoder(GameClientProt.UNNAMED_BATCH_80))
-                bind(UnnamedEvent92Decoder(GameClientProt.UNNAMED_EVENT_92))
+                bind(PluginListDecoder(GameClientProt.PLUGIN_LIST))
+                bind(PluginEventDecoder(GameClientProt.PLUGIN_EVENT))
                 bind(SendEmailValidationCodeDecoder(GameClientProt.SEND_EMAIL_VALIDATION_CODE))
                 bind(FriendListDelDecoder(GameClientProt.FRIENDLIST_DEL))
                 bind(ClanKickUserDecoder(GameClientProt.CLAN_KICKUSER))
