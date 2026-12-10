@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v951.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedId
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfOpenSubActivePlayer
 import net.rsprox.protocol.rs3v951.game.outgoing.decoder.prot.GameServerProt
@@ -20,12 +21,12 @@ internal class IfOpenSubActivePlayerDecoder : ProxyMessageDecoder<IfOpenSubActiv
         val reserved1 = List(12) { buffer.g1() }
         val playerIndex = buffer.g2Alt2()
         val layer = buffer.g1Alt3()
-        val componentHash = buffer.g4().toLong() and 0xFFFF_FFFFL
+        val destinationCombinedId = buffer.gCombinedId()
         return IfOpenSubActivePlayer(
             legacyWord0 = null,
             legacyWord1 = null,
             playerIndex = playerIndex,
-            componentHash = componentHash,
+            destinationCombinedId = destinationCombinedId,
             legacyWord2 = null,
             legacyWord3 = null,
             childId = childId,

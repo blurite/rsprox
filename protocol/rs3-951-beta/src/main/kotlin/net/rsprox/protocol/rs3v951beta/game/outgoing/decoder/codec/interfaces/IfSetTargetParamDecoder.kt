@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedIdAlt2
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetTargetParam
 import net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.prot.GameServerProt
@@ -17,9 +18,9 @@ internal class IfSetTargetParamDecoder : ProxyMessageDecoder<IfSetTargetParam> {
         val fromSlot = buffer.g2().let { if (it == 65535) -1 else it }
         val toSlot = buffer.g2Alt2().let { if (it == 65535) -1 else it }
         val targetParam = buffer.g2Alt2()
-        val componentHash = buffer.g4Alt2().toLong() and 0xFFFF_FFFFL
+        val combinedId = buffer.gCombinedIdAlt2()
         return IfSetTargetParam(
-            componentHash,
+            combinedId,
             targetParam,
             fromSlot,
             toSlot,

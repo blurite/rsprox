@@ -1,5 +1,6 @@
 package net.rsprox.transcriber.rs3.state
 
+import net.rsprot.protocol.util.CombinedId
 import net.rsprox.cache.api.rs3.Rs3PacketDefinitions
 import net.rsprox.cache.api.type.ClientScriptDefinitionProvider
 import net.rsprox.shared.property.ChildProperty
@@ -16,7 +17,7 @@ public class Rs3SessionState(
 
     public var localPlayerIndex: Int = -1
     public var toplevelInterface: Int = -1
-    private val openInterfaces: MutableMap<Long, Int> = mutableMapOf()
+    private val openInterfaces: MutableMap<CombinedId, Int> = mutableMapOf()
 
     internal val telemetry: Rs3TelemetryGrid = Rs3TelemetryGrid()
 
@@ -60,24 +61,24 @@ public class Rs3SessionState(
 
     public fun openInterface(
         id: Int,
-        com: Long,
+        com: CombinedId,
     ) {
         this.openInterfaces[com] = id
     }
 
-    public fun closeInterface(com: Long) {
+    public fun closeInterface(com: CombinedId) {
         this.openInterfaces.remove(com)
     }
 
     public fun moveInterface(
-        sourceCom: Long,
-        destCom: Long,
+        sourceCom: CombinedId,
+        destCom: CombinedId,
     ) {
         val opened = this.openInterfaces.remove(sourceCom) ?: return
         this.openInterfaces[destCom] = opened
     }
 
-    public fun getOpenInterface(com: Long): Int? {
+    public fun getOpenInterface(com: CombinedId): Int? {
         return this.openInterfaces[com]
     }
 

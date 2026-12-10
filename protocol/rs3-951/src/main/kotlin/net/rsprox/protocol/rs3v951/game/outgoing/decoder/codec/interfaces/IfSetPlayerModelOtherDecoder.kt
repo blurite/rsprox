@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v951.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedId
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetPlayerModelOther
 import net.rsprox.protocol.rs3v951.game.outgoing.decoder.prot.GameServerProt
@@ -14,13 +15,13 @@ internal class IfSetPlayerModelOtherDecoder : ProxyMessageDecoder<IfSetPlayerMod
         buffer: JagByteBuf,
         session: Session,
     ): IfSetPlayerModelOther {
-        val componentHash = buffer.g4().toLong() and 0xFFFF_FFFFL
+        val combinedId = buffer.gCombinedId()
         val playerIndex = buffer.g2()
         val appearanceHash = buffer.g4Alt2()
         return IfSetPlayerModelOther(
             appearanceHash,
             playerIndex,
-            componentHash,
+            combinedId,
         )
     }
 }

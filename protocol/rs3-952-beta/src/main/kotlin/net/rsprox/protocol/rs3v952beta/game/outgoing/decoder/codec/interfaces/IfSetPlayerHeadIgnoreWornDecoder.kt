@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedId
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetPlayerHeadIgnoreWorn
 import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.prot.GameServerProt
@@ -14,7 +15,7 @@ internal class IfSetPlayerHeadIgnoreWornDecoder : ProxyMessageDecoder<IfSetPlaye
         buffer: JagByteBuf,
         session: Session,
     ): IfSetPlayerHeadIgnoreWorn {
-        val componentHash = buffer.g4().toLong() and 0xFFFF_FFFFL
+        val combinedId = buffer.gCombinedId()
         val kitHigh = buffer.g2Alt1()
         val kitExtra = buffer.g2Alt3()
         val kitLow = buffer.g2Alt2()
@@ -22,7 +23,7 @@ internal class IfSetPlayerHeadIgnoreWornDecoder : ProxyMessageDecoder<IfSetPlaye
             kitLow,
             kitExtra,
             kitHigh,
-            componentHash,
+            combinedId,
         )
     }
 }

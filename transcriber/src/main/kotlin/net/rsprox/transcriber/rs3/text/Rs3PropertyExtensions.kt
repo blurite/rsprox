@@ -1,5 +1,6 @@
 package net.rsprox.transcriber.rs3.text
 
+import net.rsprot.protocol.util.CombinedId
 import net.rsprox.cache.api.rs3.Rs3Gameval
 import net.rsprox.protocol.common.CoordGrid
 import net.rsprox.shared.ScriptVarType
@@ -15,10 +16,14 @@ internal fun Property.component(
     name: String,
     packed: Int,
 ): ScriptVarTypeProperty<*> {
-    return com(name, packed ushr 16, packed and 0xFFFF)
+    return component(name, CombinedId(packed))
 }
 
-internal fun Property.gameval(name: String, type: Rs3Gameval, id: Int) {
+internal fun Property.gameval(
+    name: String,
+    type: Rs3Gameval,
+    id: Int,
+) {
     child(Rs3GamevalProperty(name, type, id))
 }
 
@@ -28,9 +33,9 @@ internal fun Property.cursor(id: Int) {
 
 internal fun Property.component(
     name: String,
-    packed: Long,
+    combinedId: CombinedId,
 ): ScriptVarTypeProperty<*> {
-    return component(name, packed.toInt())
+    return com(name, combinedId.interfaceId, combinedId.componentId)
 }
 
 internal fun Property.coordGrid(

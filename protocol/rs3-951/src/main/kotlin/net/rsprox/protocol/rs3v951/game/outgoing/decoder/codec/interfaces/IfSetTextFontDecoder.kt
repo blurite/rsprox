@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v951.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedId
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetTextFont
 import net.rsprox.protocol.rs3v951.game.outgoing.decoder.prot.GameServerProt
@@ -15,9 +16,9 @@ internal class IfSetTextFontDecoder : ProxyMessageDecoder<IfSetTextFont> {
         session: Session,
     ): IfSetTextFont {
         val fontId = buffer.g4()
-        val componentHash = buffer.g4().toLong() and 0xFFFF_FFFFL
+        val combinedId = buffer.gCombinedId()
         return IfSetTextFont(
-            componentHash,
+            combinedId,
             fontId,
         )
     }

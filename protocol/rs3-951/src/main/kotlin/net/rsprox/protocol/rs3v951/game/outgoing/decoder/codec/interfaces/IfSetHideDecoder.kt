@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v951.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedIdAlt3
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetHide
 import net.rsprox.protocol.rs3v951.game.outgoing.decoder.prot.GameServerProt
@@ -15,9 +16,9 @@ internal class IfSetHideDecoder : ProxyMessageDecoder<IfSetHide> {
         session: Session,
     ): IfSetHide {
         val hidden = buffer.g1Alt3() == 1
-        val componentHash = buffer.g4Alt3().toLong() and 0xFFFF_FFFFL
+        val combinedId = buffer.gCombinedIdAlt3()
         return IfSetHide(
-            componentHash,
+            combinedId,
             hidden,
         )
     }

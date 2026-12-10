@@ -1,9 +1,10 @@
 package net.rsprox.protocol.rs3.game.outgoing.model.interfaces
 
+import net.rsprot.protocol.util.CombinedId
 import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
 
 public data class IfOpenSub(
-    public val componentHash: Long,
+    public val destinationCombinedId: CombinedId,
     public val childId: Int,
     public val layer: Int,
     public val legacyWord0: Int? = null,

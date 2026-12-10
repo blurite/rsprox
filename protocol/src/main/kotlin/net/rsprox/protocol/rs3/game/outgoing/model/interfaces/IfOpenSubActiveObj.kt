@@ -1,9 +1,10 @@
 package net.rsprox.protocol.rs3.game.outgoing.model.interfaces
 
+import net.rsprot.protocol.util.CombinedId
 import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
 
 public class IfOpenSubActiveObj(
-    public val componentHash: Long,
+    public val destinationCombinedId: CombinedId,
     public val childId: Int,
     public val objId: Int,
     public val layer: Int,
@@ -21,7 +22,7 @@ public class IfOpenSubActiveObj(
 
         other as IfOpenSubActiveObj
 
-        if (componentHash != other.componentHash) return false
+        if (destinationCombinedId != other.destinationCombinedId) return false
         if (childId != other.childId) return false
         if (objId != other.objId) return false
         if (layer != other.layer) return false
@@ -37,7 +38,7 @@ public class IfOpenSubActiveObj(
     }
 
     override fun hashCode(): Int {
-        var result = componentHash.hashCode()
+        var result = destinationCombinedId.hashCode()
         result = 31 * result + childId
         result = 31 * result + objId
         result = 31 * result + layer
@@ -51,7 +52,7 @@ public class IfOpenSubActiveObj(
     }
 
     override fun toString(): String {
-        return "IfOpenSubActiveObj(componentHash=$componentHash, childId=$childId, objId=$objId, " +
+        return "IfOpenSubActiveObj(destinationCombinedId=$destinationCombinedId, childId=$childId, objId=$objId, " +
             "layer=$layer, coord=$coord, extra1=$extra1, extra2=$extra2, extra3=$extra3, extra4=$extra4, reserved=$reserved)"
     }
 }

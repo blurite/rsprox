@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedIdAlt1
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfMoveSub
 import net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.prot.GameServerProt
@@ -14,11 +15,11 @@ internal class IfMoveSubDecoder : ProxyMessageDecoder<IfMoveSub> {
         buffer: JagByteBuf,
         session: Session,
     ): IfMoveSub {
-        val source = buffer.g4Alt1().toLong() and 0xFFFF_FFFFL
-        val destination = buffer.g4Alt1().toLong() and 0xFFFF_FFFFL
+        val sourceCombinedId = buffer.gCombinedIdAlt1()
+        val destinationCombinedId = buffer.gCombinedIdAlt1()
         return IfMoveSub(
-            destination,
-            source,
+            sourceCombinedId = sourceCombinedId,
+            destinationCombinedId = destinationCombinedId,
         )
     }
 }

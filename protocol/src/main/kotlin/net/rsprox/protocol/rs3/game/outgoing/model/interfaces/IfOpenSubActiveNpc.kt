@@ -1,5 +1,6 @@
 package net.rsprox.protocol.rs3.game.outgoing.model.interfaces
 
+import net.rsprot.protocol.util.CombinedId
 import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
 
 public data class IfOpenSubActiveNpc(
@@ -7,7 +8,7 @@ public data class IfOpenSubActiveNpc(
     public val npcIndex: Int,
     public val childId: Int,
     public val legacyWord1: Int?,
-    public val componentHash: Long,
+    public val destinationCombinedId: CombinedId,
     public val legacyWord2: Int?,
     public val legacyWord3: Int?,
     public val layer: Int,

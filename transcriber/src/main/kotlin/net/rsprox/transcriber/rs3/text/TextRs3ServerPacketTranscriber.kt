@@ -621,7 +621,7 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifOpenSubActivePlayer(message: IfOpenSubActivePlayer) {
         if (!includePacket(PropertyFilter.IF_OPENSUB)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.destinationCombinedId)
         root.int("playerindex", message.playerIndex)
         root.scriptVarType("id", ScriptVarType.INTERFACE, message.childId)
         root.ifType(message.layer)
@@ -633,7 +633,7 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifOpenSubActiveNpc(message: IfOpenSubActiveNpc) {
         if (!includePacket(PropertyFilter.IF_OPENSUB)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.destinationCombinedId)
         root.int("npcindex", message.npcIndex)
         root.scriptVarType("id", ScriptVarType.INTERFACE, message.childId)
         root.ifType(message.layer)
@@ -657,7 +657,7 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifOpenSub(message: IfOpenSub) {
         if (!includePacket(PropertyFilter.IF_OPENSUB)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.destinationCombinedId)
         root.scriptVarType("id", ScriptVarType.INTERFACE, message.childId)
         root.ifType(message.layer)
         root.xteas(message.legacyWord0, message.legacyWord1, message.legacyWord2, message.legacyWord3)
@@ -668,8 +668,8 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifCloseSub(message: IfCloseSub) {
         if (!includePacket(PropertyFilter.IF_CLOSESUB)) return omit()
-        root.component("com", message.parentComponentHash)
-        val interfaceId = sessionState.getOpenInterface(message.parentComponentHash)
+        root.component("com", message.combinedId)
+        val interfaceId = sessionState.getOpenInterface(message.combinedId)
         if (interfaceId != null) {
             root.scriptVarType("id", ScriptVarType.INTERFACE, interfaceId)
         }
@@ -677,7 +677,7 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifSetHide(message: IfSetHide) {
         if (!includePacket(PropertyFilter.IF_SETHIDE)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.boolean("hide", message.hidden)
     }
 
@@ -1504,31 +1504,31 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifSetNpcHead(message: IfSetNpcHead) {
         if (!includePacket(PropertyFilter.IF_SETNPCHEAD)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.scriptVarType("id", ScriptVarType.NPC, message.npcId)
     }
 
     override fun ifSetPlayerHead(message: IfSetPlayerHead) {
         if (!includePacket(PropertyFilter.IF_SETPLAYERHEAD)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
     }
 
     override fun ifSetText(message: IfSetText) {
         if (!includePacket(PropertyFilter.IF_SETTEXT)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.string("text", message.text)
     }
 
     override fun ifSetObject(message: IfSetObject) {
         if (!includePacket(PropertyFilter.IF_SETOBJECT)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.scriptVarType("id", ScriptVarType.OBJ, message.objId)
         root.int("zoomorcount", message.count)
     }
 
     override fun ifOpenSubActiveObj(message: IfOpenSubActiveObj) {
         if (!includePacket(PropertyFilter.IF_OPENSUB)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.destinationCombinedId)
         root.scriptVarType("id", ScriptVarType.INTERFACE, message.childId)
         root.scriptVarType("obj", ScriptVarType.OBJ, message.objId)
         root.ifType(message.layer)
@@ -1541,7 +1541,7 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifOpenSubActiveLoc(message: IfOpenSubActiveLoc) {
         if (!includePacket(PropertyFilter.IF_OPENSUB)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.destinationCombinedId)
         root.scriptVarType("id", ScriptVarType.INTERFACE, message.childId)
         root.scriptVarType("loc", ScriptVarType.LOC, message.locId)
         root.scriptVarType("shape", ScriptVarType.LOC_SHAPE, message.shape)
@@ -1556,43 +1556,43 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifSetModel(message: IfSetModel) {
         if (!includePacket(PropertyFilter.IF_SETMODEL)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.scriptVarType("id", ScriptVarType.MODEL, message.modelId)
     }
 
     override fun ifSetPosition(message: IfSetPosition) {
         if (!includePacket(PropertyFilter.IF_SETPOSITION)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.int("x", message.x)
         root.int("y", message.y)
     }
 
     override fun ifSetAnim(message: IfSetAnim) {
         if (!includePacket(PropertyFilter.IF_SETANIM)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.scriptVarType("id", ScriptVarType.SEQ, message.animId)
     }
 
     override fun ifSetColour(message: IfSetColour) {
         if (!includePacket(PropertyFilter.IF_SETCOLOUR)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.scriptVarType("colour", ScriptVarType.COLOUR, message.packedColor)
     }
 
     override fun ifSetScrollPos(message: IfSetScrollPos) {
         if (!includePacket(PropertyFilter.IF_SETSCROLLPOS)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.int("scrollpos", message.scrollPos)
     }
 
     override fun ifSetPlayerModelSelf(message: IfSetPlayerModelSelf) {
         if (!includePacket(PropertyFilter.IF_SETPLAYERMODEL)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
     }
 
     override fun ifSetTargetParam(message: IfSetTargetParam) {
         if (!includePacket(PropertyFilter.IF_SETEVENTS)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.gameval("targetparam", Rs3Gameval.PARAM, message.targetParam)
         root.int("fromslot", if (message.fromSlot == 65535) -1 else message.fromSlot)
         root.int("toslot", if (message.toSlot == 65535) -1 else message.toSlot)
@@ -1600,7 +1600,7 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifSetEvents(message: IfSetEvents) {
         if (!includePacket(PropertyFilter.IF_SETEVENTS)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.int("start", if (message.fromSlot == 65535) -1 else message.fromSlot)
         root.int("end", if (message.toSlot == 65535) -1 else message.toSlot)
         root.any("events", Rs3InterfaceEvents.list(message.settings).toString())
@@ -1649,7 +1649,7 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifSetPlayerHeadIgnoreWorn(message: IfSetPlayerHeadIgnoreWorn) {
         if (!includePacket(PropertyFilter.IF_SETPLAYERHEAD)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.int("kitlow", message.kitLow)
         root.int("kitextra", message.kitExtra)
         root.int("kithigh", message.kitHigh)
@@ -1657,21 +1657,21 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifSetPlayerHeadOther(message: IfSetPlayerHeadOther) {
         if (!includePacket(PropertyFilter.IF_SETPLAYERHEAD)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.int("appearancehash", message.appearanceHash)
         root.int("playerindex", message.playerIndex)
     }
 
     override fun ifSetPlayerModelOther(message: IfSetPlayerModelOther) {
         if (!includePacket(PropertyFilter.IF_SETPLAYERMODEL)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.int("appearancehash", message.appearanceHash)
         root.int("playerindex", message.playerIndex)
     }
 
     override fun ifSetAngle(message: IfSetAngle) {
         if (!includePacket(PropertyFilter.IF_SETANGLE)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.int("angle0", message.angle0)
         root.int("angle1", message.angle1)
         root.int("zoom", message.zoom)
@@ -1679,31 +1679,31 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifSetTextAntiMacro(message: IfSetTextAntiMacro) {
         if (!includePacket(PropertyFilter.IF_SETTEXTANTIMACRO)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.boolean("enabled", message.enabled)
     }
 
     override fun ifSetClickMask(message: IfSetClickMask) {
         if (!includePacket(PropertyFilter.IF_SETCLICKMASK)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.boolean("enabled", message.enabled)
     }
 
     override fun ifSetTextFont(message: IfSetTextFont) {
         if (!includePacket(PropertyFilter.IF_SETTEXTFONT)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.scriptVarType("font", ScriptVarType.FONTMETRICS, message.fontId)
     }
 
     override fun ifSetGraphic(message: IfSetGraphic) {
         if (!includePacket(PropertyFilter.IF_SETGRAPHIC)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.scriptVarType("graphic", ScriptVarType.GRAPHIC, message.graphicId)
     }
 
     override fun ifSetRecol(message: IfSetRecol) {
         if (!includePacket(PropertyFilter.IF_SETRECOL)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.int("index", message.index)
         root.int("source", message.source)
         root.int("destination", message.destination)
@@ -1711,7 +1711,7 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifSetRetex(message: IfSetRetex) {
         if (!includePacket(PropertyFilter.IF_SETRETEX)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.int("index", message.index)
         root.scriptVarType("source", ScriptVarType.MATERIAL, message.source)
         root.scriptVarType("destination", ScriptVarType.MATERIAL, message.destination)
@@ -1719,22 +1719,22 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifMoveSub(message: IfMoveSub) {
         if (!includePacket(PropertyFilter.IF_MOVESUB)) return omit()
-        root.component("sourcecom", message.source)
-        root.component("destcom", message.destination)
-        sessionState.getOpenInterface(message.source)?.let {
+        root.component("sourcecom", message.sourceCombinedId)
+        root.component("destcom", message.destinationCombinedId)
+        sessionState.getOpenInterface(message.sourceCombinedId)?.let {
             root.scriptVarType("id", ScriptVarType.INTERFACE, it)
         }
     }
 
     override fun ifSetHttpImage(message: IfSetHttpImage) {
         if (!includePacket(PropertyFilter.IF_SET_HTTP_IMAGE)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.int("imageid", message.imageId)
     }
 
     override fun ifSetObjectLongV2(message: IfSetObjectLongV2) {
         if (!includePacket(PropertyFilter.IF_SETOBJECT)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.scriptVarType("id", ScriptVarType.OBJ, message.objId)
         root.long("zoomorcount", message.quantity)
     }
@@ -2002,13 +2002,13 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifSetPlayerModelSnapshot(message: IfSetPlayerModelSnapshot) {
         if (!includePacket(PropertyFilter.IF_SETPLAYERMODEL)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.int("snapshotslot", message.snapshotSlot)
     }
 
     override fun ifSetPlayerHeadSnapshot(message: IfSetPlayerHeadSnapshot) {
         if (!includePacket(PropertyFilter.IF_SETPLAYERHEAD)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.int("snapshotslot", message.snapshotSlot)
     }
 

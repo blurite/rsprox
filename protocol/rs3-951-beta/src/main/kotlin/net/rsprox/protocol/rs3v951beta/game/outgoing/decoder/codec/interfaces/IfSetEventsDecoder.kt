@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedIdAlt3
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetEvents
 import net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.prot.GameServerProt
@@ -15,11 +16,11 @@ internal class IfSetEventsDecoder : ProxyMessageDecoder<IfSetEvents> {
         session: Session,
     ): IfSetEvents {
         val fromSlot = buffer.g2Alt1().let { if (it == 65535) -1 else it }
-        val componentHash = buffer.g4Alt3().toLong() and 0xFFFF_FFFFL
+        val combinedId = buffer.gCombinedIdAlt3()
         val settings = buffer.g4Alt2()
         val toSlot = buffer.g2Alt1().let { if (it == 65535) -1 else it }
         return IfSetEvents(
-            componentHash,
+            combinedId,
             fromSlot,
             toSlot,
             settings,

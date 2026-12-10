@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedIdAlt2
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetColour
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.prot.GameServerProt
@@ -14,10 +15,10 @@ internal class IfSetColourDecoder : ProxyMessageDecoder<IfSetColour> {
         buffer: JagByteBuf,
         session: Session,
     ): IfSetColour {
-        val componentHash = buffer.g4Alt2().toLong() and 0xFFFFFFFFL
+        val combinedId = buffer.gCombinedIdAlt2()
         val packedColor = buffer.g2Alt2()
         return IfSetColour(
-            componentHash,
+            combinedId,
             packedColor,
         )
     }

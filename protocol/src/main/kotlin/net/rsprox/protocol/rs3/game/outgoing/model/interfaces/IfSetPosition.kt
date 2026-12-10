@@ -1,9 +1,10 @@
 package net.rsprox.protocol.rs3.game.outgoing.model.interfaces
 
+import net.rsprot.protocol.util.CombinedId
 import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
 
 public class IfSetPosition(
-    public val componentHash: Long,
+    public val combinedId: CombinedId,
     public val x: Int,
     public val y: Int,
 ) : IncomingServerGameMessage {
@@ -13,7 +14,7 @@ public class IfSetPosition(
 
         other as IfSetPosition
 
-        if (componentHash != other.componentHash) return false
+        if (combinedId != other.combinedId) return false
         if (x != other.x) return false
         if (y != other.y) return false
 
@@ -21,13 +22,13 @@ public class IfSetPosition(
     }
 
     override fun hashCode(): Int {
-        var result = componentHash.hashCode()
+        var result = combinedId.hashCode()
         result = 31 * result + x
         result = 31 * result + y
         return result
     }
 
     override fun toString(): String {
-        return "IfSetPosition(componentHash=$componentHash, x=$x, y=$y)"
+        return "IfSetPosition(combinedId=$combinedId, x=$x, y=$y)"
     }
 }

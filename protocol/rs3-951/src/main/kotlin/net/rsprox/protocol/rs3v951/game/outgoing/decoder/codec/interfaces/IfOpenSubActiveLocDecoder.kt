@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v951.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedIdAlt3
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfOpenSubActiveLoc
 import net.rsprox.protocol.rs3v951.game.outgoing.decoder.prot.GameServerProt
@@ -15,7 +16,7 @@ internal class IfOpenSubActiveLocDecoder : ProxyMessageDecoder<IfOpenSubActiveLo
         session: Session,
     ): IfOpenSubActiveLoc {
         val childId = buffer.g2Alt1()
-        val componentHash = buffer.g4Alt3().toLong() and 0xFFFF_FFFFL
+        val destinationCombinedId = buffer.gCombinedIdAlt3()
         val reserved0 = List(8) { buffer.g1() }
         val rawShapeRot = buffer.g1Alt2()
         require(rawShapeRot and 0x80 == 0) { "Extended location transforms do not fit the fixed packet" }
@@ -27,7 +28,7 @@ internal class IfOpenSubActiveLocDecoder : ProxyMessageDecoder<IfOpenSubActiveLo
         val layer = buffer.g1()
         val reserved2 = List(4) { buffer.g1() }
         return IfOpenSubActiveLoc(
-            componentHash = componentHash,
+            destinationCombinedId = destinationCombinedId,
             locId = locId,
             childId = childId,
             layer = layer,

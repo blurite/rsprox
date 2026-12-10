@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedIdAlt3
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfOpenSubActiveObj
 import net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.prot.GameServerProt
@@ -17,13 +18,13 @@ internal class IfOpenSubActiveObjDecoder : ProxyMessageDecoder<IfOpenSubActiveOb
         // The native handler skips these fixed spans; preserve bytes without inventing XTEA transforms.
         val objId = buffer.g3Alt1()
         val layer = buffer.g1Alt3()
-        val componentHash = buffer.g4Alt3().toLong() and 0xFFFF_FFFFL
+        val destinationCombinedId = buffer.gCombinedIdAlt3()
         val reserved0 = List(12) { buffer.g1() }
         val coord = buffer.g4Alt2()
         val reserved1 = List(4) { buffer.g1() }
         val childId = buffer.g2Alt3()
         return IfOpenSubActiveObj(
-            componentHash = componentHash,
+            destinationCombinedId = destinationCombinedId,
             childId = childId,
             objId = objId,
             layer = layer,

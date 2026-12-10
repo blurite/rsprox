@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v951.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedId
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetPosition
 import net.rsprox.protocol.rs3v951.game.outgoing.decoder.prot.GameServerProt
@@ -15,10 +16,10 @@ internal class IfSetPositionDecoder : ProxyMessageDecoder<IfSetPosition> {
         session: Session,
     ): IfSetPosition {
         val x = buffer.g2sAlt3()
-        val componentHash = buffer.g4().toLong() and 0xFFFF_FFFFL
+        val combinedId = buffer.gCombinedId()
         val y = buffer.g2sAlt3()
         return IfSetPosition(
-            componentHash,
+            combinedId,
             x,
             y,
         )

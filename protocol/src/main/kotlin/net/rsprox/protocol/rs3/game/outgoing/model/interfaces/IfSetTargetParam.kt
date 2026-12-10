@@ -1,9 +1,10 @@
 package net.rsprox.protocol.rs3.game.outgoing.model.interfaces
 
+import net.rsprot.protocol.util.CombinedId
 import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
 
 public class IfSetTargetParam(
-    public val componentHash: Long,
+    public val combinedId: CombinedId,
     public val targetParam: Int,
     public val fromSlot: Int,
     public val toSlot: Int,
@@ -14,7 +15,7 @@ public class IfSetTargetParam(
 
         other as IfSetTargetParam
 
-        if (componentHash != other.componentHash) return false
+        if (combinedId != other.combinedId) return false
         if (targetParam != other.targetParam) return false
         if (fromSlot != other.fromSlot) return false
         if (toSlot != other.toSlot) return false
@@ -23,7 +24,7 @@ public class IfSetTargetParam(
     }
 
     override fun hashCode(): Int {
-        var result = componentHash.hashCode()
+        var result = combinedId.hashCode()
         result = 31 * result + targetParam
         result = 31 * result + fromSlot
         result = 31 * result + toSlot
@@ -31,7 +32,7 @@ public class IfSetTargetParam(
     }
 
     override fun toString(): String {
-        return "IfSetTargetParam(componentHash=$componentHash, targetParam=$targetParam, " +
+        return "IfSetTargetParam(combinedId=$combinedId, targetParam=$targetParam, " +
             "fromSlot=$fromSlot, toSlot=$toSlot)"
     }
 }

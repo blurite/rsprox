@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedId
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfCloseSub
 import net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.prot.GameServerProt
@@ -14,7 +15,7 @@ internal class IfCloseSubDecoder : ProxyMessageDecoder<IfCloseSub> {
         buffer: JagByteBuf,
         session: Session,
     ): IfCloseSub {
-        val parentComponentHash = buffer.g4().toLong() and 0xFFFFFFFFL
-        return IfCloseSub(parentComponentHash)
+        val combinedId = buffer.gCombinedId()
+        return IfCloseSub(combinedId)
     }
 }

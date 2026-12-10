@@ -1,9 +1,10 @@
 package net.rsprox.protocol.rs3.game.outgoing.model.interfaces
 
+import net.rsprot.protocol.util.CombinedId
 import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
 
 public class IfSetScrollPos(
-    public val componentHash: Long,
+    public val combinedId: CombinedId,
     public val scrollPos: Int,
 ) : IncomingServerGameMessage {
     override fun equals(other: Any?): Boolean {
@@ -12,19 +13,19 @@ public class IfSetScrollPos(
 
         other as IfSetScrollPos
 
-        if (componentHash != other.componentHash) return false
+        if (combinedId != other.combinedId) return false
         if (scrollPos != other.scrollPos) return false
 
         return true
     }
 
     override fun hashCode(): Int {
-        var result = componentHash.hashCode()
+        var result = combinedId.hashCode()
         result = 31 * result + scrollPos
         return result
     }
 
     override fun toString(): String {
-        return "IfSetScrollPos(componentHash=$componentHash, scrollPos=$scrollPos)"
+        return "IfSetScrollPos(combinedId=$combinedId, scrollPos=$scrollPos)"
     }
 }
