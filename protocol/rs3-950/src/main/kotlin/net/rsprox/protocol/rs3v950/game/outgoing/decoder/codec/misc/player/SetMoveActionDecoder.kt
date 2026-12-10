@@ -4,6 +4,7 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.common.g2OrMinusOne
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.SetMoveAction
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
@@ -19,7 +20,7 @@ internal class SetMoveActionDecoder : ProxyMessageDecoder<SetMoveAction> {
         val length = buffer.readableBytes()
         require(length == 0 || length in 2..255) { "Invalid move-action payload length: $length" }
         val action = if (length >= 3) buffer.gjstr() else null
-        val cursor = if (length == 0) -1 else buffer.g2().let { if (it == 65535) -1 else it }
+        val cursor = if (length == 0) -1 else buffer.g2OrMinusOne()
         return SetMoveAction(
             action,
             cursor,

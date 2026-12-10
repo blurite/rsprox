@@ -3,6 +3,7 @@ package net.rsprox.protocol.rs3v951.game.outgoing.decoder.codec.specific
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.common.unsignedByteOrMinusOne
 import net.rsprox.protocol.rs3.game.outgoing.model.specific.ProjAnimSpecific
 import net.rsprox.protocol.rs3v951.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
@@ -22,7 +23,7 @@ internal class ProjAnimSpecificDecoder : ProxyMessageDecoder<ProjAnimSpecific> {
         val source = buffer.g3()
         val startZ = buffer.g2Alt1()
         val id = buffer.g2Alt2()
-        val angle = buffer.g1Alt1().let { if (it == 255) -1 else it }
+        val angle = buffer.g1Alt1().unsignedByteOrMinusOne()
         val startX = buffer.g2Alt3()
         val deltaZ = buffer.g1Alt2().toByte().toInt()
         val startHeight = buffer.g1Alt3().toByte().toInt()

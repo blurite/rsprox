@@ -20,15 +20,15 @@ internal class ClanChannelFullDecoder : ProxyMessageDecoder<ClanChannelFull> {
         val channelIndex = buffer.g1s()
         if (!buffer.isReadable) return ClanChannelFull(channelIndex, null)
         val flags = buffer.g1()
-        val version = if (flags and 4 != 0) buffer.g1() else 2
-        val discardedKey = buffer.g8()
+        val version = if (flags and EXPLICIT_VERSION_FLAG != 0) buffer.g1() else DEFAULT_VERSION
+        val clanHash = buffer.g8()
         val updateNumber = buffer.g8()
         val name = buffer.readNativeString()
         val headerBoolean = buffer.g1() == 1
         val talkRank = buffer.g1s()
         val kickRank = buffer.g1s()
         val count = buffer.g2()
-        val minimumMemberSize = if (version > 2) 5 else 4
+        val minimumMemberSize = if (version >= MEMBER_FLAG_VERSION) 5 else 4
         require(count <= buffer.readableBytes() / minimumMemberSize) { "Truncated clan-channel members" }
         // Native always transmits names, without the optional hashes used by other clients.
         val members =
@@ -36,22 +36,28 @@ internal class ClanChannelFullDecoder : ProxyMessageDecoder<ClanChannelFull> {
                 val memberName = buffer.readNativeString()
                 val rank = buffer.g1s()
                 val world = buffer.g2()
-                val memberBoolean = if (version > 2) buffer.g1() == 1 else null
+                val memberBoolean = if (version >= MEMBER_FLAG_VERSION) buffer.g1() == 1 else null
                 ClanChannelFull.Member(memberName, rank, world, memberBoolean)
             }
         return ClanChannelFull(
             channelIndex,
             ClanChannelFull.Channel(
-                flags,
-                version,
-                discardedKey,
-                updateNumber,
-                name,
-                headerBoolean,
-                talkRank,
-                kickRank,
-                members,
+                flags = flags,
+                version = version,
+                discardedKey = clanHash,
+                updateNumber = updateNumber,
+                name = name,
+                headerBoolean = headerBoolean,
+                talkRank = talkRank,
+                kickRank = kickRank,
+                members = members,
             ),
         )
+    }
+
+    private companion object {
+        const val EXPLICIT_VERSION_FLAG = 0x4
+        const val DEFAULT_VERSION = 2
+        const val MEMBER_FLAG_VERSION = 3
     }
 }

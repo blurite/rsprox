@@ -18,7 +18,7 @@ internal class ClanChannelDeltaDecoder : ProxyMessageDecoder<ClanChannelDelta> {
         session: Session,
     ): ClanChannelDelta {
         val channelIndex = buffer.g1s()
-        val discardedKey = buffer.g8()
+        val clanHash = buffer.g8()
         val updateNumber = buffer.g8()
         val records = mutableListOf<ClanChannelDelta.Record>()
         var terminator: Int
@@ -27,9 +27,9 @@ internal class ClanChannelDeltaDecoder : ProxyMessageDecoder<ClanChannelDelta> {
             terminator = type
             val record =
                 when (type) {
-                    1 -> {
+                    ADD_MEMBER -> {
                         val sentinel = buffer.g1()
-                        if (sentinel != 255) {
+                        if (sentinel != NO_MEMBER_HASH) {
                             ClanChannelDelta.Rejected(type, sentinel)
                         } else {
                             val name = buffer.readNativeString()
@@ -39,20 +39,20 @@ internal class ClanChannelDeltaDecoder : ProxyMessageDecoder<ClanChannelDelta> {
                             ClanChannelDelta.Add(name, world, rank, memberIdentity)
                         }
                     }
-                    3 -> {
+                    REMOVE_MEMBER -> {
                         val index = buffer.g2()
                         val auxiliary = buffer.g1()
                         val sentinel = buffer.g1()
                         ClanChannelDelta.Remove(index, auxiliary, sentinel)
                     }
-                    4 -> {
+                    SET_HEADER -> {
                         val name = buffer.readNativeString()
                         val headerBoolean = buffer.g1() == 1
                         val kickRank = buffer.g1s()
                         val talkRank = buffer.g1s()
                         ClanChannelDelta.Header(name, headerBoolean, kickRank, talkRank)
                     }
-                    5 -> {
+                    UPDATE_MEMBER -> {
                         val unused = buffer.g1()
                         val index = buffer.g2()
                         val rank = buffer.g1s()
@@ -66,6 +66,20 @@ internal class ClanChannelDeltaDecoder : ProxyMessageDecoder<ClanChannelDelta> {
                 }
             records += record
         }
-        return ClanChannelDelta(channelIndex, discardedKey, updateNumber, records, terminator)
+        return ClanChannelDelta(
+            channelIndex = channelIndex,
+            discardedKey = clanHash,
+            updateNumber = updateNumber,
+            records = records,
+            terminator = terminator,
+        )
+    }
+
+    private companion object {
+        const val ADD_MEMBER = 1
+        const val REMOVE_MEMBER = 3
+        const val SET_HEADER = 4
+        const val UPDATE_MEMBER = 5
+        const val NO_MEMBER_HASH = 0xFF
     }
 }

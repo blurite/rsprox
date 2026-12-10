@@ -16,18 +16,27 @@ internal class IfOpenSubActiveLocDecoder : ProxyMessageDecoder<IfOpenSubActiveLo
         session: Session,
     ): IfOpenSubActiveLoc {
         val layer = buffer.g1Alt3()
-        val reserved0 = List(4) { buffer.g1() }
+        val reserved = ArrayList<Int>(RESERVED_LENGTH)
+        repeat(FIRST_RESERVED_SPAN_LENGTH) {
+            reserved += buffer.g1()
+        }
         val rawShapeRot = buffer.g1()
         require(rawShapeRot and 0x80 == 0) { "Extended location transforms do not fit the fixed packet" }
         val shape = (rawShapeRot ushr 2) and 0x1F
         val rotation = rawShapeRot and 0x3
-        val reserved1 = List(4) { buffer.g1() }
+        repeat(SECOND_RESERVED_SPAN_LENGTH) {
+            reserved += buffer.g1()
+        }
         val childId = buffer.g2Alt1()
         val destinationCombinedId = buffer.gCombinedId()
-        val reserved2 = List(4) { buffer.g1() }
+        repeat(THIRD_RESERVED_SPAN_LENGTH) {
+            reserved += buffer.g1()
+        }
         val coord = buffer.g4Alt2()
         val locId = buffer.g4()
-        val reserved3 = List(4) { buffer.g1() }
+        repeat(FOURTH_RESERVED_SPAN_LENGTH) {
+            reserved += buffer.g1()
+        }
         return IfOpenSubActiveLoc(
             destinationCombinedId = destinationCombinedId,
             locId = locId,
@@ -40,7 +49,17 @@ internal class IfOpenSubActiveLocDecoder : ProxyMessageDecoder<IfOpenSubActiveLo
             extra2 = null,
             extra3 = null,
             extra4 = null,
-            reserved = reserved0 + reserved1 + reserved2 + reserved3,
+            reserved = reserved,
         )
+    }
+
+    private companion object {
+        const val FIRST_RESERVED_SPAN_LENGTH = 4
+        const val SECOND_RESERVED_SPAN_LENGTH = 4
+        const val THIRD_RESERVED_SPAN_LENGTH = 4
+        const val FOURTH_RESERVED_SPAN_LENGTH = 4
+        const val RESERVED_LENGTH =
+            FIRST_RESERVED_SPAN_LENGTH + SECOND_RESERVED_SPAN_LENGTH + THIRD_RESERVED_SPAN_LENGTH +
+                FOURTH_RESERVED_SPAN_LENGTH
     }
 }

@@ -4,6 +4,7 @@ import io.netty.buffer.Unpooled
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprox.cache.api.rs3.Rs3AppearanceDefinitions
+import net.rsprox.protocol.common.g2OrMinusOne
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.extendedinfo.PlayerExtendedInfo
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.extendedinfo.PlayerExtendedInfo.Unused.Kind
 import net.rsprox.protocol.rs3v950.buffer.readNativeString
@@ -82,7 +83,7 @@ internal object PlayerExtendedInfoDecoder {
             // Note: revision 950 reads and discards these six masks; do not infer effects from old names.
             8 -> PlayerExtendedInfo.Unused(Kind.UNUSED_MASK_8, buffer.g1Alt3(), buffer.g1Alt1(), buffer.g2())
             20 -> PlayerExtendedInfo.Unused(Kind.UNUSED_MASK_20, buffer.g2Alt2(), buffer.g4Alt2(), buffer.g1Alt1())
-            3 -> PlayerExtendedInfo.Sequence(List(4) { buffer.readNullableSmart() }, buffer.g1())
+            3 -> PlayerExtendedInfo.Sequence(List(4) { buffer.gSmart2or4null() }, buffer.g1())
             23 -> PlayerExtendedInfo.ClanMember(buffer.g1Alt3() == 1)
             7 -> PlayerExtendedInfo.FaceEntity(buffer.g3Alt1())
             12 -> PlayerExtendedInfo.Unused(Kind.UNUSED_MASK_12, buffer.g2Alt2(), buffer.g4(), buffer.g1())
@@ -163,11 +164,11 @@ internal object PlayerExtendedInfoDecoder {
                             PlayerExtendedInfo.HeadIcon(
                                 slot,
                                 inner.g1(),
-                                inner.g2().let { if (it == 65535) -1 else it },
-                                inner.readSmart(),
-                                inner.readSmart(),
-                                inner.readSmart(),
-                                inner.readSmart(),
+                                inner.g2OrMinusOne(),
+                                inner.gSmart2or4(),
+                                inner.gSmart2or4(),
+                                inner.gSmart2or4(),
+                                inner.gSmart2or4(),
                             ),
                         )
                     }
@@ -180,14 +181,4 @@ internal object PlayerExtendedInfoDecoder {
             storage.release()
         }
     }
-
-    private fun JagByteBuf.readSmart(): Int =
-        if (buffer.getByte(buffer.readerIndex()).toInt() < 0) g4() and Int.MAX_VALUE else g2()
-
-    private fun JagByteBuf.readNullableSmart(): Int =
-        if (buffer.getByte(buffer.readerIndex()).toInt() < 0) {
-            g4() and Int.MAX_VALUE
-        } else {
-            g2().let { if (it == 32767) -1 else it }
-        }
 }

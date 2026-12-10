@@ -4,6 +4,8 @@ import io.netty.buffer.Unpooled
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprox.cache.api.rs3.Rs3AppearanceDefinitions
+import net.rsprox.protocol.common.g1OrMinusOne
+import net.rsprox.protocol.common.g2OrMinusOne
 import net.rsprox.protocol.rs3.game.outgoing.model.appearance.AppearanceBody
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.extendedinfo.PlayerExtendedInfo
 import net.rsprox.protocol.rs3v951.buffer.readNativeString
@@ -30,9 +32,9 @@ internal object PlayerAppearanceDecoder {
             val appearance = decodeBody(buffer, definitions)
             val name = buffer.readNativeString()
             val combat = buffer.g1()
-            val skillLevel = if (flags and 4 != 0) buffer.g2().let { if (it == 65535) -1 else it } else null
+            val skillLevel = if (flags and 4 != 0) buffer.g2OrMinusOne() else null
             val effectiveCombat = if (flags and 4 == 0) buffer.g1() else null
-            val colourParameter = if (flags and 4 == 0) buffer.g1().let { if (it == 255) -1 else it } else null
+            val colourParameter = if (flags and 4 == 0) buffer.g1OrMinusOne() else null
             val soundRange = buffer.g1().toByte().toInt()
             val backgroundSound =
                 if (soundRange != 0) {

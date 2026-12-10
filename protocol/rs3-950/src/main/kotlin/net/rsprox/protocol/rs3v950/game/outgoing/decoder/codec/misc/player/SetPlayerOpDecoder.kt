@@ -3,6 +3,7 @@ package net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.misc.player
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.common.unsignedShortOrMinusOne
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.SetPlayerOp
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
@@ -17,8 +18,7 @@ internal class SetPlayerOpDecoder : ProxyMessageDecoder<SetPlayerOp> {
         val priority = buffer.g1() == 0x80
         val text = buffer.gjstr()
         val slot = buffer.g1Alt2() - 1
-        val rawCursor = buffer.g2Alt2()
-        val cursor = if (rawCursor == 0xFFFF) -1 else rawCursor
+        val cursor = buffer.g2Alt2().unsignedShortOrMinusOne()
         return SetPlayerOp(
             slot,
             priority,

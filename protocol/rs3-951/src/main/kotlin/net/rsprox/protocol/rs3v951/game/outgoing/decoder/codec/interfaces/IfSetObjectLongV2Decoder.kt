@@ -4,6 +4,7 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.util.gCombinedIdAlt3
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.common.unsignedMediumOrMinusOne
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetObjectLongV2
 import net.rsprox.protocol.rs3v951.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
@@ -17,8 +18,7 @@ internal class IfSetObjectLongV2Decoder : ProxyMessageDecoder<IfSetObjectLongV2>
     ): IfSetObjectLongV2 {
         val quantity = buffer.g8()
         val combinedId = buffer.gCombinedIdAlt3()
-        val rawObjId = buffer.g3Alt1()
-        val objId = if (rawObjId == 0xFFFFFF) -1 else rawObjId
+        val objId = buffer.g3Alt1().unsignedMediumOrMinusOne()
         return IfSetObjectLongV2(
             quantity,
             combinedId,

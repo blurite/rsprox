@@ -16,46 +16,60 @@ internal class UpdateStockmarketSlotV2Decoder : ProxyMessageDecoder<UpdateStockm
     ): UpdateStockmarketSlotV2 {
         val group = buffer.g1()
         val slot = buffer.g1()
-        require(slot < 8) { "Invalid stock-market slot $slot" }
+        require(slot < SLOT_COUNT) { "Invalid stock-market slot $slot" }
         val state = buffer.g1()
-        val version = if (state and 7 == 7) buffer.g1() else null
+        val version = if (state and STATE_MASK == VERSIONED_STATE) buffer.g1() else null
+        val offer = readOffer(buffer, version)
+        val reservedCount =
+            when {
+                version == null -> UNVERSIONED_RESERVED_LENGTH
+                version < WIDE_PRICE_VERSION -> EARLY_VERSION_RESERVED_LENGTH
+                version == FIRST_EXTENSION_VERSION -> FIRST_EXTENSION_CAPACITY - requireNotNull(offer.extensionLength)
+                else -> 0
+            }
+        val reserved = List(reservedCount) { buffer.g1() }
+        return UpdateStockmarketSlotV2(group, slot, state, offer, reserved)
+    }
+
+    private fun readOffer(
+        buffer: JagByteBuf,
+        version: Int?,
+    ): UpdateStockmarketSlotV2.Offer {
         val updatedState = buffer.g1()
-        val objectId = if (version != null && version >= 3) buffer.g3() else buffer.g2()
-        val wide = version != null && version >= 2
-        val price = if (wide) buffer.g8() else buffer.g4().toLong() and 0xFFFF_FFFFL
+        val objectId = if (version != null && version >= WIDE_OBJECT_ID_VERSION) buffer.g3() else buffer.g2()
+        val wide = version != null && version >= WIDE_PRICE_VERSION
+        val price = if (wide) buffer.g8() else buffer.g4().toUInt().toLong()
         val quantity = buffer.g4()
         val completedQuantity = buffer.g4()
-        val total = if (wide) buffer.g8() else buffer.g4().toLong() and 0xFFFF_FFFFL
+        val total = if (wide) buffer.g8() else buffer.g4().toUInt().toLong()
         val extensionLength = if (wide) buffer.g4() else null
-        val extensionCapacity = if (version == 2) 1 else 0
+        val extensionCapacity = if (version == FIRST_EXTENSION_VERSION) FIRST_EXTENSION_CAPACITY else 0
         if (extensionLength != null) {
             require(extensionLength in 0..extensionCapacity) { "Offer extension exceeds its fixed envelope" }
         }
         val extension = List(extensionLength ?: 0) { buffer.g1() }
-        val reservedCount =
-            when {
-                version == null -> 14
-                version < 2 -> 13
-                version == 2 -> 1 - requireNotNull(extensionLength)
-                else -> 0
-            }
-        val reserved = List(reservedCount) { buffer.g1() }
-        return UpdateStockmarketSlotV2(
-            group,
-            slot,
-            state,
-            UpdateStockmarketSlotV2.Offer(
-                version,
-                updatedState,
-                objectId,
-                price,
-                quantity,
-                completedQuantity,
-                total,
-                extensionLength,
-                extension,
-            ),
-            reserved,
+        return UpdateStockmarketSlotV2.Offer(
+            version = version,
+            updatedState = updatedState,
+            objectId = objectId,
+            price = price,
+            quantity = quantity,
+            completedQuantity = completedQuantity,
+            total = total,
+            extensionLength = extensionLength,
+            extension = extension,
         )
+    }
+
+    private companion object {
+        const val SLOT_COUNT = 8
+        const val STATE_MASK = 0x7
+        const val VERSIONED_STATE = 0x7
+        const val WIDE_PRICE_VERSION = 2
+        const val WIDE_OBJECT_ID_VERSION = 3
+        const val FIRST_EXTENSION_VERSION = 2
+        const val FIRST_EXTENSION_CAPACITY = 1
+        const val UNVERSIONED_RESERVED_LENGTH = 14
+        const val EARLY_VERSION_RESERVED_LENGTH = 13
     }
 }

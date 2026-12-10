@@ -21,7 +21,7 @@ internal class PlayerGroupFullDecoder : ProxyMessageDecoder<PlayerGroupFull> {
     ): PlayerGroupFull {
         if (buffer.readableBytes() == 0) return PlayerGroupFull(null, null)
         val version = buffer.g1()
-        if (version > 1) return PlayerGroupFull(version, null)
+        if (version > MAX_GROUP_VERSION) return PlayerGroupFull(version, null)
         val flags = buffer.g1()
         val revision = buffer.g4()
         val groupKey = buffer.g8()
@@ -33,7 +33,7 @@ internal class PlayerGroupFullDecoder : ProxyMessageDecoder<PlayerGroupFull> {
         require(memberCount <= buffer.readableBytes() / 9) { "Truncated player-group members" }
         val members =
             List(memberCount) {
-                buffer.readPlayerGroupMember(flags and 4 != 0, session)
+                buffer.readPlayerGroupMember(flags and MEMBER_DETAIL_FLAG != 0, session)
             }
         val bannedCount = buffer.g2()
         require(bannedCount <= buffer.readableBytes()) { "Truncated player-group banned names" }
@@ -56,5 +56,10 @@ internal class PlayerGroupFullDecoder : ProxyMessageDecoder<PlayerGroupFull> {
                 variables,
             ),
         )
+    }
+
+    private companion object {
+        const val MAX_GROUP_VERSION = 1
+        const val MEMBER_DETAIL_FLAG = 0x4
     }
 }

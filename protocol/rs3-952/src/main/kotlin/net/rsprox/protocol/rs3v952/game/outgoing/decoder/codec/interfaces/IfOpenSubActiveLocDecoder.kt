@@ -17,7 +17,7 @@ internal class IfOpenSubActiveLocDecoder : ProxyMessageDecoder<IfOpenSubActiveLo
     ): IfOpenSubActiveLoc {
         val locId = buffer.g4()
         val coord = buffer.g4Alt1()
-        val reserved = List(16) { buffer.g1() }
+        val reserved = List(RESERVED_LENGTH) { buffer.g1() }
         val childId = buffer.g2Alt3()
         val destinationCombinedId = buffer.gCombinedIdAlt2()
         val rawShapeRot = buffer.g1()
@@ -39,5 +39,9 @@ internal class IfOpenSubActiveLocDecoder : ProxyMessageDecoder<IfOpenSubActiveLo
             extra4 = null,
             reserved = reserved,
         )
+    }
+
+    private companion object {
+        const val RESERVED_LENGTH = 16
     }
 }

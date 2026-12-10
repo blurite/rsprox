@@ -4,6 +4,8 @@ import io.netty.buffer.Unpooled
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprox.cache.api.rs3.Rs3AppearanceDefinitions
+import net.rsprox.protocol.common.g1OrMinusOne
+import net.rsprox.protocol.common.g2OrMinusOne
 import net.rsprox.protocol.rs3.game.outgoing.model.appearance.AppearanceBody
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.extendedinfo.PlayerExtendedInfo
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.extendedinfo.PlayerExtendedInfo.Equipment
@@ -30,9 +32,9 @@ internal object PlayerAppearanceDecoder {
             val appearance = decodeBody(buffer, definitions)
             val name = buffer.readNativeString()
             val combat = buffer.g1()
-            val skillLevel = if (flags and 4 != 0) buffer.g2().let { if (it == 65535) -1 else it } else null
+            val skillLevel = if (flags and 4 != 0) buffer.g2OrMinusOne() else null
             val effectiveCombat = if (flags and 4 == 0) buffer.g1() else null
-            val colourParameter = if (flags and 4 == 0) buffer.g1().let { if (it == 255) -1 else it } else null
+            val colourParameter = if (flags and 4 == 0) buffer.g1OrMinusOne() else null
             val soundRange = buffer.g1().toByte().toInt()
             val backgroundSound =
                 if (soundRange != 0) {
@@ -86,7 +88,7 @@ internal object PlayerAppearanceDecoder {
                     if (kind == 1) continue
                     val value = buffer.readVarIntLE()
                     if (slot == 0 && value == 1) {
-                        npc = buffer.readModel()
+                        npc = buffer.gSmart2or4null()
                         npcTeam = buffer.g1()
                         break
                     }
@@ -121,7 +123,13 @@ internal object PlayerAppearanceDecoder {
                             buildList {
                                 for (index in male.indices) {
                                     if (index == 0 || male[index] != -1 || female[index] != -1) {
-                                        add(PlayerExtendedInfo.ModelPair(index, buffer.readModel(), buffer.readModel()))
+                                        add(
+                                            PlayerExtendedInfo.ModelPair(
+                                                index,
+                                                buffer.gSmart2or4null(),
+                                                buffer.gSmart2or4null(),
+                                            ),
+                                        )
                                     }
                                 }
                             }
@@ -149,13 +157,6 @@ internal object PlayerAppearanceDecoder {
         val renderAnimationSet = buffer.g2().toShort().toInt()
         return AppearanceBody(npc, npcTeam, equipment, customisations, primary, secondary, renderAnimationSet)
     }
-
-    private fun JagByteBuf.readModel(): Int =
-        if (buffer.getByte(buffer.readerIndex()) < 0) {
-            g4() and Int.MAX_VALUE
-        } else {
-            g2().let { if (it == 32767) -1 else it }
-        }
 
     private fun JagByteBuf.readVarIntLE(): Int {
         var value = 0

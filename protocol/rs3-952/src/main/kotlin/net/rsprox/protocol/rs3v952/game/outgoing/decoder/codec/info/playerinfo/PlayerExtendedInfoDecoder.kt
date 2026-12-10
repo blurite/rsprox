@@ -4,6 +4,7 @@ import io.netty.buffer.Unpooled
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprox.cache.api.rs3.Rs3AppearanceDefinitions
+import net.rsprox.protocol.common.g2OrMinusOne
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.extendedinfo.PlayerExtendedInfo
 import net.rsprox.protocol.rs3v952.buffer.readNativeString
 import net.rsprox.protocol.rs3v952.game.outgoing.decoder.codec.info.readSpotanimRemovals
@@ -80,7 +81,7 @@ internal object PlayerExtendedInfoDecoder {
             }
             10 -> PlayerExtendedInfo.PlayerStatus(buffer.g1())
             6 -> PlayerHitMaskDecoder.decode(buffer, wide = false)
-            0 -> PlayerExtendedInfo.Sequence(List(4) { buffer.readNullableSmart() }, buffer.g1Alt2())
+            0 -> PlayerExtendedInfo.Sequence(List(4) { buffer.gSmart2or4null() }, buffer.g1Alt2())
             5 -> {
                 val length = buffer.g1()
                 require(length <= buffer.readableBytes()) { "Truncated player appearance: $length bytes required" }
@@ -121,7 +122,11 @@ internal object PlayerExtendedInfoDecoder {
                     end = buffer.g2(),
                 )
             15 -> decodeHeadIcons(buffer)
-            20 -> PlayerExtendedInfo.UnusedFields(bit, listOf(buffer.g1Alt3(), buffer.g2(), buffer.g2(), buffer.g2Alt1()))
+            20 ->
+                PlayerExtendedInfo.UnusedFields(
+                    bit,
+                    listOf(buffer.g1Alt3(), buffer.g2(), buffer.g2(), buffer.g2Alt1()),
+                )
             1 ->
                 PlayerExtendedInfo.ExactMove(
                     deltaX1 = buffer.g1Alt1().toByte().toInt(),
@@ -161,11 +166,11 @@ internal object PlayerExtendedInfoDecoder {
                             PlayerExtendedInfo.HeadIcon(
                                 slot,
                                 inner.g1(),
-                                inner.g2().let { if (it == 65535) -1 else it },
-                                inner.readSmart(),
-                                inner.readSmart(),
-                                inner.readSmart(),
-                                inner.readSmart(),
+                                inner.g2OrMinusOne(),
+                                inner.gSmart2or4(),
+                                inner.gSmart2or4(),
+                                inner.gSmart2or4(),
+                                inner.gSmart2or4(),
                             ),
                         )
                     }
@@ -178,14 +183,4 @@ internal object PlayerExtendedInfoDecoder {
             storage.release()
         }
     }
-
-    private fun JagByteBuf.readSmart(): Int =
-        if (buffer.getByte(buffer.readerIndex()).toInt() < 0) g4() and Int.MAX_VALUE else g2()
-
-    private fun JagByteBuf.readNullableSmart(): Int =
-        if (buffer.getByte(buffer.readerIndex()).toInt() < 0) {
-            g4() and Int.MAX_VALUE
-        } else {
-            g2().let { if (it == 32767) -1 else it }
-        }
 }

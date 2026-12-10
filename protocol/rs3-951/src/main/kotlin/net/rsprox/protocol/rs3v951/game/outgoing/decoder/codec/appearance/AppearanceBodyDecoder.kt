@@ -20,7 +20,7 @@ internal object AppearanceBodyDecoder {
                     if (kind == 1) continue
                     val value = buffer.readVarIntLE()
                     if (slot == 0 && value == 1) {
-                        npc = buffer.readModel()
+                        npc = buffer.gSmart2or4null()
                         npcTeam = buffer.g1()
                         break
                     }
@@ -55,7 +55,13 @@ internal object AppearanceBodyDecoder {
                             buildList {
                                 for (index in male.indices) {
                                     if (index == 0 || male[index] != -1 || female[index] != -1) {
-                                        add(PlayerExtendedInfo.ModelPair(index, buffer.readModel(), buffer.readModel()))
+                                        add(
+                                            PlayerExtendedInfo.ModelPair(
+                                                index,
+                                                buffer.gSmart2or4null(),
+                                                buffer.gSmart2or4null(),
+                                            ),
+                                        )
                                     }
                                 }
                             }
@@ -83,13 +89,6 @@ internal object AppearanceBodyDecoder {
         val renderAnimationSet = buffer.g2().toShort().toInt()
         return AppearanceBody(npc, npcTeam, equipment, customisations, primary, secondary, renderAnimationSet)
     }
-
-    private fun JagByteBuf.readModel(): Int =
-        if (buffer.getByte(buffer.readerIndex()) < 0) {
-            g4() and Int.MAX_VALUE
-        } else {
-            g2().let { if (it == 32767) -1 else it }
-        }
 
     private fun JagByteBuf.readVarIntLE(): Int {
         var value = 0

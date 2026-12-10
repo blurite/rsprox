@@ -130,7 +130,7 @@ internal object NpcExtendedInfoDecoder {
                                 buffer.g2Alt3(),
                             )
                         TRANSFORMATION -> {
-                            type = buffer.model()
+                            type = buffer.gSmart2or4null()
                             NpcMask.Transformation(type)
                         }
                         EXACT_MOVE ->
@@ -176,7 +176,7 @@ internal object NpcExtendedInfoDecoder {
                                 key == HITMARKS_AND_HEADBARS_V2,
                             )
                         COMBAT_LEVEL_CHANGE -> scalars(buffer.g2())
-                        SEQUENCE -> NpcMask.Sequence(List(4) { buffer.model() }, buffer.g1Alt3())
+                        SEQUENCE -> NpcMask.Sequence(List(4) { buffer.gSmart2or4null() }, buffer.g1Alt3())
                         HEADICON_CUSTOMISATION -> {
                             val presence = buffer.g1()
                             // Native expands omitted head-icon slots to -1/-1, not an unchanged-slot delta.
@@ -238,7 +238,7 @@ internal object NpcExtendedInfoDecoder {
                 emptyList()
             } else {
                 List(if (body) buffer.g1Alt3() else buffer.g1()) {
-                    val id = buffer.model()
+                    val id = buffer.gSmart2or4null()
                     val transformed = body && id != -1 && flags and 16 != 0
                     val scale = if (transformed) Float.fromBits(buffer.g4()) else null
                     val translation = if (transformed) List(3) { buffer.g2Alt1().toShort().toInt() } else emptyList()
@@ -398,11 +398,4 @@ internal object NpcExtendedInfoDecoder {
             }
         return NpcMask.Attachments(count, attachments)
     }
-
-    private fun JagByteBuf.model(): Int =
-        if (buffer.getByte(buffer.readerIndex()) < 0) {
-            g4() and Int.MAX_VALUE
-        } else {
-            g2().let { if (it == 32767) -1 else it }
-        }
 }

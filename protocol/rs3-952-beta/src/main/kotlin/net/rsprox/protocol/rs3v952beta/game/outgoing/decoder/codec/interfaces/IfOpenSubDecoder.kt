@@ -17,9 +17,13 @@ internal class IfOpenSubDecoder : ProxyMessageDecoder<IfOpenSub> {
     ): IfOpenSub {
         // The native handler skips these fixed spans; preserve bytes without inventing XTEA transforms.
         val destinationCombinedId = buffer.gCombinedIdAlt2()
-        val reserved = List(16) { buffer.g1() }
+        val reserved = List(RESERVED_LENGTH) { buffer.g1() }
         val childId = buffer.g2()
         val layer = buffer.g1Alt1()
         return IfOpenSub(destinationCombinedId, childId, layer, reserved = reserved)
+    }
+
+    private companion object {
+        const val RESERVED_LENGTH = 16
     }
 }
