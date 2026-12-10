@@ -3,11 +3,12 @@ package net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.info.npcinfo
 import net.rsprot.buffer.JagByteBuf
 import net.rsprox.cache.api.rs3.Rs3PacketDefinitions
 import net.rsprox.protocol.rs3.common.TypedVariable
+import net.rsprox.protocol.rs3.common.g1sAlt2Wrapped
 import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.npcinfo.NpcMorphVariables
+import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.readSpotanimRemovals
 import net.rsprox.protocol.rs3.game.outgoing.model.info.npcinfo.extendedinfo.NpcMask
 import net.rsprox.protocol.rs3.game.outgoing.model.info.npcinfo.util.Rs3NpcUpdateMaskKey
 import net.rsprox.protocol.rs3v950.buffer.readNativeString
-import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.info.readSpotanimRemovals
 
 /** Selectors/order verified against the native revision-950 mask dispatcher. */
 internal object NpcExtendedInfoDecoder {
@@ -36,22 +37,40 @@ internal object NpcExtendedInfoDecoder {
                     return NpcMask.Scalars(key, values.toList())
                 }
                 val value =
-                    when (key.bit) {
-                        6, 18 -> NpcMask.Text(key, buffer.readNativeString())
+                    when (key) {
+                        Rs3NpcUpdateMaskKey.SAY, Rs3NpcUpdateMaskKey.NAME_CHANGE ->
+                            NpcMask.Text(
+                                key,
+                                buffer.readNativeString(),
+                            )
                         // Native 950 consumes these fields without using them; retain them for logging.
-                        0 -> scalars(buffer.g2Alt3(), buffer.g4Alt2(), buffer.g1Alt3())
-                        34 -> {
+                        Rs3NpcUpdateMaskKey.UNUSED_MASK_0 -> scalars(buffer.g2Alt3(), buffer.g4Alt2(), buffer.g1Alt3())
+                        Rs3NpcUpdateMaskKey.PRIORITY_OFFSET -> {
                             // Native -128 clears the override; zero is an explicit priority offset.
-                            val offset = buffer.g1Alt2().toByte().toInt()
+                            val offset = buffer.g1sAlt2Wrapped()
                             NpcMask.PriorityOffset(offset.takeUnless { it == -128 })
                         }
-                        12 -> NpcMask.BasOverride(buffer.g2Alt1().takeUnless { it == 65535 })
-                        20 -> customisation(buffer, key, type, definitions, morphVariables, false)
-                        26 -> NpcMask.OverlapCulling(buffer.g1Alt1() == 1)
+                        Rs3NpcUpdateMaskKey.BAS_OVERRIDE ->
+                            NpcMask.BasOverride(
+                                buffer.g2Alt1().takeUnless {
+                                    it ==
+                                        0xFFFF
+                                },
+                            )
+                        Rs3NpcUpdateMaskKey.HEAD_CUSTOMISATION ->
+                            customisation(
+                                buffer,
+                                key,
+                                type,
+                                definitions,
+                                morphVariables,
+                                false,
+                            )
+                        Rs3NpcUpdateMaskKey.OVERLAP_CULLING -> NpcMask.OverlapCulling(buffer.g1Alt1() == 1)
                         // Native 950 consumes these fields without using them; retain them for logging.
-                        29 -> scalars(buffer.g2Alt2(), buffer.g4(), buffer.g1Alt1())
-                        28 ->
-                            scalars(
+                        Rs3NpcUpdateMaskKey.UNUSED_MASK_29 -> scalars(buffer.g2Alt2(), buffer.g4(), buffer.g1Alt1())
+                        Rs3NpcUpdateMaskKey.TINTING ->
+                            NpcMask.Tinting(
                                 buffer.g1Alt1(),
                                 buffer.g1Alt1(),
                                 buffer.g1(),
@@ -59,42 +78,56 @@ internal object NpcExtendedInfoDecoder {
                                 buffer.g2(),
                                 buffer.g2(),
                             )
-                        2 -> {
+                        Rs3NpcUpdateMaskKey.TRANSFORMATION -> {
                             type = buffer.gSmart2or4null()
                             NpcMask.Transformation(type)
                         }
-                        14 ->
+                        Rs3NpcUpdateMaskKey.EXACT_MOVE ->
                             NpcMask.ExactMove(
-                                deltaX1 = buffer.g1Alt2().toByte().toInt(),
-                                deltaZ1 = buffer.g1Alt2().toByte().toInt(),
-                                deltaX2 = buffer.g1().toByte().toInt(),
-                                deltaZ2 = buffer.g1().toByte().toInt(),
-                                deltaLevel1 = buffer.g1Alt2().toByte().toInt(),
-                                deltaLevel2 = buffer.g1().toByte().toInt(),
+                                deltaX1 = buffer.g1sAlt2Wrapped(),
+                                deltaZ1 = buffer.g1sAlt2Wrapped(),
+                                deltaX2 = buffer.g1s(),
+                                deltaZ2 = buffer.g1s(),
+                                deltaLevel1 = buffer.g1sAlt2Wrapped(),
+                                deltaLevel2 = buffer.g1s(),
                                 delay1 = buffer.g2Alt1(),
                                 delay2 = buffer.g2Alt1(),
                                 angle = buffer.g2Alt1(),
                             )
-                        21, 16 -> variables(buffer, key)
+                        Rs3NpcUpdateMaskKey.VARNPC_FULL, Rs3NpcUpdateMaskKey.VARNPC_DELTA -> variables(buffer, key)
                         // Native 950 consumes these fields without using them; retain them for logging.
-                        8 -> scalars(buffer.g2Alt1(), buffer.g4(), buffer.g1Alt2())
-                        19 ->
+                        Rs3NpcUpdateMaskKey.UNUSED_MASK_8 -> scalars(buffer.g2Alt1(), buffer.g4(), buffer.g1Alt2())
+                        Rs3NpcUpdateMaskKey.NPC_STATS ->
                             NpcMask.Stats(
                                 List(buffer.g1()) {
                                     NpcMask.Stat(buffer.g1Alt1(), buffer.g4Alt1(), buffer.g3Alt2())
                                 },
                             )
                         // Native 950 consumes these fields without using them; retain them for logging.
-                        15 -> scalars(buffer.g1Alt3(), buffer.g1(), buffer.g2())
-                        1 -> NpcMask.FaceEntity(buffer.g3Alt3())
-                        7 -> scalars(buffer.g2(), buffer.g2Alt1())
+                        Rs3NpcUpdateMaskKey.UNUSED_MASK_15 -> scalars(buffer.g1Alt3(), buffer.g1(), buffer.g2())
+                        Rs3NpcUpdateMaskKey.FACE_ENTITY -> NpcMask.FaceEntity(buffer.g3Alt3())
+                        Rs3NpcUpdateMaskKey.FACE_TILE -> NpcMask.FaceTile(buffer.g2(), buffer.g2Alt1())
                         // Native 950 consumes these fields without using them; retain them for logging.
-                        31 -> scalars(buffer.g2Alt3(), buffer.g4Alt3(), buffer.g1())
+                        Rs3NpcUpdateMaskKey.UNUSED_MASK_31 -> scalars(buffer.g2Alt3(), buffer.g4Alt3(), buffer.g1())
                         // Native 950 consumes these fields without using them; retain them for logging.
-                        11 -> scalars(buffer.g1Alt1(), buffer.g2Alt1(), buffer.g2(), buffer.g2Alt2())
-                        32 -> attachments(buffer)
-                        10 -> customisation(buffer, key, type, definitions, morphVariables, true)
-                        24 -> {
+                        Rs3NpcUpdateMaskKey.UNUSED_MASK_11 ->
+                            scalars(
+                                buffer.g1Alt1(),
+                                buffer.g2Alt1(),
+                                buffer.g2(),
+                                buffer.g2Alt2(),
+                            )
+                        Rs3NpcUpdateMaskKey.ATTACHMENTS -> attachments(buffer)
+                        Rs3NpcUpdateMaskKey.BODY_CUSTOMISATION ->
+                            customisation(
+                                buffer,
+                                key,
+                                type,
+                                definitions,
+                                morphVariables,
+                                true,
+                            )
+                        Rs3NpcUpdateMaskKey.SPOTANIM -> {
                             val removals = buffer.readSpotanimRemovals()
                             val additions =
                                 List(buffer.g1Alt1()) {
@@ -108,10 +141,18 @@ internal object NpcExtendedInfoDecoder {
                                 }
                             NpcMask.Spotanims(removals, additions)
                         }
-                        33, 5 -> hits(buffer, key.bit == 33)
-                        17 -> scalars(buffer.g2Alt1())
-                        3 -> NpcMask.Sequence(List(4) { buffer.gSmart2or4null() }, buffer.g1())
-                        22 -> {
+                        Rs3NpcUpdateMaskKey.HITMARKS_AND_HEADBARS_V2, Rs3NpcUpdateMaskKey.HITMARKS_AND_HEADBARS_V1 ->
+                            hits(
+                                buffer,
+                                key == Rs3NpcUpdateMaskKey.HITMARKS_AND_HEADBARS_V2,
+                            )
+                        Rs3NpcUpdateMaskKey.COMBAT_LEVEL_CHANGE -> NpcMask.CombatLevelChange(buffer.g2Alt1())
+                        Rs3NpcUpdateMaskKey.SEQUENCE ->
+                            NpcMask.Sequence(
+                                List(4) { buffer.gSmart2or4null() },
+                                buffer.g1(),
+                            )
+                        Rs3NpcUpdateMaskKey.HEADICON_CUSTOMISATION -> {
                             val presence = buffer.g1Alt2()
                             // Native expands omitted head-icon slots to -1/-1, not an unchanged-slot delta.
                             NpcMask.HeadIconCustomisation(
@@ -125,10 +166,9 @@ internal object NpcExtendedInfoDecoder {
                             )
                         }
                         // One replacement bitmask: set bits suppress NPC interaction options.
-                        25 -> scalars(buffer.g1())
+                        Rs3NpcUpdateMaskKey.DISABLED_OPS -> NpcMask.DisabledOps(buffer.g1())
                         // Native 950 consumes these fields without using them; retain them for logging.
-                        30 -> scalars(buffer.g2Alt2(), buffer.g4Alt3(), buffer.g1Alt2())
-                        else -> error("Unimplemented NPC mask $key")
+                        Rs3NpcUpdateMaskKey.UNUSED_MASK_30 -> scalars(buffer.g2Alt2(), buffer.g4Alt3(), buffer.g1Alt2())
                     }
                 add(value)
             }
@@ -142,7 +182,7 @@ internal object NpcExtendedInfoDecoder {
         val prefix = buffer.g2()
         val variables =
             List(buffer.g1()) {
-                val tag = if (key.bit == 21) buffer.g1Alt3() else buffer.g1()
+                val tag = if (key == Rs3NpcUpdateMaskKey.VARNPC_FULL) buffer.g1Alt3() else buffer.g1()
                 val id = buffer.g2()
                 val value =
                     when (tag) {
@@ -292,7 +332,7 @@ internal object NpcExtendedInfoDecoder {
     }
 
     private fun attachments(buffer: JagByteBuf): NpcMask.Attachments {
-        val count = buffer.g1Alt2().toByte().toInt()
+        val count = buffer.g1sAlt2Wrapped()
         val attachments =
             List(count.coerceAtLeast(0)) {
                 val flags = buffer.g2sAlt3()

@@ -1,4 +1,4 @@
-package net.rsprox.protocol.rs3v952.game.outgoing.decoder.codec.info.playerinfo
+package net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.playerinfo
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.buffer.bitbuffer.BitBuf
@@ -7,12 +7,14 @@ import net.rsprox.cache.api.rs3.Rs3AppearanceDefinitions
 import net.rsprox.protocol.common.CoordGrid
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.PlayerInfo
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.PlayerUpdateType
+import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.extendedinfo.PlayerExtendedInfo
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.util.PlayerInfoInitBlock
 
 /** Per-connection state. Never shared by a decoder repository or committed from a failed frame. */
-internal class PlayerInfoClient(
+public class PlayerInfoClient(
     init: PlayerInfoInitBlock,
-    private val appearanceDefinitions: Rs3AppearanceDefinitions? = null,
+    private val appearanceDefinitions: Rs3AppearanceDefinitions?,
+    private val decodeExtendedInfo: (JagByteBuf, Rs3AppearanceDefinitions?) -> List<PlayerExtendedInfo>,
 ) {
     private data class Player(
         var highResolution: Boolean = false,
@@ -26,7 +28,7 @@ internal class PlayerInfoClient(
     private val localIndex = init.localPlayerIndex
     private var synchronized = true
     private var players =
-        Array(2048) { index ->
+        Array(PLAYER_CAPACITY) { index ->
             if (index == localIndex) {
                 Player(true, false, init.localPlayerLevel, init.localPlayerX, init.localPlayerZ)
             } else {
@@ -36,13 +38,13 @@ internal class PlayerInfoClient(
             }
         }
 
-    fun localCoordinate(): CoordGrid {
+    public fun localCoordinate(): CoordGrid {
         check(synchronized) { "Local player position is unavailable after a failed PLAYER_INFO frame" }
         val player = players[localIndex]
         return CoordGrid(player.level, player.x, player.z)
     }
 
-    fun decode(buffer: JagByteBuf): PlayerInfo {
+    public fun decode(buffer: JagByteBuf): PlayerInfo {
         check(synchronized) { "PLAYER_INFO state lost after a failed frame; a fresh login/rebuild is required" }
         val working = Array(players.size) { players[it].copy() }
         try {
@@ -62,14 +64,26 @@ internal class PlayerInfoClient(
     ) {
         private val updates = linkedMapOf<Int, PlayerUpdateType>()
         private val masks = mutableListOf<Int>()
-        private val nextSkip = BooleanArray(2048)
+        private val nextSkip = BooleanArray(PLAYER_CAPACITY)
 
         fun decode(buffer: JagByteBuf): PlayerInfo {
-            // Snapshot all four cohorts before additions/removals change resolution.
-            val phases = listOf(true to false, true to true, false to true, false to false)
+            decodeMovement(buffer)
+            decodeExtendedInfoBlocks(buffer)
+            require(buffer.readableBytes() == 0) { "PLAYER_INFO has ${buffer.readableBytes()} trailing bytes" }
+            for (index in PLAYER_INDICES) {
+                state[index].oldSkip = nextSkip[index]
+            }
+            return PlayerInfo(updates)
+        }
+
+        private fun decodeMovement(buffer: JagByteBuf) {
+            // The four passes use the resolution and skip flags from the previous frame.
             val cohorts =
-                phases.map { (high, skip) ->
-                    (1..2047).filter { state[it].highResolution == high && state[it].oldSkip == skip }
+                MovementPass.entries.map { pass ->
+                    PLAYER_INDICES.filter { index ->
+                        val player = state[index]
+                        player.highResolution == pass.highResolution && player.oldSkip == pass.skipped
+                    }
                 }
             buffer.buffer.toBitBuf().use { bits ->
                 for ((phase, indices) in cohorts.withIndex()) {
@@ -77,22 +91,29 @@ internal class PlayerInfoClient(
                     while (cursor < indices.size) {
                         val index = indices[cursor]
                         if (bits.read(1) == 0) {
-                            val width = intArrayOf(0, 5, 8, 11)[bits.read(2)]
+                            val width = SKIP_COUNT_WIDTHS[bits.read(2)]
                             val count = if (width == 0) 0 else bits.read(width)
                             require(count < indices.size - cursor) { "Player skip exceeds phase $phase" }
                             repeat(count + 1) { nextSkip[indices[cursor++]] = true }
                         } else {
-                            if (phase < 2) existing(bits, index) else nextSkip[index] = external(bits, index)
+                            if (MovementPass.entries[phase].highResolution) {
+                                decodeHighResolutionUpdate(bits, index)
+                            } else {
+                                nextSkip[index] = decodeLowResolutionUpdate(bits, index)
+                            }
                             cursor++
                         }
                     }
                     bits.readerIndex((bits.readerIndex() + 7) and -8)
                 }
             }
+        }
+
+        private fun decodeExtendedInfoBlocks(buffer: JagByteBuf) {
             for (index in masks) {
                 // Native outer handler skips these bytes; it never treats them as a block length.
                 buffer.g2()
-                val extendedInfo = PlayerExtendedInfoDecoder.decode(buffer, appearanceDefinitions)
+                val extendedInfo = decodeExtendedInfo(buffer, appearanceDefinitions)
                 updates[index] =
                     when (val update = updates[index]) {
                         is PlayerUpdateType.HighResolutionIdle -> update.copy(extendedInfo = extendedInfo)
@@ -101,12 +122,9 @@ internal class PlayerInfoClient(
                         else -> error("Mask without an active player update: $index")
                     }
             }
-            require(buffer.readableBytes() == 0) { "PLAYER_INFO has ${buffer.readableBytes()} trailing bytes" }
-            for (index in 1..2047) state[index].oldSkip = nextSkip[index]
-            return PlayerInfo(updates)
         }
 
-        private fun existing(
+        private fun decodeHighResolutionUpdate(
             bits: BitBuf,
             index: Int,
         ) {
@@ -124,7 +142,7 @@ internal class PlayerInfoClient(
                     player.z = player.z shr 6
                     updates[index] = PlayerUpdateType.HighResolutionToLowResolution(player.level, player.x, player.z)
                     if (bits.read(1) != 0) {
-                        external(bits, index)
+                        decodeLowResolutionUpdate(bits, index)
                         // Region-only follow-ups must not hide the removal in the transcript.
                         if (!player.highResolution) {
                             updates[index] =
@@ -204,7 +222,7 @@ internal class PlayerInfoClient(
                 )
         }
 
-        private fun external(
+        private fun decodeLowResolutionUpdate(
             bits: BitBuf,
             index: Int,
             depth: Int = 0,
@@ -213,7 +231,7 @@ internal class PlayerInfoClient(
             val player = state[index]
             when (bits.read(2)) {
                 0 -> {
-                    if (bits.read(1) != 0) external(bits, index, depth + 1)
+                    if (bits.read(1) != 0) decodeLowResolutionUpdate(bits, index, depth + 1)
                     require(!player.highResolution) { "Duplicate player add: $index" }
                     val x = bits.read(6)
                     val z = bits.read(6)
@@ -258,7 +276,21 @@ internal class PlayerInfoClient(
         }
     }
 
+    private enum class MovementPass(
+        val highResolution: Boolean,
+        val skipped: Boolean,
+    ) {
+        HIGH_RESOLUTION_UPDATED(true, false),
+        HIGH_RESOLUTION_SKIPPED(true, true),
+        LOW_RESOLUTION_SKIPPED(false, true),
+        LOW_RESOLUTION_UPDATED(false, false),
+    }
+
     private companion object {
+        const val PLAYER_CAPACITY = 2048
+        val PLAYER_INDICES = 1 until PLAYER_CAPACITY
+        val SKIP_COUNT_WIDTHS = intArrayOf(0, 5, 8, 11)
+
         val WALK_X = intArrayOf(-1, 0, 1, -1, 1, -1, 0, 1)
         val WALK_Z = intArrayOf(-1, -1, -1, 0, 0, 1, 1, 1)
         val RUN_X = intArrayOf(-2, -1, 0, 1, 2, -2, 2, -2, 2, -2, 2, -2, -1, 0, 1, 2)

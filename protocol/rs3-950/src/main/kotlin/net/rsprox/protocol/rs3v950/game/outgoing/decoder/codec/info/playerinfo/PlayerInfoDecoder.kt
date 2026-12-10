@@ -5,6 +5,7 @@ import net.rsprot.buffer.bitbuffer.toBitBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.common.CoordGrid
+import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.playerinfo.PlayerInfoClient
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.PlayerInfo
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.rs3AppearanceDefinitions
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.rs3PlayerInfoInitPending
@@ -51,7 +52,7 @@ internal fun Session.readPlayerInfoInit(
 /** Commit only after the entire rebuild has decoded successfully. */
 internal fun Session.initializePlayerInfo(init: PlayerInfoInitBlock?) {
     if (init == null) return
-    playerInfo = PlayerInfoClient(init, rs3AppearanceDefinitions)
+    playerInfo = PlayerInfoClient(init, rs3AppearanceDefinitions, PlayerExtendedInfoDecoder::decode)
     rs3PlayerInfoInitPending = false
 }
 

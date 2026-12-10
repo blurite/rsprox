@@ -6,7 +6,7 @@ import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.extendedinfo.
 
 internal object PlayerAttachmentMaskDecoder {
     fun decode(buffer: JagByteBuf): PlayerExtendedInfo.Attachments {
-        val count = buffer.g1Alt1().toByte().toInt()
+        val count = buffer.g1sAlt1()
         val attachments =
             List(count.coerceAtLeast(0)) {
                 val flags = buffer.g2sAlt1()

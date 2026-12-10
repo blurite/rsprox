@@ -3,7 +3,9 @@ package net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.codec.info.npcinfo
 import net.rsprot.buffer.JagByteBuf
 import net.rsprox.cache.api.rs3.Rs3PacketDefinitions
 import net.rsprox.protocol.rs3.common.TypedVariable
+import net.rsprox.protocol.rs3.common.g1sAlt2Wrapped
 import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.npcinfo.NpcMorphVariables
+import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.readSpotanimRemovals
 import net.rsprox.protocol.rs3.game.outgoing.model.info.npcinfo.extendedinfo.NpcExtendedInfo
 import net.rsprox.protocol.rs3.game.outgoing.model.info.npcinfo.extendedinfo.NpcMask
 import net.rsprox.protocol.rs3.game.outgoing.model.info.npcinfo.extendedinfo.UnusedExtendedInfo
@@ -32,48 +34,52 @@ import net.rsprox.protocol.rs3.game.outgoing.model.info.npcinfo.util.Rs3NpcUpdat
 import net.rsprox.protocol.rs3.game.outgoing.model.info.npcinfo.util.Rs3NpcUpdateMaskKey.VARNPC_DELTA
 import net.rsprox.protocol.rs3.game.outgoing.model.info.npcinfo.util.Rs3NpcUpdateMaskKey.VARNPC_FULL
 import net.rsprox.protocol.rs3v951beta.buffer.readNativeString
-import net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.codec.info.readSpotanimRemovals
 
 /** Revision-951 beta wire bits/order, mapped to revision-independent semantic keys. */
 internal object NpcExtendedInfoDecoder {
-    private val routes =
-        listOf(
-            0 to null,
-            33 to ATTACHMENTS,
-            24 to DISABLED_OPS,
-            16 to HEAD_CUSTOMISATION,
-            25 to null,
-            3 to TRANSFORMATION,
-            8 to null,
-            18 to COMBAT_LEVEL_CHANGE,
-            14 to null,
-            4 to FACE_ENTITY,
-            7 to SAY,
-            12 to BAS_OVERRIDE,
-            31 to null,
-            2 to FACE_TILE,
-            34 to HITMARKS_AND_HEADBARS_V2,
-            23 to NPC_STATS,
-            27 to TINTING,
-            29 to SPOTANIM,
-            11 to BODY_CUSTOMISATION,
-            32 to PRIORITY_OFFSET,
-            28 to OVERLAP_CULLING,
-            10 to EXACT_MOVE,
-            30 to null,
-            22 to VARNPC_DELTA,
-            9 to null,
-            21 to VARNPC_FULL,
-            6 to HITMARKS_AND_HEADBARS_V1,
-            20 to NAME_CHANGE,
-            19 to HEADICON_CUSTOMISATION,
-            5 to SEQUENCE,
-        )
+    private enum class Mask(
+        val bit: Int,
+        val key: Rs3NpcUpdateMaskKey? = null,
+    ) {
+        UNUSED_0(0),
+        ATTACHMENTS(33, Rs3NpcUpdateMaskKey.ATTACHMENTS),
+        DISABLED_OPS(24, Rs3NpcUpdateMaskKey.DISABLED_OPS),
+        HEAD_CUSTOMISATION(16, Rs3NpcUpdateMaskKey.HEAD_CUSTOMISATION),
+        UNUSED_25(25),
+        TRANSFORMATION(3, Rs3NpcUpdateMaskKey.TRANSFORMATION),
+        UNUSED_8(8),
+        COMBAT_LEVEL_CHANGE(18, Rs3NpcUpdateMaskKey.COMBAT_LEVEL_CHANGE),
+        UNUSED_14(14),
+        FACE_ENTITY(4, Rs3NpcUpdateMaskKey.FACE_ENTITY),
+        SAY(7, Rs3NpcUpdateMaskKey.SAY),
+        BAS_OVERRIDE(12, Rs3NpcUpdateMaskKey.BAS_OVERRIDE),
+        UNUSED_31(31),
+        FACE_TILE(2, Rs3NpcUpdateMaskKey.FACE_TILE),
+        HITMARKS_AND_HEADBARS_V2(34, Rs3NpcUpdateMaskKey.HITMARKS_AND_HEADBARS_V2),
+        NPC_STATS(23, Rs3NpcUpdateMaskKey.NPC_STATS),
+        TINTING(27, Rs3NpcUpdateMaskKey.TINTING),
+        SPOTANIM(29, Rs3NpcUpdateMaskKey.SPOTANIM),
+        BODY_CUSTOMISATION(11, Rs3NpcUpdateMaskKey.BODY_CUSTOMISATION),
+        PRIORITY_OFFSET(32, Rs3NpcUpdateMaskKey.PRIORITY_OFFSET),
+        OVERLAP_CULLING(28, Rs3NpcUpdateMaskKey.OVERLAP_CULLING),
+        EXACT_MOVE(10, Rs3NpcUpdateMaskKey.EXACT_MOVE),
+        UNUSED_30(30),
+        VARNPC_DELTA(22, Rs3NpcUpdateMaskKey.VARNPC_DELTA),
+        UNUSED_9(9),
+        VARNPC_FULL(21, Rs3NpcUpdateMaskKey.VARNPC_FULL),
+        HITMARKS_AND_HEADBARS_V1(6, Rs3NpcUpdateMaskKey.HITMARKS_AND_HEADBARS_V1),
+        NAME_CHANGE(20, Rs3NpcUpdateMaskKey.NAME_CHANGE),
+        HEADICON_CUSTOMISATION(19, Rs3NpcUpdateMaskKey.HEADICON_CUSTOMISATION),
+        SEQUENCE(5, Rs3NpcUpdateMaskKey.SEQUENCE),
+        ;
+
+        val flag: Long = 1L shl bit
+    }
+
     private val continuations = intArrayOf(1, 15, 17, 26)
     private val known =
-        (routes.map { it.first } + continuations.toList()).fold(0L) { value, bit ->
-            value or
-                (1L shl bit)
+        continuations.fold(Mask.entries.fold(0L) { bits, mask -> bits or mask.flag }) { bits, bit ->
+            bits or (1L shl bit)
         }
 
     fun decode(
@@ -90,41 +96,39 @@ internal object NpcExtendedInfoDecoder {
         require(mask and known.inv() == 0L) { "Unknown NPC mask bits: ${mask.toString(16)}" }
         var type = initialType
         return buildList {
-            for ((bit, key) in routes) {
-                if (mask and (1L shl bit) == 0L) continue
+            for (entry in Mask.entries) {
+                if (mask and entry.flag == 0L) continue
+                val key = entry.key
                 if (key == null) {
                     // Note(revision): native reads and discards these blocks; retain their wire fields.
                     val fields =
-                        when (bit) {
-                            0 -> listOf(buffer.g2Alt3(), buffer.g4Alt2(), buffer.g1Alt1())
-                            25 -> listOf(buffer.g2Alt3(), buffer.g4(), buffer.g1Alt1())
-                            8 -> listOf(buffer.g1(), buffer.g2Alt2(), buffer.g2Alt2(), buffer.g2Alt1())
-                            14 -> listOf(buffer.g1Alt1(), buffer.g1Alt1(), buffer.g2Alt2())
-                            31 -> listOf(buffer.g2(), buffer.g4Alt2(), buffer.g1())
-                            30 -> listOf(buffer.g2Alt2(), buffer.g4Alt2(), buffer.g1Alt2())
-                            9 -> listOf(buffer.g2Alt2(), buffer.g4Alt1(), buffer.g1Alt2())
-                            else -> error("Unregistered discarded NPC mask $bit")
+                        when (entry) {
+                            Mask.UNUSED_0 -> listOf(buffer.g2Alt3(), buffer.g4Alt2(), buffer.g1Alt1())
+                            Mask.UNUSED_25 -> listOf(buffer.g2Alt3(), buffer.g4(), buffer.g1Alt1())
+                            Mask.UNUSED_8 -> listOf(buffer.g1(), buffer.g2Alt2(), buffer.g2Alt2(), buffer.g2Alt1())
+                            Mask.UNUSED_14 -> listOf(buffer.g1Alt1(), buffer.g1Alt1(), buffer.g2Alt2())
+                            Mask.UNUSED_31 -> listOf(buffer.g2(), buffer.g4Alt2(), buffer.g1())
+                            Mask.UNUSED_30 -> listOf(buffer.g2Alt2(), buffer.g4Alt2(), buffer.g1Alt2())
+                            Mask.UNUSED_9 -> listOf(buffer.g2Alt2(), buffer.g4Alt1(), buffer.g1Alt2())
+                            else -> error("Unregistered discarded NPC mask ${entry.bit}")
                         }
-                    add(UnusedExtendedInfo(bit, fields))
+                    add(UnusedExtendedInfo(entry.bit, fields))
                     continue
                 }
 
-                fun scalars(vararg values: Int): NpcMask.Scalars {
-                    return NpcMask.Scalars(key, values.toList())
-                }
                 val value =
                     when (key) {
                         SAY, NAME_CHANGE -> NpcMask.Text(key, buffer.readNativeString())
                         PRIORITY_OFFSET -> {
                             // Native -128 clears the override; zero is an explicit priority offset.
-                            val offset = buffer.g1Alt2().toByte().toInt()
+                            val offset = buffer.g1sAlt2Wrapped()
                             NpcMask.PriorityOffset(offset.takeUnless { it == -128 })
                         }
-                        BAS_OVERRIDE -> NpcMask.BasOverride(buffer.g2Alt2().takeUnless { it == 65535 })
+                        BAS_OVERRIDE -> NpcMask.BasOverride(buffer.g2Alt2().takeUnless { it == 0xFFFF })
                         HEAD_CUSTOMISATION -> customisation(buffer, key, type, definitions, morphVariables, false)
                         OVERLAP_CULLING -> NpcMask.OverlapCulling(buffer.g1Alt2() == 1)
                         TINTING ->
-                            scalars(
+                            NpcMask.Tinting(
                                 buffer.g1Alt2(),
                                 buffer.g1Alt1(),
                                 buffer.g1Alt3(),
@@ -138,12 +142,12 @@ internal object NpcExtendedInfoDecoder {
                         }
                         EXACT_MOVE ->
                             NpcMask.ExactMove(
-                                deltaX1 = buffer.g1Alt2().toByte().toInt(),
-                                deltaZ1 = buffer.g1Alt3().toByte().toInt(),
-                                deltaX2 = buffer.g1Alt2().toByte().toInt(),
-                                deltaZ2 = buffer.g1Alt3().toByte().toInt(),
-                                deltaLevel1 = buffer.g1Alt3().toByte().toInt(),
-                                deltaLevel2 = buffer.g1Alt1().toByte().toInt(),
+                                deltaX1 = buffer.g1sAlt2Wrapped(),
+                                deltaZ1 = buffer.g1sAlt3(),
+                                deltaX2 = buffer.g1sAlt2Wrapped(),
+                                deltaZ2 = buffer.g1sAlt3(),
+                                deltaLevel1 = buffer.g1sAlt3(),
+                                deltaLevel2 = buffer.g1sAlt1(),
                                 delay1 = buffer.g2Alt2(),
                                 delay2 = buffer.g2Alt3(),
                                 angle = buffer.g2Alt2(),
@@ -156,7 +160,7 @@ internal object NpcExtendedInfoDecoder {
                                 },
                             )
                         FACE_ENTITY -> NpcMask.FaceEntity(buffer.g3())
-                        FACE_TILE -> scalars(buffer.g2Alt3(), buffer.g2Alt3())
+                        FACE_TILE -> NpcMask.FaceTile(buffer.g2Alt3(), buffer.g2Alt3())
                         ATTACHMENTS -> attachments(buffer)
                         BODY_CUSTOMISATION -> customisation(buffer, key, type, definitions, morphVariables, true)
                         SPOTANIM -> {
@@ -178,7 +182,7 @@ internal object NpcExtendedInfoDecoder {
                                 buffer,
                                 key == HITMARKS_AND_HEADBARS_V2,
                             )
-                        COMBAT_LEVEL_CHANGE -> scalars(buffer.g2Alt3())
+                        COMBAT_LEVEL_CHANGE -> NpcMask.CombatLevelChange(buffer.g2Alt3())
                         SEQUENCE -> NpcMask.Sequence(List(4) { buffer.gSmart2or4null() }, buffer.g1Alt3())
                         HEADICON_CUSTOMISATION -> {
                             val presence = buffer.g1Alt1()
@@ -194,7 +198,7 @@ internal object NpcExtendedInfoDecoder {
                             )
                         }
                         // One replacement bitmask: set bits suppress NPC interaction options.
-                        DISABLED_OPS -> scalars(buffer.g1Alt2())
+                        DISABLED_OPS -> NpcMask.DisabledOps(buffer.g1Alt2())
                         else -> error("Unimplemented NPC mask $key")
                     }
                 add(value)
@@ -373,7 +377,7 @@ internal object NpcExtendedInfoDecoder {
     }
 
     private fun attachments(buffer: JagByteBuf): NpcMask.Attachments {
-        val count = buffer.g1Alt1().toByte().toInt()
+        val count = buffer.g1sAlt1()
         val attachments =
             List(count.coerceAtLeast(0)) {
                 val flags = buffer.g2sAlt1()

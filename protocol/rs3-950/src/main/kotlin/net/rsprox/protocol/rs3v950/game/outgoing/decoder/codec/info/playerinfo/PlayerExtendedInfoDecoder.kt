@@ -5,42 +5,53 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprox.cache.api.rs3.Rs3AppearanceDefinitions
 import net.rsprox.protocol.common.g2OrMinusOne
+import net.rsprox.protocol.rs3.common.g1sAlt2Wrapped
+import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.readSpotanimRemovals
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.extendedinfo.PlayerExtendedInfo
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.extendedinfo.PlayerExtendedInfo.Unused.Kind
 import net.rsprox.protocol.rs3v950.buffer.readNativeString
-import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.info.readSpotanimRemovals
 
 /** Mask order and read selectors are taken from the revision-950 native mask proof. */
 internal object PlayerExtendedInfoDecoder {
-    private val order =
-        intArrayOf(
-            26,
-            8,
-            20,
-            3,
-            23,
-            7,
-            12,
-            24,
-            19,
-            6,
-            11,
-            22,
-            5,
-            0,
-            17,
-            21,
-            16,
-            25,
-            27,
-            9,
-            10,
-            1,
-            2,
-            13,
-        )
+    private enum class Mask(
+        val bit: Int,
+    ) {
+        SPOTANIMS(26),
+        UNUSED_8(8),
+        UNUSED_20(20),
+        SEQUENCE(3),
+        CLAN_MEMBER(23),
+        FACE_ENTITY(7),
+        UNUSED_12(12),
+        UNUSED_24(24),
+        VARP_DELTA(19),
+        HITMARKS_AND_HEADBARS_V1(6),
+        HEAD_ICONS(11),
+        SAY_V2(22),
+        APPEARANCE(5),
+        EXACT_MOVE(0),
+        VARP_FULL(17),
+        TINTING(21),
+        UNUSED_16(16),
+        HITMARKS_AND_HEADBARS_V2(25),
+        ATTACHMENTS(27),
+        PLAYER_STATUS(9),
+        SAY_V1(10),
+        FACE_ANGLE(1),
+        UNUSED_2(2),
+        UNUSED_13(13),
+        ;
+
+        val flag: Int = 1 shl bit
+    }
+
+    private const val SAY_FLAG = 0x1
+
     private val continuationBits = intArrayOf(4, 15, 18)
-    private val knownBits = (order.toList() + continuationBits.toList()).fold(0) { mask, bit -> mask or (1 shl bit) }
+    private val knownBits =
+        continuationBits.fold(Mask.entries.fold(0) { bits, mask -> bits or mask.flag }) { bits, bit ->
+            bits or (1 shl bit)
+        }
 
     fun decode(
         buffer: JagByteBuf,
@@ -53,58 +64,64 @@ internal object PlayerExtendedInfoDecoder {
         }
         require(mask and knownBits.inv() == 0) { "Unknown player mask bits: 0x${mask.toUInt().toString(16)}" }
         return buildList {
-            for (bit in order) {
-                if (mask and (1 shl bit) == 0) continue
-                add(decodeMask(buffer, bit, definitions))
+            for (key in Mask.entries) {
+                if (mask and key.flag != 0) {
+                    add(decodeMask(buffer, key, definitions))
+                }
             }
         }
     }
 
     private fun decodeMask(
         buffer: JagByteBuf,
-        bit: Int,
+        mask: Mask,
         definitions: Rs3AppearanceDefinitions?,
     ): PlayerExtendedInfo {
-        return when (bit) {
-            26 -> {
-                val removals = buffer.readSpotanimRemovals()
-                val additions =
-                    List(buffer.g1()) {
-                        PlayerExtendedInfo.Spotanim(
-                            buffer.g1Alt3(),
-                            buffer.g2Alt3(),
-                            buffer.g4Alt1(),
-                            buffer.g1(),
-                            buffer.g3Alt1(),
-                        )
-                    }
-                PlayerExtendedInfo.Spotanims(removals, additions)
-            }
+        return when (mask) {
+            Mask.SPOTANIMS -> decodeSpotanims(buffer)
             // Note: revision 950 reads and discards these six masks; do not infer effects from old names.
-            8 -> PlayerExtendedInfo.Unused(Kind.UNUSED_MASK_8, buffer.g1Alt3(), buffer.g1Alt1(), buffer.g2())
-            20 -> PlayerExtendedInfo.Unused(Kind.UNUSED_MASK_20, buffer.g2Alt2(), buffer.g4Alt2(), buffer.g1Alt1())
-            3 -> PlayerExtendedInfo.Sequence(List(4) { buffer.gSmart2or4null() }, buffer.g1())
-            23 -> PlayerExtendedInfo.ClanMember(buffer.g1Alt3() == 1)
-            7 -> PlayerExtendedInfo.FaceEntity(buffer.g3Alt1())
-            12 -> PlayerExtendedInfo.Unused(Kind.UNUSED_MASK_12, buffer.g2Alt2(), buffer.g4(), buffer.g1())
-            24 -> PlayerExtendedInfo.Unused(Kind.UNUSED_MASK_24, buffer.g2Alt1(), buffer.g4Alt1(), buffer.g1Alt1())
-            19 -> PlayerVariableMaskDecoder.decode(buffer, full = false)
-            6 -> PlayerHitMaskDecoder.decode(buffer, wide = false)
-            11 -> decodeHeadIcons(buffer)
-            22 -> PlayerExtendedInfo.SayV2(buffer.readNativeString(), buffer.g1() and 1 != 0)
-            0 ->
+            Mask.UNUSED_8 ->
+                PlayerExtendedInfo.Unused(
+                    Kind.UNUSED_MASK_8,
+                    buffer.g1Alt3(),
+                    buffer.g1Alt1(),
+                    buffer.g2(),
+                )
+            Mask.UNUSED_20 ->
+                PlayerExtendedInfo.Unused(
+                    Kind.UNUSED_MASK_20,
+                    buffer.g2Alt2(),
+                    buffer.g4Alt2(),
+                    buffer.g1Alt1(),
+                )
+            Mask.SEQUENCE -> PlayerExtendedInfo.Sequence(List(4) { buffer.gSmart2or4null() }, buffer.g1())
+            Mask.CLAN_MEMBER -> PlayerExtendedInfo.ClanMember(buffer.g1Alt3() == 1)
+            Mask.FACE_ENTITY -> PlayerExtendedInfo.FaceEntity(buffer.g3Alt1())
+            Mask.UNUSED_12 -> PlayerExtendedInfo.Unused(Kind.UNUSED_MASK_12, buffer.g2Alt2(), buffer.g4(), buffer.g1())
+            Mask.UNUSED_24 ->
+                PlayerExtendedInfo.Unused(
+                    Kind.UNUSED_MASK_24,
+                    buffer.g2Alt1(),
+                    buffer.g4Alt1(),
+                    buffer.g1Alt1(),
+                )
+            Mask.VARP_DELTA -> PlayerVariableMaskDecoder.decode(buffer, full = false)
+            Mask.HITMARKS_AND_HEADBARS_V1 -> PlayerHitMaskDecoder.decode(buffer, wide = false)
+            Mask.HEAD_ICONS -> decodeHeadIcons(buffer)
+            Mask.SAY_V2 -> PlayerExtendedInfo.SayV2(buffer.readNativeString(), buffer.g1() and SAY_FLAG != 0)
+            Mask.EXACT_MOVE ->
                 PlayerExtendedInfo.ExactMove(
-                    deltaX1 = buffer.g1Alt3().toByte().toInt(),
-                    deltaZ1 = buffer.g1().toByte().toInt(),
-                    deltaX2 = buffer.g1Alt2().toByte().toInt(),
-                    deltaZ2 = buffer.g1Alt1().toByte().toInt(),
-                    deltaLevel1 = buffer.g1Alt2().toByte().toInt(),
-                    deltaLevel2 = buffer.g1Alt3().toByte().toInt(),
+                    deltaX1 = buffer.g1sAlt3(),
+                    deltaZ1 = buffer.g1s(),
+                    deltaX2 = buffer.g1sAlt2Wrapped(),
+                    deltaZ2 = buffer.g1sAlt1(),
+                    deltaLevel1 = buffer.g1sAlt2Wrapped(),
+                    deltaLevel2 = buffer.g1sAlt3(),
                     delay1 = buffer.g2Alt1(),
                     delay2 = buffer.g2(),
                     angle = buffer.g2Alt1(),
                 )
-            21 ->
+            Mask.TINTING ->
                 PlayerExtendedInfo.Tinting(
                     hue = buffer.g1(),
                     saturation = buffer.g1Alt3(),
@@ -114,35 +131,72 @@ internal object PlayerExtendedInfoDecoder {
                     end = buffer.g2(),
                 )
             // Note: revision 950 discards all four values; recheck native usage when updating revisions.
-            16 -> PlayerExtendedInfo.UnusedMask16(buffer.g1(), buffer.g2Alt3(), buffer.g2Alt3(), buffer.g2Alt3())
-            17 -> PlayerVariableMaskDecoder.decode(buffer, full = true)
-            25 -> PlayerHitMaskDecoder.decode(buffer, wide = true)
-            27 -> PlayerAttachmentMaskDecoder.decode(buffer)
-            9 -> PlayerExtendedInfo.PlayerStatus(buffer.g1Alt2())
-            10 -> PlayerExtendedInfo.SayV1(buffer.readNativeString())
-            1 -> PlayerExtendedInfo.FaceAngle(buffer.g2())
-            2 -> PlayerExtendedInfo.Unused(Kind.UNUSED_MASK_2, buffer.g2Alt1(), buffer.g4Alt3(), buffer.g1())
-            13 -> PlayerExtendedInfo.Unused(Kind.UNUSED_MASK_13, buffer.g2Alt2(), buffer.g4Alt2(), buffer.g1Alt2())
-            5 -> {
-                val length = buffer.g1Alt1()
-                require(length <= buffer.readableBytes()) { "Truncated player appearance: $length bytes required" }
-                val payload = ByteArray(length) { (buffer.g1() - 128).toByte() }
-                if (definitions == null) {
-                    PlayerExtendedInfo.UndecodedAppearance(payload)
-                } else {
-                    try {
-                        PlayerAppearanceDecoder.decode(payload, definitions)
-                    } catch (failure: Exception) {
-                        // The independent, length-bounded envelope is consumed exactly. A profile failure
-                        // must be visible, but does not invalidate subsequent movement/mask framing.
-                        PlayerExtendedInfo.UndecodedAppearance(
-                            payload,
-                            "${failure.javaClass.simpleName}: ${failure.message}",
-                        )
-                    }
-                }
+            Mask.UNUSED_16 ->
+                PlayerExtendedInfo.UnusedMask16(
+                    buffer.g1(),
+                    buffer.g2Alt3(),
+                    buffer.g2Alt3(),
+                    buffer.g2Alt3(),
+                )
+            Mask.VARP_FULL -> PlayerVariableMaskDecoder.decode(buffer, full = true)
+            Mask.HITMARKS_AND_HEADBARS_V2 -> PlayerHitMaskDecoder.decode(buffer, wide = true)
+            Mask.ATTACHMENTS -> PlayerAttachmentMaskDecoder.decode(buffer)
+            Mask.PLAYER_STATUS -> PlayerExtendedInfo.PlayerStatus(buffer.g1Alt2())
+            Mask.SAY_V1 -> PlayerExtendedInfo.SayV1(buffer.readNativeString())
+            Mask.FACE_ANGLE -> PlayerExtendedInfo.FaceAngle(buffer.g2())
+            Mask.UNUSED_2 ->
+                PlayerExtendedInfo.Unused(
+                    Kind.UNUSED_MASK_2,
+                    buffer.g2Alt1(),
+                    buffer.g4Alt3(),
+                    buffer.g1(),
+                )
+            Mask.UNUSED_13 ->
+                PlayerExtendedInfo.Unused(
+                    Kind.UNUSED_MASK_13,
+                    buffer.g2Alt2(),
+                    buffer.g4Alt2(),
+                    buffer.g1Alt2(),
+                )
+            Mask.APPEARANCE -> decodeAppearance(buffer, definitions)
+        }
+    }
+
+    private fun decodeSpotanims(buffer: JagByteBuf): PlayerExtendedInfo.Spotanims {
+        val removals = buffer.readSpotanimRemovals()
+        val additions =
+            List(buffer.g1()) {
+                PlayerExtendedInfo.Spotanim(
+                    buffer.g1Alt3(),
+                    buffer.g2Alt3(),
+                    buffer.g4Alt1(),
+                    buffer.g1(),
+                    buffer.g3Alt1(),
+                )
             }
-            else -> error("Unregistered player mask $bit")
+        return PlayerExtendedInfo.Spotanims(removals, additions)
+    }
+
+    private fun decodeAppearance(
+        buffer: JagByteBuf,
+        definitions: Rs3AppearanceDefinitions?,
+    ): PlayerExtendedInfo {
+        val length = buffer.g1Alt1()
+        require(length <= buffer.readableBytes()) { "Truncated player appearance: $length bytes required" }
+        val payload = ByteArray(length) { (buffer.g1() - 128).toByte() }
+        return if (definitions == null) {
+            PlayerExtendedInfo.UndecodedAppearance(payload)
+        } else {
+            try {
+                PlayerAppearanceDecoder.decode(payload, definitions)
+            } catch (failure: Exception) {
+                // The independent, length-bounded envelope is consumed exactly. A profile failure
+                // must be visible, but does not invalidate subsequent movement/mask framing.
+                PlayerExtendedInfo.UndecodedAppearance(
+                    payload,
+                    "${failure.javaClass.simpleName}: ${failure.message}",
+                )
+            }
         }
     }
 

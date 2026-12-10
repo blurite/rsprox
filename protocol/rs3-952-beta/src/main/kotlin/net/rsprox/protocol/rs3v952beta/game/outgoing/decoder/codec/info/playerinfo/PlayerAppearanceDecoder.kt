@@ -28,14 +28,14 @@ internal object PlayerAppearanceDecoder {
                 } else {
                     emptyList()
                 }
-            val visibility = buffer.g1().toByte().toInt()
+            val visibility = buffer.g1s()
             val appearance = decodeBody(buffer, definitions)
             val name = buffer.readNativeString()
             val combat = buffer.g1()
             val skillLevel = if (flags and 4 != 0) buffer.g2OrMinusOne() else null
             val effectiveCombat = if (flags and 4 == 0) buffer.g1() else null
             val colourParameter = if (flags and 4 == 0) buffer.g1OrMinusOne() else null
-            val soundRange = buffer.g1().toByte().toInt()
+            val soundRange = buffer.g1s()
             val backgroundSound =
                 if (soundRange != 0) {
                     // Native applies these four IDs as signed shorts; 65535 is the absent sound -1.
