@@ -2,12 +2,14 @@ package net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.misc.client
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.DoCheat
 import net.rsprox.protocol.rs3v950.buffer.readNativeString
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
 
+@Consistent
 internal class DoCheatDecoder : ProxyMessageDecoder<DoCheat> {
     override val prot: ClientProt = GameServerProt.DO_CHEAT
 

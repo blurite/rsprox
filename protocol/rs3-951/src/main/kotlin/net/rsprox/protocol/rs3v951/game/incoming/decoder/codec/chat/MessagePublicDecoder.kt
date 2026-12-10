@@ -3,11 +3,13 @@ package net.rsprox.protocol.rs3v951.game.incoming.decoder.codec.chat
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.compression.HuffmanCodec
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.incoming.model.chat.MessagePublic
 import net.rsprox.protocol.rs3v951.buffer.readNativeHuffman
 import net.rsprox.protocol.session.Session
 
+@Consistent
 internal class MessagePublicDecoder(
     override val prot: ClientProt,
     private val huffmanCodec: HuffmanCodec,

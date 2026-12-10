@@ -2,11 +2,13 @@ package net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.account
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.account.UpdateDob
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
 
+@Consistent
 internal class UpdateDobDecoder : ProxyMessageDecoder<UpdateDob> {
     override val prot: ClientProt = GameServerProt.UPDATE_DOB
 
