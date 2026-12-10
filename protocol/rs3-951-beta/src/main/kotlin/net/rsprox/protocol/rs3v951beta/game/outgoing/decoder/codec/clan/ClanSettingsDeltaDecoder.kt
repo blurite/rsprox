@@ -4,8 +4,8 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.outgoing.model.clan.ClanSettingsDelta
-import net.rsprox.protocol.rs3v951beta.buffer.readNativeString
 import net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
 
@@ -32,7 +32,7 @@ internal class ClanSettingsDeltaDecoder : ProxyMessageDecoder<ClanSettingsDelta>
                         if (sentinel != NO_MEMBER_HASH) {
                             ClanSettingsDelta.Rejected(type, sentinel)
                         } else {
-                            val name = buffer.readNativeString()
+                            val name = buffer.gStringCp1252()
                             val joinedDay = if (type == ADD_MEMBER_V2) buffer.g2() else null
                             ClanSettingsDelta.AddName(type, name, joinedDay)
                         }
@@ -50,7 +50,7 @@ internal class ClanSettingsDeltaDecoder : ProxyMessageDecoder<ClanSettingsDelta>
                     SET_MEMBER_BITS -> ClanSettingsDelta.MemberBits(buffer.g2(), buffer.g4(), buffer.g1(), buffer.g1())
                     SET_INT_PARAMETER -> ClanSettingsDelta.IntParameter(buffer.g4(), buffer.g4())
                     SET_LONG_PARAMETER -> ClanSettingsDelta.LongParameter(buffer.g4(), buffer.g8())
-                    SET_STRING_PARAMETER -> ClanSettingsDelta.StringParameter(buffer.g4(), buffer.readNativeString())
+                    SET_STRING_PARAMETER -> ClanSettingsDelta.StringParameter(buffer.g4(), buffer.gStringCp1252())
                     SET_INT_PARAMETER_BITS ->
                         ClanSettingsDelta.IntBits(
                             buffer.g4(),
@@ -58,7 +58,7 @@ internal class ClanSettingsDeltaDecoder : ProxyMessageDecoder<ClanSettingsDelta>
                             buffer.g1(),
                             buffer.g1(),
                         )
-                    SET_NAME -> ClanSettingsDelta.Name(buffer.readNativeString(), buffer.g4())
+                    SET_NAME -> ClanSettingsDelta.Name(buffer.gStringCp1252(), buffer.g4())
                     SET_MEMBER_MUTED -> ClanSettingsDelta.Mute(buffer.g2(), buffer.g1() == 1)
                     else -> {
                         unrecognizedRecordType = type

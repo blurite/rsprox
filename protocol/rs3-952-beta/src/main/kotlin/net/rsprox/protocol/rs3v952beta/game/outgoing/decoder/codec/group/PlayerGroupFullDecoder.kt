@@ -5,8 +5,8 @@ import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.cache.api.rs3.Rs3VariableDomain
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.outgoing.model.group.PlayerGroupFull
-import net.rsprox.protocol.rs3v952beta.buffer.readNativeString
 import net.rsprox.protocol.rs3v952beta.cache.readTypedVariable
 import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
@@ -25,7 +25,7 @@ internal class PlayerGroupFullDecoder : ProxyMessageDecoder<PlayerGroupFull> {
         val flags = buffer.g1()
         val updateNumber = buffer.g4()
         val creationTimeMillis = buffer.g8()
-        val displayName = buffer.readNativeString()
+        val displayName = buffer.gStringCp1252()
         val maxSize = buffer.g2s()
         val unknownInt = buffer.g4()
         val unknownLong = buffer.g8()
@@ -37,7 +37,7 @@ internal class PlayerGroupFullDecoder : ProxyMessageDecoder<PlayerGroupFull> {
             }
         val bannedCount = buffer.g2()
         require(bannedCount <= buffer.readableBytes()) { "Truncated player-group banned names" }
-        val bannedNames = List(bannedCount) { buffer.readNativeString() }
+        val bannedNames = List(bannedCount) { buffer.gStringCp1252() }
         val variableCount = buffer.g2()
         require(variableCount <= buffer.readableBytes() / 3) { "Truncated group variables" }
         val variables = List(variableCount) { buffer.readTypedVariable(session, Rs3VariableDomain.PLAYER_GROUP) }

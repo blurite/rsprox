@@ -2,8 +2,8 @@ package net.rsprox.protocol.rs3v952.game.outgoing.decoder.codec.group
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprox.cache.api.rs3.Rs3VariableDomain
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.outgoing.model.group.PlayerGroupMember
-import net.rsprox.protocol.rs3v952.buffer.readNativeString
 import net.rsprox.protocol.rs3v952.cache.readTypedVariable
 import net.rsprox.protocol.session.Session
 
@@ -11,7 +11,7 @@ internal fun JagByteBuf.readPlayerGroupMember(
     named: Boolean,
     session: Session,
 ): PlayerGroupMember {
-    val name = if (named) readNativeString() else null
+    val name = if (named) gStringCp1252() else null
     val flags = g1()
     val skillCount = g1()
     require(skillCount <= readableBytes() / 4) { "Truncated player-group skills" }

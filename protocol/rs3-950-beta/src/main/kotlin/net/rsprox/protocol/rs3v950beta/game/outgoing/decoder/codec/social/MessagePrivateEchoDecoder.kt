@@ -5,9 +5,9 @@ import net.rsprot.compression.HuffmanCodec
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gHuffmanString
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.outgoing.model.social.MessagePrivateEcho
-import net.rsprox.protocol.rs3v950beta.buffer.readNativeHuffman
-import net.rsprox.protocol.rs3v950beta.buffer.readNativeString
 import net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
 
@@ -21,8 +21,8 @@ internal class MessagePrivateEchoDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): MessagePrivateEcho {
-        val recipient = buffer.readNativeString()
-        val message = buffer.readNativeHuffman(huffmanCodec)
+        val recipient = buffer.gStringCp1252()
+        val message = buffer.gHuffmanString(huffmanCodec)
         return MessagePrivateEcho(
             recipient,
             message,

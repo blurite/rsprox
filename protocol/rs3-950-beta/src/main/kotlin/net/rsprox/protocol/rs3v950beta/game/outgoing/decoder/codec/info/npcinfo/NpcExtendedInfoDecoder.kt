@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.codec.info.npcinfo
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprox.cache.api.rs3.Rs3PacketDefinitions
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.common.TypedVariable
 import net.rsprox.protocol.rs3.common.g1sAlt2Wrapped
 import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.npcinfo.NpcMorphVariables
@@ -33,7 +34,6 @@ import net.rsprox.protocol.rs3.game.outgoing.model.info.npcinfo.util.Rs3NpcUpdat
 import net.rsprox.protocol.rs3.game.outgoing.model.info.npcinfo.util.Rs3NpcUpdateMaskKey.TRANSFORMATION
 import net.rsprox.protocol.rs3.game.outgoing.model.info.npcinfo.util.Rs3NpcUpdateMaskKey.VARNPC_DELTA
 import net.rsprox.protocol.rs3.game.outgoing.model.info.npcinfo.util.Rs3NpcUpdateMaskKey.VARNPC_FULL
-import net.rsprox.protocol.rs3v950beta.buffer.readNativeString
 
 /** Revision-950 beta wire bits/order, mapped to revision-independent semantic keys. */
 internal object NpcExtendedInfoDecoder {
@@ -118,7 +118,7 @@ internal object NpcExtendedInfoDecoder {
 
                 val value =
                     when (key) {
-                        SAY, NAME_CHANGE -> NpcMask.Text(key, buffer.readNativeString())
+                        SAY, NAME_CHANGE -> NpcMask.Text(key, buffer.gStringCp1252())
                         PRIORITY_OFFSET -> {
                             // Native -128 clears the override; zero is an explicit priority offset.
                             val offset = buffer.g1sAlt1()
@@ -219,7 +219,7 @@ internal object NpcExtendedInfoDecoder {
                     when (tag) {
                         0 -> TypedVariable.IntValue(buffer.g4())
                         1 -> TypedVariable.LongValue(buffer.g8())
-                        2 -> TypedVariable.StringValue(buffer.readNativeString())
+                        2 -> TypedVariable.StringValue(buffer.gStringCp1252())
                         3 -> TypedVariable.Coordinate(buffer.g1(), buffer.g4(), buffer.g4(), buffer.g4())
                         else -> error("Unknown NPC variable tag $tag")
                     }

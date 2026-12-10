@@ -4,8 +4,8 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.util.gCombinedId
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.incoming.model.buttons.IfPlayer
-import net.rsprox.protocol.rs3v952beta.buffer.readNativeString
 import net.rsprox.protocol.session.Session
 
 internal class IfPlayerDecoder(
@@ -15,7 +15,7 @@ internal class IfPlayerDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): IfPlayer {
-        val playerName = buffer.readNativeString()
+        val playerName = buffer.gStringCp1252()
         val op = buffer.g1Alt2()
         val sub = buffer.g2()
         val combinedId = buffer.gCombinedId()

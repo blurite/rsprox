@@ -4,8 +4,8 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.outgoing.model.social.MessageQuickchatPrivateEcho
-import net.rsprox.protocol.rs3v951.buffer.readNativeString
 import net.rsprox.protocol.rs3v951.cache.readQuickChat
 import net.rsprox.protocol.rs3v951.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
@@ -18,7 +18,7 @@ internal class MessageQuickchatPrivateEchoDecoder : ProxyMessageDecoder<MessageQ
         buffer: JagByteBuf,
         session: Session,
     ): MessageQuickchatPrivateEcho {
-        val recipient = buffer.readNativeString()
+        val recipient = buffer.gStringCp1252()
         val phraseId = buffer.g2()
         return MessageQuickchatPrivateEcho(
             recipient,

@@ -3,8 +3,8 @@ package net.rsprox.protocol.rs3v950.game.incoming.decoder.codec.social
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.incoming.model.social.FriendSetRank
-import net.rsprox.protocol.rs3v950.buffer.readNativeString
 import net.rsprox.protocol.session.Session
 
 internal class FriendSetRankDecoder(
@@ -14,7 +14,7 @@ internal class FriendSetRankDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): FriendSetRank {
-        val name = buffer.readNativeString()
+        val name = buffer.gStringCp1252()
         val rank = buffer.g1()
         return FriendSetRank(
             name,

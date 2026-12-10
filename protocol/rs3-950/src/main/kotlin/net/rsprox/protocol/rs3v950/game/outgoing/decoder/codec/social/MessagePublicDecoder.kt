@@ -5,8 +5,8 @@ import net.rsprot.compression.HuffmanCodec
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gHuffmanString
 import net.rsprox.protocol.rs3.game.outgoing.model.social.MessagePublic
-import net.rsprox.protocol.rs3v950.buffer.readNativeHuffman
 import net.rsprox.protocol.rs3v950.cache.readQuickChat
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
@@ -35,7 +35,7 @@ internal class MessagePublicDecoder(
                 buffer.readQuickChat(session, phraseId),
             )
         }
-        return MessagePublic(playerIndex, colourEffectAndQuickFlag, chatCrown, buffer.readNativeHuffman(huffmanCodec))
+        return MessagePublic(playerIndex, colourEffectAndQuickFlag, chatCrown, buffer.gHuffmanString(huffmanCodec))
     }
 
     private companion object {

@@ -3,11 +3,10 @@ package net.rsprox.protocol.rs3v952.cache
 import net.rsprot.buffer.JagByteBuf
 import net.rsprox.cache.api.rs3.Rs3BaseVarType
 import net.rsprox.cache.api.rs3.Rs3VariableDomain
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.cache.rs3PacketDefinitions
 import net.rsprox.protocol.rs3.common.QuickChat
 import net.rsprox.protocol.rs3.common.TypedVariable
-import net.rsprox.protocol.rs3v952.buffer.readNativeString
-import net.rsprox.protocol.rs3v952.buffer.readNativeString2
 import net.rsprox.protocol.session.Session
 
 internal fun JagByteBuf.readQuickChat(
@@ -45,7 +44,7 @@ internal fun JagByteBuf.readTypedVariable(
             Rs3BaseVarType.LONG -> TypedVariable.LongValue(g8())
             Rs3BaseVarType.STRING ->
                 TypedVariable.StringValue(
-                    if (fromClient) readNativeString2() else readNativeString(),
+                    if (fromClient) gStringCp1252(versioned = true) else gStringCp1252(),
                 )
             Rs3BaseVarType.COORDINATE -> {
                 require(!fromClient) { "Coordinate varc uploads are not proven for revision 950 beta" }

@@ -5,8 +5,8 @@ import net.rsprot.compression.HuffmanCodec
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gHuffmanString
 import net.rsprox.protocol.rs3.game.outgoing.model.social.MessageClanchannelSystem
-import net.rsprox.protocol.rs3v951beta.buffer.readNativeHuffman
 import net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
 
@@ -23,7 +23,7 @@ internal class MessageClanchannelSystemDecoder(
         val channel = buffer.g1s()
         val messageWorld = buffer.g2()
         val messageCounter = buffer.g3()
-        val message = buffer.readNativeHuffman(huffmanCodec)
+        val message = buffer.gHuffmanString(huffmanCodec)
         return MessageClanchannelSystem(
             channel,
             messageWorld,

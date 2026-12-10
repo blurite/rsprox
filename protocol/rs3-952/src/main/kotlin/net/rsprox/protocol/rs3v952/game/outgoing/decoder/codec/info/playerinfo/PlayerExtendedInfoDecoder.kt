@@ -5,9 +5,9 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprox.cache.api.rs3.Rs3AppearanceDefinitions
 import net.rsprox.protocol.common.g2OrMinusOne
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.readSpotanimRemovals
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.extendedinfo.PlayerExtendedInfo
-import net.rsprox.protocol.rs3v952.buffer.readNativeString
 
 /** Revision-952 native mask order and getter selectors. */
 internal object PlayerExtendedInfoDecoder {
@@ -81,7 +81,7 @@ internal object PlayerExtendedInfoDecoder {
             Mask.HITMARKS_AND_HEADBARS_V1 -> PlayerHitMaskDecoder.decode(buffer, wide = false)
             Mask.SEQUENCE -> PlayerExtendedInfo.Sequence(List(4) { buffer.gSmart2or4null() }, buffer.g1Alt2())
             Mask.APPEARANCE -> decodeAppearance(buffer, definitions)
-            Mask.SAY_V1 -> PlayerExtendedInfo.SayV1(buffer.readNativeString())
+            Mask.SAY_V1 -> PlayerExtendedInfo.SayV1(buffer.gStringCp1252())
             Mask.FACE_ENTITY -> PlayerExtendedInfo.FaceEntity(buffer.g3Alt2())
             Mask.UNUSED_17 ->
                 PlayerExtendedInfo.UnusedFields(
@@ -146,7 +146,7 @@ internal object PlayerExtendedInfoDecoder {
                     mask.bit,
                     listOf(buffer.g2Alt1(), buffer.g4(), buffer.g1Alt2()),
                 )
-            Mask.SAY_V2 -> PlayerExtendedInfo.SayV2(buffer.readNativeString(), buffer.g1() and SAY_FLAG != 0)
+            Mask.SAY_V2 -> PlayerExtendedInfo.SayV2(buffer.gStringCp1252(), buffer.g1() and SAY_FLAG != 0)
         }
     }
 

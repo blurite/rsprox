@@ -4,8 +4,8 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.incoming.model.account.AddNewEmailAddress
-import net.rsprox.protocol.rs3v950beta.buffer.readNativeString
 import net.rsprox.protocol.session.Session
 
 @Consistent
@@ -16,7 +16,7 @@ internal class AddNewEmailAddressDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): AddNewEmailAddress {
-        val email = buffer.readNativeString()
+        val email = buffer.gStringCp1252()
         val flags = buffer.g1()
         return AddNewEmailAddress(
             email,

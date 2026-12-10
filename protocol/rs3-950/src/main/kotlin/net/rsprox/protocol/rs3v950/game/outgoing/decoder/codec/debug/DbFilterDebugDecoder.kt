@@ -4,11 +4,11 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.outgoing.model.debug.DbFilterDebug
 import net.rsprox.protocol.rs3.game.outgoing.model.debug.DbFilterDebug.Filter
 import net.rsprox.protocol.rs3.game.outgoing.model.debug.DbFilterDebug.RowSet
 import net.rsprox.protocol.rs3.game.outgoing.model.debug.DbFilterDebug.Value
-import net.rsprox.protocol.rs3v950.buffer.readNativeString
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
 
@@ -22,7 +22,7 @@ internal class DbFilterDebugDecoder : ProxyMessageDecoder<DbFilterDebug> {
     ): DbFilterDebug {
         val version = buffer.g1()
         val titleMarker = buffer.g1()
-        val title = if (titleMarker == PRESENT_STRING_MARKER) buffer.readNativeString() else null
+        val title = if (titleMarker == PRESENT_STRING_MARKER) buffer.gStringCp1252() else null
         return DbFilterDebug(version, titleMarker, title, readFilter(buffer, 0))
     }
 
@@ -86,7 +86,7 @@ internal class DbFilterDebugDecoder : ProxyMessageDecoder<DbFilterDebug> {
                     if (marker ==
                         PRESENT_STRING_MARKER
                     ) {
-                        buffer.readNativeString()
+                        buffer.gStringCp1252()
                     } else {
                         null
                     },
@@ -123,7 +123,7 @@ internal class DbFilterDebugDecoder : ProxyMessageDecoder<DbFilterDebug> {
         return when (type) {
             INTEGER_VALUE -> Value.IntegerValue(buffer.g4())
             LONG_VALUE -> Value.LongValue(buffer.g8())
-            STRING_VALUE -> Value.StringValue(buffer.readNativeString())
+            STRING_VALUE -> Value.StringValue(buffer.gStringCp1252())
             COORDINATE_VALUE -> Value.Coordinate(buffer.g1(), buffer.g4(), buffer.g4(), buffer.g4())
             else -> error("Unsupported DB value type $type")
         }

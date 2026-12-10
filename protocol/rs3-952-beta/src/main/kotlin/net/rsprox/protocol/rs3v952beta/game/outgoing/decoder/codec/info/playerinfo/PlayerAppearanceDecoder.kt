@@ -6,9 +6,9 @@ import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprox.cache.api.rs3.Rs3AppearanceDefinitions
 import net.rsprox.protocol.common.g1OrMinusOne
 import net.rsprox.protocol.common.g2OrMinusOne
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.outgoing.model.appearance.AppearanceBody
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.extendedinfo.PlayerExtendedInfo
-import net.rsprox.protocol.rs3v952beta.buffer.readNativeString
 import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.appearance.AppearanceBodyDecoder
 
 /** Native shared appearance grammar plus the player-profile prefix/footer. */
@@ -30,7 +30,7 @@ internal object PlayerAppearanceDecoder {
                 }
             val visibility = buffer.g1s()
             val appearance = decodeBody(buffer, definitions)
-            val name = buffer.readNativeString()
+            val name = buffer.gStringCp1252()
             val combat = buffer.g1()
             val skillLevel = if (flags and 4 != 0) buffer.g2OrMinusOne() else null
             val effectiveCombat = if (flags and 4 == 0) buffer.g1() else null

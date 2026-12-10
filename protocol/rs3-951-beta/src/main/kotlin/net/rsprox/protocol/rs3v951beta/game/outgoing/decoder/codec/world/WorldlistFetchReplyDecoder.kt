@@ -6,6 +6,7 @@ import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.common.g2OrMinusOne
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.outgoing.model.world.WorldlistFetchReply
 import net.rsprox.protocol.rs3.game.outgoing.model.world.WorldlistFetchReply.Country
 import net.rsprox.protocol.rs3.game.outgoing.model.world.WorldlistFetchReply.Definitions
@@ -13,7 +14,6 @@ import net.rsprox.protocol.rs3.game.outgoing.model.world.WorldlistFetchReply.Mar
 import net.rsprox.protocol.rs3.game.outgoing.model.world.WorldlistFetchReply.Population
 import net.rsprox.protocol.rs3.game.outgoing.model.world.WorldlistFetchReply.Reply
 import net.rsprox.protocol.rs3.game.outgoing.model.world.WorldlistFetchReply.World
-import net.rsprox.protocol.rs3v951beta.buffer.readNativeString
 import net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
 import net.rsprox.protocol.session.attribute
@@ -99,7 +99,7 @@ internal class WorldlistFetchReplyDecoder : ProxyMessageDecoder<WorldlistFetchRe
 
     private fun readString(buffer: JagByteBuf): MarkedString {
         val marker = buffer.g1()
-        return MarkedString(marker, if (marker == 0) buffer.readNativeString() else null)
+        return MarkedString(marker, if (marker == 0) buffer.gStringCp1252() else null)
     }
 
     private companion object {

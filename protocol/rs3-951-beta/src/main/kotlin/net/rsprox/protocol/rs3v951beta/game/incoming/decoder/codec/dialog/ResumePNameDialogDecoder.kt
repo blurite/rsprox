@@ -4,8 +4,8 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.incoming.model.dialog.ResumePNameDialog
-import net.rsprox.protocol.rs3v951beta.buffer.readNativeString
 import net.rsprox.protocol.session.Session
 
 @Consistent
@@ -16,7 +16,7 @@ internal class ResumePNameDialogDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): ResumePNameDialog {
-        val value = buffer.readNativeString()
+        val value = buffer.gStringCp1252()
         return ResumePNameDialog(
             value,
         )

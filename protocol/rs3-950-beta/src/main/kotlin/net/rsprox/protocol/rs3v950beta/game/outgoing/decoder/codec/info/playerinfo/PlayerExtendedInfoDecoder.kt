@@ -5,10 +5,10 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprox.cache.api.rs3.Rs3AppearanceDefinitions
 import net.rsprox.protocol.common.g2OrMinusOne
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.common.g1sAlt2Wrapped
 import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.readSpotanimRemovals
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.extendedinfo.PlayerExtendedInfo
-import net.rsprox.protocol.rs3v950beta.buffer.readNativeString
 
 /** Revision-950 beta native mask order and getter selectors. */
 internal object PlayerExtendedInfoDecoder {
@@ -116,7 +116,7 @@ internal object PlayerExtendedInfoDecoder {
             Mask.VARP_DELTA -> PlayerVariableMaskDecoder.decode(buffer, full = false)
             Mask.HITMARKS_AND_HEADBARS_V1 -> PlayerHitMaskDecoder.decode(buffer, wide = false)
             Mask.HEAD_ICONS -> decodeHeadIcons(buffer)
-            Mask.SAY_V2 -> PlayerExtendedInfo.SayV2(buffer.readNativeString(), buffer.g1() and SAY_FLAG != 0)
+            Mask.SAY_V2 -> PlayerExtendedInfo.SayV2(buffer.gStringCp1252(), buffer.g1() and SAY_FLAG != 0)
             Mask.EXACT_MOVE ->
                 PlayerExtendedInfo.ExactMove(
                     deltaX1 = buffer.g1s(),
@@ -142,7 +142,7 @@ internal object PlayerExtendedInfoDecoder {
             Mask.HITMARKS_AND_HEADBARS_V2 -> PlayerHitMaskDecoder.decode(buffer, wide = true)
             Mask.ATTACHMENTS -> PlayerAttachmentMaskDecoder.decode(buffer)
             Mask.PLAYER_STATUS -> PlayerExtendedInfo.PlayerStatus(buffer.g1Alt2())
-            Mask.SAY_V1 -> PlayerExtendedInfo.SayV1(buffer.readNativeString())
+            Mask.SAY_V1 -> PlayerExtendedInfo.SayV1(buffer.gStringCp1252())
             Mask.FACE_ANGLE -> PlayerExtendedInfo.FaceAngle(buffer.g2Alt2())
             Mask.APPEARANCE -> decodeAppearance(buffer, definitions)
         }

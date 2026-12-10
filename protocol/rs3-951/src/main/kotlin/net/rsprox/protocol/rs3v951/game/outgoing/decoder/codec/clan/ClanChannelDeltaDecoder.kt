@@ -4,8 +4,8 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.outgoing.model.clan.ClanChannelDelta
-import net.rsprox.protocol.rs3v951.buffer.readNativeString
 import net.rsprox.protocol.rs3v951.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
 
@@ -32,7 +32,7 @@ internal class ClanChannelDeltaDecoder : ProxyMessageDecoder<ClanChannelDelta> {
                         if (sentinel != NO_MEMBER_HASH) {
                             ClanChannelDelta.Rejected(type, sentinel)
                         } else {
-                            val name = buffer.readNativeString()
+                            val name = buffer.gStringCp1252()
                             val world = buffer.g2()
                             val rank = buffer.g1s()
                             val memberIdentity = buffer.g8()
@@ -46,7 +46,7 @@ internal class ClanChannelDeltaDecoder : ProxyMessageDecoder<ClanChannelDelta> {
                         ClanChannelDelta.Remove(index, auxiliary, sentinel)
                     }
                     SET_HEADER -> {
-                        val name = buffer.readNativeString()
+                        val name = buffer.gStringCp1252()
                         val headerBoolean = buffer.g1() == 1
                         val kickRank = buffer.g1s()
                         val talkRank = buffer.g1s()
@@ -58,7 +58,7 @@ internal class ClanChannelDeltaDecoder : ProxyMessageDecoder<ClanChannelDelta> {
                         val rank = buffer.g1s()
                         val world = buffer.g2()
                         val memberIdentity = buffer.g8()
-                        val name = buffer.readNativeString()
+                        val name = buffer.gStringCp1252()
                         val memberBoolean = buffer.g1() == 1
                         ClanChannelDelta.Member(unused, index, rank, world, memberIdentity, name, memberBoolean)
                     }

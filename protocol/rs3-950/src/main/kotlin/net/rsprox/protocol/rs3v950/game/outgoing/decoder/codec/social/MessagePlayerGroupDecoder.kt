@@ -5,9 +5,9 @@ import net.rsprot.compression.HuffmanCodec
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gHuffmanString
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.outgoing.model.social.MessagePlayerGroup
-import net.rsprox.protocol.rs3v950.buffer.readNativeHuffman
-import net.rsprox.protocol.rs3v950.buffer.readNativeString
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
 
@@ -21,12 +21,12 @@ internal class MessagePlayerGroupDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): MessagePlayerGroup {
-        val sender = buffer.readNativeString()
+        val sender = buffer.gStringCp1252()
         val messageWorld = buffer.g2()
         val messageCounter = buffer.g3()
         val chatCrown = buffer.g1()
         val broadcast = buffer.g1()
-        val message = buffer.readNativeHuffman(huffmanCodec)
+        val message = buffer.gHuffmanString(huffmanCodec)
         return MessagePlayerGroup(
             sender,
             messageWorld,

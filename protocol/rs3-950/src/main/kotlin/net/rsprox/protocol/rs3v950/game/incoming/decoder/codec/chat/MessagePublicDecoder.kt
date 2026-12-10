@@ -5,8 +5,8 @@ import net.rsprot.compression.HuffmanCodec
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gHuffmanString
 import net.rsprox.protocol.rs3.game.incoming.model.chat.MessagePublic
-import net.rsprox.protocol.rs3v950.buffer.readNativeHuffman
 import net.rsprox.protocol.session.Session
 
 @Consistent
@@ -20,7 +20,7 @@ internal class MessagePublicDecoder(
     ): MessagePublic {
         val colour = buffer.g1()
         val effect = buffer.g1()
-        val message = buffer.readNativeHuffman(huffmanCodec)
+        val message = buffer.gHuffmanString(huffmanCodec)
         return MessagePublic(
             colour = colour,
             effect = effect,

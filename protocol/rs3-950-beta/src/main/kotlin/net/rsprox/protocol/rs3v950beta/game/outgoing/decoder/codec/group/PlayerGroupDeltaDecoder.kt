@@ -5,8 +5,8 @@ import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.cache.api.rs3.Rs3VariableDomain
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.outgoing.model.group.PlayerGroupDelta
-import net.rsprox.protocol.rs3v950beta.buffer.readNativeString
 import net.rsprox.protocol.rs3v950beta.cache.readTypedVariable
 import net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
@@ -40,7 +40,7 @@ internal class PlayerGroupDeltaDecoder : ProxyMessageDecoder<PlayerGroupDelta> {
                     ADD_BANNED -> {
                         val sentinel = buffer.g1()
                         if (sentinel == RECORD_PRESENT) {
-                            PlayerGroupDelta.AddBanned(buffer.readNativeString())
+                            PlayerGroupDelta.AddBanned(buffer.gStringCp1252())
                         } else {
                             PlayerGroupDelta.Rejected(type, sentinel)
                         }

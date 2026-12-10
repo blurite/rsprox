@@ -4,8 +4,8 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.outgoing.model.clan.ClanSettingsFull
-import net.rsprox.protocol.rs3v952beta.buffer.readNativeString
 import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
 
@@ -27,7 +27,7 @@ internal class ClanSettingsFullDecoder : ProxyMessageDecoder<ClanSettingsFull> {
         val legacyTimestamp = buffer.g4()
         val memberCount = buffer.g2()
         val bannedCount = buffer.g1()
-        val name = buffer.readNativeString()
+        val name = buffer.gStringCp1252()
         val extra = if (version >= EXTRA_FIELD_VERSION) buffer.g4() else null
         val allowGuests = buffer.g1() == 1
         val rank0 = buffer.g1s()
@@ -40,7 +40,7 @@ internal class ClanSettingsFullDecoder : ProxyMessageDecoder<ClanSettingsFull> {
         require(memberCount <= buffer.readableBytes() / minimumMemberSize) { "Truncated clan-settings members" }
         val members =
             List(memberCount) {
-                val memberName = buffer.readNativeString()
+                val memberName = buffer.gStringCp1252()
                 val rank = buffer.g1s()
                 val bits = if (version >= MEMBER_BITS_VERSION) buffer.g4() else null
                 val joinedDay = if (version >= JOIN_DAY_VERSION) buffer.g2() else null
@@ -48,7 +48,7 @@ internal class ClanSettingsFullDecoder : ProxyMessageDecoder<ClanSettingsFull> {
                 ClanSettingsFull.Member(memberName, rank, bits, joinedDay, muted)
             }
         require(bannedCount <= buffer.readableBytes()) { "Truncated clan-settings banned names" }
-        val banned = List(bannedCount) { buffer.readNativeString() }
+        val banned = List(bannedCount) { buffer.gStringCp1252() }
         val parameters =
             if (version >= PARAMETERS_VERSION) {
                 val count = buffer.g2()
@@ -59,7 +59,7 @@ internal class ClanSettingsFullDecoder : ProxyMessageDecoder<ClanSettingsFull> {
                     when (keyAndType ushr PARAMETER_TYPE_SHIFT) {
                         INT_PARAMETER -> ClanSettingsFull.IntParameter(key, buffer.g4())
                         LONG_PARAMETER -> ClanSettingsFull.LongParameter(key, buffer.g8())
-                        STRING_PARAMETER -> ClanSettingsFull.StringParameter(key, buffer.readNativeString())
+                        STRING_PARAMETER -> ClanSettingsFull.StringParameter(key, buffer.gStringCp1252())
                         else -> ClanSettingsFull.NullParameter(key)
                     }
                 }

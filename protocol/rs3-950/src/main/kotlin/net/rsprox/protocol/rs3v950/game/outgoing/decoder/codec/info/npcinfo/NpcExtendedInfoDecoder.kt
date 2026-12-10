@@ -2,13 +2,13 @@ package net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.info.npcinfo
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprox.cache.api.rs3.Rs3PacketDefinitions
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.common.TypedVariable
 import net.rsprox.protocol.rs3.common.g1sAlt2Wrapped
 import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.npcinfo.NpcMorphVariables
 import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.readSpotanimRemovals
 import net.rsprox.protocol.rs3.game.outgoing.model.info.npcinfo.extendedinfo.NpcMask
 import net.rsprox.protocol.rs3.game.outgoing.model.info.npcinfo.util.Rs3NpcUpdateMaskKey
-import net.rsprox.protocol.rs3v950.buffer.readNativeString
 
 /** Selectors/order verified against the native revision-950 mask dispatcher. */
 internal object NpcExtendedInfoDecoder {
@@ -41,7 +41,7 @@ internal object NpcExtendedInfoDecoder {
                         Rs3NpcUpdateMaskKey.SAY, Rs3NpcUpdateMaskKey.NAME_CHANGE ->
                             NpcMask.Text(
                                 key,
-                                buffer.readNativeString(),
+                                buffer.gStringCp1252(),
                             )
                         // Native 950 consumes these fields without using them; retain them for logging.
                         Rs3NpcUpdateMaskKey.UNUSED_MASK_0 -> scalars(buffer.g2Alt3(), buffer.g4Alt2(), buffer.g1Alt3())
@@ -188,7 +188,7 @@ internal object NpcExtendedInfoDecoder {
                     when (tag) {
                         0 -> TypedVariable.IntValue(buffer.g4())
                         1 -> TypedVariable.LongValue(buffer.g8())
-                        2 -> TypedVariable.StringValue(buffer.readNativeString())
+                        2 -> TypedVariable.StringValue(buffer.gStringCp1252())
                         3 -> TypedVariable.Coordinate(buffer.g1(), buffer.g4(), buffer.g4(), buffer.g4())
                         else -> error("Unknown NPC variable tag $tag")
                     }

@@ -1,9 +1,9 @@
 package net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.codec.info.playerinfo
 
 import net.rsprot.buffer.JagByteBuf
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.extendedinfo.PlayerExtendedInfo
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.extendedinfo.PlayerExtendedInfo.VariableValue
-import net.rsprox.protocol.rs3v950beta.buffer.readNativeString
 
 internal object PlayerVariableMaskDecoder {
     fun decode(
@@ -21,7 +21,7 @@ internal object PlayerVariableMaskDecoder {
                     when (tag) {
                         0 -> VariableValue.IntegerValue(buffer.g4())
                         1 -> VariableValue.LongValue(buffer.g8())
-                        2 -> VariableValue.StringValue(buffer.readNativeString())
+                        2 -> VariableValue.StringValue(buffer.gStringCp1252())
                         3 -> VariableValue.Coordinate(buffer.g1(), buffer.g4(), buffer.g4(), buffer.g4())
                         else -> error("Unsupported player variable tag $tag for id $id")
                     }

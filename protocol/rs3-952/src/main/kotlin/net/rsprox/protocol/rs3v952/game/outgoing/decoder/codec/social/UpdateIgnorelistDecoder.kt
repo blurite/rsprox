@@ -4,8 +4,8 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.outgoing.model.social.UpdateIgnorelist
-import net.rsprox.protocol.rs3v952.buffer.readNativeString
 import net.rsprox.protocol.rs3v952.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
 
@@ -20,9 +20,9 @@ internal class UpdateIgnorelistDecoder : ProxyMessageDecoder<UpdateIgnorelist> {
         val ignores = mutableListOf<UpdateIgnorelist.Ignore>()
         while (buffer.isReadable) {
             val flags = buffer.g1()
-            val name = buffer.readNativeString()
-            val previousName = buffer.readNativeString()
-            val note = buffer.readNativeString()
+            val name = buffer.gStringCp1252()
+            val previousName = buffer.gStringCp1252()
+            val note = buffer.gStringCp1252()
             ignores += UpdateIgnorelist.Ignore(flags, name, previousName, note)
         }
         return UpdateIgnorelist(ignores)

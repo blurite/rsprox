@@ -4,8 +4,8 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.incoming.model.misc.user.UrlRequest
-import net.rsprox.protocol.rs3v952.buffer.readNativeString
 import net.rsprox.protocol.session.Session
 
 @Consistent
@@ -16,9 +16,9 @@ internal class UrlRequestDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): UrlRequest {
-        val url = buffer.readNativeString()
-        val target = buffer.readNativeString()
-        val tracking = buffer.readNativeString()
+        val url = buffer.gStringCp1252()
+        val target = buffer.gStringCp1252()
+        val tracking = buffer.gStringCp1252()
         val flags = buffer.g1()
         return UrlRequest(
             url = url,

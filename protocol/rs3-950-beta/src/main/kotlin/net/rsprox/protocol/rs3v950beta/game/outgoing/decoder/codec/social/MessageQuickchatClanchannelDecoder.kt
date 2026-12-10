@@ -4,8 +4,8 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.outgoing.model.social.MessageQuickchatClanchannel
-import net.rsprox.protocol.rs3v950beta.buffer.readNativeString
 import net.rsprox.protocol.rs3v950beta.cache.readQuickChat
 import net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
@@ -19,7 +19,7 @@ internal class MessageQuickchatClanchannelDecoder : ProxyMessageDecoder<MessageQ
         session: Session,
     ): MessageQuickchatClanchannel {
         val channel = buffer.g1s()
-        val sender = buffer.readNativeString()
+        val sender = buffer.gStringCp1252()
         val messageWorld = buffer.g2()
         val messageCounter = buffer.g3()
         val chatCrown = buffer.g1()

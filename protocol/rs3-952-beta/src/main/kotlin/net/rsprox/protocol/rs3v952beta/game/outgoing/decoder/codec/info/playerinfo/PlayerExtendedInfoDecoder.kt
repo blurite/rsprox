@@ -5,10 +5,10 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprox.cache.api.rs3.Rs3AppearanceDefinitions
 import net.rsprox.protocol.common.g2OrMinusOne
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.common.g1sAlt2Wrapped
 import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.readSpotanimRemovals
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.extendedinfo.PlayerExtendedInfo
-import net.rsprox.protocol.rs3v952beta.buffer.readNativeString
 
 /** 952 beta native mask order and getter selectors. */
 internal object PlayerExtendedInfoDecoder {
@@ -77,7 +77,7 @@ internal object PlayerExtendedInfoDecoder {
         definitions: Rs3AppearanceDefinitions?,
     ): PlayerExtendedInfo {
         return when (mask) {
-            Mask.SAY_V2 -> PlayerExtendedInfo.SayV2(buffer.readNativeString(), buffer.g1() and SAY_FLAG != 0)
+            Mask.SAY_V2 -> PlayerExtendedInfo.SayV2(buffer.gStringCp1252(), buffer.g1() and SAY_FLAG != 0)
             Mask.UNUSED_14 ->
                 PlayerExtendedInfo.UnusedFields(
                     mask.bit,
@@ -146,7 +146,7 @@ internal object PlayerExtendedInfoDecoder {
                     listOf(buffer.g1Alt1(), buffer.g1Alt1(), buffer.g2Alt2()),
                 )
             Mask.HEAD_ICONS -> decodeHeadIcons(buffer)
-            Mask.SAY_V1 -> PlayerExtendedInfo.SayV1(buffer.readNativeString())
+            Mask.SAY_V1 -> PlayerExtendedInfo.SayV1(buffer.gStringCp1252())
             Mask.PLAYER_STATUS -> PlayerExtendedInfo.PlayerStatus(buffer.g1Alt3())
         }
     }
