@@ -51,8 +51,8 @@ internal object AppearanceBodyDecoder {
                         fun models(
                             male: List<Int>,
                             female: List<Int>,
-                        ): List<PlayerExtendedInfo.ModelPair> =
-                            buildList {
+                        ): List<PlayerExtendedInfo.ModelPair> {
+                            return buildList {
                                 for (index in male.indices) {
                                     if (index == 0 || male[index] != -1 || female[index] != -1) {
                                         add(
@@ -65,6 +65,7 @@ internal object AppearanceBodyDecoder {
                                     }
                                 }
                             }
+                        }
                         val body =
                             if (customFlags and 1 != 0) {
                                 models(checkNotNull(definition).maleBodyModels, definition.femaleBodyModels)
@@ -104,11 +105,12 @@ internal object AppearanceBodyDecoder {
     private fun JagByteBuf.palette(
         packed: Int,
         count: Int,
-    ): List<PlayerExtendedInfo.PaletteReplacement> =
-        buildList {
+    ): List<PlayerExtendedInfo.PaletteReplacement> {
+        return buildList {
             repeat(count) {
                 val index = packed ushr (it * 4) and 15
                 if (index != 15) add(PlayerExtendedInfo.PaletteReplacement(index, g2()))
             }
         }
+    }
 }

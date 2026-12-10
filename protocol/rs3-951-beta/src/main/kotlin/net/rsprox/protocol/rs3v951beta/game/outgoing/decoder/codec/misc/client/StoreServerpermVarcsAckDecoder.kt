@@ -15,5 +15,7 @@ internal class StoreServerpermVarcsAckDecoder : ProxyMessageDecoder<StoreServerp
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): StoreServerpermVarcsAck = StoreServerpermVarcsAck
+    ): StoreServerpermVarcsAck {
+        return StoreServerpermVarcsAck
+    }
 }

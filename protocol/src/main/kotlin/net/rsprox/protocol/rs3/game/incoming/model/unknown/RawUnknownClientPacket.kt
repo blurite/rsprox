@@ -10,5 +10,7 @@ public class RawUnknownClientPacket(
     public val decodeFailure: String? = null,
 ) : IncomingMessage,
     UnknownClientPacket {
-    override fun toString(): String = "RawUnknownClientPacket(opcode=$opcode, name=$name, ${bytes.size}b)"
+    override fun toString(): String {
+        return "RawUnknownClientPacket(opcode=$opcode, name=$name, ${bytes.size}b)"
+    }
 }

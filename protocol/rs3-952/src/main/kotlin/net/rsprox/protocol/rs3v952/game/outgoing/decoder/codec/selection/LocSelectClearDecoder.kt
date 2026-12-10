@@ -15,5 +15,7 @@ internal class LocSelectClearDecoder : ProxyMessageDecoder<LocSelectClear> {
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): LocSelectClear = LocSelectClear
+    ): LocSelectClear {
+        return LocSelectClear
+    }
 }

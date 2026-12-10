@@ -31,7 +31,9 @@ internal object NpcExtendedInfoDecoder {
             for (key in keys) {
                 if (mask and (1L shl key.bit) == 0L) continue
 
-                fun scalars(vararg values: Int) = NpcMask.Scalars(key, values.toList())
+                fun scalars(vararg values: Int): NpcMask.Scalars {
+                    return NpcMask.Scalars(key, values.toList())
+                }
                 val value =
                     when (key.bit) {
                         6, 18 -> NpcMask.Text(key, buffer.readNativeString())

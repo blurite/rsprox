@@ -62,8 +62,8 @@ internal class CameraUpdateDecoder : ProxyMessageDecoder<CameraUpdate> {
         buffer: JagByteBuf,
         bit: Int,
         effects: MutableMap<Int, Int>,
-    ): Setting =
-        when (bit) {
+    ): Setting {
+        return when (bit) {
             in FIRST_SETTING_BIT..LINEAR_ACCELERATION_LAST_BIT -> Setting.Vector(bit, vector(buffer))
             CLIP_PLANES_BIT, FIELD_OF_VIEW_BIT -> Setting.Pair(bit, float(buffer), float(buffer))
             PROJECTION_MODE_BIT, COLLISION_FLAGS_BIT, LINEAR_MOVEMENT_MODE_BIT -> Setting.ByteValue(bit, buffer.g1())
@@ -74,6 +74,7 @@ internal class CameraUpdateDecoder : ProxyMessageDecoder<CameraUpdate> {
             ANGULAR_LOOK_INTERPOLANT_BIT, ANGULAR_POSITION_INTERPOLANT_BIT -> Setting.FloatValue(bit, float(buffer))
             else -> error("Unexpected camera setting bit $bit")
         }
+    }
 
     private fun readEffect(
         buffer: JagByteBuf,
@@ -159,13 +160,17 @@ internal class CameraUpdateDecoder : ProxyMessageDecoder<CameraUpdate> {
         return CameraUpdate.Spline(count, points)
     }
 
-    private fun vector(buffer: JagByteBuf): CameraUpdate.Vector3 =
-        CameraUpdate.Vector3(float(buffer), float(buffer), float(buffer))
+    private fun vector(buffer: JagByteBuf): CameraUpdate.Vector3 {
+        return CameraUpdate.Vector3(float(buffer), float(buffer), float(buffer))
+    }
 
-    private fun quaternion(buffer: JagByteBuf): CameraUpdate.Quaternion =
-        CameraUpdate.Quaternion(float(buffer), float(buffer), float(buffer), float(buffer))
+    private fun quaternion(buffer: JagByteBuf): CameraUpdate.Quaternion {
+        return CameraUpdate.Quaternion(float(buffer), float(buffer), float(buffer), float(buffer))
+    }
 
-    private fun float(buffer: JagByteBuf): Float = Float.fromBits(buffer.g4())
+    private fun float(buffer: JagByteBuf): Float {
+        return Float.fromBits(buffer.g4())
+    }
 
     private data class State(
         val lookReader: Int? = null,

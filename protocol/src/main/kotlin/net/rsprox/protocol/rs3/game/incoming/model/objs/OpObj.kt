@@ -66,5 +66,7 @@ public class OpObj private constructor(
         return result
     }
 
-    override fun toString(): String = "OpObj(id=$id, x=$x, z=$z, op=$op, controlKey=$controlKey, flags=$flags)"
+    override fun toString(): String {
+        return "OpObj(id=$id, x=$x, z=$z, op=$op, controlKey=$controlKey, flags=$flags)"
+    }
 }

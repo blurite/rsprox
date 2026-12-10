@@ -17,7 +17,9 @@ internal enum class Rs3MovementMode(
     ;
 
     companion object {
-        fun fromId(id: Int): Rs3MovementMode? = entries.getOrNull(id)
+        fun fromId(id: Int): Rs3MovementMode? {
+            return entries.getOrNull(id)
+        }
     }
 }
 

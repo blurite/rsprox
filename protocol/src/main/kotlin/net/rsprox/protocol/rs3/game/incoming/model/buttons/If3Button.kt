@@ -56,11 +56,12 @@ public class If3Button private constructor(
         return result
     }
 
-    override fun toString(): String =
-        "If3Button(" +
+    override fun toString(): String {
+        return "If3Button(" +
             "combinedId=$combinedId, " +
             "obj=$obj, " +
             "slot=$slot, " +
             "op=$op" +
             ")"
+    }
 }

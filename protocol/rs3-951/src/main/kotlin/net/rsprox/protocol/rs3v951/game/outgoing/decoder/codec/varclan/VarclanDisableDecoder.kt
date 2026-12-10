@@ -15,5 +15,7 @@ internal class VarclanDisableDecoder : ProxyMessageDecoder<VarclanDisable> {
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): VarclanDisable = VarclanDisable
+    ): VarclanDisable {
+        return VarclanDisable
+    }
 }

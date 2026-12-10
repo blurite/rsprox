@@ -15,5 +15,7 @@ internal class Js5ReloadDecoder : ProxyMessageDecoder<Js5Reload> {
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): Js5Reload = Js5Reload
+    ): Js5Reload {
+        return Js5Reload
+    }
 }

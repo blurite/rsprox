@@ -60,7 +60,9 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
         companion object {
             private val VALUES = entries.toTypedArray()
 
-            fun byIndexOrNull(index: Int): IndexedZoneProtDecoder? = VALUES.getOrNull(index)
+            fun byIndexOrNull(index: Int): IndexedZoneProtDecoder? {
+                return VALUES.getOrNull(index)
+            }
         }
     }
 }

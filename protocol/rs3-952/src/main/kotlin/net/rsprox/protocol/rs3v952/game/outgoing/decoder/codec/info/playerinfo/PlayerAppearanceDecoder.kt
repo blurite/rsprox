@@ -79,5 +79,7 @@ internal object PlayerAppearanceDecoder {
     fun decodeBody(
         buffer: JagByteBuf,
         definitions: Rs3AppearanceDefinitions,
-    ): AppearanceBody = AppearanceBodyDecoder.decodeBody(buffer, definitions)
+    ): AppearanceBody {
+        return AppearanceBodyDecoder.decodeBody(buffer, definitions)
+    }
 }

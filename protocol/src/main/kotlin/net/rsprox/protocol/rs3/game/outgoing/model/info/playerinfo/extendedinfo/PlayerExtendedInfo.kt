@@ -7,10 +7,13 @@ public sealed interface PlayerExtendedInfo {
         public val payload: ByteArray,
         public val reason: String = "cache definitions required",
     ) : PlayerExtendedInfo {
-        override fun equals(other: Any?): Boolean =
-            other is UndecodedAppearance && payload.contentEquals(other.payload) && reason == other.reason
+        override fun equals(other: Any?): Boolean {
+            return other is UndecodedAppearance && payload.contentEquals(other.payload) && reason == other.reason
+        }
 
-        override fun hashCode(): Int = 31 * payload.contentHashCode() + reason.hashCode()
+        override fun hashCode(): Int {
+            return 31 * payload.contentHashCode() + reason.hashCode()
+        }
     }
 
     public data class Appearance(

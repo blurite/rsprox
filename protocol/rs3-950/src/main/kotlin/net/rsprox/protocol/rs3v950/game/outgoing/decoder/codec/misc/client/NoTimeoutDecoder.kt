@@ -15,5 +15,7 @@ internal class NoTimeoutDecoder : ProxyMessageDecoder<NoTimeout> {
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): NoTimeout = NoTimeout
+    ): NoTimeout {
+        return NoTimeout
+    }
 }

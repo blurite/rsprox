@@ -14,5 +14,7 @@ internal class TickEndDecoder(
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): TickEnd = TickEnd()
+    ): TickEnd {
+        return TickEnd()
+    }
 }

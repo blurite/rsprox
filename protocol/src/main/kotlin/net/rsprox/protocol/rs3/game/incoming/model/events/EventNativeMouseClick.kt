@@ -55,11 +55,12 @@ public class EventNativeMouseClick private constructor(
         return result
     }
 
-    override fun toString(): String =
-        "EventNativeMouseClick(" +
+    override fun toString(): String {
+        return "EventNativeMouseClick(" +
             "lastTransmittedMouseClick=$lastTransmittedMouseClick, " +
             "code=$code, " +
             "x=$x, " +
             "y=$y" +
             ")"
+    }
 }

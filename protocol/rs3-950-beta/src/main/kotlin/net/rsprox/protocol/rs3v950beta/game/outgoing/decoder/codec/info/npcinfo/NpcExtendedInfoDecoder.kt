@@ -108,7 +108,9 @@ internal object NpcExtendedInfoDecoder {
                     continue
                 }
 
-                fun scalars(vararg values: Int) = NpcMask.Scalars(key, values.toList())
+                fun scalars(vararg values: Int): NpcMask.Scalars {
+                    return NpcMask.Scalars(key, values.toList())
+                }
                 val value =
                     when (key) {
                         SAY, NAME_CHANGE -> NpcMask.Text(key, buffer.readNativeString())

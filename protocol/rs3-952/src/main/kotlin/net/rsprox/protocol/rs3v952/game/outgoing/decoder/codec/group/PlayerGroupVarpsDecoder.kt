@@ -22,7 +22,9 @@ internal class PlayerGroupVarpsDecoder : ProxyMessageDecoder<PlayerGroupVarps> {
         val clear = buffer.g1()
         val variables =
             buildList {
-                while (buffer.isReadable) add(buffer.readTypedVariable(session, Rs3VariableDomain.PLAYER))
+                while (buffer.isReadable) {
+                    add(buffer.readTypedVariable(session, Rs3VariableDomain.PLAYER))
+                }
             }
         return PlayerGroupVarps(member, clear, variables)
     }

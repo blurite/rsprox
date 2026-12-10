@@ -8,8 +8,8 @@ import net.rsprox.protocol.rs3v951beta.buffer.nativeCharacter
 internal fun JagByteBuf.readNativeIsaacString(
     cipher: StreamCipher,
     limit: Long,
-): String =
-    buildString {
+): String {
+    return buildString {
         var count = 0L
         while (count++ < limit) {
             val byte = (g1() - cipher.nextInt()) and 255
@@ -18,3 +18,4 @@ internal fun JagByteBuf.readNativeIsaacString(
             if (character != '\u0000') append(character)
         }
     }
+}

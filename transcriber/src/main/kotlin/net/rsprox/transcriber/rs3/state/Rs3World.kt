@@ -85,14 +85,18 @@ public class Rs3World {
     }
 
     /** Presentation only: never replace player/NPC or decoder state with source-map positions. */
-    public fun instanceCoord(coord: CoordGrid): CoordGrid? = instanceMap?.tile(coord)
+    public fun instanceCoord(coord: CoordGrid): CoordGrid? {
+        return instanceMap?.tile(coord)
+    }
 
     internal fun instanceFineCoord(
         level: Int,
         x: Int,
         z: Int,
         unitsPerTile: Int,
-    ): Rs3InstanceMap.Point? = instanceMap?.point(level, x, z, unitsPerTile)
+    ): Rs3InstanceMap.Point? {
+        return instanceMap?.point(level, x, z, unitsPerTile)
+    }
 
     public fun setActiveZone(
         zoneX: Int,

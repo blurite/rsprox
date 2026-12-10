@@ -555,7 +555,9 @@ public class TextRs3ServerPacketTranscriber(
         if (!includePacket(PropertyFilter.SYNTH_SOUND)) return omit()
     }
 
-    private fun hex(bytes: ByteArray): String = bytes.joinToString(" ") { "%02x".format(it) }
+    private fun hex(bytes: ByteArray): String {
+        return bytes.joinToString(" ") { "%02x".format(it) }
+    }
 
     private companion object {
         private val KG_NUMBER_FORMAT: NumberFormat = DecimalFormat("###,###,###kg")

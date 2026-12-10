@@ -15,5 +15,7 @@ internal class ResetAnimsDecoder : ProxyMessageDecoder<ResetAnims> {
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): ResetAnims = ResetAnims
+    ): ResetAnims {
+        return ResetAnims
+    }
 }

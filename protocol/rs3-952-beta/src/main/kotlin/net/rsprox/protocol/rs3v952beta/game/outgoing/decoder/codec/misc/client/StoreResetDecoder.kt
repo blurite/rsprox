@@ -15,5 +15,7 @@ internal class StoreResetDecoder : ProxyMessageDecoder<StoreReset> {
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): StoreReset = StoreReset
+    ): StoreReset {
+        return StoreReset
+    }
 }

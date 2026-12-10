@@ -35,14 +35,15 @@ public class NpcInfoClient : ProxyMessageDecoder<NpcInfo> {
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): NpcInfo =
-        checkNotNull(session.npcInfo) { "NPC_INFO_V2 requires the initial rebuild" }.decode(
+    ): NpcInfo {
+        return checkNotNull(session.npcInfo) { "NPC_INFO_V2 requires the initial rebuild" }.decode(
             buffer,
             session.localPlayerCoordinate(),
             checkNotNull(session.npcCoordinateBits),
             session.rs3PacketDefinitions,
             session.npcMorphVariables(),
         )
+    }
 }
 
 /** Decode transactionally; a rejected relative frame requires a fresh initial rebuild. */
@@ -170,14 +171,18 @@ internal class NpcInfoState {
     private fun step(
         coord: CoordGrid,
         direction: Int,
-    ): CoordGrid = CoordGrid(coord.level, coord.x + DX[direction], coord.z + DZ[direction])
+    ): CoordGrid {
+        return CoordGrid(coord.level, coord.x + DX[direction], coord.z + DZ[direction])
+    }
 
     private fun BitBuf.read(count: Int): Int {
         require(isReadable(count)) { "Truncated NPC bit block" }
         return gBits(count)
     }
 
-    private fun BitBuf.signed(count: Int): Int = read(count) shl (32 - count) shr (32 - count)
+    private fun BitBuf.signed(count: Int): Int {
+        return read(count) shl (32 - count) shr (32 - count)
+    }
 
     private companion object {
         // Native 0x24a300: N, NE, E, SE, S, SW, W, NW (not the OSRS table).

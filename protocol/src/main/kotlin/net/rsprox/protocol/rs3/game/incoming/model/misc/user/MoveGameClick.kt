@@ -46,5 +46,7 @@ public class MoveGameClick private constructor(
         return result
     }
 
-    override fun toString(): String = "MoveGameClick(x=$x, z=$z, controlKey=$controlKey)"
+    override fun toString(): String {
+        return "MoveGameClick(x=$x, z=$z, controlKey=$controlKey)"
+    }
 }

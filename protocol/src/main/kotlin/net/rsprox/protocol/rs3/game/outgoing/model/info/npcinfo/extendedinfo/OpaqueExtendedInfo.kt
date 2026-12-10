@@ -12,7 +12,11 @@ public class OpaqueExtendedInfo(
         return rendered == other.rendered
     }
 
-    override fun hashCode(): Int = rendered.hashCode()
+    override fun hashCode(): Int {
+        return rendered.hashCode()
+    }
 
-    override fun toString(): String = rendered
+    override fun toString(): String {
+        return rendered
+    }
 }

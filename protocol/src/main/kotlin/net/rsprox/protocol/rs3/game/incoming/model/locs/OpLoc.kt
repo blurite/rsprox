@@ -60,5 +60,7 @@ public class OpLoc private constructor(
         return result
     }
 
-    override fun toString(): String = "OpLoc(id=$id, x=$x, z=$z, op=$op, controlKey=$controlKey)"
+    override fun toString(): String {
+        return "OpLoc(id=$id, x=$x, z=$z, op=$op, controlKey=$controlKey)"
+    }
 }

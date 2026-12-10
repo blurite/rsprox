@@ -9,8 +9,9 @@ import net.rsprox.protocol.session.attribute
 
 private var Session.npcMorphVariables: NpcMorphVariables? by attribute()
 
-internal fun Session.npcMorphVariables(): NpcMorphVariables =
-    npcMorphVariables ?: NpcMorphVariables().also { npcMorphVariables = it }
+internal fun Session.npcMorphVariables(): NpcMorphVariables {
+    return npcMorphVariables ?: NpcMorphVariables().also { npcMorphVariables = it }
+}
 
 /**
  * Server-visible player variables, not NPC-local config parameters.

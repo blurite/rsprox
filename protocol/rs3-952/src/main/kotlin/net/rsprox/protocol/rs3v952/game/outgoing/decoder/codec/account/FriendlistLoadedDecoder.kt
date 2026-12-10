@@ -15,5 +15,7 @@ internal class FriendlistLoadedDecoder : ProxyMessageDecoder<FriendlistLoaded> {
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): FriendlistLoaded = FriendlistLoaded
+    ): FriendlistLoaded {
+        return FriendlistLoaded
+    }
 }

@@ -64,8 +64,8 @@ internal object PlayerExtendedInfoDecoder {
         buffer: JagByteBuf,
         bit: Int,
         definitions: Rs3AppearanceDefinitions?,
-    ): PlayerExtendedInfo =
-        when (bit) {
+    ): PlayerExtendedInfo {
+        return when (bit) {
             26 -> {
                 val removals = buffer.readSpotanimRemovals()
                 val additions =
@@ -144,6 +144,7 @@ internal object PlayerExtendedInfoDecoder {
             }
             else -> error("Unregistered player mask $bit")
         }
+    }
 
     private fun decodeHeadIcons(buffer: JagByteBuf): PlayerExtendedInfo.HeadIcons {
         val length = buffer.g1Alt2()

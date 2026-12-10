@@ -46,5 +46,7 @@ public class OpNpc private constructor(
         return result
     }
 
-    override fun toString(): String = "OpNpc(index=$index, op=$op, controlKey=$controlKey)"
+    override fun toString(): String {
+        return "OpNpc(index=$index, op=$op, controlKey=$controlKey)"
+    }
 }

@@ -2,8 +2,8 @@ package net.rsprox.protocol.rs3v952.game.outgoing.decoder.codec.info
 
 import net.rsprot.buffer.JagByteBuf
 
-internal fun JagByteBuf.readSpotanimRemovals(): List<Int> =
-    buildList {
+internal fun JagByteBuf.readSpotanimRemovals(): List<Int> {
+    return buildList {
         val count = g1()
         for (index in 0 until count) {
             val id = g2().toShort().toInt()
@@ -13,3 +13,4 @@ internal fun JagByteBuf.readSpotanimRemovals(): List<Int> =
             if (id == -1) break
         }
     }
+}

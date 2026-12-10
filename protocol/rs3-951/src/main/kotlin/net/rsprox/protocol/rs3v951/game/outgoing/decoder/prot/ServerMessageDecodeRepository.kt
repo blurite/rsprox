@@ -233,8 +233,8 @@ internal object ServerMessageDecoderRepository {
     fun build(
         huffmanCodec: HuffmanCodec? = null,
         cipher: () -> StreamCipher? = { null },
-    ): MessageDecoderRepository<GameServerProt> =
-        MessageDecoderRepositoryBuilder(ProtRepository.of<GameServerProt>())
+    ): MessageDecoderRepository<GameServerProt> {
+        return MessageDecoderRepositoryBuilder(ProtRepository.of<GameServerProt>())
             .apply {
                 bind(ChatFilterSettingsPrivateChatDecoder())
                 bind(UpdateUid192Decoder())
@@ -459,4 +459,5 @@ internal object ServerMessageDecoderRepository {
                 bind(NoTimeoutDecoder())
                 bind(ReconnectDecoder())
             }.build()
+    }
 }

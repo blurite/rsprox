@@ -25,8 +25,8 @@ internal fun Property.ifType(id: Int) {
 
 /** Revision-950 native consumers and naming evidence: RS3_950_INTERFACE_EVENTS.md. */
 internal object Rs3InterfaceEvents {
-    fun list(mask: Int): List<String> =
-        buildList {
+    fun list(mask: Int): List<String> {
+        return buildList {
             if (mask and 1 != 0) add("PAUSEBUTTON")
             for (op in 1..10) {
                 if (mask and (1 shl op) != 0) add("OP$op")
@@ -46,6 +46,7 @@ internal object Rs3InterfaceEvents {
                 if (mask and (1 shl bit) != 0) add("BIT$bit")
             }
         }
+    }
 
     private val targets = listOf("TGTOBJ", "TGTNPC", "TGTLOC", "TGTPLAYER", "TGTSELF", "TGTCOM", "TGTCOORD")
 }
