@@ -3,6 +3,7 @@ package net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.varp
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.common.g8Alt3
 import net.rsprox.protocol.rs3.game.outgoing.model.varp.VarpLong
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
@@ -14,9 +15,7 @@ internal class VarpLongDecoder : ProxyMessageDecoder<VarpLong> {
         buffer: JagByteBuf,
         session: Session,
     ): VarpLong {
-        val high = buffer.g4Alt3().toLong() and 0xFFFF_FFFFL
-        val low = buffer.g4Alt3().toLong() and 0xFFFF_FFFFL
-        val value = (high shl 32) or low
+        val value = buffer.g8Alt3()
         val id = buffer.g2()
         return VarpLong(
             id,
