@@ -15,6 +15,6 @@ internal class TickEndDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): TickEnd {
-        return TickEnd()
+        return TickEnd
     }
 }

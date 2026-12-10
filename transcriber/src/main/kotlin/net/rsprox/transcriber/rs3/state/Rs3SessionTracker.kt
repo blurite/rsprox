@@ -144,7 +144,7 @@ public class Rs3SessionTracker(
                     }
                 }
             }
-            is TickEnd -> {
+            TickEnd -> {
                 sessionState.incrementCycle()
             }
             is IfOpenTop -> {
