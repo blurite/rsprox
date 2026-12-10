@@ -22,10 +22,10 @@ internal class PlayerGroupDeltaDecoder : ProxyMessageDecoder<PlayerGroupDelta> {
         val groupKey = buffer.g8()
         val revision = buffer.g4()
         val records = mutableListOf<PlayerGroupDelta.Record>()
-        var terminator: Int
+        var unrecognizedRecordType: Int? = null
         while (true) {
             val type = buffer.g1()
-            terminator = type
+            if (type == 0) break
             val record =
                 when (type) {
                     ADD_MEMBER -> {
@@ -86,11 +86,14 @@ internal class PlayerGroupDeltaDecoder : ProxyMessageDecoder<PlayerGroupDelta> {
                         val team = buffer.g1()
                         PlayerGroupDelta.MemberByte3c(memberIndex, team)
                     }
-                    else -> break
+                    else -> {
+                        unrecognizedRecordType = type
+                        break
+                    }
                 }
             records += record
         }
-        return PlayerGroupDelta(groupKey, revision, records, terminator)
+        return PlayerGroupDelta(groupKey, revision, records, unrecognizedRecordType)
     }
 
     private companion object {

@@ -5,7 +5,7 @@ import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
 
 public class IfSetPlayerHeadSnapshot(
     public val combinedId: CombinedId,
-    public val snapshotSlot: Int,
+    public val slot: Int,
 ) : IncomingServerGameMessage {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -14,18 +14,18 @@ public class IfSetPlayerHeadSnapshot(
         other as IfSetPlayerHeadSnapshot
 
         if (combinedId != other.combinedId) return false
-        if (snapshotSlot != other.snapshotSlot) return false
+        if (slot != other.slot) return false
 
         return true
     }
 
     override fun hashCode(): Int {
         var result = combinedId.hashCode()
-        result = 31 * result + snapshotSlot
+        result = 31 * result + slot
         return result
     }
 
     override fun toString(): String {
-        return "IfSetPlayerHeadSnapshot(combinedId=$combinedId, snapshotSlot=$snapshotSlot)"
+        return "IfSetPlayerHeadSnapshot(combinedId=$combinedId, slot=$slot)"
     }
 }

@@ -15,7 +15,7 @@ internal class IfOpenSubActiveObjDecoder : ProxyMessageDecoder<IfOpenSubActiveOb
         buffer: JagByteBuf,
         session: Session,
     ): IfOpenSubActiveObj {
-        val childId = buffer.g2Alt2()
+        val interfaceId = buffer.g2Alt2()
         val extra1 = buffer.g4Alt3()
         val objId = buffer.g3Alt3()
         val layer = buffer.g1()
@@ -27,7 +27,7 @@ internal class IfOpenSubActiveObjDecoder : ProxyMessageDecoder<IfOpenSubActiveOb
 
         return IfOpenSubActiveObj(
             destinationCombinedId = destinationCombinedId,
-            childId = childId,
+            interfaceId = interfaceId,
             objId = objId,
             layer = layer,
             coord = coord,

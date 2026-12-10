@@ -16,27 +16,18 @@ internal class IfOpenSubActiveObjDecoder : ProxyMessageDecoder<IfOpenSubActiveOb
         session: Session,
     ): IfOpenSubActiveObj {
         // The native handler skips these fixed spans; preserve bytes without inventing XTEA transforms.
-        val reserved = ArrayList<Int>(RESERVED_LENGTH)
-        repeat(FIRST_RESERVED_SPAN_LENGTH) {
-            reserved += buffer.g1()
-        }
-        val childId = buffer.g2Alt3()
-        repeat(SECOND_RESERVED_SPAN_LENGTH) {
-            reserved += buffer.g1()
-        }
+        val firstReservedSpan = List(FIRST_RESERVED_SPAN_LENGTH) { buffer.g1() }
+        val interfaceId = buffer.g2Alt3()
+        val secondReservedSpan = List(SECOND_RESERVED_SPAN_LENGTH) { buffer.g1() }
         val objId = buffer.g3Alt2()
-        repeat(THIRD_RESERVED_SPAN_LENGTH) {
-            reserved += buffer.g1()
-        }
+        val thirdReservedSpan = List(THIRD_RESERVED_SPAN_LENGTH) { buffer.g1() }
         val coord = buffer.g4()
-        repeat(FOURTH_RESERVED_SPAN_LENGTH) {
-            reserved += buffer.g1()
-        }
+        val fourthReservedSpan = List(FOURTH_RESERVED_SPAN_LENGTH) { buffer.g1() }
         val layer = buffer.g1Alt3()
         val destinationCombinedId = buffer.gCombinedIdAlt3()
         return IfOpenSubActiveObj(
             destinationCombinedId = destinationCombinedId,
-            childId = childId,
+            interfaceId = interfaceId,
             objId = objId,
             layer = layer,
             coord = coord,
@@ -44,7 +35,7 @@ internal class IfOpenSubActiveObjDecoder : ProxyMessageDecoder<IfOpenSubActiveOb
             extra2 = null,
             extra3 = null,
             extra4 = null,
-            reserved = reserved,
+            reserved = firstReservedSpan + secondReservedSpan + thirdReservedSpan + fourthReservedSpan,
         )
     }
 
@@ -53,8 +44,5 @@ internal class IfOpenSubActiveObjDecoder : ProxyMessageDecoder<IfOpenSubActiveOb
         const val SECOND_RESERVED_SPAN_LENGTH = 4
         const val THIRD_RESERVED_SPAN_LENGTH = 4
         const val FOURTH_RESERVED_SPAN_LENGTH = 4
-        const val RESERVED_LENGTH =
-            FIRST_RESERVED_SPAN_LENGTH + SECOND_RESERVED_SPAN_LENGTH + THIRD_RESERVED_SPAN_LENGTH +
-                FOURTH_RESERVED_SPAN_LENGTH
     }
 }

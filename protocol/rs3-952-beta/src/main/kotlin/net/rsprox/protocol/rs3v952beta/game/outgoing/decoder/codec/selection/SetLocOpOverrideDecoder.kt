@@ -16,10 +16,10 @@ internal class SetLocOpOverrideDecoder : ProxyMessageDecoder<SetLocOpOverride> {
         session: Session,
     ): SetLocOpOverride {
         val cursor = buffer.g2Alt3().unsignedShortOrMinusOne()
-        val overrideEnd = buffer.g4Alt2()
-        val operation = buffer.g1Alt2()
-        val overrideStart = buffer.g4Alt2()
-        val label = buffer.gjstr()
-        return SetLocOpOverride(overrideStart, operation, label, cursor, overrideEnd)
+        val paramValue = buffer.g4Alt2()
+        val opIndex = buffer.g1Alt2()
+        val paramId = buffer.g4Alt2()
+        val op = buffer.gjstr()
+        return SetLocOpOverride(paramId, opIndex, op, cursor, paramValue)
     }
 }

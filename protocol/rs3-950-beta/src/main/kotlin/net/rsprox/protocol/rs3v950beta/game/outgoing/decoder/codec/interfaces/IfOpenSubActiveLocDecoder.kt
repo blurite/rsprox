@@ -15,29 +15,22 @@ internal class IfOpenSubActiveLocDecoder : ProxyMessageDecoder<IfOpenSubActiveLo
         buffer: JagByteBuf,
         session: Session,
     ): IfOpenSubActiveLoc {
-        val reserved = ArrayList<Int>(RESERVED_LENGTH)
-        repeat(FIRST_RESERVED_SPAN_LENGTH) {
-            reserved += buffer.g1()
-        }
+        val firstReservedSpan = List(FIRST_RESERVED_SPAN_LENGTH) { buffer.g1() }
         val coord = buffer.g4Alt1()
-        repeat(SECOND_RESERVED_SPAN_LENGTH) {
-            reserved += buffer.g1()
-        }
+        val secondReservedSpan = List(SECOND_RESERVED_SPAN_LENGTH) { buffer.g1() }
         val layer = buffer.g1Alt2()
         val locId = buffer.g4Alt1()
         val destinationCombinedId = buffer.gCombinedIdAlt1()
-        val rawShapeRot = buffer.g1Alt3()
-        require(rawShapeRot and 0x80 == 0) { "Extended location transforms do not fit the fixed beta packet" }
-        val shape = (rawShapeRot ushr 2) and 0x1F
-        val rotation = rawShapeRot and 0x3
-        repeat(THIRD_RESERVED_SPAN_LENGTH) {
-            reserved += buffer.g1()
-        }
-        val childId = buffer.g2()
+        val shapeAndRotation = buffer.g1Alt3()
+        require(shapeAndRotation and 0x80 == 0) { "Extended location transforms do not fit the fixed beta packet" }
+        val shape = (shapeAndRotation ushr 2) and 0x1F
+        val rotation = shapeAndRotation and 0x3
+        val thirdReservedSpan = List(THIRD_RESERVED_SPAN_LENGTH) { buffer.g1() }
+        val interfaceId = buffer.g2()
         return IfOpenSubActiveLoc(
             destinationCombinedId = destinationCombinedId,
             locId = locId,
-            childId = childId,
+            interfaceId = interfaceId,
             layer = layer,
             shape = shape,
             rotation = rotation,
@@ -46,7 +39,7 @@ internal class IfOpenSubActiveLocDecoder : ProxyMessageDecoder<IfOpenSubActiveLo
             extra2 = null,
             extra3 = null,
             extra4 = null,
-            reserved = reserved,
+            reserved = firstReservedSpan + secondReservedSpan + thirdReservedSpan,
         )
     }
 
@@ -54,7 +47,5 @@ internal class IfOpenSubActiveLocDecoder : ProxyMessageDecoder<IfOpenSubActiveLo
         const val FIRST_RESERVED_SPAN_LENGTH = 4
         const val SECOND_RESERVED_SPAN_LENGTH = 8
         const val THIRD_RESERVED_SPAN_LENGTH = 4
-        const val RESERVED_LENGTH =
-            FIRST_RESERVED_SPAN_LENGTH + SECOND_RESERVED_SPAN_LENGTH + THIRD_RESERVED_SPAN_LENGTH
     }
 }

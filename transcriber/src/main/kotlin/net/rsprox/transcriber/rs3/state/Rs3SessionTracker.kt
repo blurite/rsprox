@@ -154,16 +154,16 @@ public class Rs3SessionTracker(
                 sessionState.openInterface(message.childId, message.destinationCombinedId)
             }
             is IfOpenSubActiveNpc -> {
-                sessionState.openInterface(message.childId, message.destinationCombinedId)
+                sessionState.openInterface(message.interfaceId, message.destinationCombinedId)
             }
             is IfOpenSubActivePlayer -> {
-                sessionState.openInterface(message.childId, message.destinationCombinedId)
+                sessionState.openInterface(message.interfaceId, message.destinationCombinedId)
             }
             is IfOpenSubActiveObj -> {
-                sessionState.openInterface(message.childId, message.destinationCombinedId)
+                sessionState.openInterface(message.interfaceId, message.destinationCombinedId)
             }
             is IfOpenSubActiveLoc -> {
-                sessionState.openInterface(message.childId, message.destinationCombinedId)
+                sessionState.openInterface(message.interfaceId, message.destinationCombinedId)
             }
             is IfMoveSub -> {
                 sessionState.moveInterface(message.sourceCombinedId, message.destinationCombinedId)

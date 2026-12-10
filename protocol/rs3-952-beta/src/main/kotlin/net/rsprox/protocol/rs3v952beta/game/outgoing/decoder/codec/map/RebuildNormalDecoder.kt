@@ -18,19 +18,19 @@ internal class RebuildNormalDecoder : ProxyMessageDecoder<RebuildNormal> {
         session: Session,
     ): RebuildNormal {
         val init = session.readPlayerInfoInit(buffer)
-        val baseChunkZ = buffer.g2()
+        val centerZoneZ = buffer.g2()
         val unused0 = buffer.g1()
         val npcCoordinateBits = buffer.g1()
         val unused1 = buffer.g1()
-        val baseChunkX = buffer.g2()
+        val centerZoneX = buffer.g2()
         val format = buffer.g1Alt1()
         val message =
             RebuildNormal(
-                baseChunkZ = baseChunkZ,
+                centerZoneZ = centerZoneZ,
                 format = format,
                 npcCoordinateBits = npcCoordinateBits,
-                unused = (unused0 shl 8) or unused1,
-                baseChunkX = baseChunkX,
+                reserved = (unused0 shl 8) or unused1,
+                centerZoneX = centerZoneX,
                 worldAreaId = buffer.g2(),
                 minimumCoordinate = buffer.g4(),
                 maximumCoordinate = buffer.g4(),

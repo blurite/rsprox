@@ -16,7 +16,7 @@ internal class UpdateDobDecoder : ProxyMessageDecoder<UpdateDob> {
         buffer: JagByteBuf,
         session: Session,
     ): UpdateDob {
-        val dateOfBirth = buffer.g3() shl 8 shr 8
+        val dateOfBirth = buffer.g3s()
         val verified = buffer.g1() == 1
         return UpdateDob(
             dateOfBirth,

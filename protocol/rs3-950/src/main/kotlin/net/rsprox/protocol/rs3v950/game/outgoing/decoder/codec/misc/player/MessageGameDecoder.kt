@@ -18,8 +18,8 @@ internal class MessageGameDecoder : ProxyMessageDecoder<MessageGame> {
         val channel = buffer.g4()
         val flags = buffer.g1()
         val sender = if (flags and 1 != 0) buffer.gjstr() else null
-        val alternateSender = if (flags and 3 == 3) buffer.gjstr() else null
+        val baseName = if (flags and 3 == 3) buffer.gjstr() else null
         val message = buffer.gjstr()
-        return MessageGame(type, channel, flags, sender, alternateSender, message)
+        return MessageGame(type, channel, flags, sender, baseName, message)
     }
 }

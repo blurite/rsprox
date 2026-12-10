@@ -17,9 +17,9 @@ internal class IfSetPlayerModelOtherDecoder : ProxyMessageDecoder<IfSetPlayerMod
     ): IfSetPlayerModelOther {
         val combinedId = buffer.gCombinedId()
         val playerIndex = buffer.g2()
-        val appearanceHash = buffer.g4Alt2()
+        val secondaryModelId = buffer.g4Alt2()
         return IfSetPlayerModelOther(
-            appearanceHash,
+            secondaryModelId,
             playerIndex,
             combinedId,
         )

@@ -6,7 +6,7 @@ import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
 public data class IfOpenSubActiveNpc(
     public val legacyWord0: Int?,
     public val npcIndex: Int,
-    public val childId: Int,
+    public val interfaceId: Int,
     public val legacyWord1: Int?,
     public val destinationCombinedId: CombinedId,
     public val legacyWord2: Int?,

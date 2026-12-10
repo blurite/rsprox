@@ -7,7 +7,7 @@ public data class PlayerGroupDelta(
     public val discardedKey: Long,
     public val revision: Int,
     public val records: List<Record>,
-    public val terminator: Int,
+    public val unrecognizedRecordType: Int? = null,
 ) : IncomingServerGameMessage {
     /** Preserve wire order. No group mutation is performed by these transcript models. */
     public sealed interface Record

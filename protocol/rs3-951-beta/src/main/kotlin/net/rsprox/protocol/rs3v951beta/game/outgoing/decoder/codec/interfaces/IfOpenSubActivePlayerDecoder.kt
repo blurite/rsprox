@@ -17,19 +17,12 @@ internal class IfOpenSubActivePlayerDecoder : ProxyMessageDecoder<IfOpenSubActiv
     ): IfOpenSubActivePlayer {
         // The native handler skips these fixed spans; preserve bytes without inventing XTEA transforms.
         val playerIndex = buffer.g2Alt3()
-        val reserved = ArrayList<Int>(RESERVED_LENGTH)
-        repeat(FIRST_RESERVED_SPAN_LENGTH) {
-            reserved += buffer.g1()
-        }
+        val firstReservedSpan = List(FIRST_RESERVED_SPAN_LENGTH) { buffer.g1() }
         val layer = buffer.g1()
-        repeat(SECOND_RESERVED_SPAN_LENGTH) {
-            reserved += buffer.g1()
-        }
+        val secondReservedSpan = List(SECOND_RESERVED_SPAN_LENGTH) { buffer.g1() }
         val destinationCombinedId = buffer.gCombinedIdAlt1()
-        repeat(THIRD_RESERVED_SPAN_LENGTH) {
-            reserved += buffer.g1()
-        }
-        val childId = buffer.g2Alt2()
+        val thirdReservedSpan = List(THIRD_RESERVED_SPAN_LENGTH) { buffer.g1() }
+        val interfaceId = buffer.g2Alt2()
         return IfOpenSubActivePlayer(
             legacyWord0 = null,
             legacyWord1 = null,
@@ -37,9 +30,9 @@ internal class IfOpenSubActivePlayerDecoder : ProxyMessageDecoder<IfOpenSubActiv
             destinationCombinedId = destinationCombinedId,
             legacyWord2 = null,
             legacyWord3 = null,
-            childId = childId,
+            interfaceId = interfaceId,
             layer = layer,
-            reserved = reserved,
+            reserved = firstReservedSpan + secondReservedSpan + thirdReservedSpan,
         )
     }
 
@@ -47,7 +40,5 @@ internal class IfOpenSubActivePlayerDecoder : ProxyMessageDecoder<IfOpenSubActiv
         const val FIRST_RESERVED_SPAN_LENGTH = 4
         const val SECOND_RESERVED_SPAN_LENGTH = 8
         const val THIRD_RESERVED_SPAN_LENGTH = 4
-        const val RESERVED_LENGTH =
-            FIRST_RESERVED_SPAN_LENGTH + SECOND_RESERVED_SPAN_LENGTH + THIRD_RESERVED_SPAN_LENGTH
     }
 }

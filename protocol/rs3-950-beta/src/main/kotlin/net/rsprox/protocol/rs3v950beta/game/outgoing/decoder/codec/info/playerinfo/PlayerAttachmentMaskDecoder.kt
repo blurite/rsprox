@@ -9,8 +9,8 @@ internal object PlayerAttachmentMaskDecoder {
         val count = buffer.g1Alt3().toByte().toInt()
         val attachments =
             List(count.coerceAtLeast(0)) {
-                val flags = buffer.g2().toShort().toInt()
-                val slot = buffer.g2Alt2().toShort().toInt()
+                val flags = buffer.g2s()
+                val slot = buffer.g2sAlt2()
                 val id = if (flags and 0xc00 != 0) buffer.g4Alt1() else null
                 val translation =
                     TransformAxes(

@@ -21,10 +21,10 @@ internal class ClanChannelDeltaDecoder : ProxyMessageDecoder<ClanChannelDelta> {
         val clanHash = buffer.g8()
         val updateNumber = buffer.g8()
         val records = mutableListOf<ClanChannelDelta.Record>()
-        var terminator: Int
+        var unrecognizedRecordType: Int? = null
         while (true) {
             val type = buffer.g1()
-            terminator = type
+            if (type == 0) break
             val record =
                 when (type) {
                     ADD_MEMBER -> {
@@ -62,7 +62,10 @@ internal class ClanChannelDeltaDecoder : ProxyMessageDecoder<ClanChannelDelta> {
                         val memberBoolean = buffer.g1() == 1
                         ClanChannelDelta.Member(unused, index, rank, world, memberIdentity, name, memberBoolean)
                     }
-                    else -> break
+                    else -> {
+                        unrecognizedRecordType = type
+                        break
+                    }
                 }
             records += record
         }
@@ -71,7 +74,7 @@ internal class ClanChannelDeltaDecoder : ProxyMessageDecoder<ClanChannelDelta> {
             discardedKey = clanHash,
             updateNumber = updateNumber,
             records = records,
-            terminator = terminator,
+            unrecognizedRecordType = unrecognizedRecordType,
         )
     }
 

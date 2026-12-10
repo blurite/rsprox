@@ -255,12 +255,12 @@ class RetainedServerPacketTest {
         val templates = List(4) { level -> listOf(if (level == 0) firstPlane else listOf(-1, -1)) }
         val rebuildMessage =
             RebuildRegion(
-                baseChunkZ = 806,
-                unused = 255,
+                centerZoneZ = 806,
+                reserved = 255,
                 npcCoordinateBits = 8,
                 format = 0,
                 mode = 1,
-                baseChunkX = 806,
+                centerZoneX = 806,
                 regionOriginX = 800,
                 regionOriginZ = 800,
                 rows = 1,

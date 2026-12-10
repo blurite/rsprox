@@ -21,15 +21,15 @@ internal class UpdateInvFullDecoder : ProxyMessageDecoder<UpdateInvFull> {
     ): UpdateInvFull {
         val inventoryId = buffer.g2()
         val flags = buffer.g1()
-        val hasItemVariables = flags and INVENTORY_VAR_OBJ_FLAG != 0
+        val hasVarObj = flags and INVENTORY_VAR_OBJ_FLAG != 0
         val slotCount = buffer.g2()
         val objs =
             buildList {
                 repeat(slotCount) {
                     val rawObjId = buffer.g3()
                     val amount = buffer.readInventoryQuantity()
-                    val vars = if (hasItemVariables) buffer.readInventoryVarObj() else emptyList()
-                    add(UpdateInvFull.Obj(rawObjId - 1, amount, vars))
+                    val varObjs = if (hasVarObj) buffer.readInventoryVarObj() else emptyList()
+                    add(UpdateInvFull.Obj(rawObjId - 1, amount, varObjs))
                 }
             }
         return UpdateInvFull(

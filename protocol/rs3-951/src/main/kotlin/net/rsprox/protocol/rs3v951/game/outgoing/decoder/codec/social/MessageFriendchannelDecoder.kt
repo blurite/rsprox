@@ -21,22 +21,22 @@ internal class MessageFriendchannelDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): MessageFriendchannel {
-        val alternateSenderFlag = buffer.g1()
+        val baseNameFlag = buffer.g1()
         val sender = buffer.readNativeString()
-        val alternateSender = if (alternateSenderFlag == 1) buffer.readNativeString() else null
+        val baseName = if (baseNameFlag == 1) buffer.readNativeString() else null
         val channelName = buffer.readNativeString()
         val messageWorld = buffer.g2()
         val messageCounter = buffer.g3()
-        val playerType = buffer.g1()
+        val chatCrown = buffer.g1()
         val message = buffer.readNativeHuffman(huffmanCodec)
         return MessageFriendchannel(
-            alternateSenderFlag,
+            baseNameFlag,
             sender,
-            alternateSender,
+            baseName,
             channelName,
             messageWorld,
             messageCounter,
-            playerType,
+            chatCrown,
             message,
         )
     }

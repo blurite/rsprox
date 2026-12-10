@@ -1,4 +1,4 @@
-package net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.info.npcinfo
+package net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.npcinfo
 
 import net.rsprox.cache.api.rs3.Rs3NpcDefinition
 import net.rsprox.cache.api.rs3.Rs3PacketDefinitions
@@ -9,30 +9,30 @@ import net.rsprox.protocol.session.attribute
 
 private var Session.npcMorphVariables: NpcMorphVariables? by attribute()
 
-internal fun Session.npcMorphVariables(): NpcMorphVariables {
+public fun Session.npcMorphVariables(): NpcMorphVariables {
     return npcMorphVariables ?: NpcMorphVariables().also { npcMorphVariables = it }
 }
 
 /**
- * Server-visible player variables, not NPC-local config parameters.
- * Native actor+0x1068 points at client+0x19b60. Client-script overrides/timed
- * synchronization are not observable from packets and are not simulated here.
+ * Player variables used to resolve the NPC definition before reading customisation values.
+ * The resolved definition determines how many recolour and retexture IDs follow.
+ * Client-script overrides and timed synchronisation are outside the server packet stream.
  */
-internal class NpcMorphVariables {
+public class NpcMorphVariables {
     private val values = mutableMapOf<Int, Int>()
 
-    fun clear() {
+    public fun clear() {
         values.clear()
     }
 
-    fun set(
+    public fun set(
         id: Int,
         value: Int,
     ) {
         values[id] = value
     }
 
-    fun setBit(
+    public fun setBit(
         id: Int,
         value: Int,
         definitions: Rs3PacketDefinitions,
@@ -44,7 +44,7 @@ internal class NpcMorphVariables {
         if (definitions.getVariable(Rs3VariableDomain.PLAYER, bit.base).scriptType != 0) return
         require(bit.endBit < 32) { "NPC morph variable requires an integer player varbit: $id" }
         val mask = (1 shl (bit.endBit - bit.startBit + 1)) - 1
-        // Native 0x78c460 leaves the old value unchanged for an out-of-range update.
+        // An out-of-range update leaves the previous value in place.
         if (value < 0 || value.toLong() > (mask.toLong() and 0xffffffffL)) return
         val old = get(bit.base, definitions)
         values[bit.base] = (old and (mask shl bit.startBit).inv()) or (value shl bit.startBit)
@@ -62,7 +62,7 @@ internal class NpcMorphVariables {
         return 0
     }
 
-    fun resolve(
+    public fun resolve(
         type: Int,
         definitions: Rs3PacketDefinitions,
     ): Rs3NpcDefinition {
@@ -79,12 +79,12 @@ internal class NpcMorphVariables {
                 else -> -1
             }
         val selected = if (selector in 0 until morph.types.lastIndex) morph.types[selector] else morph.types.last()
-        // Native 0x77f690 performs one lookup, not recursive morph resolution.
+        // Native customisation resolves exactly one level of morphs.
         return if (selected == -1) Rs3NpcDefinition(0, 0) else definitions.getNpc(selected)
     }
 }
 
-internal fun Session.updateNpcMorphVarbit(
+public fun Session.updateNpcMorphVarbit(
     id: Int,
     value: Int,
 ) {

@@ -8,7 +8,7 @@ public data class MessageQuickchatClanchannel(
     public val sender: String,
     public val messageWorld: Int,
     public val messageCounter: Int,
-    public val playerType: Int,
+    public val chatCrown: Int,
     public val phraseId: Int,
     public val quickChat: QuickChat,
 ) : IncomingServerGameMessage

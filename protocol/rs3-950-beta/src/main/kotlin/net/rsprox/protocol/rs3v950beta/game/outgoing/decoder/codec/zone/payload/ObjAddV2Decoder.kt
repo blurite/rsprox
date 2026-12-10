@@ -4,13 +4,13 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.ObjAdd
+import net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.prot.GameZoneProt
 import net.rsprox.protocol.session.Session
 
-internal class ObjAddV2Decoder : ProxyMessageDecoder<ObjAdd> {
-    // Six-byte zone payload; the standalone decoder separately consumes its fixed frame tail.
-    override val prot: ClientProt = GameZoneProt.OBJ_ADD_V2
-
+internal class ObjAddV2Decoder(
+    override val prot: ClientProt = GameZoneProt.OBJ_ADD_V2,
+) : ProxyMessageDecoder<ObjAdd> {
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
@@ -20,6 +20,10 @@ internal class ObjAddV2Decoder : ProxyMessageDecoder<ObjAdd> {
         val objId = buffer.g3Alt3()
         val xInZone = (packedCoord ushr 4) and 0x7
         val zInZone = packedCoord and 0x7
+        if (prot == GameServerProt.OBJ_ADD_V2) {
+            // The top-level packet has a trailing byte that the native callback skips.
+            buffer.g1()
+        }
         return ObjAdd(true, objId, count, xInZone, zInZone, coordinateFlags = packedCoord ushr 7)
     }
 }

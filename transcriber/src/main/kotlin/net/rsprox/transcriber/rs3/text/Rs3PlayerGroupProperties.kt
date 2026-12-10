@@ -12,13 +12,13 @@ import net.rsprox.shared.property.string
 import net.rsprox.shared.property.varbit
 
 internal fun Property.appendPlayerGroup(value: PlayerGroupFull.Group) {
-    long("key", value.groupKey)
-    string("name", value.groupName)
-    int("revision", value.revision)
+    long("creationtimemillis", value.creationTimeMillis)
+    string("displayname", value.displayName)
+    int("updatenumber", value.updateNumber)
     int("flags", value.flags)
-    int("groupWord22", value.groupWord22)
-    int("groupInt98", value.groupInt98)
-    long("groupLongA0", value.groupLongA0)
+    int("maxsize", value.maxSize)
+    int("unknownint", value.unknownInt)
+    long("unknownlong", value.unknownLong)
     group("members") {
         value.members.forEachIndexed { index, member ->
             group {
@@ -34,10 +34,10 @@ internal fun Property.appendPlayerGroup(value: PlayerGroupFull.Group) {
 internal fun Property.appendPlayerGroupMember(member: PlayerGroupMember) {
     member.name?.let { string("name", it) }
     int("flags", member.flags)
-    int("world", member.world)
-    int("state", member.memberState)
-    int("memberByte35", member.memberByte35)
-    int("memberByte3c", member.memberByte3c)
+    int("lastseennodeid", member.lastSeenNodeId)
+    int("status", member.status)
+    int("rank", member.rank)
+    int("team", member.team)
     group("skills") {
         member.experience.forEachIndexed { index, value ->
             group {

@@ -15,7 +15,7 @@ internal class PointLightExtendAboveDecoder : ProxyMessageDecoder<PointLightExte
         session: Session,
     ): PointLightExtendAbove {
         val mode = buffer.g1Alt2()
-        val id = buffer.g2Alt1().toShort().toInt()
+        val id = buffer.g2sAlt1()
         return PointLightExtendAbove(id, mode)
     }
 }

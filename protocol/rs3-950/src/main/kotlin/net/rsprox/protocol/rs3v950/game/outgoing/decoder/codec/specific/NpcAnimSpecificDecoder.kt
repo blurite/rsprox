@@ -14,17 +14,17 @@ internal class NpcAnimSpecificDecoder : ProxyMessageDecoder<NpcAnimSpecific> {
         buffer: JagByteBuf,
         session: Session,
     ): NpcAnimSpecific {
-        val animation0 = buffer.g4Alt2()
-        val animation1 = buffer.g4Alt2()
-        val animation2 = buffer.g4Alt2()
-        val animation3 = buffer.g4Alt2()
+        val stationary = buffer.g4Alt2()
+        val crawl = buffer.g4Alt2()
+        val walk = buffer.g4Alt2()
+        val run = buffer.g4Alt2()
         val delay = buffer.g1Alt1()
         val npc = buffer.g2()
         return NpcAnimSpecific(
-            animation0,
-            animation1,
-            animation2,
-            animation3,
+            stationary,
+            crawl,
+            walk,
+            run,
             delay,
             npc,
         )

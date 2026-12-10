@@ -19,9 +19,9 @@ internal class RebuildRegionDecoder : ProxyMessageDecoder<RebuildRegion> {
         session: Session,
     ): RebuildRegion {
         val init = session.readPlayerInfoInit(buffer)
-        val unused = buffer.g1()
-        val baseChunkX = buffer.g2Alt3()
-        val baseChunkZ = buffer.g2Alt1()
+        val reserved = buffer.g1()
+        val centerZoneX = buffer.g2Alt3()
+        val centerZoneZ = buffer.g2Alt1()
         val mode = buffer.g1Alt3()
         val format = buffer.g1Alt1()
         val npcCoordinateBits = buffer.g1Alt1()
@@ -51,12 +51,12 @@ internal class RebuildRegionDecoder : ProxyMessageDecoder<RebuildRegion> {
         session.initializeNpcInfo(npcCoordinateBits, init != null)
         session.initializePlayerInfo(init)
         return RebuildRegion(
-            baseChunkZ,
-            unused,
+            centerZoneZ,
+            reserved,
             npcCoordinateBits,
             format,
             mode,
-            baseChunkX,
+            centerZoneX,
             regionOriginX,
             regionOriginZ,
             rows,

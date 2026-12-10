@@ -21,10 +21,10 @@ internal class ClanSettingsDeltaDecoder : ProxyMessageDecoder<ClanSettingsDelta>
         val ownerHash = buffer.g8()
         val revision = buffer.g4()
         val records = mutableListOf<ClanSettingsDelta.Record>()
-        var terminator: Int
+        var unrecognizedRecordType: Int? = null
         while (true) {
             val type = buffer.g1()
-            terminator = type
+            if (type == 0) break
             val record =
                 when (type) {
                     ADD_MEMBER_V1, ADD_BANNED, ADD_MEMBER_V2 -> {
@@ -60,7 +60,10 @@ internal class ClanSettingsDeltaDecoder : ProxyMessageDecoder<ClanSettingsDelta>
                         )
                     SET_NAME -> ClanSettingsDelta.Name(buffer.readNativeString(), buffer.g4())
                     SET_MEMBER_MUTED -> ClanSettingsDelta.Mute(buffer.g2(), buffer.g1() == 1)
-                    else -> break
+                    else -> {
+                        unrecognizedRecordType = type
+                        break
+                    }
                 }
             records += record
         }
@@ -69,7 +72,7 @@ internal class ClanSettingsDeltaDecoder : ProxyMessageDecoder<ClanSettingsDelta>
             discardedKey = ownerHash,
             revision = revision,
             records = records,
-            terminator = terminator,
+            unrecognizedRecordType = unrecognizedRecordType,
         )
     }
 

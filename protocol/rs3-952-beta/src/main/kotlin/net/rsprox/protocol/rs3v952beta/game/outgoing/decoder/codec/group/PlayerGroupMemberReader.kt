@@ -20,5 +20,9 @@ internal fun JagByteBuf.readPlayerGroupMember(
     val variableCount = g2()
     require(variableCount <= readableBytes() / 3) { "Truncated member variables" }
     val variables = List(variableCount) { readTypedVariable(session, Rs3VariableDomain.PLAYER) }
-    return PlayerGroupMember(name, flags, experience, variables, g2(), g1(), g1(), g1())
+    val lastSeenNodeId = g2s()
+    val rank = g1()
+    val status = g1()
+    val team = g1()
+    return PlayerGroupMember(name, flags, experience, variables, lastSeenNodeId, rank, status, team)
 }

@@ -25,14 +25,14 @@ internal class MessageClanchannelDecoder(
         val sender = buffer.readNativeString()
         val messageWorld = buffer.g2()
         val messageCounter = buffer.g3()
-        val playerType = buffer.g1()
+        val chatCrown = buffer.g1()
         val message = buffer.readNativeHuffman(huffmanCodec)
         return MessageClanchannel(
             channel,
             sender,
             messageWorld,
             messageCounter,
-            playerType,
+            chatCrown,
             message,
         )
     }

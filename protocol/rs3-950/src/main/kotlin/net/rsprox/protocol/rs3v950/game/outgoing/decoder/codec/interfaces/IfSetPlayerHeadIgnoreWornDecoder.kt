@@ -15,15 +15,14 @@ internal class IfSetPlayerHeadIgnoreWornDecoder : ProxyMessageDecoder<IfSetPlaye
         buffer: JagByteBuf,
         session: Session,
     ): IfSetPlayerHeadIgnoreWorn {
-        val kitLow = buffer.g2Alt1()
-        val kitExtra = buffer.g2Alt3()
-        val kitHigh = buffer.g2()
+        val appearanceIdLow = buffer.g2Alt1()
+        val playerIndex = buffer.g2Alt3()
+        val appearanceIdHigh = buffer.g2()
         val combinedId = buffer.gCombinedIdAlt1()
         return IfSetPlayerHeadIgnoreWorn(
-            kitLow,
-            kitExtra,
-            kitHigh,
-            combinedId,
+            appearanceId = (appearanceIdHigh shl 16) or appearanceIdLow,
+            playerIndex = playerIndex,
+            combinedId = combinedId,
         )
     }
 }

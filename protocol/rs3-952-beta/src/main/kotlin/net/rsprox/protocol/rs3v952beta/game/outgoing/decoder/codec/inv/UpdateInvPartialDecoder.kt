@@ -21,7 +21,7 @@ internal class UpdateInvPartialDecoder : ProxyMessageDecoder<UpdateInvPartial> {
     ): UpdateInvPartial {
         val inventoryId = buffer.g2()
         val flags = buffer.g1()
-        val hasItemVariables = flags and INVENTORY_VAR_OBJ_FLAG != 0
+        val hasVarObj = flags and INVENTORY_VAR_OBJ_FLAG != 0
         val objs =
             buildList {
                 while (buffer.isReadable) {
@@ -32,8 +32,8 @@ internal class UpdateInvPartialDecoder : ProxyMessageDecoder<UpdateInvPartial> {
                         continue
                     }
                     val amount = buffer.readInventoryQuantity()
-                    val vars = if (hasItemVariables) buffer.readInventoryVarObj() else emptyList()
-                    add(UpdateInvPartial.IndexedObj(slot, rawObjId - 1, amount, vars))
+                    val varObjs = if (hasVarObj) buffer.readInventoryVarObj() else emptyList()
+                    add(UpdateInvPartial.IndexedObj(slot, rawObjId - 1, amount, varObjs))
                 }
             }
         return UpdateInvPartial(

@@ -5,8 +5,8 @@ import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
 /** Replaces the local player's four movement-dependent sequence alternatives. */
 public data class PlayerAnimSpecific(
     public val delay: Int,
-    public val animation0: Int,
-    public val animation1: Int,
-    public val animation2: Int,
-    public val animation3: Int,
+    public val stationary: Int,
+    public val crawl: Int,
+    public val walk: Int,
+    public val run: Int,
 ) : IncomingServerGameMessage

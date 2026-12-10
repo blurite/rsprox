@@ -10,12 +10,12 @@ public data class PlayerGroupFull(
 ) : IncomingServerGameMessage {
     public data class Group(
         public val flags: Int,
-        public val revision: Int,
-        public val groupKey: Long,
-        public val groupName: String,
-        public val groupWord22: Int,
-        public val groupInt98: Int,
-        public val groupLongA0: Long,
+        public val updateNumber: Int,
+        public val creationTimeMillis: Long,
+        public val displayName: String,
+        public val maxSize: Int,
+        public val unknownInt: Int,
+        public val unknownLong: Long,
         public val members: List<PlayerGroupMember>,
         public val bannedNames: List<String>,
         public val variables: List<TypedVariable>,

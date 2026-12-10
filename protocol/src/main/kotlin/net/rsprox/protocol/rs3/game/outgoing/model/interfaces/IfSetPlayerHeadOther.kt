@@ -4,7 +4,7 @@ import net.rsprot.protocol.util.CombinedId
 import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
 
 public data class IfSetPlayerHeadOther(
-    public val appearanceHash: Int,
+    public val secondaryModelId: Int,
     public val combinedId: CombinedId,
     public val playerIndex: Int,
 ) : IncomingServerGameMessage

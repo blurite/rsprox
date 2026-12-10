@@ -19,12 +19,12 @@ internal class RebuildRegionDecoder : ProxyMessageDecoder<RebuildRegion> {
         session: Session,
     ): RebuildRegion {
         val init = session.readPlayerInfoInit(buffer)
-        val baseChunkZ = buffer.g2Alt1()
-        val unused = buffer.g1()
+        val centerZoneZ = buffer.g2Alt1()
+        val reserved = buffer.g1()
         val npcCoordinateBits = buffer.g1()
         val format = buffer.g1()
         val mode = buffer.g1Alt1()
-        val baseChunkX = buffer.g2Alt1()
+        val centerZoneX = buffer.g2Alt1()
         require(format == 5 && mode in 1..4) { "Unsupported region format/mode $format/$mode" }
         val regionOriginX = buffer.g2()
         val regionOriginZ = buffer.g2()
@@ -51,12 +51,12 @@ internal class RebuildRegionDecoder : ProxyMessageDecoder<RebuildRegion> {
         session.initializeNpcInfo(npcCoordinateBits, init != null)
         session.initializePlayerInfo(init)
         return RebuildRegion(
-            baseChunkZ,
-            unused,
+            centerZoneZ,
+            reserved,
             npcCoordinateBits,
             format,
             mode,
-            baseChunkX,
+            centerZoneX,
             regionOriginX,
             regionOriginZ,
             rows,

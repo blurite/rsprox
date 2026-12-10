@@ -14,11 +14,11 @@ internal class CamForceAngleDecoder : ProxyMessageDecoder<CamForceAngle> {
         buffer: JagByteBuf,
         session: Session,
     ): CamForceAngle {
-        val angle1 = buffer.g2Alt1()
-        val angle0 = buffer.g2Alt1()
+        val yaw = buffer.g2Alt1()
+        val pitch = buffer.g2Alt1()
         return CamForceAngle(
-            angle0,
-            angle1,
+            pitch,
+            yaw,
         )
     }
 }

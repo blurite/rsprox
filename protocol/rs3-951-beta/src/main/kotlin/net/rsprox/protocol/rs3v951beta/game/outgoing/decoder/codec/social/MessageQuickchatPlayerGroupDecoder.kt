@@ -21,14 +21,14 @@ internal class MessageQuickchatPlayerGroupDecoder : ProxyMessageDecoder<MessageQ
         val sender = buffer.readNativeString()
         val messageWorld = buffer.g2()
         val messageCounter = buffer.g3()
-        val playerType = buffer.g1()
+        val chatCrown = buffer.g1()
         val broadcast = buffer.g1()
         val phraseId = buffer.g2()
         return MessageQuickchatPlayerGroup(
             sender,
             messageWorld,
             messageCounter,
-            playerType,
+            chatCrown,
             broadcast,
             phraseId,
             buffer.readQuickChat(session, phraseId),

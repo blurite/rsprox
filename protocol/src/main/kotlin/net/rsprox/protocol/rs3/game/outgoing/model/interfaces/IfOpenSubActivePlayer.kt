@@ -10,7 +10,7 @@ public data class IfOpenSubActivePlayer(
     public val destinationCombinedId: CombinedId,
     public val legacyWord2: Int?,
     public val legacyWord3: Int?,
-    public val childId: Int,
+    public val interfaceId: Int,
     public val layer: Int,
     // Native-skipped bytes in revisions which no longer read the legacy words.
     public val reserved: List<Int> = emptyList(),

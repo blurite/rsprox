@@ -41,10 +41,10 @@ internal object PlayerAppearanceDecoder {
                     // Native applies these four IDs as signed shorts; 65535 is the absent sound -1.
                     PlayerExtendedInfo.BackgroundSound(
                         range = soundRange,
-                        stationary = buffer.g2().toShort().toInt(),
-                        crawl = buffer.g2().toShort().toInt(),
-                        walk = buffer.g2().toShort().toInt(),
-                        run = buffer.g2().toShort().toInt(),
+                        stationary = buffer.g2s(),
+                        crawl = buffer.g2s(),
+                        walk = buffer.g2s(),
+                        run = buffer.g2s(),
                         volume = buffer.g1(),
                     )
                 } else {

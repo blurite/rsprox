@@ -21,20 +21,20 @@ internal class MessagePrivateDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): MessagePrivate {
-        val alternateSenderFlag = buffer.g1()
+        val baseNameFlag = buffer.g1()
         val sender = buffer.readNativeString()
-        val alternateSender = if (alternateSenderFlag == 1) buffer.readNativeString() else null
+        val baseName = if (baseNameFlag == 1) buffer.readNativeString() else null
         val messageWorld = buffer.g2()
         val messageCounter = buffer.g3()
-        val playerType = buffer.g1()
+        val chatCrown = buffer.g1()
         val message = buffer.readNativeHuffman(huffmanCodec)
         return MessagePrivate(
-            alternateSenderFlag,
+            baseNameFlag,
             sender,
-            alternateSender,
+            baseName,
             messageWorld,
             messageCounter,
-            playerType,
+            chatCrown,
             message,
         )
     }

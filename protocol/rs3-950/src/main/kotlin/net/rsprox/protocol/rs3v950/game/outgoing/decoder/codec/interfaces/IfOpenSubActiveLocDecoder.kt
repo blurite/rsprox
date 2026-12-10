@@ -15,9 +15,9 @@ internal class IfOpenSubActiveLocDecoder : ProxyMessageDecoder<IfOpenSubActiveLo
         buffer: JagByteBuf,
         session: Session,
     ): IfOpenSubActiveLoc {
-        val rawShapeRot = buffer.g1()
-        val shape = (rawShapeRot ushr 2) and 0x1F
-        val rotation = rawShapeRot and 0x3
+        val shapeAndRotation = buffer.g1()
+        val shape = (shapeAndRotation ushr 2) and 0x1F
+        val rotation = shapeAndRotation and 0x3
 
         val destinationCombinedId = buffer.gCombinedIdAlt3()
         val extra1 = buffer.g4Alt2()
@@ -25,14 +25,14 @@ internal class IfOpenSubActiveLocDecoder : ProxyMessageDecoder<IfOpenSubActiveLo
         val coord = buffer.g4Alt2()
         val locId = buffer.g4()
         val extra2 = buffer.g4Alt2()
-        val childId = buffer.g2Alt2()
+        val interfaceId = buffer.g2Alt2()
         val extra3 = buffer.g4Alt3()
         val extra4 = buffer.g4Alt1()
 
         return IfOpenSubActiveLoc(
             destinationCombinedId = destinationCombinedId,
             locId = locId,
-            childId = childId,
+            interfaceId = interfaceId,
             layer = layer,
             shape = shape,
             rotation = rotation,

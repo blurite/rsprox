@@ -15,14 +15,14 @@ internal class IfSetAngleDecoder : ProxyMessageDecoder<IfSetAngle> {
         buffer: JagByteBuf,
         session: Session,
     ): IfSetAngle {
-        val angle1 = buffer.g2()
-        val angle0 = buffer.g2Alt1()
+        val angleY = buffer.g2()
+        val angleX = buffer.g2Alt1()
         val zoom = buffer.g2Alt3()
         val combinedId = buffer.gCombinedIdAlt3()
         return IfSetAngle(
             zoom,
-            angle1,
-            angle0,
+            angleY,
+            angleX,
             combinedId,
         )
     }

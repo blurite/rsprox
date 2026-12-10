@@ -20,7 +20,7 @@ internal class SpotanimSpecificV2Decoder : ProxyMessageDecoder<SpotanimSpecificV
         val rotationFlags = buffer.g1()
         val offset = ProjectileOffset(buffer.g3Alt3())
         val slot = buffer.g1Alt1()
-        val height = buffer.g2Alt2().toShort().toInt()
+        val height = buffer.g2sAlt2()
         val id = buffer.g2Alt3().unsignedShortOrMinusOne()
         val packedDelay = buffer.g2Alt3()
         return SpotanimSpecificV2(

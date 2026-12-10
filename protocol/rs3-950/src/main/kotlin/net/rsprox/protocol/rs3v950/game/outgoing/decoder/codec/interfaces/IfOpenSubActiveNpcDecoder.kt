@@ -17,7 +17,7 @@ internal class IfOpenSubActiveNpcDecoder : ProxyMessageDecoder<IfOpenSubActiveNp
     ): IfOpenSubActiveNpc {
         val legacyWord0 = buffer.g4Alt2()
         val npcIndex = buffer.g2Alt2()
-        val childId = buffer.g2Alt1()
+        val interfaceId = buffer.g2Alt1()
         val legacyWord1 = buffer.g4()
         val destinationCombinedId = buffer.gCombinedIdAlt3()
         val legacyWord2 = buffer.g4Alt2()
@@ -26,7 +26,7 @@ internal class IfOpenSubActiveNpcDecoder : ProxyMessageDecoder<IfOpenSubActiveNp
         return IfOpenSubActiveNpc(
             legacyWord0 = legacyWord0,
             npcIndex = npcIndex,
-            childId = childId,
+            interfaceId = interfaceId,
             legacyWord1 = legacyWord1,
             destinationCombinedId = destinationCombinedId,
             legacyWord2 = legacyWord2,

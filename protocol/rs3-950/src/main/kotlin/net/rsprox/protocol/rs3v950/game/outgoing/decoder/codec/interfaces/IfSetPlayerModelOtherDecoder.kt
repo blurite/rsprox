@@ -15,11 +15,11 @@ internal class IfSetPlayerModelOtherDecoder : ProxyMessageDecoder<IfSetPlayerMod
         buffer: JagByteBuf,
         session: Session,
     ): IfSetPlayerModelOther {
-        val appearanceHash = buffer.g4Alt2()
+        val secondaryModelId = buffer.g4Alt2()
         val playerIndex = buffer.g2Alt1()
         val combinedId = buffer.gCombinedId()
         return IfSetPlayerModelOther(
-            appearanceHash,
+            secondaryModelId,
             playerIndex,
             combinedId,
         )

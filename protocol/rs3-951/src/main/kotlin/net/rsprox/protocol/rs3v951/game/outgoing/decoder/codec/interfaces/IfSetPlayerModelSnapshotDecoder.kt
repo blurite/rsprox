@@ -16,10 +16,10 @@ internal class IfSetPlayerModelSnapshotDecoder : ProxyMessageDecoder<IfSetPlayer
         session: Session,
     ): IfSetPlayerModelSnapshot {
         val combinedId = buffer.gCombinedIdAlt2()
-        val snapshotSlot = buffer.g1Alt2()
+        val slot = buffer.g1Alt2()
         return IfSetPlayerModelSnapshot(
             combinedId,
-            snapshotSlot,
+            slot,
         )
     }
 }

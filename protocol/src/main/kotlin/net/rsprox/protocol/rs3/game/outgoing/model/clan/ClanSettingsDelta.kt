@@ -7,7 +7,7 @@ public data class ClanSettingsDelta(
     public val discardedKey: Long,
     public val revision: Int,
     public val records: List<Record>,
-    public val terminator: Int,
+    public val unrecognizedRecordType: Int? = null,
 ) : IncomingServerGameMessage {
     /** Settings deltas, unlike channel deltas, are applied in forward wire order. */
     public sealed interface Record

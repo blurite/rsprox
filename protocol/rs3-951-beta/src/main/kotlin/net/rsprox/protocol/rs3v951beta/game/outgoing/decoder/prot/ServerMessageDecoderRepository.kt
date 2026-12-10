@@ -220,12 +220,12 @@ import net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.codec.zone.payload.
 import net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.codec.zone.payload.MapProjAnimHalfsqV2Decoder
 import net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.codec.zone.payload.MapProjAnimV2Decoder
 import net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.codec.zone.payload.MidiSongLocationDecoder
+import net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.codec.zone.payload.ObjAddV2Decoder
 import net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.codec.zone.payload.ObjAddV3Decoder
 import net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.codec.zone.payload.ObjCountV2Decoder
 import net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.codec.zone.payload.ObjCountV3Decoder
 import net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.codec.zone.payload.ObjDelDecoder
 import net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.codec.zone.payload.SoundAreaV1Decoder
-import net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.codec.zone.payload.StandaloneObjAddV2Decoder
 import net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.codec.zone.payload.TextCoordDecoder
 
 internal object ServerMessageDecoderRepository {
@@ -438,7 +438,7 @@ internal object ServerMessageDecoderRepository {
                 bind(UrlOpenDecoder(cipher))
                 bind(VarclanDecoder())
                 bind(HintArrowDecoder())
-                bind(StandaloneObjAddV2Decoder())
+                bind(ObjAddV2Decoder(GameServerProt.OBJ_ADD_V2))
                 bind(ClanSettingsFullDecoder())
                 bind(ConsoleFeedbackDecoder())
                 bind(DbFilterDebugDecoder())

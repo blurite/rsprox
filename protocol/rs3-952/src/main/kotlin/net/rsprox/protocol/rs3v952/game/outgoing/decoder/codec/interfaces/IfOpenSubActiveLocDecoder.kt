@@ -18,17 +18,17 @@ internal class IfOpenSubActiveLocDecoder : ProxyMessageDecoder<IfOpenSubActiveLo
         val locId = buffer.g4()
         val coord = buffer.g4Alt1()
         val reserved = List(RESERVED_LENGTH) { buffer.g1() }
-        val childId = buffer.g2Alt3()
+        val interfaceId = buffer.g2Alt3()
         val destinationCombinedId = buffer.gCombinedIdAlt2()
-        val rawShapeRot = buffer.g1()
+        val shapeAndRotation = buffer.g1()
         val layer = buffer.g1Alt3()
-        require(rawShapeRot and 0x80 == 0) { "Extended location transforms do not fit the fixed packet" }
-        val shape = (rawShapeRot ushr 2) and 0x1F
-        val rotation = rawShapeRot and 0x3
+        require(shapeAndRotation and 0x80 == 0) { "Extended location transforms do not fit the fixed packet" }
+        val shape = (shapeAndRotation ushr 2) and 0x1F
+        val rotation = shapeAndRotation and 0x3
         return IfOpenSubActiveLoc(
             destinationCombinedId = destinationCombinedId,
             locId = locId,
-            childId = childId,
+            interfaceId = interfaceId,
             layer = layer,
             shape = shape,
             rotation = rotation,

@@ -21,7 +21,7 @@ internal class IfOpenSubActivePlayerDecoder : ProxyMessageDecoder<IfOpenSubActiv
         val destinationCombinedId = buffer.gCombinedIdAlt3()
         val legacyWord2 = buffer.g4Alt3()
         val legacyWord3 = buffer.g4Alt2()
-        val childId = buffer.g2Alt1()
+        val interfaceId = buffer.g2Alt1()
         val layer = buffer.g1Alt3()
         return IfOpenSubActivePlayer(
             legacyWord0 = legacyWord0,
@@ -30,7 +30,7 @@ internal class IfOpenSubActivePlayerDecoder : ProxyMessageDecoder<IfOpenSubActiv
             destinationCombinedId = destinationCombinedId,
             legacyWord2 = legacyWord2,
             legacyWord3 = legacyWord3,
-            childId = childId,
+            interfaceId = interfaceId,
             layer = layer,
         )
     }

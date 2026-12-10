@@ -5,7 +5,7 @@ import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
 
 public class IfOpenSubActiveObj(
     public val destinationCombinedId: CombinedId,
-    public val childId: Int,
+    public val interfaceId: Int,
     public val objId: Int,
     public val layer: Int,
     public val coord: Int,
@@ -23,7 +23,7 @@ public class IfOpenSubActiveObj(
         other as IfOpenSubActiveObj
 
         if (destinationCombinedId != other.destinationCombinedId) return false
-        if (childId != other.childId) return false
+        if (interfaceId != other.interfaceId) return false
         if (objId != other.objId) return false
         if (layer != other.layer) return false
         if (coord != other.coord) return false
@@ -39,7 +39,7 @@ public class IfOpenSubActiveObj(
 
     override fun hashCode(): Int {
         var result = destinationCombinedId.hashCode()
-        result = 31 * result + childId
+        result = 31 * result + interfaceId
         result = 31 * result + objId
         result = 31 * result + layer
         result = 31 * result + coord
@@ -52,7 +52,9 @@ public class IfOpenSubActiveObj(
     }
 
     override fun toString(): String {
-        return "IfOpenSubActiveObj(destinationCombinedId=$destinationCombinedId, childId=$childId, objId=$objId, " +
-            "layer=$layer, coord=$coord, extra1=$extra1, extra2=$extra2, extra3=$extra3, extra4=$extra4, reserved=$reserved)"
+        return "IfOpenSubActiveObj(destinationCombinedId=$destinationCombinedId, " +
+            "interfaceId=$interfaceId, objId=$objId, " +
+            "layer=$layer, coord=$coord, extra1=$extra1, extra2=$extra2, extra3=$extra3, " +
+            "extra4=$extra4, reserved=$reserved)"
     }
 }

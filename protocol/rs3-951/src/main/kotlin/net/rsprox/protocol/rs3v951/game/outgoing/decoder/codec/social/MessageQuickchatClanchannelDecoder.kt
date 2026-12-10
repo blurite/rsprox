@@ -22,14 +22,14 @@ internal class MessageQuickchatClanchannelDecoder : ProxyMessageDecoder<MessageQ
         val sender = buffer.readNativeString()
         val messageWorld = buffer.g2()
         val messageCounter = buffer.g3()
-        val playerType = buffer.g1()
+        val chatCrown = buffer.g1()
         val phraseId = buffer.g2()
         return MessageQuickchatClanchannel(
             channel,
             sender,
             messageWorld,
             messageCounter,
-            playerType,
+            chatCrown,
             phraseId,
             buffer.readQuickChat(session, phraseId),
         )

@@ -6,7 +6,7 @@ import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
 public class IfOpenSubActiveLoc(
     public val destinationCombinedId: CombinedId,
     public val locId: Int,
-    public val childId: Int,
+    public val interfaceId: Int,
     public val layer: Int,
     public val shape: Int,
     public val rotation: Int,
@@ -25,7 +25,7 @@ public class IfOpenSubActiveLoc(
 
         if (destinationCombinedId != other.destinationCombinedId) return false
         if (locId != other.locId) return false
-        if (childId != other.childId) return false
+        if (interfaceId != other.interfaceId) return false
         if (layer != other.layer) return false
         if (shape != other.shape) return false
         if (rotation != other.rotation) return false
@@ -43,7 +43,7 @@ public class IfOpenSubActiveLoc(
     override fun hashCode(): Int {
         var result = destinationCombinedId.hashCode()
         result = 31 * result + locId
-        result = 31 * result + childId
+        result = 31 * result + interfaceId
         result = 31 * result + layer
         result = 31 * result + shape
         result = 31 * result + rotation
@@ -57,7 +57,8 @@ public class IfOpenSubActiveLoc(
     }
 
     override fun toString(): String {
-        return "IfOpenSubActiveLoc(destinationCombinedId=$destinationCombinedId, locId=$locId, childId=$childId, " +
+        return "IfOpenSubActiveLoc(destinationCombinedId=$destinationCombinedId, " +
+            "locId=$locId, interfaceId=$interfaceId, " +
             "layer=$layer, shape=$shape, rotation=$rotation, coord=$coord, " +
             "extra1=$extra1, extra2=$extra2, extra3=$extra3, extra4=$extra4, reserved=$reserved)"
     }

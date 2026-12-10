@@ -19,18 +19,13 @@ internal class IfOpenSubActiveObjDecoder : ProxyMessageDecoder<IfOpenSubActiveOb
         val objId = buffer.g3Alt1()
         val layer = buffer.g1Alt3()
         val destinationCombinedId = buffer.gCombinedIdAlt3()
-        val reserved = ArrayList<Int>(RESERVED_LENGTH)
-        repeat(FIRST_RESERVED_SPAN_LENGTH) {
-            reserved += buffer.g1()
-        }
+        val firstReservedSpan = List(FIRST_RESERVED_SPAN_LENGTH) { buffer.g1() }
         val coord = buffer.g4Alt2()
-        repeat(SECOND_RESERVED_SPAN_LENGTH) {
-            reserved += buffer.g1()
-        }
-        val childId = buffer.g2Alt3()
+        val secondReservedSpan = List(SECOND_RESERVED_SPAN_LENGTH) { buffer.g1() }
+        val interfaceId = buffer.g2Alt3()
         return IfOpenSubActiveObj(
             destinationCombinedId = destinationCombinedId,
-            childId = childId,
+            interfaceId = interfaceId,
             objId = objId,
             layer = layer,
             coord = coord,
@@ -38,13 +33,12 @@ internal class IfOpenSubActiveObjDecoder : ProxyMessageDecoder<IfOpenSubActiveOb
             extra2 = null,
             extra3 = null,
             extra4 = null,
-            reserved = reserved,
+            reserved = firstReservedSpan + secondReservedSpan,
         )
     }
 
     private companion object {
         const val FIRST_RESERVED_SPAN_LENGTH = 12
         const val SECOND_RESERVED_SPAN_LENGTH = 4
-        const val RESERVED_LENGTH = FIRST_RESERVED_SPAN_LENGTH + SECOND_RESERVED_SPAN_LENGTH
     }
 }

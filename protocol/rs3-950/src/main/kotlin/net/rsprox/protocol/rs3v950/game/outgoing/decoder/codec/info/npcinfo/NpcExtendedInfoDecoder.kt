@@ -3,6 +3,7 @@ package net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.info.npcinfo
 import net.rsprot.buffer.JagByteBuf
 import net.rsprox.cache.api.rs3.Rs3PacketDefinitions
 import net.rsprox.protocol.rs3.common.TypedVariable
+import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.npcinfo.NpcMorphVariables
 import net.rsprox.protocol.rs3.game.outgoing.model.info.npcinfo.extendedinfo.NpcMask
 import net.rsprox.protocol.rs3.game.outgoing.model.info.npcinfo.util.Rs3NpcUpdateMaskKey
 import net.rsprox.protocol.rs3v950.buffer.readNativeString
@@ -176,17 +177,17 @@ internal object NpcExtendedInfoDecoder {
                     val id = buffer.gSmart2or4null()
                     val transformed = body && id != -1 && flags and 16 != 0
                     val scale = if (transformed) Float.fromBits(buffer.g4()) else null
-                    val rotation = if (transformed) List(3) { buffer.g2Alt1().toShort().toInt() } else emptyList()
-                    val translation = if (transformed) List(3) { buffer.g2().toShort().toInt() } else emptyList()
+                    val rotation = if (transformed) List(3) { buffer.g2sAlt1() } else emptyList()
+                    val translation = if (transformed) List(3) { buffer.g2s() } else emptyList()
                     val recolours =
                         if (body && id != -1 && flags and 32 != 0) {
-                            List(buffer.g1Alt1()) { buffer.g2Alt2().toShort().toInt() }
+                            List(buffer.g1Alt1()) { buffer.g2sAlt2() }
                         } else {
                             emptyList()
                         }
                     val retextures =
                         if (body && id != -1 && flags and 64 != 0) {
-                            List(buffer.g1Alt3()) { buffer.g2Alt1().toShort().toInt() }
+                            List(buffer.g1Alt3()) { buffer.g2sAlt1() }
                         } else {
                             emptyList()
                         }
@@ -294,8 +295,8 @@ internal object NpcExtendedInfoDecoder {
         val count = buffer.g1Alt2().toByte().toInt()
         val attachments =
             List(count.coerceAtLeast(0)) {
-                val flags = buffer.g2Alt3().toShort().toInt()
-                val slot = buffer.g2().toShort().toInt()
+                val flags = buffer.g2sAlt3()
+                val slot = buffer.g2s()
                 val id = if (flags and 0xc00 != 0) buffer.g4Alt3() else null
                 val translation =
                     listOf(

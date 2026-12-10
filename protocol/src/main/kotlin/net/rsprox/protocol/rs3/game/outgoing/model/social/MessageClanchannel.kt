@@ -7,6 +7,6 @@ public data class MessageClanchannel(
     public val sender: String,
     public val messageWorld: Int,
     public val messageCounter: Int,
-    public val playerType: Int,
+    public val chatCrown: Int,
     public val message: String,
 ) : IncomingServerGameMessage

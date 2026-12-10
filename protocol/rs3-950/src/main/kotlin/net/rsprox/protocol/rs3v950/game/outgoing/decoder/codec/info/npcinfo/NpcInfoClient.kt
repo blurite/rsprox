@@ -8,6 +8,8 @@ import net.rsprox.cache.api.rs3.Rs3PacketDefinitions
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.common.CoordGrid
 import net.rsprox.protocol.rs3.cache.rs3PacketDefinitions
+import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.npcinfo.NpcMorphVariables
+import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.npcinfo.npcMorphVariables
 import net.rsprox.protocol.rs3.game.outgoing.model.info.npcinfo.NpcInfo
 import net.rsprox.protocol.rs3.game.outgoing.model.info.npcinfo.NpcUpdateType
 import net.rsprox.protocol.rs3.game.outgoing.model.info.npcinfo.extendedinfo.NpcMask

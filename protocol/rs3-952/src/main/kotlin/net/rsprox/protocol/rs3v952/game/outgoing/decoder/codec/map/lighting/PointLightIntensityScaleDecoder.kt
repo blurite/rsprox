@@ -15,7 +15,7 @@ internal class PointLightIntensityScaleDecoder : ProxyMessageDecoder<PointLightI
         session: Session,
     ): PointLightIntensityScale {
         val duration = buffer.g2()
-        val id = buffer.g2Alt2().toShort().toInt()
+        val id = buffer.g2sAlt2()
         val intensity = buffer.g1Alt1()
         return PointLightIntensityScale(intensity, duration, id)
     }

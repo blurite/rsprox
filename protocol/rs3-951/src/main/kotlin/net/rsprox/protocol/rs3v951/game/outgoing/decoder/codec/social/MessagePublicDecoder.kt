@@ -23,18 +23,22 @@ internal class MessagePublicDecoder(
     ): MessagePublic {
         val playerIndex = buffer.g2()
         val colourEffectAndQuickFlag = buffer.g2()
-        val playerType = buffer.g1()
-        if (colourEffectAndQuickFlag and 32768 != 0) {
+        val chatCrown = buffer.g1()
+        if (colourEffectAndQuickFlag and QUICK_CHAT_FLAG != 0) {
             val phraseId = buffer.g2()
             return MessagePublic(
                 playerIndex,
                 colourEffectAndQuickFlag,
-                playerType,
+                chatCrown,
                 null,
                 phraseId,
                 buffer.readQuickChat(session, phraseId),
             )
         }
-        return MessagePublic(playerIndex, colourEffectAndQuickFlag, playerType, buffer.readNativeHuffman(huffmanCodec))
+        return MessagePublic(playerIndex, colourEffectAndQuickFlag, chatCrown, buffer.readNativeHuffman(huffmanCodec))
+    }
+
+    private companion object {
+        const val QUICK_CHAT_FLAG = 0x8000
     }
 }

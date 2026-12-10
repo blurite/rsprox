@@ -16,7 +16,7 @@ internal class ClearPlayerSnapshotDecoder : ProxyMessageDecoder<ClearPlayerSnaps
         buffer: JagByteBuf,
         session: Session,
     ): ClearPlayerSnapshot {
-        val index = buffer.g1()
-        return ClearPlayerSnapshot(index)
+        val slot = buffer.g1()
+        return ClearPlayerSnapshot(slot)
     }
 }

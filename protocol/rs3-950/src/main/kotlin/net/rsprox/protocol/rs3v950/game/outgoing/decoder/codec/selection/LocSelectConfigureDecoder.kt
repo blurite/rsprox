@@ -16,15 +16,15 @@ internal class LocSelectConfigureDecoder : ProxyMessageDecoder<LocSelectConfigur
     ): LocSelectConfigure {
         val id = buffer.g4Alt1()
         val enabled = buffer.g1Alt1() == 1
-        val from = buffer.g4Alt1()
-        val count = buffer.g1Alt2()
-        val to = buffer.g4()
+        val minimumCoordinate = buffer.g4Alt1()
+        val flags = buffer.g1Alt2()
+        val maximumCoordinate = buffer.g4()
         return LocSelectConfigure(
             id,
             enabled,
-            from,
-            count,
-            to,
+            minimumCoordinate,
+            flags,
+            maximumCoordinate,
         )
     }
 }

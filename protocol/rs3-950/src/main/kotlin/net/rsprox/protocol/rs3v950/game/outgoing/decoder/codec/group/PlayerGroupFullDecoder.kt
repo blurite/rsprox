@@ -23,17 +23,17 @@ internal class PlayerGroupFullDecoder : ProxyMessageDecoder<PlayerGroupFull> {
         val version = buffer.g1()
         if (version > MAX_GROUP_VERSION) return PlayerGroupFull(version, null)
         val flags = buffer.g1()
-        val revision = buffer.g4()
-        val groupKey = buffer.g8()
-        val groupName = buffer.readNativeString()
-        val groupWord22 = buffer.g2()
-        val groupInt98 = buffer.g4()
-        val groupLongA0 = buffer.g8()
+        val updateNumber = buffer.g4()
+        val creationTimeMillis = buffer.g8()
+        val displayName = buffer.readNativeString()
+        val maxSize = buffer.g2s()
+        val unknownInt = buffer.g4()
+        val unknownLong = buffer.g8()
         val memberCount = buffer.g2()
         require(memberCount <= buffer.readableBytes() / 9) { "Truncated player-group members" }
         val members =
             List(memberCount) {
-                buffer.readPlayerGroupMember(flags and MEMBER_DETAIL_FLAG != 0, session)
+                buffer.readPlayerGroupMember(flags and USE_DISPLAY_NAMES_FLAG != 0, session)
             }
         val bannedCount = buffer.g2()
         require(bannedCount <= buffer.readableBytes()) { "Truncated player-group banned names" }
@@ -45,12 +45,12 @@ internal class PlayerGroupFullDecoder : ProxyMessageDecoder<PlayerGroupFull> {
             version,
             PlayerGroupFull.Group(
                 flags,
-                revision,
-                groupKey,
-                groupName,
-                groupWord22,
-                groupInt98,
-                groupLongA0,
+                updateNumber,
+                creationTimeMillis,
+                displayName,
+                maxSize,
+                unknownInt,
+                unknownLong,
                 members,
                 bannedNames,
                 variables,
@@ -60,6 +60,6 @@ internal class PlayerGroupFullDecoder : ProxyMessageDecoder<PlayerGroupFull> {
 
     private companion object {
         const val MAX_GROUP_VERSION = 1
-        const val MEMBER_DETAIL_FLAG = 0x4
+        const val USE_DISPLAY_NAMES_FLAG = 0x4
     }
 }
