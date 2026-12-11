@@ -11,4 +11,6 @@ dependencies {
     implementation(rootProject.libs.bundles.log4j)
     implementation(projects.protocol)
     implementation(projects.cache.cacheApi)
+
+    testImplementation(testFixtures(projects.protocol))
 }
