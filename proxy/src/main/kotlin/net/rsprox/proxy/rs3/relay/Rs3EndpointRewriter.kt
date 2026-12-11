@@ -14,6 +14,9 @@ internal class Rs3EndpointRewriter(
     // Replay owns its listeners and must never construct an upstream route, even for recorded loopback hosts.
     private val replayAddress: ((Rs3Endpoint) -> String)? = null,
 ) {
+    // Replay shares this rewriter across lobby and game connections. Each connection assembles its own chunks.
+    private var definitionsKnown = false
+
     private data class Host(
         val start: Int,
         val end: Int,
@@ -64,10 +67,7 @@ internal class Rs3EndpointRewriter(
         return replace(payload, listOf(Replacement(host, endpoint, ports, portStart)), 255)
     }
 
-    fun worldList(
-        payload: ByteArray,
-        definitionsKnown: Boolean,
-    ): CompletableFuture<ByteArray> {
+    fun worldList(payload: ByteArray): CompletableFuture<ByteArray> {
         require(payload.size <= 20_000) { "World list exceeds native accumulator" }
         val reader = Reader(payload)
         require(reader.u1() == 2) { "Unsupported world-list format" }
@@ -119,7 +119,10 @@ internal class Rs3EndpointRewriter(
         return replace(payload, replacements, 20_000).thenApply { rewritten ->
             // Publish only complete, validated definitions, before forwarding them to the client.
             // The recorder queues this before a subsequent game login on any relay connection.
-            definitions?.let(onWorldDefinitions)
+            if (definitions != null) {
+                onWorldDefinitions(definitions)
+                definitionsKnown = true
+            }
             rewritten
         }
     }

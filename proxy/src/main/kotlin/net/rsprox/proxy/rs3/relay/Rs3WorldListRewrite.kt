@@ -10,7 +10,6 @@ internal class Rs3WorldListRewrite(
     private val pending = ArrayList<Rs3WirePacket>()
     private val data = ByteArrayOutputStream()
     private var heldBytes = 0
-    private var definitionsKnown = false
     val isPending: Boolean get() = pending.isNotEmpty()
 
     fun accept(packet: Rs3WirePacket): CompletableFuture<List<ByteArray>> {
@@ -30,8 +29,7 @@ internal class Rs3WorldListRewrite(
         pending.clear()
         data.reset()
         heldBytes = 0
-        return rewriter.worldList(original, definitionsKnown).thenCompose { rewritten ->
-            if (original[1] == 1.toByte()) definitionsKnown = true
+        return rewriter.worldList(original).thenCompose { rewritten ->
             val last = frames.indexOfLast { it.entry.name == "WORLDLIST_FETCH_REPLY" }
             var offset = 0
             val results =
