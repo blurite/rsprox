@@ -1,0 +1,40 @@
+package net.rsprox.protocol.rs3.game.outgoing.decoder.codec.inv
+
+import net.rsprot.buffer.JagByteBuf
+import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.metadata.Consistent
+import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.inv.INVENTORY_VAR_OBJ_FLAG
+import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.inv.readInventoryQuantity
+import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.inv.readInventoryVarObj
+import net.rsprox.protocol.rs3.game.outgoing.model.inv.UpdateInvFull
+import net.rsprox.protocol.session.Session
+
+@Consistent
+public class UpdateInvFullDecoder(
+    override val prot: ClientProt,
+) : ProxyMessageDecoder<UpdateInvFull> {
+    override fun decode(
+        buffer: JagByteBuf,
+        session: Session,
+    ): UpdateInvFull {
+        val inventoryId = buffer.g2()
+        val flags = buffer.g1()
+        val hasVarObj = flags and INVENTORY_VAR_OBJ_FLAG != 0
+        val slotCount = buffer.g2()
+        val objs =
+            buildList {
+                repeat(slotCount) {
+                    val rawObjId = buffer.g3()
+                    val amount = buffer.readInventoryQuantity()
+                    val varObjs = if (hasVarObj) buffer.readInventoryVarObj() else emptyList()
+                    add(UpdateInvFull.Obj(rawObjId - 1, amount, varObjs))
+                }
+            }
+        return UpdateInvFull(
+            inventoryId,
+            flags,
+            objs,
+        )
+    }
+}

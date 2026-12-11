@@ -1,0 +1,27 @@
+package net.rsprox.protocol.game.incoming.decoder.codec.clan
+
+import net.rsprot.buffer.JagByteBuf
+import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.metadata.Consistent
+import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.game.incoming.model.clan.ClanChannelKickUser
+import net.rsprox.protocol.session.Session
+
+@Consistent
+public class ClanChannelKickUserDecoder(
+    override val prot: ClientProt,
+) : ProxyMessageDecoder<ClanChannelKickUser> {
+    override fun decode(
+        buffer: JagByteBuf,
+        session: Session,
+    ): ClanChannelKickUser {
+        val clanId = buffer.g1()
+        val memberIndex = buffer.g2()
+        val name = buffer.gjstr()
+        return ClanChannelKickUser(
+            name,
+            clanId,
+            memberIndex,
+        )
+    }
+}
