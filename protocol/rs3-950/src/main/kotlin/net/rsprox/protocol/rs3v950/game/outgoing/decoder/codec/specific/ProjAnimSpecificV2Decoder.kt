@@ -20,7 +20,7 @@ internal class ProjAnimSpecificV2Decoder : ProxyMessageDecoder<ProjAnimSpecificV
         val source = buffer.g3Alt1()
         val endHeight = buffer.g2sAlt2()
         val startHeight = buffer.g2sAlt2()
-        val deltaZ = buffer.g1Alt2().toByte().toInt()
+        val deltaZ = buffer.g1sAlt2()
         val angle = buffer.g1OrMinusOne()
         val flags = buffer.g1()
         val startZ = buffer.g2Alt3()
@@ -32,7 +32,7 @@ internal class ProjAnimSpecificV2Decoder : ProxyMessageDecoder<ProjAnimSpecificV
         val endTime = buffer.g2Alt2()
         val level = buffer.g1Alt2()
         val target = buffer.g3()
-        val deltaX = buffer.g1Alt2().toByte().toInt()
+        val deltaX = buffer.g1sAlt2()
         return ProjAnimSpecificV2(
             startX,
             source,

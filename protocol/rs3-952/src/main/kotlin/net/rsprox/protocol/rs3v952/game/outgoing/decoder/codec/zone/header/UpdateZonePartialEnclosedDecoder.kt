@@ -35,9 +35,9 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
         buffer: JagByteBuf,
         session: Session,
     ): UpdateZonePartialEnclosed {
-        val zoneZ = buffer.g1Alt1().toByte().toInt()
+        val zoneZ = buffer.g1sAlt1()
         val level = buffer.g1()
-        val zoneX = buffer.g1Alt1().toByte().toInt()
+        val zoneX = buffer.g1sAlt1()
         val packets =
             buildList {
                 while (buffer.isReadable) {

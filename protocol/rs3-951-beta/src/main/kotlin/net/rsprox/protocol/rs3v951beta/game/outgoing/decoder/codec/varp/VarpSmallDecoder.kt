@@ -16,7 +16,7 @@ internal class VarpSmallDecoder : ProxyMessageDecoder<VarpSmall> {
         session: Session,
     ): VarpSmall {
         val id = buffer.g2()
-        val value = buffer.g1().toByte().toInt()
+        val value = buffer.g1s()
         session.npcMorphVariables().set(id, value)
         return VarpSmall(
             id,

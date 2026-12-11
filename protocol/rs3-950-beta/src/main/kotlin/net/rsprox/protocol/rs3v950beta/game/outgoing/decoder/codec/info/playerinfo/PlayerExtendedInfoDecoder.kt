@@ -6,7 +6,6 @@ import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprox.cache.api.rs3.Rs3AppearanceDefinitions
 import net.rsprox.protocol.common.g2OrMinusOne
 import net.rsprox.protocol.rs3.buffer.gStringCp1252
-import net.rsprox.protocol.rs3.common.g1sAlt2Wrapped
 import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.readSpotanimRemovals
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.extendedinfo.PlayerExtendedInfo
 
@@ -121,10 +120,10 @@ internal object PlayerExtendedInfoDecoder {
                 PlayerExtendedInfo.ExactMove(
                     deltaX1 = buffer.g1s(),
                     deltaZ1 = buffer.g1sAlt3(),
-                    deltaX2 = buffer.g1sAlt2Wrapped(),
+                    deltaX2 = buffer.g1sAlt2(),
                     deltaZ2 = buffer.g1sAlt3(),
                     deltaLevel1 = buffer.g1s(),
-                    deltaLevel2 = buffer.g1sAlt2Wrapped(),
+                    deltaLevel2 = buffer.g1sAlt2(),
                     delay1 = buffer.g2Alt1(),
                     delay2 = buffer.g2Alt1(),
                     angle = buffer.g2Alt2(),

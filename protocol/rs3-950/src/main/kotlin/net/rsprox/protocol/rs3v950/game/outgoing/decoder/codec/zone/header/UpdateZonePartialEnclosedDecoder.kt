@@ -33,7 +33,7 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
         session: Session,
     ): UpdateZonePartialEnclosed {
         val level = buffer.g1Alt3()
-        val zoneX = buffer.g1Alt2().toByte().toInt()
+        val zoneX = buffer.g1sAlt2()
         val zoneZ = buffer.g1s()
         val packets =
             buildList {

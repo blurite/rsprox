@@ -5,7 +5,6 @@ import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.util.gCombinedIdAlt1
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.common.g3OrMinusOne
-import net.rsprox.protocol.common.g8Alt2
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetObjectLongV2
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session

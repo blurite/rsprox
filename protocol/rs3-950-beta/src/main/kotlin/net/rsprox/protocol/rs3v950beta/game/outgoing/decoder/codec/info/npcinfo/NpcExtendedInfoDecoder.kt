@@ -4,7 +4,6 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprox.cache.api.rs3.Rs3PacketDefinitions
 import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.common.TypedVariable
-import net.rsprox.protocol.rs3.common.g1sAlt2Wrapped
 import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.npcinfo.NpcMorphVariables
 import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.readSpotanimRemovals
 import net.rsprox.protocol.rs3.game.outgoing.model.info.npcinfo.extendedinfo.NpcExtendedInfo
@@ -120,7 +119,6 @@ internal object NpcExtendedInfoDecoder {
                     when (key) {
                         SAY, NAME_CHANGE -> NpcMask.Text(key, buffer.gStringCp1252())
                         PRIORITY_OFFSET -> {
-                            // Native -128 clears the override; zero is an explicit priority offset.
                             val offset = buffer.g1sAlt1()
                             NpcMask.PriorityOffset(offset.takeUnless { it == -128 })
                         }
@@ -143,7 +141,7 @@ internal object NpcExtendedInfoDecoder {
                         EXACT_MOVE ->
                             NpcMask.ExactMove(
                                 deltaX1 = buffer.g1sAlt3(),
-                                deltaZ1 = buffer.g1sAlt2Wrapped(),
+                                deltaZ1 = buffer.g1sAlt2(),
                                 deltaX2 = buffer.g1sAlt3(),
                                 deltaZ2 = buffer.g1s(),
                                 deltaLevel1 = buffer.g1s(),

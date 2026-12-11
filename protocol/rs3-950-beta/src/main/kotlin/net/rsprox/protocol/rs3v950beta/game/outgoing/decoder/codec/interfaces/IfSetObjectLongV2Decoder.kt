@@ -4,7 +4,6 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.util.gCombinedIdAlt1
 import net.rsprox.protocol.ProxyMessageDecoder
-import net.rsprox.protocol.common.g8Alt2
 import net.rsprox.protocol.common.unsignedMediumOrMinusOne
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetObjectLongV2
 import net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.prot.GameServerProt

@@ -4,7 +4,6 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprox.cache.api.rs3.Rs3PacketDefinitions
 import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.common.TypedVariable
-import net.rsprox.protocol.rs3.common.g1sAlt2Wrapped
 import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.npcinfo.NpcMorphVariables
 import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.readSpotanimRemovals
 import net.rsprox.protocol.rs3.game.outgoing.model.info.npcinfo.extendedinfo.NpcMask
@@ -46,8 +45,7 @@ internal object NpcExtendedInfoDecoder {
                         // Native 950 consumes these fields without using them; retain them for logging.
                         Rs3NpcUpdateMaskKey.UNUSED_MASK_0 -> scalars(buffer.g2Alt3(), buffer.g4Alt2(), buffer.g1Alt3())
                         Rs3NpcUpdateMaskKey.PRIORITY_OFFSET -> {
-                            // Native -128 clears the override; zero is an explicit priority offset.
-                            val offset = buffer.g1sAlt2Wrapped()
+                            val offset = buffer.g1sAlt2()
                             NpcMask.PriorityOffset(offset.takeUnless { it == -128 })
                         }
                         Rs3NpcUpdateMaskKey.BAS_OVERRIDE ->
@@ -84,11 +82,11 @@ internal object NpcExtendedInfoDecoder {
                         }
                         Rs3NpcUpdateMaskKey.EXACT_MOVE ->
                             NpcMask.ExactMove(
-                                deltaX1 = buffer.g1sAlt2Wrapped(),
-                                deltaZ1 = buffer.g1sAlt2Wrapped(),
+                                deltaX1 = buffer.g1sAlt2(),
+                                deltaZ1 = buffer.g1sAlt2(),
                                 deltaX2 = buffer.g1s(),
                                 deltaZ2 = buffer.g1s(),
-                                deltaLevel1 = buffer.g1sAlt2Wrapped(),
+                                deltaLevel1 = buffer.g1sAlt2(),
                                 deltaLevel2 = buffer.g1s(),
                                 delay1 = buffer.g2Alt1(),
                                 delay2 = buffer.g2Alt1(),
@@ -332,7 +330,7 @@ internal object NpcExtendedInfoDecoder {
     }
 
     private fun attachments(buffer: JagByteBuf): NpcMask.Attachments {
-        val count = buffer.g1sAlt2Wrapped()
+        val count = buffer.g1sAlt2()
         val attachments =
             List(count.coerceAtLeast(0)) {
                 val flags = buffer.g2sAlt3()
