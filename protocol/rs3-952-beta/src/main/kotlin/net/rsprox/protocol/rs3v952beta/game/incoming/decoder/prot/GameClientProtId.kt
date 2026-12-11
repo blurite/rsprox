@@ -37,7 +37,7 @@ internal object GameClientProtId {
     const val CREATE_LOG_PROGRESS: Int = 31
     const val CHANGE_EMAIL_ADDRESS: Int = 32
     const val IF_TEXT_CHANGE: Int = 33
-    const val UNNAMED_OPCODE_34: Int = 34
+    const val TELEMETRY_REQUEST_FULL_RESYNC: Int = 34
     const val OPLOC6: Int = 35
     const val UNNAMED_OPCODE_36: Int = 36
     const val OPNPC4: Int = 37

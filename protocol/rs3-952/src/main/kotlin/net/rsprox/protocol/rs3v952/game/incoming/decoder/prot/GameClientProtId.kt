@@ -127,7 +127,7 @@ internal object GameClientProtId {
     const val MESSAGE_QUICKCHAT_PUBLIC: Int = 121
     const val WORLDLIST_FETCH: Int = 122
     const val SOUND_SONGEND: Int = 123
-    const val UNNAMED_OPCODE_124: Int = 124
+    const val TELEMETRY_REQUEST_FULL_RESYNC: Int = 124
     const val OPOBJ1_V2: Int = 125
     const val UNNAMED_OPCODE_126: Int = 126
     const val IF_BUTTON7_V2: Int = 127

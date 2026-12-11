@@ -113,7 +113,7 @@ internal object GameClientProtId {
     const val CLIENT_CHEAT: Int = 107
     const val RESUME_PAUSEBUTTON: Int = 108
     const val UNNAMED_OPCODE_109: Int = 109
-    const val UNNAMED_OPCODE_110: Int = 110
+    const val TELEMETRY_REQUEST_FULL_RESYNC: Int = 110
     const val UNNAMED_OPCODE_111: Int = 111
     const val EVENT_KEYBOARD: Int = 112
     const val IF_TEXT_CHANGE: Int = 113

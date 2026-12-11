@@ -126,7 +126,7 @@ internal object GameClientProtId {
     const val OPNPC3: Int = 120
     const val CREATE_ACCOUNT: Int = 121
     const val OPOBJ5_V2: Int = 122
-    const val UNNAMED_OPCODE_123: Int = 123
+    const val TELEMETRY_REQUEST_FULL_RESYNC: Int = 123
     const val WORLDLIST_FETCH: Int = 124
     const val CREATE_CHECK_NAME: Int = 125
     const val CLIENT_CHEAT: Int = 126

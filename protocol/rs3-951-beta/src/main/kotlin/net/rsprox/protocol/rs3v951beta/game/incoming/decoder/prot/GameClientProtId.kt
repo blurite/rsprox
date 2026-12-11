@@ -134,5 +134,5 @@ internal object GameClientProtId {
     const val LOCSELECT_SUBMIT: Int = 128
     const val EVENT_CAMERA_POSITION: Int = 129
     const val CLAN_KICKUSER: Int = 130
-    const val UNNAMED_OPCODE_131: Int = 131
+    const val TELEMETRY_REQUEST_FULL_RESYNC: Int = 131
 }

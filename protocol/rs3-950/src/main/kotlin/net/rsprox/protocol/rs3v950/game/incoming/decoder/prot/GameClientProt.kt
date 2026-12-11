@@ -49,7 +49,7 @@ public enum class GameClientProt(
     OPPLAYER4(GameClientProtId.OPPLAYER4, 3),
     RESUME_P_CLANFORUMQFCDIALOG(GameClientProtId.RESUME_P_CLANFORUMQFCDIALOG, Prot.VAR_BYTE),
     OPLOC4(GameClientProtId.OPLOC4, 9),
-    UNNAMED_4(GameClientProtId.UNNAMED_4, 0),
+    TELEMETRY_REQUEST_FULL_RESYNC(GameClientProtId.TELEMETRY_REQUEST_FULL_RESYNC, 0),
     UNNAMED_7(GameClientProtId.UNNAMED_7, 1),
     UNNAMED_6(GameClientProtId.UNNAMED_6, 9),
     UNNAMED_3(GameClientProtId.UNNAMED_3, Prot.VAR_BYTE),
