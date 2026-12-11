@@ -4,18 +4,19 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
+import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.zone.payload.LocPrefetchDecoder
+import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.zone.payload.MapAnimV1Decoder
+import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.zone.payload.MapAnimV2Decoder
+import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.zone.payload.MapProjAnimDecoder
+import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.zone.payload.MapProjAnimHalfsqDecoder
+import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.zone.payload.MapProjAnimHalfsqV2Decoder
+import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.zone.payload.MapProjAnimV2Decoder
+import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.zone.payload.SoundAreaV1Decoder
 import net.rsprox.protocol.rs3.game.outgoing.model.zone.header.UpdateZonePartialEnclosed
 import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.zone.payload.LocAddChangeDecoder
 import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.zone.payload.LocAnimDecoder
 import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.zone.payload.LocCustomiseDecoder
 import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.zone.payload.LocDelDecoder
-import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.zone.payload.LocPrefetchDecoder
-import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.zone.payload.MapAnimV1Decoder
-import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.zone.payload.MapAnimV2Decoder
-import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.zone.payload.MapProjAnimDecoder
-import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.zone.payload.MapProjAnimHalfsqDecoder
-import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.zone.payload.MapProjAnimHalfsqV2Decoder
-import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.zone.payload.MapProjAnimV2Decoder
 import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.zone.payload.ObjAddV2Decoder
 import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.zone.payload.ObjAddV3Decoder
 import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.zone.payload.ObjCountV2Decoder
@@ -23,7 +24,6 @@ import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.zone.payload.
 import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.zone.payload.ObjDelDecoder
 import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.zone.payload.ObjRevealDecoder
 import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.zone.payload.ObjRevealV3Decoder
-import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.zone.payload.SoundAreaV1Decoder
 import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.zone.payload.SoundAreaV2Decoder
 import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
@@ -57,23 +57,23 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
             mapOf(
                 0 to LocAddChangeDecoder(),
                 1 to LocDelDecoder(),
-                2 to MapAnimV2Decoder(),
-                3 to MapProjAnimHalfsqV2Decoder(),
+                2 to MapAnimV2Decoder(GameServerProt.MAP_ANIM_V2),
+                3 to MapProjAnimHalfsqV2Decoder(GameServerProt.MAP_PROJANIM_HALFSQ_V2),
                 4 to ObjRevealDecoder(),
-                5 to MapAnimV1Decoder(),
+                5 to MapAnimV1Decoder(GameServerProt.MAP_ANIM_V1),
                 6 to SoundAreaV2Decoder(),
-                7 to MapProjAnimDecoder(),
+                7 to MapProjAnimDecoder(GameServerProt.MAP_PROJANIM),
                 8 to ObjAddV3Decoder(),
                 9 to ObjAddV2Decoder(),
                 10 to LocAnimDecoder(),
                 11 to ObjCountV2Decoder(),
                 12 to LocCustomiseDecoder(),
-                13 to MapProjAnimV2Decoder(),
-                14 to LocPrefetchDecoder(),
-                15 to MapProjAnimHalfsqDecoder(),
-                16 to LocPrefetchDecoder(),
+                13 to MapProjAnimV2Decoder(GameServerProt.MAP_PROJANIM_V2),
+                14 to LocPrefetchDecoder(GameServerProt.LOC_PREFETCH),
+                15 to MapProjAnimHalfsqDecoder(GameServerProt.MAP_PROJANIM_HALFSQ),
+                16 to LocPrefetchDecoder(GameServerProt.LOC_PREFETCH),
                 17 to ObjDelDecoder(),
-                18 to SoundAreaV1Decoder(),
+                18 to SoundAreaV1Decoder(GameServerProt.SOUND_AREA_V1),
                 19 to ObjCountV3Decoder(),
                 20 to ObjRevealV3Decoder(),
             )
