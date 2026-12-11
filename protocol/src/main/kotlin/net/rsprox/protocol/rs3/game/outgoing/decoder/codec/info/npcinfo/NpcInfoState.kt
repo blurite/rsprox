@@ -61,6 +61,10 @@ public class NpcInfoState(
         val next = linkedMapOf<Int, Npc>()
         private val updates = linkedMapOf<Int, NpcUpdateType>()
         private val masks = mutableListOf<Int>()
+        private val retained = mutableListOf<NpcInfo.Retained>()
+        private val additions = mutableListOf<NpcInfo.Addition>()
+        private val extensionBlocks = mutableListOf<NpcInfo.ExtensionBlock>()
+        private var terminatedAdditions = false
 
         fun decode(
             buffer: JagByteBuf,
@@ -75,7 +79,7 @@ public class NpcInfoState(
             }
             decodeExtendedInfoBlocks(buffer, definitions, variables)
             require(buffer.readableBytes() == 0) { "NPC_INFO_V2 has ${buffer.readableBytes()} trailing bytes" }
-            return NpcInfo(updates)
+            return NpcInfo(updates, coordinateBits, retained, additions, terminatedAdditions, extensionBlocks)
         }
 
         private fun decodeActiveNpcs(bits: BitBuf) {
@@ -88,11 +92,13 @@ public class NpcInfoState(
                 if (bits.readNpcBits(1) == 0) {
                     next[index] = npc
                     updates[index] = NpcUpdateType.Idle
+                    retained += NpcInfo.Retained(NpcUpdateType.Idle, false)
                     continue
                 }
                 val kind = bits.readNpcBits(2)
                 if (kind == 3) {
                     updates[index] = NpcUpdateType.Remove
+                    retained += NpcInfo.Retained(NpcUpdateType.Remove, false)
                     continue
                 }
                 var first: Int? = null
@@ -111,12 +117,13 @@ public class NpcInfoState(
                             if (run) NpcUpdateType.MovementType.RUN else NpcUpdateType.MovementType.CRAWL
                         }
                     }
-                if (kind == 0 || bits.readNpcBits(1) != 0) masks += index
+                val hasExtensions = kind == 0 || bits.readNpcBits(1) != 0
+                if (hasExtensions) masks += index
                 var coord = npc.coord
                 first?.let { coord = step(coord, it) }
                 second?.let { coord = step(coord, it) }
                 next[index] = npc.copy(coord = coord)
-                updates[index] =
+                val update =
                     NpcUpdateType.Active(
                         movement,
                         first,
@@ -126,6 +133,8 @@ public class NpcInfoState(
                         coord.z,
                         emptyList(),
                     )
+                updates[index] = update
+                retained += NpcInfo.Retained(update, hasExtensions)
             }
         }
 
@@ -136,7 +145,10 @@ public class NpcInfoState(
         ) {
             while (bits.readableBits() >= NPC_INDEX_BITS) {
                 val index = bits.readNpcBits(NPC_INDEX_BITS)
-                if (index == END_OF_ADDITIONS) break
+                if (index == END_OF_ADDITIONS) {
+                    terminatedAdditions = true
+                    break
+                }
                 require(index !in next) { "Duplicate NPC index $index" }
                 val (id, x, z, level, direction, teleport, hasMask) = decodeAddition(bits, coordinateBits)
                 val coord = CoordGrid(level, base.x + x, base.z + z)
@@ -154,6 +166,7 @@ public class NpcInfoState(
                         teleport,
                     )
                 if (hasMask) masks += index
+                additions += NpcInfo.Addition(index, hasMask)
             }
         }
 
@@ -164,7 +177,7 @@ public class NpcInfoState(
         ) {
             for (index in masks) {
                 // Native advances by two bytes; this is NOT a payload-length field.
-                buffer.g2()
+                extensionBlocks += NpcInfo.ExtensionBlock(index, buffer.g2())
                 val npc = next.getValue(index)
                 val extendedInfo = decodeExtendedInfo(buffer, npc.id, definitions, variables)
                 val morph = extendedInfo.filterIsInstance<NpcMask.Transformation>().lastOrNull()

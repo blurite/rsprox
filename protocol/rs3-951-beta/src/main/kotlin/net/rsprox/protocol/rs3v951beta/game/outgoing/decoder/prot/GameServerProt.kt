@@ -2,12 +2,14 @@ package net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.prot
 
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.Prot
+import net.rsprot.protocol.ServerProt
 
 // Note(revision): Inactive native handlers still need entries here for transport framing and forwarding.
 public enum class GameServerProt(
     override val opcode: Int,
     override val size: Int,
-) : ClientProt {
+) : ServerProt,
+    ClientProt {
     CAM_MOVETO(GameServerProtId.CAM_MOVETO, 6),
     OBJ_ADD_V3(GameServerProtId.OBJ_ADD_V3, Prot.VAR_BYTE),
     MINIMAP_TOGGLE(GameServerProtId.MINIMAP_TOGGLE, 1),

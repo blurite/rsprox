@@ -23,6 +23,7 @@ public class LocCustomise(
     public val recolours: IntArray?,
     public val retextures: IntArray?,
     public val customisationFlags: Int? = null,
+    public val reservedCoordinateBits: Int = 0,
 ) : IncomingServerGameMessage {
     override fun toString(): String {
         return "LocCustomise(locId=$locId, xInZone=$xInZone, zInZone=$zInZone, shape=$shape, " +

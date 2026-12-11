@@ -19,6 +19,7 @@ public class LocAddChange(
     public val scaleX: Float,
     public val scaleY: Float,
     public val scaleZ: Float,
+    public val reservedCoordinateBits: Int = 0,
 ) : IncomingServerGameMessage {
     override fun toString(): String {
         return "LocAddChange(locId=$locId, shape=$shape, rotation=$rotation, xInZone=$xInZone, " +
@@ -28,3 +29,5 @@ public class LocAddChange(
             "scale=($scaleX, $scaleY, $scaleZ))"
     }
 }
+
+public const val LOC_RESERVED_COORDINATE_MASK: Int = 0x88

@@ -20,10 +20,15 @@ internal class ObjAddV2Decoder(
         val objId = buffer.g3Alt3()
         val xInZone = (packedCoord ushr 4) and 0x7
         val zInZone = packedCoord and 0x7
-        if (prot == GameServerProt.OBJ_ADD_V2) {
-            // The top-level packet has a trailing byte that the native callback skips.
-            buffer.g1()
-        }
-        return ObjAdd(true, objId, count, xInZone, zInZone, coordinateFlags = packedCoord ushr 7)
+        val standaloneReserved = if (prot == GameServerProt.OBJ_ADD_V2) buffer.g1() else null
+        return ObjAdd(
+            true,
+            objId,
+            count,
+            xInZone,
+            zInZone,
+            coordinateFlags = packedCoord ushr 7,
+            standaloneReserved = standaloneReserved,
+        )
     }
 }

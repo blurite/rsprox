@@ -15,7 +15,8 @@ internal class SetPlayerOpDecoder : ProxyMessageDecoder<SetPlayerOp> {
         buffer: JagByteBuf,
         session: Session,
     ): SetPlayerOp {
-        val priority = buffer.g1() == 0x80
+        val priorityByte = buffer.g1()
+        val priority = priorityByte == 0x80
         val text = buffer.gjstr()
         val slot = buffer.g1Alt2() - 1
         val cursor = buffer.g2Alt2().unsignedShortOrMinusOne()
@@ -24,6 +25,7 @@ internal class SetPlayerOpDecoder : ProxyMessageDecoder<SetPlayerOp> {
             priority,
             text,
             cursor,
+            priorityByte,
         )
     }
 }

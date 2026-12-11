@@ -7,4 +7,5 @@ public data class SetPlayerOp(
     public val priority: Boolean,
     public val text: String,
     public val cursor: Int,
+    public val priorityByte: Int? = null,
 ) : IncomingServerGameMessage

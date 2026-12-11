@@ -31,7 +31,8 @@ internal object Rs3EncoderFixtureDefinitions : Rs3PacketDefinitions {
     }
 
     override fun getVarbit(id: Int): Rs3VarbitDefinition {
-        error("Unexpected varbit definition lookup: $id")
+        check(id == 6)
+        return Rs3VarbitDefinition(domain = 0, base = 10, startBit = 0, endBit = 7)
     }
 
     override fun getQuickChatPhrase(id: Int): Rs3QuickChatPhrase {
@@ -56,7 +57,7 @@ internal object Rs3EncoderFixtureDefinitions : Rs3PacketDefinitions {
         domain: Rs3VariableDomain,
         id: Int,
     ): Rs3VariableDefinition? {
-        check(domain == Rs3VariableDomain.CLIENT)
+        check(domain in setOf(Rs3VariableDomain.CLIENT, Rs3VariableDomain.CLAN, Rs3VariableDomain.PLAYER))
         return variables[id]
     }
 }

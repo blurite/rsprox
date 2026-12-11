@@ -4,6 +4,7 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.zone.readLocTransform
+import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.LOC_RESERVED_COORDINATE_MASK
 import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.LocAnim
 import net.rsprox.protocol.rs3v951.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
@@ -46,6 +47,7 @@ internal class LocAnimDecoder : ProxyMessageDecoder<LocAnim> {
             transform.scaleX,
             transform.scaleY,
             transform.scaleZ,
+            reservedCoordinateBits = packedCoord and LOC_RESERVED_COORDINATE_MASK,
         )
     }
 }

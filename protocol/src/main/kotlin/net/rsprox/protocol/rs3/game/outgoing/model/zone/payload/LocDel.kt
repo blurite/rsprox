@@ -18,6 +18,7 @@ public class LocDel(
     public val scaleX: Float = 1f,
     public val scaleY: Float = 1f,
     public val scaleZ: Float = 1f,
+    public val reservedCoordinateBits: Int = 0,
 ) : IncomingServerGameMessage {
     override fun toString(): String {
         return "LocDel(xInZone=$xInZone, zInZone=$zInZone, shape=$shape, rotation=$rotation, " +

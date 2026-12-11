@@ -21,6 +21,7 @@ public class LocAnim(
     public val scaleX: Float = 1f,
     public val scaleY: Float = 1f,
     public val scaleZ: Float = 1f,
+    public val reservedCoordinateBits: Int = 0,
 ) : IncomingServerGameMessage {
     override fun toString(): String {
         return "LocAnim(id=$id, xInZone=$xInZone, zInZone=$zInZone, shape=$shape, rotation=$rotation, " +
