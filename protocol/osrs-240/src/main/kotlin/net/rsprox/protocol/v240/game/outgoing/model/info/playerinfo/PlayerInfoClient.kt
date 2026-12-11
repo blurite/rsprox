@@ -524,7 +524,7 @@ internal class PlayerInfoClient(
             val delay = heightAndDelay and 0xFFFF
             spotanims[slot] = Spotanim(id, delay, height)
         }
-        blocks += SpotanimExtendedInfo(spotanims)
+        blocks += SpotanimExtendedInfo(spotanims, legacyFormat = true)
     }
 
     private fun decodeSpotanims(

@@ -5,21 +5,24 @@ import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.Extended
 
 public class HeadCustomisationExtendedInfo(
     public val type: CustomisationType,
+    public val legacyFormat: Boolean,
 ) : ExtendedInfo {
+    public constructor(type: CustomisationType) : this(type, false)
+
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
         other as HeadCustomisationExtendedInfo
 
-        return type == other.type
+        return type == other.type && legacyFormat == other.legacyFormat
     }
 
     override fun hashCode(): Int {
-        return type.hashCode()
+        return 31 * type.hashCode() + legacyFormat.hashCode()
     }
 
     override fun toString(): String {
-        return "BodyCustomisationExtendedInfo(type=$type)"
+        return "HeadCustomisationExtendedInfo(type=$type)"
     }
 }

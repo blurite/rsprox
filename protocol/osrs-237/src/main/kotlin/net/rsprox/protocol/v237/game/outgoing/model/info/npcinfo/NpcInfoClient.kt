@@ -497,7 +497,7 @@ internal class NpcInfoClient(
     ) {
         val flag = buffer.g1Alt3()
         if (flag and 0x1 != 0) {
-            blocks += BodyCustomisationExtendedInfo(ResetCustomisation)
+            blocks += BodyCustomisationExtendedInfo(ResetCustomisation, null, BodyCustomisationExtendedInfo.Format.V1)
             return
         }
         val models =
@@ -556,6 +556,8 @@ internal class NpcInfoClient(
                     retextures,
                     mirror,
                 ),
+                null,
+                BodyCustomisationExtendedInfo.Format.V1,
             )
     }
 
@@ -566,7 +568,7 @@ internal class NpcInfoClient(
     ) {
         val flag = buffer.g1Alt2()
         if (flag and 0x1 != 0) {
-            blocks += HeadCustomisationExtendedInfo(ResetCustomisation)
+            blocks += HeadCustomisationExtendedInfo(ResetCustomisation, legacyFormat = true)
             return
         }
         val models =
@@ -625,6 +627,7 @@ internal class NpcInfoClient(
                     retextures,
                     mirror,
                 ),
+                legacyFormat = true,
             )
     }
 
