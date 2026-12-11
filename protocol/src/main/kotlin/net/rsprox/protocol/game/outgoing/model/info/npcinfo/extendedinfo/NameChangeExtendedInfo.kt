@@ -2,7 +2,7 @@ package net.rsprox.protocol.game.outgoing.model.info.npcinfo.extendedinfo
 
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.ExtendedInfo
 
-public class NameChangeExtendedInfo(
+public data class NameChangeExtendedInfo(
     public val name: String,
 ) : ExtendedInfo {
     override fun equals(other: Any?): Boolean {

@@ -1,6 +1,6 @@
 package net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo
 
-public class SayExtendedInfo(
+public data class SayExtendedInfo(
     public val text: String,
 ) : ExtendedInfo {
     override fun equals(other: Any?): Boolean {

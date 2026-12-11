@@ -11,6 +11,8 @@ import net.rsprox.protocol.exceptions.DecodeError
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.MoveSpeed
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.NpcInfo
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.NpcInfoDecoder
+import net.rsprox.protocol.game.outgoing.model.info.npcinfo.NpcInfoMovement
+import net.rsprox.protocol.game.outgoing.model.info.npcinfo.NpcInfoMovement.Movement
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.NpcUpdateType
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.extendedinfo.BaseAnimationSetExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.extendedinfo.BodyCustomisationExtendedInfo
@@ -60,10 +62,13 @@ internal class NpcInfoClient(
     ): NpcInfo {
         deletedNPCCount = 0
         extraUpdateNPCCount = 0
-        buffer.toBitBuf().use { bitBuffer ->
-            processHighResolution(bitBuffer)
-            processLowResolution(large, bitBuffer, baseCoord)
-        }
+        val retained = mutableListOf<NpcInfoMovement.Retained>()
+        val additions = mutableListOf<NpcInfoMovement.Addition>()
+        val hasTerminator =
+            buffer.toBitBuf().use { bitBuffer ->
+                processHighResolution(bitBuffer, retained)
+                processLowResolution(large, bitBuffer, baseCoord, additions)
+            }
         processExtendedInfo(buffer.toJagByteBuf())
         for (i in 0..<deletedNPCCount) {
             val index = deletedNPC[i]
@@ -113,7 +118,7 @@ internal class NpcInfoClient(
                             npc.coord.x,
                             npc.coord.z,
                             npc.coord.level,
-                            npc.steps,
+                            npc.steps.toList(),
                             npc.moveSpeed,
                             extendedInfo,
                             npc.jump,
@@ -123,7 +128,7 @@ internal class NpcInfoClient(
         }
         this.updates.clear()
         this.extendedInfoBlocks.clear()
-        return NpcInfo(result)
+        return NpcInfo(result, NpcInfoMovement(retained, additions, hasTerminator))
     }
 
     private fun processExtendedInfo(buffer: JagByteBuf) {
@@ -412,7 +417,7 @@ internal class NpcInfoClient(
     ) {
         val flag = buffer.g1Alt3()
         if (flag and 0x1 != 0) {
-            blocks += BodyCustomisationExtendedInfo(ResetCustomisation)
+            blocks += BodyCustomisationExtendedInfo(ResetCustomisation, null, BodyCustomisationExtendedInfo.Format.V1)
             return
         }
         val models =
@@ -471,6 +476,8 @@ internal class NpcInfoClient(
                     retextures,
                     mirror,
                 ),
+                null,
+                BodyCustomisationExtendedInfo.Format.V1,
             )
     }
 
@@ -620,7 +627,10 @@ internal class NpcInfoClient(
         blocks += FaceAngleExtendedInfo(angle, instant)
     }
 
-    private fun processHighResolution(buffer: BitBuf) {
+    private fun processHighResolution(
+        buffer: BitBuf,
+        retained: MutableList<NpcInfoMovement.Retained>,
+    ) {
         val count = buffer.gBits(8)
         if (count < transmittedNPCCount) {
             for (i in count..<transmittedNPCCount) {
@@ -642,64 +652,61 @@ internal class NpcInfoClient(
                 npc.lastTransmitCycle = cycle
                 npc.clearMovement()
                 updates[index] = UpdateType.IDLE
+                retained += NpcInfoMovement.Retained(index, Movement.Idle)
                 continue
             }
             val updateType = buffer.gBits(2)
-            when (updateType) {
-                0 -> {
-                    transmittedNPC[transmittedNPCCount++] = index
-                    npc.lastTransmitCycle = cycle
-                    npc.clearMovement()
-                    extraUpdateNPC[extraUpdateNPCCount++] = index
-                    updates[index] = UpdateType.ACTIVE
-                }
-                1 -> {
-                    transmittedNPC[transmittedNPCCount++] = index
-                    npc.lastTransmitCycle = cycle
-                    val walkDirection = buffer.gBits(3)
-                    npc.addRouteWaypointAdjacent(
-                        walkDirection,
-                        MoveSpeed.WALK,
-                    )
-                    val extendedInfo = buffer.gBits(1)
-                    if (extendedInfo == 1) {
-                        this.extraUpdateNPC[extraUpdateNPCCount++] = index
+            val movement =
+                when (updateType) {
+                    0 -> {
+                        transmittedNPC[transmittedNPCCount++] = index
+                        npc.lastTransmitCycle = cycle
+                        npc.clearMovement()
+                        extraUpdateNPC[extraUpdateNPCCount++] = index
+                        updates[index] = UpdateType.ACTIVE
+                        Movement.ExtendedInfo
                     }
-                    updates[index] = UpdateType.ACTIVE
-                }
-                2 -> {
-                    transmittedNPC[transmittedNPCCount++] = index
-                    npc.lastTransmitCycle = cycle
-                    if (buffer.gBits(1) == 1) {
+                    1 -> {
+                        transmittedNPC[transmittedNPCCount++] = index
+                        npc.lastTransmitCycle = cycle
                         val walkDirection = buffer.gBits(3)
                         npc.addRouteWaypointAdjacent(
                             walkDirection,
-                            MoveSpeed.RUN,
+                            MoveSpeed.WALK,
                         )
-                        val runDirection = buffer.gBits(3)
-                        npc.addRouteWaypointAdjacent(
-                            runDirection,
-                            MoveSpeed.RUN,
-                        )
-                    } else {
-                        val crawlDirection = buffer.gBits(3)
-                        npc.addRouteWaypointAdjacent(
-                            crawlDirection,
-                            MoveSpeed.CRAWL,
-                        )
+                        val extendedInfo = buffer.gBits(1)
+                        if (extendedInfo == 1) {
+                            this.extraUpdateNPC[extraUpdateNPCCount++] = index
+                        }
+                        updates[index] = UpdateType.ACTIVE
+                        Movement.Walk(walkDirection, extendedInfo == 1)
                     }
-                    val extendedInfo = buffer.gBits(1)
-                    if (extendedInfo == 1) {
-                        this.extraUpdateNPC[extraUpdateNPCCount++] = index
+                    2 -> {
+                        transmittedNPC[transmittedNPCCount++] = index
+                        npc.lastTransmitCycle = cycle
+                        val run = buffer.gBits(1) == 1
+                        val firstDirection = buffer.gBits(3)
+                        npc.addRouteWaypointAdjacent(firstDirection, if (run) MoveSpeed.RUN else MoveSpeed.CRAWL)
+                        val secondDirection = if (run) buffer.gBits(3) else null
+                        if (secondDirection != null) npc.addRouteWaypointAdjacent(secondDirection, MoveSpeed.RUN)
+                        val extendedInfo = buffer.gBits(1) == 1
+                        if (extendedInfo) this.extraUpdateNPC[extraUpdateNPCCount++] = index
+                        updates[index] = UpdateType.ACTIVE
+                        if (secondDirection == null) {
+                            Movement.Crawl(firstDirection, extendedInfo)
+                        } else {
+                            Movement.Run(firstDirection, secondDirection, extendedInfo)
+                        }
                     }
-                    updates[index] = UpdateType.ACTIVE
+                    3 -> {
+                        npc.clearMovement()
+                        deletedNPC[deletedNPCCount++] = index
+                        updates[index] = UpdateType.HIGH_RESOLUTION_TO_LOW_RESOLUTION
+                        Movement.Remove
+                    }
+                    else -> error("Unexpected NPC movement opcode $updateType")
                 }
-                3 -> {
-                    npc.clearMovement()
-                    deletedNPC[deletedNPCCount++] = index
-                    updates[index] = UpdateType.HIGH_RESOLUTION_TO_LOW_RESOLUTION
-                }
-            }
+            retained += NpcInfoMovement.Retained(index, movement)
         }
     }
 
@@ -707,7 +714,8 @@ internal class NpcInfoClient(
         large: Boolean,
         buffer: BitBuf,
         baseCoord: CoordGrid,
-    ) {
+        additions: MutableList<NpcInfoMovement.Addition>,
+    ): Boolean {
         while (true) {
             val indexBitCount = 16
             val capacity = (1 shl indexBitCount)
@@ -729,10 +737,12 @@ internal class NpcInfoClient(
                     val npc = checkNotNull(npc[index])
                     transmittedNPC[transmittedNPCCount++] = index
                     npc.lastTransmitCycle = cycle
+                    var spawnCycle: Int? = null
                     val deltaX = decodeDelta(large, buffer)
                     val hasSpawnCycle = buffer.gBits(1) == 1
                     if (hasSpawnCycle) {
-                        npc.spawnCycle = buffer.gBits(32)
+                        spawnCycle = buffer.gBits(32)
+                        npc.spawnCycle = spawnCycle
                     }
                     val jump = buffer.gBits(1)
                     val extendedInfo = buffer.gBits(1)
@@ -750,6 +760,19 @@ internal class NpcInfoClient(
                     if (extendedInfo == 1) {
                         this.extraUpdateNPC[extraUpdateNPCCount++] = index
                     }
+                    additions +=
+                        NpcInfoMovement.Addition(
+                            index,
+                            npc.id,
+                            jump == 1,
+                            extendedInfo == 1,
+                            angle,
+                            deltaX,
+                            deltaZ,
+                            spawnCycle,
+                            NpcInfoMovement.TypeIdSize.MEDIUM,
+                            spawnCycle?.let { NpcInfoMovement.SpawnCycleSize.FULL },
+                        )
                     npc.addRouteWaypoint(
                         baseCoord,
                         deltaX,
@@ -758,8 +781,9 @@ internal class NpcInfoClient(
                     )
                     continue
                 }
+                return true
             }
-            return
+            return false
         }
     }
 

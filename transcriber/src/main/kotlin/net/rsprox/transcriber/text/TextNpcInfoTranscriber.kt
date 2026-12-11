@@ -26,6 +26,7 @@ import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.FreezeEx
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.HeadbarExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.HitExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.HitmarkExtendedInfo
+import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.OpaqueEntityInfo
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.SayExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.SequenceExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.SpotanimExtendedInfo
@@ -209,7 +210,7 @@ public class TextNpcInfoTranscriber(
                 for ((index, update) in message.updates) {
                     when (update) {
                         is NpcUpdateType.Active -> {
-                            val hasExtendedInfo = update.extendedInfo.isNotEmpty()
+                            val hasExtendedInfo = update.extendedInfo.any { it !is OpaqueEntityInfo }
                             if (!retaining &&
                                 !filters[PropertyFilter.NPC_MOVEMENT] &&
                                 (!filters[PropertyFilter.NPC_EXT_INFO] || !hasExtendedInfo)
@@ -268,7 +269,7 @@ public class TextNpcInfoTranscriber(
                             }
                         }
                         is NpcUpdateType.LowResolutionToHighResolution -> {
-                            val hasExtendedInfo = update.extendedInfo.isNotEmpty()
+                            val hasExtendedInfo = update.extendedInfo.any { it !is OpaqueEntityInfo }
                             if (!retaining &&
                                 !filters[PropertyFilter.NPC_ADD] &&
                                 (!filters[PropertyFilter.NPC_EXT_INFO] || !hasExtendedInfo)

@@ -5,9 +5,17 @@ import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.Extended
 
 public class BodyCustomisationExtendedInfo(
     public val type: CustomisationType,
-    public val playerComposition: PlayerComposition? = null,
+    public val playerComposition: PlayerComposition?,
+    public val format: Format?,
 ) : ExtendedInfo {
-    public class PlayerComposition(
+    public constructor(
+        type: CustomisationType,
+        playerComposition: PlayerComposition? = null,
+    ) : this(type, playerComposition, null)
+
+    public enum class Format { V1, V2, V3, V4 }
+
+    public data class PlayerComposition(
         public val bodyType: Int,
         public val identKit: List<Int>,
     )
@@ -18,11 +26,11 @@ public class BodyCustomisationExtendedInfo(
 
         other as BodyCustomisationExtendedInfo
 
-        return type == other.type
+        return type == other.type && playerComposition == other.playerComposition && format == other.format
     }
 
     override fun hashCode(): Int {
-        return type.hashCode()
+        return 31 * (31 * type.hashCode() + playerComposition.hashCode()) + format.hashCode()
     }
 
     override fun toString(): String {

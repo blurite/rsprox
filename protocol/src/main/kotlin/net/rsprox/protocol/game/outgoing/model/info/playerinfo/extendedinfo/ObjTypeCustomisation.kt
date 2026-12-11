@@ -1,6 +1,6 @@
 package net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo
 
-public class ObjTypeCustomisation(
+public data class ObjTypeCustomisation(
     public val recolIndices: Int,
     public val recol1: Int,
     public val recol2: Int,

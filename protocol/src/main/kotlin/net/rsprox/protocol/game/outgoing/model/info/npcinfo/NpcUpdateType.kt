@@ -5,7 +5,7 @@ import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.Extended
 public sealed interface NpcUpdateType {
     public data object Idle : NpcUpdateType
 
-    public class LowResolutionToHighResolution(
+    public data class LowResolutionToHighResolution(
         public val id: Int,
         public val spawnCycle: Int,
         public val x: Int,
@@ -61,7 +61,7 @@ public sealed interface NpcUpdateType {
 
     public data object HighResolutionToLowResolution : NpcUpdateType
 
-    public class Active(
+    public data class Active(
         public val x: Int,
         public val z: Int,
         public val level: Int,
