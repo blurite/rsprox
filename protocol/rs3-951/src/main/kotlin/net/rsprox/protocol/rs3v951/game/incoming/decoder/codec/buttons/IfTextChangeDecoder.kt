@@ -3,8 +3,8 @@ package net.rsprox.protocol.rs3v951.game.incoming.decoder.codec.buttons
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.incoming.model.buttons.IfTextChange
-import net.rsprox.protocol.rs3v951.buffer.readNativeString
 import net.rsprox.protocol.session.Session
 
 internal class IfTextChangeDecoder(
@@ -16,7 +16,7 @@ internal class IfTextChangeDecoder(
     ): IfTextChange {
         val combinedId = buffer.g4Alt1()
         val sub = buffer.g2()
-        val text = buffer.readNativeString()
+        val text = buffer.gStringCp1252()
         return IfTextChange(
             combinedId,
             sub,

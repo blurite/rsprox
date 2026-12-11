@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedIdAlt1
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetGraphic
 import net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.prot.GameServerProt
@@ -15,9 +16,9 @@ internal class IfSetGraphicDecoder : ProxyMessageDecoder<IfSetGraphic> {
         session: Session,
     ): IfSetGraphic {
         val graphicId = buffer.g4()
-        val componentHash = buffer.g4Alt1().toLong() and 0xFFFF_FFFFL
+        val combinedId = buffer.gCombinedIdAlt1()
         return IfSetGraphic(
-            componentHash,
+            combinedId,
             graphicId,
         )
     }

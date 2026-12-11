@@ -4,7 +4,6 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.incoming.model.locs.OpLoc
-import net.rsprox.protocol.rs3v952beta.game.incoming.decoder.prot.GameClientProt
 import net.rsprox.protocol.session.Session
 
 internal class OpLocDecoder(
@@ -15,22 +14,10 @@ internal class OpLocDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): OpLoc {
-        val locId = buffer.g4()
-        val run = (buffer.g1() and 1) != 0
-        val y = buffer.g2Alt1()
+        val id = buffer.g4()
+        val controlKey = buffer.g1() and 1 != 0
+        val z = buffer.g2Alt1()
         val x = buffer.g2Alt1()
-        return OpLoc(locId, x, y, op, run)
-    }
-
-    internal companion object {
-        internal fun all(): List<OpLocDecoder> =
-            listOf(
-                OpLocDecoder(GameClientProt.OPLOC1, 1),
-                OpLocDecoder(GameClientProt.OPLOC2, 2),
-                OpLocDecoder(GameClientProt.OPLOC3, 3),
-                OpLocDecoder(GameClientProt.OPLOC4, 4),
-                OpLocDecoder(GameClientProt.OPLOC5, 5),
-                OpLocDecoder(GameClientProt.OPLOC6, 6),
-            )
+        return OpLoc(id, x, z, op, controlKey)
     }
 }

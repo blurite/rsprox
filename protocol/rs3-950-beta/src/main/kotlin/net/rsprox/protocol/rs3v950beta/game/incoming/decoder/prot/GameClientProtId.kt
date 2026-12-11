@@ -1,6 +1,7 @@
 package net.rsprox.protocol.rs3v950beta.game.incoming.decoder.prot
 
 // Verified beta senders; UNNAMED_OPCODE entries retain descriptor metadata only.
+// AUTO_SETUP_RESULT, DIRECTX_FAILURE and MAP_BUILD_STUCK use historical descriptor names.
 internal object GameClientProtId {
     const val OPOBJ3_V2: Int = 0
     const val MESSAGE_QUICKCHAT_PUBLIC: Int = 1
@@ -16,7 +17,7 @@ internal object GameClientProtId {
     const val UNNAMED_OPCODE_11: Int = 11
     const val IF_BUTTON5_V2: Int = 12
     const val IF_BUTTONT_V2: Int = 13
-    const val UNNAMED_OPCODE_14: Int = 14
+    const val MAP_BUILD_STUCK: Int = 14
     const val IF_BUTTON9_V2: Int = 15
     const val OPNPC4: Int = 16
     const val IF_BUTTON3_V2: Int = 17
@@ -58,10 +59,10 @@ internal object GameClientProtId {
     const val CLOSE_MODAL: Int = 53
     const val FRIENDLIST_DEL: Int = 54
     const val CHAT_SETMODE: Int = 55
-    const val UNNAMED_OPCODE_56: Int = 56
+    const val AUTO_SETUP_RESULT: Int = 56
     const val IF_VALUE_CHANGE_32: Int = 57
     const val OPLOC2: Int = 58
-    const val MIDI_SONG_STOP: Int = 59
+    const val SOUND_SONGEND: Int = 59
     const val CREATE_LOG_PROGRESS: Int = 60
     const val TRANSMITVAR_VERIFYID: Int = 61
     const val WORLDLIST_FETCH: Int = 62
@@ -82,7 +83,7 @@ internal object GameClientProtId {
     const val CUTSCENE2D_FINISHED: Int = 77
     const val MESSAGE_PUBLIC: Int = 78
     const val OPLOC1: Int = 79
-    const val UNNAMED_BATCH_80: Int = 80
+    const val PLUGIN_LIST: Int = 80
     const val OPOBJ5_V2: Int = 81
     const val MOVE_GAMECLICK: Int = 82
     const val UNNAMED_OPCODE_83: Int = 83
@@ -94,7 +95,7 @@ internal object GameClientProtId {
     const val OPPLAYER5: Int = 89
     const val RESUME_P_LONGDIALOG: Int = 90
     const val OPNPC6: Int = 91
-    const val UNNAMED_EVENT_92: Int = 92
+    const val PLUGIN_EVENT: Int = 92
     const val OPOBJ4_V2: Int = 93
     const val RESUME_P_CLANFORUMQFCDIALOG: Int = 94
     const val UNNAMED_OPCODE_95: Int = 95
@@ -112,7 +113,7 @@ internal object GameClientProtId {
     const val CLIENT_CHEAT: Int = 107
     const val RESUME_PAUSEBUTTON: Int = 108
     const val UNNAMED_OPCODE_109: Int = 109
-    const val UNNAMED_OPCODE_110: Int = 110
+    const val TELEMETRY_REQUEST_FULL_RESYNC: Int = 110
     const val UNNAMED_OPCODE_111: Int = 111
     const val EVENT_KEYBOARD: Int = 112
     const val IF_TEXT_CHANGE: Int = 113
@@ -131,7 +132,7 @@ internal object GameClientProtId {
     const val UNNAMED_OPCODE_126: Int = 126
     const val OPLOC5: Int = 127
     const val LOCSELECT_SUBMIT: Int = 128
-    const val UNNAMED_OPCODE_129: Int = 129
+    const val DIRECTX_FAILURE: Int = 129
     const val WINDOW_STATUS: Int = 130
     const val APCOORDT_V2: Int = 131
 }

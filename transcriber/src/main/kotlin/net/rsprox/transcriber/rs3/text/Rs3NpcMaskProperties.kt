@@ -83,36 +83,28 @@ internal fun Property.appendNpcMask(
             }
             is NpcMask.Sequence -> appendSequences(mask.ids, mask.delay)
             is NpcMask.OverlapCulling -> boolean("disabled", mask.disabled)
-            is NpcMask.Scalars -> {
-                when (mask.key) {
-                    Rs3NpcUpdateMaskKey.TINTING -> {
-                        val values = mask.values
-                        appendTint(values[0], values[1], values[2], values[3], values[4], values[5])
-                    }
-                    Rs3NpcUpdateMaskKey.COMBAT_LEVEL_CHANGE -> int("level", mask.values.single())
-                    Rs3NpcUpdateMaskKey.DISABLED_OPS -> {
-                        // Set bits hide options; preserve all eight wire bits, including unknown upper bits.
-                        any(
-                            "opflags",
-                            "0b" +
-                                mask.values
-                                    .single()
-                                    .toString(2)
-                                    .padStart(8, '0'),
-                        )
-                    }
-                    Rs3NpcUpdateMaskKey.FACE_TILE -> {
-                        val (x2, z2) = mask.values
-                        if (x2 and 1 == 1 && z2 and 1 == 1) {
-                            coordinates.append(this, baseCoord.level, x2 shr 1, z2 shr 1)
-                        } else {
-                            int("2x", x2)
-                            int("2z", z2)
-                        }
-                    }
-                    else -> mask.values.forEachIndexed { index, value -> int("field$index", value) }
+            is NpcMask.Tinting ->
+                appendTint(
+                    mask.hue,
+                    mask.saturation,
+                    mask.lightness,
+                    mask.weight,
+                    mask.start,
+                    mask.end,
+                )
+            is NpcMask.CombatLevelChange -> int("level", mask.level)
+            is NpcMask.DisabledOps -> any("opflags", "0b" + mask.flags.toString(2).padStart(8, '0'))
+            is NpcMask.FaceTile -> {
+                val x2 = mask.halfTileX
+                val z2 = mask.halfTileZ
+                if (x2 and 1 == 1 && z2 and 1 == 1) {
+                    coordinates.append(this, baseCoord.level, x2 shr 1, z2 shr 1)
+                } else {
+                    int("2x", x2)
+                    int("2z", z2)
                 }
             }
+            is NpcMask.Scalars -> mask.values.forEachIndexed { index, value -> int("field$index", value) }
             is NpcMask.Variables -> {
                 mask.variables.forEach { variable ->
                     group {

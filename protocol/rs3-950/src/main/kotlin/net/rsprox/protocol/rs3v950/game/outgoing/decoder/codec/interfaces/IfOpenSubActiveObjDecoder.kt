@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedIdAlt2
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfOpenSubActiveObj
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.prot.GameServerProt
@@ -14,26 +15,26 @@ internal class IfOpenSubActiveObjDecoder : ProxyMessageDecoder<IfOpenSubActiveOb
         buffer: JagByteBuf,
         session: Session,
     ): IfOpenSubActiveObj {
-        val childId = buffer.g2Alt2()
-        val extra1 = buffer.g4Alt3()
+        val interfaceId = buffer.g2Alt2()
+        val xtea0 = buffer.g4Alt3()
         val objId = buffer.g3Alt3()
         val layer = buffer.g1()
-        val componentHash = buffer.g4Alt2().toLong() and 0xFFFFFFFFL
-        val extra2 = buffer.g4()
+        val destinationCombinedId = buffer.gCombinedIdAlt2()
+        val xtea1 = buffer.g4()
         val coord = buffer.g4Alt2()
-        val extra3 = buffer.g4Alt1()
-        val extra4 = buffer.g4Alt1()
+        val xtea2 = buffer.g4Alt1()
+        val xtea3 = buffer.g4Alt1()
 
         return IfOpenSubActiveObj(
-            componentHash = componentHash,
-            childId = childId,
+            destinationCombinedId = destinationCombinedId,
+            interfaceId = interfaceId,
             objId = objId,
             layer = layer,
             coord = coord,
-            extra1 = extra1,
-            extra2 = extra2,
-            extra3 = extra3,
-            extra4 = extra4,
+            xtea0 = xtea0,
+            xtea1 = xtea1,
+            xtea2 = xtea2,
+            xtea3 = xtea3,
         )
     }
 }

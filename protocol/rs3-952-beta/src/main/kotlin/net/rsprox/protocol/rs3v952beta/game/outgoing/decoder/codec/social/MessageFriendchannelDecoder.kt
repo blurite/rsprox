@@ -3,13 +3,15 @@ package net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.social
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.compression.HuffmanCodec
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gHuffmanString
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.outgoing.model.social.MessageFriendchannel
-import net.rsprox.protocol.rs3v952beta.buffer.readNativeHuffman
-import net.rsprox.protocol.rs3v952beta.buffer.readNativeString
 import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
 
+@Consistent
 internal class MessageFriendchannelDecoder(
     private val huffmanCodec: HuffmanCodec?,
 ) : ProxyMessageDecoder<MessageFriendchannel> {
@@ -19,22 +21,22 @@ internal class MessageFriendchannelDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): MessageFriendchannel {
-        val alternateSenderFlag = buffer.g1()
-        val sender = buffer.readNativeString()
-        val alternateSender = if (alternateSenderFlag == 1) buffer.readNativeString() else null
-        val channelName = buffer.readNativeString()
+        val baseNameFlag = buffer.g1()
+        val sender = buffer.gStringCp1252()
+        val baseName = if (baseNameFlag == 1) buffer.gStringCp1252() else null
+        val channelName = buffer.gStringCp1252()
         val messageWorld = buffer.g2()
         val messageCounter = buffer.g3()
-        val playerType = buffer.g1()
-        val message = buffer.readNativeHuffman(huffmanCodec)
+        val chatCrown = buffer.g1()
+        val message = buffer.gHuffmanString(huffmanCodec)
         return MessageFriendchannel(
-            alternateSenderFlag,
+            baseNameFlag,
             sender,
-            alternateSender,
+            baseName,
             channelName,
             messageWorld,
             messageCounter,
-            playerType,
+            chatCrown,
             message,
         )
     }

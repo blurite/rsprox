@@ -3,5 +3,5 @@ package net.rsprox.protocol.rs3.game.outgoing.model.misc.player
 import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
 
 public data class ClearPlayerSnapshot(
-    public val index: Int,
+    public val slot: Int,
 ) : IncomingServerGameMessage

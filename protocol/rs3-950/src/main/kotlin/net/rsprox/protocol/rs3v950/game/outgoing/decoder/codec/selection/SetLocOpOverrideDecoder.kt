@@ -3,8 +3,9 @@ package net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.selection
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.common.g2OrMinusOne
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.outgoing.model.selection.SetLocOpOverride
-import net.rsprox.protocol.rs3v950.buffer.readNativeString
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
 
@@ -15,11 +16,11 @@ internal class SetLocOpOverrideDecoder : ProxyMessageDecoder<SetLocOpOverride> {
         buffer: JagByteBuf,
         session: Session,
     ): SetLocOpOverride {
-        val overrideStart = buffer.g4Alt2()
-        val operation = buffer.g1Alt2()
-        val label = buffer.readNativeString()
-        val cursor = buffer.g2().let { if (it == 65535) -1 else it }
-        val overrideEnd = buffer.g4Alt3()
-        return SetLocOpOverride(overrideStart, operation, label, cursor, overrideEnd)
+        val paramId = buffer.g4Alt2()
+        val opIndex = buffer.g1Alt2()
+        val op = buffer.gStringCp1252()
+        val cursor = buffer.g2OrMinusOne()
+        val paramValue = buffer.g4Alt3()
+        return SetLocOpOverride(paramId, opIndex, op, cursor, paramValue)
     }
 }

@@ -5,7 +5,23 @@ import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
 import net.rsprox.protocol.rs3.game.outgoing.model.zone.header.UpdateZonePartialEnclosed
-import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.zone.payload.*
+import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.zone.payload.LocAddChangeDecoder
+import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.zone.payload.LocAnimDecoder
+import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.zone.payload.LocCustomiseDecoder
+import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.zone.payload.LocDelDecoder
+import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.zone.payload.LocPrefetchDecoder
+import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.zone.payload.MapAnimV1Decoder
+import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.zone.payload.MapAnimV2Decoder
+import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.zone.payload.MapProjAnimDecoder
+import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.zone.payload.MapProjAnimHalfsqDecoder
+import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.zone.payload.MapProjAnimHalfsqV2Decoder
+import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.zone.payload.MapProjAnimV2Decoder
+import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.zone.payload.ObjAddDecoder
+import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.zone.payload.ObjCountDecoder
+import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.zone.payload.ObjDelDecoder
+import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.zone.payload.ObjRevealDecoder
+import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.zone.payload.SoundAreaV1Decoder
+import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.zone.payload.SoundAreaV2Decoder
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
 
@@ -17,7 +33,7 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
         session: Session,
     ): UpdateZonePartialEnclosed {
         val level = buffer.g1Alt3()
-        val zoneX = buffer.g1Alt2().toByte().toInt()
+        val zoneX = buffer.g1sAlt2()
         val zoneZ = buffer.g1s()
         val packets =
             buildList {
@@ -60,7 +76,9 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
         companion object {
             private val VALUES = entries.toTypedArray()
 
-            fun byIndexOrNull(index: Int): IndexedZoneProtDecoder? = VALUES.getOrNull(index)
+            fun byIndexOrNull(index: Int): IndexedZoneProtDecoder? {
+                return VALUES.getOrNull(index)
+            }
         }
     }
 }

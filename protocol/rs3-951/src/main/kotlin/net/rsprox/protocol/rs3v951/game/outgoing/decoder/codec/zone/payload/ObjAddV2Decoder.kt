@@ -7,9 +7,9 @@ import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.ObjAdd
 import net.rsprox.protocol.rs3v951.game.outgoing.decoder.prot.GameZoneProt
 import net.rsprox.protocol.session.Session
 
-internal class ObjAddV2Decoder : ProxyMessageDecoder<ObjAdd> {
-    override val prot: ClientProt = GameZoneProt.OBJ_ADD_V2
-
+internal class ObjAddV2Decoder(
+    override val prot: ClientProt = GameZoneProt.OBJ_ADD_V2,
+) : ProxyMessageDecoder<ObjAdd> {
     override fun decode(
         buffer: JagByteBuf,
         session: Session,

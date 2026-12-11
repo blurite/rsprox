@@ -3,6 +3,7 @@ package net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.specific
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.common.g1OrMinusOne
 import net.rsprox.protocol.rs3.game.outgoing.model.specific.ProjAnimSpecific
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
@@ -15,19 +16,19 @@ internal class ProjAnimSpecificDecoder : ProxyMessageDecoder<ProjAnimSpecific> {
         session: Session,
     ): ProjAnimSpecific {
         val target = buffer.g3Alt2()
-        val endHeight = buffer.g1Alt2().toByte().toInt()
+        val endHeight = buffer.g1sAlt2()
         val startZ = buffer.g2Alt1()
-        val deltaZ = buffer.g1Alt2().toByte().toInt()
+        val deltaZ = buffer.g1sAlt2()
         val startTime = buffer.g2()
-        val startHeight = buffer.g1Alt2().toByte().toInt()
+        val startHeight = buffer.g1sAlt2()
         // Only the low flag bits have native consumer evidence; retain the transmitted byte.
         val flags = buffer.g1()
         val progress = buffer.g2Alt1()
         val startX = buffer.g2Alt1()
         val endTime = buffer.g2Alt3()
-        val angle = buffer.g1().let { if (it == 255) -1 else it }
+        val angle = buffer.g1OrMinusOne()
         val source = buffer.g3()
-        val deltaX = buffer.g1Alt1().toByte().toInt()
+        val deltaX = buffer.g1sAlt1()
         val id = buffer.g2()
         val level = buffer.g1()
         return ProjAnimSpecific(

@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v951.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedIdAlt3
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetHttpImage
 import net.rsprox.protocol.rs3v951.game.outgoing.decoder.prot.GameServerProt
@@ -14,10 +15,10 @@ internal class IfSetHttpImageDecoder : ProxyMessageDecoder<IfSetHttpImage> {
         buffer: JagByteBuf,
         session: Session,
     ): IfSetHttpImage {
-        val componentHash = buffer.g4Alt3().toLong() and 0xFFFF_FFFFL
+        val combinedId = buffer.gCombinedIdAlt3()
         val imageId = buffer.g4Alt2()
         return IfSetHttpImage(
-            componentHash,
+            combinedId,
             imageId,
         )
     }

@@ -43,7 +43,7 @@ internal object GameClientProtId {
     const val OPPLAYER4: Int = 39
     const val RESUME_P_CLANFORUMQFCDIALOG: Int = 40
     const val OPLOC4: Int = 41
-    const val UNNAMED_4: Int = 42
+    const val TELEMETRY_REQUEST_FULL_RESYNC: Int = 42
     const val UNNAMED_7: Int = 43
     const val UNNAMED_6: Int = 44
     const val UNNAMED_3: Int = 45
@@ -111,7 +111,7 @@ internal object GameClientProtId {
     const val OPNPC4: Int = 107
     const val WORLDLIST_FETCH: Int = 108
     const val UNNAMED_9: Int = 109
-    const val MIDI_SONG_STOP: Int = 110
+    const val SOUND_SONGEND: Int = 110
     const val IGNORELIST_ADD: Int = 111
     const val OPOBJT_V2: Int = 112
     const val OPOBJ6_V2: Int = 113

@@ -2249,9 +2249,9 @@ public enum class PropertyFilter(
     MIDI_SONG_STOP_CLIENT(
         CLIENT_TO_SERVER,
         OTHER,
-        "Midi Song Stop",
+        "Sound Song End",
         true,
-        searchTerms = "rs3,midi_song_stop",
+        searchTerms = "rs3,sound_songend,midi_song_stop",
     ),
     IF_TEXT_CHANGE(
         CLIENT_TO_SERVER,

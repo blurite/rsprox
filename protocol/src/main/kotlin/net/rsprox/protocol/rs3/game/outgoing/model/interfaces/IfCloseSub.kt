@@ -1,9 +1,10 @@
 package net.rsprox.protocol.rs3.game.outgoing.model.interfaces
 
+import net.rsprot.protocol.util.CombinedId
 import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
 
 public class IfCloseSub(
-    public val parentComponentHash: Long,
+    public val combinedId: CombinedId,
 ) : IncomingServerGameMessage {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -11,14 +12,14 @@ public class IfCloseSub(
 
         other as IfCloseSub
 
-        return parentComponentHash == other.parentComponentHash
+        return combinedId == other.combinedId
     }
 
     override fun hashCode(): Int {
-        return parentComponentHash.hashCode()
+        return combinedId.hashCode()
     }
 
     override fun toString(): String {
-        return "IfCloseSub(parentComponentHash=$parentComponentHash)"
+        return "IfCloseSub(combinedId=$combinedId)"
     }
 }

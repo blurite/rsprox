@@ -45,6 +45,37 @@ public sealed interface NpcMask : NpcExtendedInfo {
         override val key: Rs3NpcUpdateMaskKey = Rs3NpcUpdateMaskKey.OVERLAP_CULLING
     }
 
+    public data class Tinting(
+        public val hue: Int,
+        public val saturation: Int,
+        public val lightness: Int,
+        public val weight: Int,
+        public val start: Int,
+        public val end: Int,
+    ) : NpcMask {
+        override val key: Rs3NpcUpdateMaskKey = Rs3NpcUpdateMaskKey.TINTING
+    }
+
+    /** Face tile centre coordinates measured in half tiles. */
+    public data class FaceTile(
+        public val halfTileX: Int,
+        public val halfTileZ: Int,
+    ) : NpcMask {
+        override val key: Rs3NpcUpdateMaskKey = Rs3NpcUpdateMaskKey.FACE_TILE
+    }
+
+    public data class CombatLevelChange(
+        public val level: Int,
+    ) : NpcMask {
+        override val key: Rs3NpcUpdateMaskKey = Rs3NpcUpdateMaskKey.COMBAT_LEVEL_CHANGE
+    }
+
+    public data class DisabledOps(
+        public val flags: Int,
+    ) : NpcMask {
+        override val key: Rs3NpcUpdateMaskKey = Rs3NpcUpdateMaskKey.DISABLED_OPS
+    }
+
     public data class FaceEntity(
         public val target: Int,
     ) : NpcMask {

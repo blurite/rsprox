@@ -14,8 +14,8 @@ internal class UpdateZonePartialFollowsDecoder : ProxyMessageDecoder<UpdateZoneP
         buffer: JagByteBuf,
         session: Session,
     ): UpdateZonePartialFollows {
-        val zoneX = buffer.g1Alt1().toByte().toInt()
-        val zoneZ = buffer.g1Alt1().toByte().toInt()
+        val zoneX = buffer.g1sAlt1()
+        val zoneZ = buffer.g1sAlt1()
         val level = buffer.g1Alt1()
         return UpdateZonePartialFollows(level, zoneX, zoneZ)
     }

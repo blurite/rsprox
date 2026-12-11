@@ -1,7 +1,7 @@
 package net.rsprox.protocol.rs3.game.outgoing.model.inv
 
 import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
-import net.rsprox.protocol.rs3.game.outgoing.model.inv.util.InvVar
+import net.rsprox.protocol.rs3.game.outgoing.model.inv.util.VarObj
 
 public class UpdateInvFull(
     public val inventoryId: Int,
@@ -35,7 +35,7 @@ public class UpdateInvFull(
     public class Obj(
         public val id: Int,
         public val count: Int,
-        public val vars: List<InvVar>,
+        public val varObjs: List<VarObj>,
     ) {
         override fun equals(other: Any?): Boolean {
             if (this === other) return true
@@ -45,7 +45,7 @@ public class UpdateInvFull(
 
             if (id != other.id) return false
             if (count != other.count) return false
-            if (vars != other.vars) return false
+            if (varObjs != other.varObjs) return false
 
             return true
         }
@@ -53,12 +53,12 @@ public class UpdateInvFull(
         override fun hashCode(): Int {
             var result = id
             result = 31 * result + count
-            result = 31 * result + vars.hashCode()
+            result = 31 * result + varObjs.hashCode()
             return result
         }
 
         override fun toString(): String {
-            return "Obj(id=$id, count=$count, vars=$vars)"
+            return "Obj(id=$id, count=$count, varObjs=$varObjs)"
         }
     }
 }

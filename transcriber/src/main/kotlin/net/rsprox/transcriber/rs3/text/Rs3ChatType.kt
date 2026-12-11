@@ -82,6 +82,8 @@ internal enum class Rs3ChatType(
     companion object {
         private val byId = entries.associateBy(Rs3ChatType::id)
 
-        fun fromId(id: Int): Rs3ChatType? = byId[id]
+        fun fromId(id: Int): Rs3ChatType? {
+            return byId[id]
+        }
     }
 }

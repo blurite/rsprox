@@ -144,32 +144,32 @@ public class Rs3SessionTracker(
                     }
                 }
             }
-            is TickEnd -> {
+            TickEnd -> {
                 sessionState.incrementCycle()
             }
             is IfOpenTop -> {
                 sessionState.toplevelInterface = message.interfaceId
             }
             is IfOpenSub -> {
-                sessionState.openInterface(message.childId, message.componentHash)
+                sessionState.openInterface(message.childId, message.destinationCombinedId)
             }
             is IfOpenSubActiveNpc -> {
-                sessionState.openInterface(message.childId, message.componentHash)
+                sessionState.openInterface(message.interfaceId, message.destinationCombinedId)
             }
             is IfOpenSubActivePlayer -> {
-                sessionState.openInterface(message.childId, message.componentHash)
+                sessionState.openInterface(message.interfaceId, message.destinationCombinedId)
             }
             is IfOpenSubActiveObj -> {
-                sessionState.openInterface(message.childId, message.componentHash)
+                sessionState.openInterface(message.interfaceId, message.destinationCombinedId)
             }
             is IfOpenSubActiveLoc -> {
-                sessionState.openInterface(message.childId, message.componentHash)
+                sessionState.openInterface(message.interfaceId, message.destinationCombinedId)
             }
             is IfMoveSub -> {
-                sessionState.moveInterface(message.source, message.destination)
+                sessionState.moveInterface(message.sourceCombinedId, message.destinationCombinedId)
             }
             is IfCloseSub -> {
-                sessionState.closeInterface(message.parentComponentHash)
+                sessionState.closeInterface(message.combinedId)
             }
 
             is NpcInfo -> {

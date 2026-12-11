@@ -14,21 +14,21 @@ internal class SetMapFlagDecoder : ProxyMessageDecoder<SetMapFlag> {
         buffer: JagByteBuf,
         session: Session,
     ): SetMapFlag {
-        val targetX = buffer.g1Alt3()
-        val type = buffer.g1Alt1().toByte().toInt()
-        val flags = buffer.g1()
-        val sourceZ = buffer.g1Alt2()
-        val id = buffer.g4Alt2()
-        val sourceX = buffer.g1Alt3()
-        val targetZ = buffer.g1Alt3()
+        val targetLocalX = buffer.g1Alt3()
+        val targetType = buffer.g1sAlt1()
+        val destinationLevel = buffer.g1()
+        val destinationLocalZ = buffer.g1Alt2()
+        val targetId = buffer.g4Alt2()
+        val destinationLocalX = buffer.g1Alt3()
+        val targetLocalZ = buffer.g1Alt3()
         return SetMapFlag(
-            targetX,
-            type,
-            flags,
-            sourceZ,
-            id,
-            sourceX,
-            targetZ,
+            targetLocalX,
+            targetType,
+            destinationLevel,
+            destinationLocalZ,
+            targetId,
+            destinationLocalX,
+            targetLocalZ,
         )
     }
 }

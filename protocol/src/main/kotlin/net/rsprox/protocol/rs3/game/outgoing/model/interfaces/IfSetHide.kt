@@ -1,9 +1,10 @@
 package net.rsprox.protocol.rs3.game.outgoing.model.interfaces
 
+import net.rsprot.protocol.util.CombinedId
 import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
 
 public class IfSetHide(
-    public val componentHash: Long,
+    public val combinedId: CombinedId,
     public val hidden: Boolean,
 ) : IncomingServerGameMessage {
     override fun equals(other: Any?): Boolean {
@@ -12,19 +13,19 @@ public class IfSetHide(
 
         other as IfSetHide
 
-        if (componentHash != other.componentHash) return false
+        if (combinedId != other.combinedId) return false
         if (hidden != other.hidden) return false
 
         return true
     }
 
     override fun hashCode(): Int {
-        var result = componentHash.hashCode()
+        var result = combinedId.hashCode()
         result = 31 * result + hidden.hashCode()
         return result
     }
 
     override fun toString(): String {
-        return "IfSetHide(componentHash=$componentHash, hidden=$hidden)"
+        return "IfSetHide(combinedId=$combinedId, hidden=$hidden)"
     }
 }

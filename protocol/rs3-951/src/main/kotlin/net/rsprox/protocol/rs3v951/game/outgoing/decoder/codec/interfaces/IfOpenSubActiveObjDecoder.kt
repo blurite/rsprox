@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v951.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedId
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfOpenSubActiveObj
 import net.rsprox.protocol.rs3v951.game.outgoing.decoder.prot.GameServerProt
@@ -15,26 +16,33 @@ internal class IfOpenSubActiveObjDecoder : ProxyMessageDecoder<IfOpenSubActiveOb
         session: Session,
     ): IfOpenSubActiveObj {
         // The native handler skips these fixed spans; preserve bytes without inventing XTEA transforms.
-        val reserved0 = List(4) { buffer.g1() }
+        val firstReservedSpan = List(FIRST_RESERVED_SPAN_LENGTH) { buffer.g1() }
         val coord = buffer.g4()
-        val reserved1 = List(4) { buffer.g1() }
+        val secondReservedSpan = List(SECOND_RESERVED_SPAN_LENGTH) { buffer.g1() }
         val objId = buffer.g3Alt1()
-        val reserved2 = List(4) { buffer.g1() }
+        val thirdReservedSpan = List(THIRD_RESERVED_SPAN_LENGTH) { buffer.g1() }
         val layer = buffer.g1Alt2()
-        val reserved3 = List(4) { buffer.g1() }
-        val childId = buffer.g2Alt1()
-        val componentHash = buffer.g4().toLong() and 0xFFFF_FFFFL
+        val fourthReservedSpan = List(FOURTH_RESERVED_SPAN_LENGTH) { buffer.g1() }
+        val interfaceId = buffer.g2Alt1()
+        val destinationCombinedId = buffer.gCombinedId()
         return IfOpenSubActiveObj(
-            componentHash = componentHash,
-            childId = childId,
+            destinationCombinedId = destinationCombinedId,
+            interfaceId = interfaceId,
             objId = objId,
             layer = layer,
             coord = coord,
-            extra1 = null,
-            extra2 = null,
-            extra3 = null,
-            extra4 = null,
-            reserved = reserved0 + reserved1 + reserved2 + reserved3,
+            xtea0 = null,
+            xtea1 = null,
+            xtea2 = null,
+            xtea3 = null,
+            reserved = firstReservedSpan + secondReservedSpan + thirdReservedSpan + fourthReservedSpan,
         )
+    }
+
+    private companion object {
+        const val FIRST_RESERVED_SPAN_LENGTH = 4
+        const val SECOND_RESERVED_SPAN_LENGTH = 4
+        const val THIRD_RESERVED_SPAN_LENGTH = 4
+        const val FOURTH_RESERVED_SPAN_LENGTH = 4
     }
 }

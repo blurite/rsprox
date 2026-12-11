@@ -17,99 +17,169 @@ internal object AppearanceBodyDecoder {
         val equipment =
             buildList {
                 for ((slot, kind) in definitions.equipmentSlotKinds.withIndex()) {
-                    if (kind == 1) continue
-                    val value = buffer.readVarIntLE()
-                    if (slot == 0 && value == 1) {
-                        npc = buffer.readModel()
+                    if (kind == UNUSED_EQUIPMENT_SLOT) continue
+                    val value = buffer.gEquipmentVarInt()
+                    if (slot == FIRST_EQUIPMENT_SLOT && value == NPC_TRANSFORM) {
+                        npc = buffer.gSmart2or4null()
                         npcTeam = buffer.g1()
                         break
                     }
                     add(
                         when {
-                            value == 0 -> Equipment(slot, Equipment.Kind.EMPTY, -1)
-                            value in 2..2047 -> Equipment(slot, Equipment.Kind.KIT, value - 2)
-                            value >= 2048 -> Equipment(slot, Equipment.Kind.ITEM, value - 2048)
+                            value == EMPTY_EQUIPMENT -> Equipment(slot, Equipment.Kind.EMPTY, -1)
+                            value in KIT_ID_OFFSET until ITEM_ID_OFFSET ->
+                                Equipment(
+                                    slot,
+                                    Equipment.Kind.KIT,
+                                    value - KIT_ID_OFFSET,
+                                )
+                            value >= ITEM_ID_OFFSET -> Equipment(slot, Equipment.Kind.ITEM, value - ITEM_ID_OFFSET)
                             else -> error("Invalid equipment value $value in slot $slot")
                         },
                     )
                 }
             }
         val customisations =
-            buildList {
-                if (npc == null || npc == -1) {
-                    val mask = buffer.g2()
-                    var bit = 0
-                    for ((slot, kind) in definitions.equipmentSlotKinds.withIndex()) {
-                        if (kind != 0) continue
-                        require(bit < 16) { "Too many customisable equipment slots" }
-                        if (mask and (1 shl bit++) == 0) continue
-                        val item = equipment.first { it.slot == slot }
-                        require(item.kind == Equipment.Kind.ITEM) { "Customisation without an item in slot $slot" }
-                        val customFlags = buffer.g1()
-                        val definition = if (customFlags and 3 != 0) definitions.getItem(item.id) else null
-
-                        fun models(
-                            male: List<Int>,
-                            female: List<Int>,
-                        ): List<PlayerExtendedInfo.ModelPair> =
-                            buildList {
-                                for (index in male.indices) {
-                                    if (index == 0 || male[index] != -1 || female[index] != -1) {
-                                        add(PlayerExtendedInfo.ModelPair(index, buffer.readModel(), buffer.readModel()))
-                                    }
-                                }
-                            }
-                        val body =
-                            if (customFlags and 1 != 0) {
-                                models(checkNotNull(definition).maleBodyModels, definition.femaleBodyModels)
-                            } else {
-                                emptyList()
-                            }
-                        val head =
-                            if (customFlags and 2 != 0) {
-                                models(checkNotNull(definition).maleHeadModels, definition.femaleHeadModels)
-                            } else {
-                                emptyList()
-                            }
-                        val recolours = if (customFlags and 4 != 0) buffer.palette(buffer.g2(), 4) else emptyList()
-                        val retextures = if (customFlags and 8 != 0) buffer.palette(buffer.g1(), 2) else emptyList()
-                        add(PlayerExtendedInfo.Customisation(slot, customFlags, body, head, recolours, retextures))
-                    }
-                    require(mask ushr bit == 0) { "Customisation mask exceeds equipment slots" }
-                }
+            if (npc == null || npc == -1) {
+                readCustomisations(buffer, definitions, equipment)
+            } else {
+                emptyList()
             }
-        val primary = List(10) { buffer.g1() }
-        val secondary = List(10) { buffer.g1() }
-        val renderAnimationSet = buffer.g2().toShort().toInt()
-        return AppearanceBody(npc, npcTeam, equipment, customisations, primary, secondary, renderAnimationSet)
+        val recolours = List(RECOLOUR_COUNT) { buffer.g1() }
+        val rematerials = List(REMATERIAL_COUNT) { buffer.g1() }
+        val renderAnimationSet = buffer.g2s()
+        return AppearanceBody(npc, npcTeam, equipment, customisations, recolours, rematerials, renderAnimationSet)
     }
 
-    private fun JagByteBuf.readModel(): Int =
-        if (buffer.getByte(buffer.readerIndex()) < 0) {
-            g4() and Int.MAX_VALUE
-        } else {
-            g2().let { if (it == 32767) -1 else it }
-        }
+    private fun readCustomisations(
+        buffer: JagByteBuf,
+        definitions: Rs3AppearanceDefinitions,
+        equipment: List<Equipment>,
+    ): List<PlayerExtendedInfo.Customisation> {
+        val mask = buffer.g2()
+        var bit = 0
+        return buildList {
+            for ((slot, kind) in definitions.equipmentSlotKinds.withIndex()) {
+                if (kind != CUSTOMISABLE_EQUIPMENT_SLOT) continue
+                require(bit < CUSTOMISATION_MASK_BITS) { "Too many customisable equipment slots" }
+                val slotFlag = 1 shl bit
+                bit++
+                if (mask and slotFlag == 0) continue
 
-    private fun JagByteBuf.readVarIntLE(): Int {
+                val item = equipment.first { it.slot == slot }
+                require(item.kind == Equipment.Kind.ITEM) { "Customisation without an item in slot $slot" }
+                add(readCustomisation(buffer, definitions, item))
+            }
+            require(mask ushr bit == 0) { "Customisation mask exceeds equipment slots" }
+        }
+    }
+
+    private fun readCustomisation(
+        buffer: JagByteBuf,
+        definitions: Rs3AppearanceDefinitions,
+        item: Equipment,
+    ): PlayerExtendedInfo.Customisation {
+        val flags = buffer.g1()
+        val hasBodyModels = flags and BODY_MODELS_FLAG != 0
+        val hasHeadModels = flags and HEAD_MODELS_FLAG != 0
+        val definition = if (hasBodyModels || hasHeadModels) definitions.getItem(item.id) else null
+        val body =
+            if (hasBodyModels && definition != null) {
+                readModels(buffer, definition.maleBodyModels, definition.femaleBodyModels)
+            } else {
+                emptyList()
+            }
+        val head =
+            if (hasHeadModels && definition != null) {
+                readModels(buffer, definition.maleHeadModels, definition.femaleHeadModels)
+            } else {
+                emptyList()
+            }
+        val recolours =
+            if (flags and RECOLOURS_FLAG != 0) {
+                buffer.readPaletteReplacements(buffer.g2(), RECOLOUR_SLOTS)
+            } else {
+                emptyList()
+            }
+        val retextures =
+            if (flags and RETEXTURES_FLAG != 0) {
+                buffer.readPaletteReplacements(buffer.g1(), RETEXTURE_SLOTS)
+            } else {
+                emptyList()
+            }
+        return PlayerExtendedInfo.Customisation(item.slot, flags, body, head, recolours, retextures)
+    }
+
+    private fun readModels(
+        buffer: JagByteBuf,
+        male: List<Int>,
+        female: List<Int>,
+    ): List<PlayerExtendedInfo.ModelPair> {
+        return buildList {
+            for (index in male.indices) {
+                if (index == 0 || male[index] != -1 || female[index] != -1) {
+                    add(
+                        PlayerExtendedInfo.ModelPair(
+                            index,
+                            buffer.gSmart2or4null(),
+                            buffer.gSmart2or4null(),
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    // ReNXT calls this gVarInt; RSProt uses that name for the opposite byte order.
+    private fun JagByteBuf.gEquipmentVarInt(): Int {
         var value = 0
         for (index in 0..4) {
             val next = g1()
             require(index != 4 || next <= 15) { "Equipment varint exceeds 32 bits" }
-            value = value or ((next and 127) shl (index * 7))
-            if (next and 128 == 0) return value
+            value = value or ((next and VAR_INT_VALUE_MASK) shl (index * VAR_INT_VALUE_BITS))
+            if (next and VAR_INT_CONTINUATION_FLAG == 0) return value
         }
         error("Unterminated equipment varint")
     }
 
-    private fun JagByteBuf.palette(
+    private fun JagByteBuf.readPaletteReplacements(
         packed: Int,
         count: Int,
-    ): List<PlayerExtendedInfo.PaletteReplacement> =
-        buildList {
+    ): List<PlayerExtendedInfo.PaletteReplacement> {
+        return buildList {
             repeat(count) {
-                val index = packed ushr (it * 4) and 15
-                if (index != 15) add(PlayerExtendedInfo.PaletteReplacement(index, g2()))
+                val shift = it * PALETTE_INDEX_BITS
+                val index = (packed ushr shift) and NO_PALETTE_INDEX
+                if (index != NO_PALETTE_INDEX) {
+                    add(PlayerExtendedInfo.PaletteReplacement(index, g2()))
+                }
             }
         }
+    }
+
+    private const val UNUSED_EQUIPMENT_SLOT = 1
+    private const val CUSTOMISABLE_EQUIPMENT_SLOT = 0
+
+    private const val FIRST_EQUIPMENT_SLOT = 0
+    private const val EMPTY_EQUIPMENT = 0
+    private const val NPC_TRANSFORM = 1
+    private const val KIT_ID_OFFSET = 2
+    private const val ITEM_ID_OFFSET = 2048
+
+    private const val CUSTOMISATION_MASK_BITS = 16
+    private const val BODY_MODELS_FLAG = 0x1
+    private const val HEAD_MODELS_FLAG = 0x2
+    private const val RECOLOURS_FLAG = 0x4
+    private const val RETEXTURES_FLAG = 0x8
+
+    private const val RECOLOUR_SLOTS = 4
+    private const val RETEXTURE_SLOTS = 2
+    private const val PALETTE_INDEX_BITS = 4
+    private const val NO_PALETTE_INDEX = 0xF
+    private const val RECOLOUR_COUNT = 10
+    private const val REMATERIAL_COUNT = 10
+
+    private const val VAR_INT_VALUE_BITS = 7
+    private const val VAR_INT_VALUE_MASK = 0x7F
+    private const val VAR_INT_CONTINUATION_FLAG = 0x80
 }

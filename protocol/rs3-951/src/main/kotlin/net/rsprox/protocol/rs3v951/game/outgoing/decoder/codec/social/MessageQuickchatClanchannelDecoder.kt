@@ -2,13 +2,15 @@ package net.rsprox.protocol.rs3v951.game.outgoing.decoder.codec.social
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.outgoing.model.social.MessageQuickchatClanchannel
-import net.rsprox.protocol.rs3v951.buffer.readNativeString
 import net.rsprox.protocol.rs3v951.cache.readQuickChat
 import net.rsprox.protocol.rs3v951.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
 
+@Consistent
 internal class MessageQuickchatClanchannelDecoder : ProxyMessageDecoder<MessageQuickchatClanchannel> {
     override val prot: ClientProt = GameServerProt.MESSAGE_QUICKCHAT_CLANCHANNEL
 
@@ -17,17 +19,17 @@ internal class MessageQuickchatClanchannelDecoder : ProxyMessageDecoder<MessageQ
         session: Session,
     ): MessageQuickchatClanchannel {
         val channel = buffer.g1s()
-        val sender = buffer.readNativeString()
+        val sender = buffer.gStringCp1252()
         val messageWorld = buffer.g2()
         val messageCounter = buffer.g3()
-        val playerType = buffer.g1()
+        val chatCrown = buffer.g1()
         val phraseId = buffer.g2()
         return MessageQuickchatClanchannel(
             channel,
             sender,
             messageWorld,
             messageCounter,
-            playerType,
+            chatCrown,
             phraseId,
             buffer.readQuickChat(session, phraseId),
         )

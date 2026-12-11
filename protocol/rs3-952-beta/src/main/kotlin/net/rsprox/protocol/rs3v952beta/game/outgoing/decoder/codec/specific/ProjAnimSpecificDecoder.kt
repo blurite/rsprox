@@ -3,6 +3,7 @@ package net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.specific
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.common.g1OrMinusOne
 import net.rsprox.protocol.rs3.game.outgoing.model.specific.ProjAnimSpecific
 import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
@@ -15,20 +16,20 @@ internal class ProjAnimSpecificDecoder : ProxyMessageDecoder<ProjAnimSpecific> {
         session: Session,
     ): ProjAnimSpecific {
         val source = buffer.g3Alt3()
-        val deltaX = buffer.g1Alt3().toByte().toInt()
+        val deltaX = buffer.g1sAlt3()
         val progress = buffer.g2Alt1()
         val startZ = buffer.g2Alt1()
         val endTime = buffer.g2Alt1()
         val id = buffer.g2()
-        val endHeight = buffer.g1Alt3().toByte().toInt()
-        val angle = buffer.g1().let { if (it == 255) -1 else it }
+        val endHeight = buffer.g1sAlt3()
+        val angle = buffer.g1OrMinusOne()
         val startTime = buffer.g2Alt3()
         val flags = buffer.g1()
         val startX = buffer.g2Alt3()
-        val deltaZ = buffer.g1Alt2().toByte().toInt()
+        val deltaZ = buffer.g1sAlt2()
         val level = buffer.g1Alt1()
         val target = buffer.g3Alt3()
-        val startHeight = buffer.g1Alt1().toByte().toInt()
+        val startHeight = buffer.g1sAlt1()
         return ProjAnimSpecific(
             progress = progress,
             startHeight = startHeight,

@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedIdAlt3
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfOpenSubActivePlayer
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.prot.GameServerProt
@@ -14,22 +15,22 @@ internal class IfOpenSubActivePlayerDecoder : ProxyMessageDecoder<IfOpenSubActiv
         buffer: JagByteBuf,
         session: Session,
     ): IfOpenSubActivePlayer {
-        val legacyWord0 = buffer.g4Alt2()
-        val legacyWord1 = buffer.g4Alt1()
+        val xtea0 = buffer.g4Alt2()
+        val xtea1 = buffer.g4Alt1()
         val playerIndex = buffer.g2()
-        val componentHash = buffer.g4Alt3().toLong() and 0xFFFF_FFFFL
-        val legacyWord2 = buffer.g4Alt3()
-        val legacyWord3 = buffer.g4Alt2()
-        val childId = buffer.g2Alt1()
+        val destinationCombinedId = buffer.gCombinedIdAlt3()
+        val xtea2 = buffer.g4Alt3()
+        val xtea3 = buffer.g4Alt2()
+        val interfaceId = buffer.g2Alt1()
         val layer = buffer.g1Alt3()
         return IfOpenSubActivePlayer(
-            legacyWord0 = legacyWord0,
-            legacyWord1 = legacyWord1,
+            xtea0 = xtea0,
+            xtea1 = xtea1,
             playerIndex = playerIndex,
-            componentHash = componentHash,
-            legacyWord2 = legacyWord2,
-            legacyWord3 = legacyWord3,
-            childId = childId,
+            destinationCombinedId = destinationCombinedId,
+            xtea2 = xtea2,
+            xtea3 = xtea3,
+            interfaceId = interfaceId,
             layer = layer,
         )
     }

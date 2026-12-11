@@ -5,6 +5,7 @@ import net.rsprot.buffer.bitbuffer.toBitBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.common.CoordGrid
+import net.rsprox.protocol.rs3.game.outgoing.decoder.codec.info.playerinfo.PlayerInfoClient
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.PlayerInfo
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.rs3AppearanceDefinitions
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.rs3PlayerInfoInitPending
@@ -21,10 +22,11 @@ internal class PlayerInfoDecoder : ProxyMessageDecoder<PlayerInfo> {
     override fun decode(
         buffer: JagByteBuf,
         session: Session,
-    ): PlayerInfo =
-        checkNotNull(session.playerInfo) {
+    ): PlayerInfo {
+        return checkNotNull(session.playerInfo) {
             "PLAYER_INFO requires the initial rebuild's player table"
         }.decode(buffer)
+    }
 }
 
 /** Native 0x00cd1a00, called before either initial rebuild body. Not a packet-size heuristic. */
@@ -50,9 +52,10 @@ internal fun Session.readPlayerInfoInit(
 /** Commit only after the entire rebuild has decoded successfully. */
 internal fun Session.initializePlayerInfo(init: PlayerInfoInitBlock?) {
     if (init == null) return
-    playerInfo = PlayerInfoClient(init, rs3AppearanceDefinitions)
+    playerInfo = PlayerInfoClient(init, rs3AppearanceDefinitions, PlayerExtendedInfoDecoder::decode)
     rs3PlayerInfoInitPending = false
 }
 
-internal fun Session.localPlayerCoordinate(): CoordGrid =
-    checkNotNull(playerInfo) { "Local player position requires the initial rebuild" }.localCoordinate()
+internal fun Session.localPlayerCoordinate(): CoordGrid {
+    return checkNotNull(playerInfo) { "Local player position requires the initial rebuild" }.localCoordinate()
+}

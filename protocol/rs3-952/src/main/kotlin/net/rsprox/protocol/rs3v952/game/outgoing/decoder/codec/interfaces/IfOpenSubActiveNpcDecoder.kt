@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v952.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedIdAlt1
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfOpenSubActiveNpc
 import net.rsprox.protocol.rs3v952.game.outgoing.decoder.prot.GameServerProt
@@ -16,21 +17,26 @@ internal class IfOpenSubActiveNpcDecoder : ProxyMessageDecoder<IfOpenSubActiveNp
     ): IfOpenSubActiveNpc {
         // The native handler skips these fixed spans; preserve bytes without inventing XTEA transforms.
         val npcIndex = buffer.g2Alt2()
-        val reserved0 = List(12) { buffer.g1() }
-        val componentHash = buffer.g4Alt1().toLong() and 0xFFFF_FFFFL
-        val reserved1 = List(4) { buffer.g1() }
+        val firstReservedSpan = List(FIRST_RESERVED_SPAN_LENGTH) { buffer.g1() }
+        val destinationCombinedId = buffer.gCombinedIdAlt1()
+        val secondReservedSpan = List(SECOND_RESERVED_SPAN_LENGTH) { buffer.g1() }
         val layer = buffer.g1Alt3()
-        val childId = buffer.g2()
+        val interfaceId = buffer.g2()
         return IfOpenSubActiveNpc(
-            legacyWord0 = null,
+            xtea0 = null,
             npcIndex = npcIndex,
-            childId = childId,
-            legacyWord1 = null,
-            componentHash = componentHash,
-            legacyWord2 = null,
-            legacyWord3 = null,
+            interfaceId = interfaceId,
+            xtea1 = null,
+            destinationCombinedId = destinationCombinedId,
+            xtea2 = null,
+            xtea3 = null,
             layer = layer,
-            reserved = reserved0 + reserved1,
+            reserved = firstReservedSpan + secondReservedSpan,
         )
+    }
+
+    private companion object {
+        const val FIRST_RESERVED_SPAN_LENGTH = 12
+        const val SECOND_RESERVED_SPAN_LENGTH = 4
     }
 }

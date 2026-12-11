@@ -2,11 +2,13 @@ package net.rsprox.protocol.rs3v952.game.incoming.decoder.codec.social
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.incoming.model.social.AffinedClanSettingsSetMutedFromChannel
-import net.rsprox.protocol.rs3v952.buffer.readNativeString
 import net.rsprox.protocol.session.Session
 
+@Consistent
 internal class AffinedClanSettingsSetMutedFromChannelDecoder(
     override val prot: ClientProt,
 ) : ProxyMessageDecoder<AffinedClanSettingsSetMutedFromChannel> {
@@ -17,7 +19,7 @@ internal class AffinedClanSettingsSetMutedFromChannelDecoder(
         val channel = buffer.g1()
         val member = buffer.g2()
         val muted = buffer.g1()
-        val name = buffer.readNativeString()
+        val name = buffer.gStringCp1252()
         return AffinedClanSettingsSetMutedFromChannel(
             channel,
             member,

@@ -2,11 +2,13 @@ package net.rsprox.protocol.rs3v952.game.incoming.decoder.codec.social
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.incoming.model.social.AffinedClanSettingsAddBannedFromChannel
-import net.rsprox.protocol.rs3v952.buffer.readNativeString
 import net.rsprox.protocol.session.Session
 
+@Consistent
 internal class AffinedClanSettingsAddBannedFromChannelDecoder(
     override val prot: ClientProt,
 ) : ProxyMessageDecoder<AffinedClanSettingsAddBannedFromChannel> {
@@ -16,7 +18,7 @@ internal class AffinedClanSettingsAddBannedFromChannelDecoder(
     ): AffinedClanSettingsAddBannedFromChannel {
         val channel = buffer.g1()
         val member = buffer.g2()
-        val name = buffer.readNativeString()
+        val name = buffer.gStringCp1252()
         return AffinedClanSettingsAddBannedFromChannel(
             channel,
             member,

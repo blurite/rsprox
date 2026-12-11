@@ -1,9 +1,5 @@
 package net.rsprox.transcriber.rs3.interfaces
 
-import net.rsprox.protocol.game.outgoing.model.misc.client.MinimapToggle
-import net.rsprox.protocol.game.outgoing.model.misc.client.SiteSettings
-import net.rsprox.protocol.game.outgoing.model.misc.player.ChatFilterSettingsPrivateChat
-import net.rsprox.protocol.game.outgoing.model.misc.player.RunClientScript
 import net.rsprox.protocol.game.outgoing.model.unknown.UnknownServerPacket
 import net.rsprox.protocol.rs3.game.outgoing.model.account.CreateAccountReply
 import net.rsprox.protocol.rs3.game.outgoing.model.account.CreateCheckEmailReply
@@ -14,7 +10,15 @@ import net.rsprox.protocol.rs3.game.outgoing.model.account.FriendlistLoaded
 import net.rsprox.protocol.rs3.game.outgoing.model.account.UpdateDob
 import net.rsprox.protocol.rs3.game.outgoing.model.appearance.LobbyAppearance
 import net.rsprox.protocol.rs3.game.outgoing.model.appearance.PlayerSnapshot
-import net.rsprox.protocol.rs3.game.outgoing.model.camera.*
+import net.rsprox.protocol.rs3.game.outgoing.model.camera.Cam2Enable
+import net.rsprox.protocol.rs3.game.outgoing.model.camera.CamForceAngle
+import net.rsprox.protocol.rs3.game.outgoing.model.camera.CamLookAt
+import net.rsprox.protocol.rs3.game.outgoing.model.camera.CamMoveTo
+import net.rsprox.protocol.rs3.game.outgoing.model.camera.CamRemoveRoof
+import net.rsprox.protocol.rs3.game.outgoing.model.camera.CamReset
+import net.rsprox.protocol.rs3.game.outgoing.model.camera.CamShake
+import net.rsprox.protocol.rs3.game.outgoing.model.camera.CamSmoothReset
+import net.rsprox.protocol.rs3.game.outgoing.model.camera.CameraUpdate
 import net.rsprox.protocol.rs3.game.outgoing.model.clan.ClanChannelDelta
 import net.rsprox.protocol.rs3.game.outgoing.model.clan.ClanChannelFull
 import net.rsprox.protocol.rs3.game.outgoing.model.clan.ClanSettingsDelta
@@ -23,7 +27,41 @@ import net.rsprox.protocol.rs3.game.outgoing.model.debug.DbFilterDebug
 import net.rsprox.protocol.rs3.game.outgoing.model.group.PlayerGroupDelta
 import net.rsprox.protocol.rs3.game.outgoing.model.group.PlayerGroupFull
 import net.rsprox.protocol.rs3.game.outgoing.model.group.PlayerGroupVarps
-import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.*
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfCloseSub
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfMoveSub
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfOpenSub
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfOpenSubActiveLoc
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfOpenSubActiveNpc
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfOpenSubActiveObj
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfOpenSubActivePlayer
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfOpenTop
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetAngle
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetAnim
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetClickMask
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetColour
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetEvents
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetGraphic
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetHide
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetHttpImage
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetModel
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetNpcHead
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetObject
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetObjectLongV2
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetPlayerHead
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetPlayerHeadIgnoreWorn
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetPlayerHeadOther
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetPlayerHeadSnapshot
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetPlayerModelOther
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetPlayerModelSelf
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetPlayerModelSnapshot
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetPosition
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetRecol
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetRetex
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetScrollPos
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetTargetParam
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetText
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetTextAntiMacro
+import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetTextFont
 import net.rsprox.protocol.rs3.game.outgoing.model.inv.UpdateInvFull
 import net.rsprox.protocol.rs3.game.outgoing.model.inv.UpdateInvPartial
 import net.rsprox.protocol.rs3.game.outgoing.model.inv.UpdateInvStopTransmit
@@ -50,11 +88,13 @@ import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.Js5Reload
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.Logout
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.LogoutFull
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.LogoutTransfer
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.MinimapToggle
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.NoTimeout
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.ResetAnims
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.SendPing
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.SetDrawOrder
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.ShowFaceHere
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.SiteSettings
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.StoreReset
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.StoreServerpermVarcsAck
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.SyncClock
@@ -64,10 +104,23 @@ import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.Unnamed1
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.Unnamed2
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.UpdateRebootTimer
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.UpdateUid192
-import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.*
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.ChatFilterSettings
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.ChatFilterSettingsPrivateChat
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.ClearPlayerSnapshot
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.JcoinsUpdate
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.LastLoginInfo
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.LoyaltyUpdate
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.MessageGame
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.RunClientScript
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.SetMapFlag
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.SetMoveAction
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.SetNpcAttackPriority
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.SetPlayerAttackPriority
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.SetPlayerOp
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.SetTarget
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.UpdateRunEnergy
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.UpdateRunWeight
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.UpdateStat
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.UpdateStockmarketSlotV2
 import net.rsprox.protocol.rs3.game.outgoing.model.selection.LocSelectAdd
 import net.rsprox.protocol.rs3.game.outgoing.model.selection.LocSelectClear
@@ -99,6 +152,7 @@ import net.rsprox.protocol.rs3.game.outgoing.model.sound.SoundMixbussAdd
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.SoundMixbussSetLevel
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.SoundStop
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.SynthSound
+import net.rsprox.protocol.rs3.game.outgoing.model.sound.VorbisPreloadSoundGroup
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.VorbisPreloadSounds
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.VorbisSound
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.VorbisSoundGroup
@@ -130,7 +184,15 @@ import net.rsprox.protocol.rs3.game.outgoing.model.telemetry.TelemetryGridValues
 import net.rsprox.protocol.rs3.game.outgoing.model.varbit.Varbit
 import net.rsprox.protocol.rs3.game.outgoing.model.varbit.VarbitLarge
 import net.rsprox.protocol.rs3.game.outgoing.model.varbit.VarbitSmall
-import net.rsprox.protocol.rs3.game.outgoing.model.varc.*
+import net.rsprox.protocol.rs3.game.outgoing.model.varc.ResetClientVarcache
+import net.rsprox.protocol.rs3.game.outgoing.model.varc.VarcBit
+import net.rsprox.protocol.rs3.game.outgoing.model.varc.VarcBitLarge
+import net.rsprox.protocol.rs3.game.outgoing.model.varc.VarcBitSmall
+import net.rsprox.protocol.rs3.game.outgoing.model.varc.VarcLarge
+import net.rsprox.protocol.rs3.game.outgoing.model.varc.VarcLong
+import net.rsprox.protocol.rs3.game.outgoing.model.varc.VarcSmall
+import net.rsprox.protocol.rs3.game.outgoing.model.varc.VarcStrLarge
+import net.rsprox.protocol.rs3.game.outgoing.model.varc.VarcStrSmall
 import net.rsprox.protocol.rs3.game.outgoing.model.varclan.Varclan
 import net.rsprox.protocol.rs3.game.outgoing.model.varclan.VarclanDisable
 import net.rsprox.protocol.rs3.game.outgoing.model.varclan.VarclanEnable
@@ -141,7 +203,26 @@ import net.rsprox.protocol.rs3.game.outgoing.model.world.WorldlistFetchReply
 import net.rsprox.protocol.rs3.game.outgoing.model.zone.header.UpdateZoneFullFollows
 import net.rsprox.protocol.rs3.game.outgoing.model.zone.header.UpdateZonePartialEnclosed
 import net.rsprox.protocol.rs3.game.outgoing.model.zone.header.UpdateZonePartialFollows
-import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.*
+import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.LocAddChange
+import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.LocAnim
+import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.LocCustomise
+import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.LocDel
+import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.LocPrefetch
+import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.MapAnim
+import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.MapAnimV1
+import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.MapAnimV2
+import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.MapProjAnim
+import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.MapProjAnimHalfsq
+import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.MapProjAnimHalfsqV2
+import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.MapProjAnimV2
+import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.MidiSongLocation
+import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.ObjAdd
+import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.ObjCount
+import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.ObjDel
+import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.ObjReveal
+import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.SoundAreaV1
+import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.SoundAreaV2
+import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.TextCoord
 
 public interface Rs3ServerPacketTranscriber {
     public fun lastLoginInfo(message: LastLoginInfo)
@@ -197,6 +278,8 @@ public interface Rs3ServerPacketTranscriber {
     public fun vorbisSoundGroupStart(message: VorbisSoundGroupStart)
 
     public fun soundMixbussAdd(message: SoundMixbussAdd)
+
+    public fun vorbisPreloadSoundGroup(message: VorbisPreloadSoundGroup)
 
     public fun vorbisPreloadSounds(message: VorbisPreloadSounds)
 

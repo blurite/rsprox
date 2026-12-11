@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedIdAlt1
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfOpenSubActivePlayer
 import net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.prot.GameServerProt
@@ -15,22 +16,27 @@ internal class IfOpenSubActivePlayerDecoder : ProxyMessageDecoder<IfOpenSubActiv
         session: Session,
     ): IfOpenSubActivePlayer {
         // The native handler skips these fixed spans; preserve bytes without inventing XTEA transforms.
-        val reserved0 = List(8) { buffer.g1() }
+        val firstReservedSpan = List(FIRST_RESERVED_SPAN_LENGTH) { buffer.g1() }
         val layer = buffer.g1Alt1()
         val playerIndex = buffer.g2Alt3()
-        val componentHash = buffer.g4Alt1().toLong() and 0xFFFF_FFFFL
-        val reserved1 = List(8) { buffer.g1() }
-        val childId = buffer.g2Alt2()
+        val destinationCombinedId = buffer.gCombinedIdAlt1()
+        val secondReservedSpan = List(SECOND_RESERVED_SPAN_LENGTH) { buffer.g1() }
+        val interfaceId = buffer.g2Alt2()
         return IfOpenSubActivePlayer(
-            legacyWord0 = null,
-            legacyWord1 = null,
+            xtea0 = null,
+            xtea1 = null,
             playerIndex = playerIndex,
-            componentHash = componentHash,
-            legacyWord2 = null,
-            legacyWord3 = null,
-            childId = childId,
+            destinationCombinedId = destinationCombinedId,
+            xtea2 = null,
+            xtea3 = null,
+            interfaceId = interfaceId,
             layer = layer,
-            reserved = reserved0 + reserved1,
+            reserved = firstReservedSpan + secondReservedSpan,
         )
+    }
+
+    private companion object {
+        const val FIRST_RESERVED_SPAN_LENGTH = 8
+        const val SECOND_RESERVED_SPAN_LENGTH = 8
     }
 }

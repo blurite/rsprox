@@ -7,7 +7,9 @@ public class PlayerInfoInitBlock(
     public val localPlayerZ: Int,
     private val positions: IntArray,
 ) {
-    public fun getLowResolutionPosition(index: Int): Int = positions[index]
+    public fun getLowResolutionPosition(index: Int): Int {
+        return positions[index]
+    }
 
     public val nonZeroPositionCount: Int
         get() = positions.count { it != 0 }

@@ -2,11 +2,13 @@ package net.rsprox.protocol.rs3v952.game.outgoing.decoder.codec.zone.payload
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.zone.payload.MapAnimV2
 import net.rsprox.protocol.rs3v952.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
 
+@Consistent
 internal class MapAnimV2Decoder : ProxyMessageDecoder<MapAnimV2> {
     override val prot: ClientProt = GameServerProt.MAP_ANIM_V2
 

@@ -1,9 +1,10 @@
 package net.rsprox.protocol.rs3.game.outgoing.model.interfaces
 
+import net.rsprot.protocol.util.CombinedId
 import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
 
 public class IfSetAnim(
-    public val componentHash: Long,
+    public val combinedId: CombinedId,
     public val animId: Int,
 ) : IncomingServerGameMessage {
     override fun equals(other: Any?): Boolean {
@@ -12,19 +13,19 @@ public class IfSetAnim(
 
         other as IfSetAnim
 
-        if (componentHash != other.componentHash) return false
+        if (combinedId != other.combinedId) return false
         if (animId != other.animId) return false
 
         return true
     }
 
     override fun hashCode(): Int {
-        var result = componentHash.hashCode()
+        var result = combinedId.hashCode()
         result = 31 * result + animId
         return result
     }
 
     override fun toString(): String {
-        return "IfSetAnim(componentHash=$componentHash, animId=$animId)"
+        return "IfSetAnim(combinedId=$combinedId, animId=$animId)"
     }
 }

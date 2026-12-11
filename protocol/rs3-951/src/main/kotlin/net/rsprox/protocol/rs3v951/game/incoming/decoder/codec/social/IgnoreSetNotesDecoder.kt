@@ -3,8 +3,8 @@ package net.rsprox.protocol.rs3v951.game.incoming.decoder.codec.social
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.incoming.model.social.IgnoreSetNotes
-import net.rsprox.protocol.rs3v951.buffer.readNativeString
 import net.rsprox.protocol.session.Session
 
 internal class IgnoreSetNotesDecoder(
@@ -14,8 +14,8 @@ internal class IgnoreSetNotesDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): IgnoreSetNotes {
-        val name = buffer.readNativeString()
-        val note = buffer.readNativeString()
+        val name = buffer.gStringCp1252()
+        val note = buffer.gStringCp1252()
         return IgnoreSetNotes(
             note,
             name,

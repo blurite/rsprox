@@ -14,8 +14,8 @@ internal class UpdateZoneFullFollowsDecoder : ProxyMessageDecoder<UpdateZoneFull
         buffer: JagByteBuf,
         session: Session,
     ): UpdateZoneFullFollows {
-        val zoneX = buffer.g1Alt1().toByte().toInt()
-        val zoneZ = buffer.g1().toByte().toInt()
+        val zoneX = buffer.g1sAlt1()
+        val zoneZ = buffer.g1s()
         val level = buffer.g1()
         return UpdateZoneFullFollows(level, zoneX, zoneZ)
     }

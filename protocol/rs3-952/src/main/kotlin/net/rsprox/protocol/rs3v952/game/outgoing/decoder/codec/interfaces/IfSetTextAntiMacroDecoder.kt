@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v952.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedId
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetTextAntiMacro
 import net.rsprox.protocol.rs3v952.game.outgoing.decoder.prot.GameServerProt
@@ -14,10 +15,10 @@ internal class IfSetTextAntiMacroDecoder : ProxyMessageDecoder<IfSetTextAntiMacr
         buffer: JagByteBuf,
         session: Session,
     ): IfSetTextAntiMacro {
-        val componentHash = buffer.g4().toLong() and 0xFFFF_FFFFL
+        val combinedId = buffer.gCombinedId()
         val enabled = buffer.g1Alt3() == 1
         return IfSetTextAntiMacro(
-            componentHash,
+            combinedId,
             enabled,
         )
     }

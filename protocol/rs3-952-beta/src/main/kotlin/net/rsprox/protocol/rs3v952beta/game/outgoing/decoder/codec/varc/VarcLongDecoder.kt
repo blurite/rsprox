@@ -14,10 +14,8 @@ internal class VarcLongDecoder : ProxyMessageDecoder<VarcLong> {
         buffer: JagByteBuf,
         session: Session,
     ): VarcLong {
-        val high = buffer.g4Alt3().toLong() and 0xFFFF_FFFFL
-        val low = buffer.g4Alt3().toLong() and 0xFFFF_FFFFL
+        val value = buffer.g8Alt3()
         val id = buffer.g2Alt2()
-        val value = (high shl 32) or low
         return VarcLong(
             id,
             value,

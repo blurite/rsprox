@@ -16,7 +16,7 @@ internal class PointLightColourDecoder : ProxyMessageDecoder<PointLightColour> {
     ): PointLightColour {
         val colour = buffer.g4Alt2()
         val duration = buffer.g2Alt2()
-        val id = buffer.g2().toShort().toInt()
+        val id = buffer.g2s()
         return PointLightColour(colour, duration, id)
     }
 }

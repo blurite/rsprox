@@ -7,6 +7,6 @@ public data class MessageGame(
     public val channel: Int,
     public val flags: Int,
     public val sender: String?,
-    public val alternateSender: String?,
+    public val baseName: String?,
     public val message: String,
 ) : IncomingServerGameMessage

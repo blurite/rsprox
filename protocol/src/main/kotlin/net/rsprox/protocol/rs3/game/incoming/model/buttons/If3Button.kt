@@ -2,7 +2,9 @@ package net.rsprox.protocol.rs3.game.incoming.model.buttons
 
 import net.rsprot.protocol.ClientProtCategory
 import net.rsprot.protocol.message.IncomingGameMessage
+import net.rsprot.protocol.message.toIntOrMinusOne
 import net.rsprot.protocol.util.CombinedId
+import net.rsprox.protocol.common.unsignedMediumOrMinusOne
 import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
 
 public class If3Button private constructor(
@@ -26,9 +28,9 @@ public class If3Button private constructor(
     public val combinedId: Int
         get() = _combinedId.combinedId
     public val obj: Int
-        get() = if (_obj == MEDIUM_SENTINEL) -1 else _obj
+        get() = _obj.unsignedMediumOrMinusOne()
     public val slot: Int
-        get() = if (_slot.toInt() == USHORT_SENTINEL) -1 else _slot.toInt()
+        get() = _slot.toIntOrMinusOne()
     override val category: ClientProtCategory
         get() = GameClientProtCategory.USER_EVENT
 
@@ -54,16 +56,12 @@ public class If3Button private constructor(
         return result
     }
 
-    override fun toString(): String =
-        "If3Button(" +
+    override fun toString(): String {
+        return "If3Button(" +
             "combinedId=$combinedId, " +
             "obj=$obj, " +
             "slot=$slot, " +
             "op=$op" +
             ")"
-
-    private companion object {
-        private const val MEDIUM_SENTINEL = 0xFFFFFF
-        private const val USHORT_SENTINEL = 0xFFFF
     }
 }

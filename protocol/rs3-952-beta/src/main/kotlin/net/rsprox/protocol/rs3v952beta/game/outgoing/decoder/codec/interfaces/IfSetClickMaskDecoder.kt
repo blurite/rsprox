@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedIdAlt2
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetClickMask
 import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.prot.GameServerProt
@@ -15,10 +16,10 @@ internal class IfSetClickMaskDecoder : ProxyMessageDecoder<IfSetClickMask> {
         session: Session,
     ): IfSetClickMask {
         val enabled = buffer.g1() == 1
-        val componentHash = buffer.g4Alt2().toLong() and 0xFFFF_FFFFL
+        val combinedId = buffer.gCombinedIdAlt2()
         return IfSetClickMask(
             enabled,
-            componentHash,
+            combinedId,
         )
     }
 }

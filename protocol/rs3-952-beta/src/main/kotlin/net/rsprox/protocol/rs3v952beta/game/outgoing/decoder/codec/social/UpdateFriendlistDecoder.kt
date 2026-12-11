@@ -2,12 +2,14 @@ package net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.codec.social
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.outgoing.model.social.UpdateFriendlist
-import net.rsprox.protocol.rs3v952beta.buffer.readNativeString
 import net.rsprox.protocol.rs3v952beta.game.outgoing.decoder.prot.GameServerProt
 import net.rsprox.protocol.session.Session
 
+@Consistent
 internal class UpdateFriendlistDecoder : ProxyMessageDecoder<UpdateFriendlist> {
     override val prot: ClientProt = GameServerProt.UPDATE_FRIENDLIST
 
@@ -18,15 +20,15 @@ internal class UpdateFriendlistDecoder : ProxyMessageDecoder<UpdateFriendlist> {
         val friends = mutableListOf<UpdateFriendlist.Friend>()
         while (buffer.isReadable) {
             val rename = buffer.g1()
-            val name = buffer.readNativeString()
-            val previousName = buffer.readNativeString()
+            val name = buffer.gStringCp1252()
+            val previousName = buffer.gStringCp1252()
             val world = buffer.g2()
             val rank = buffer.g1()
             val flags = buffer.g1()
-            val worldName = if (world != 0) buffer.readNativeString() else null
+            val worldName = if (world != 0) buffer.gStringCp1252() else null
             val platform = if (world != 0) buffer.g1() else null
             val worldMetadata = if (world != 0) buffer.g4() else null
-            val note = buffer.readNativeString()
+            val note = buffer.gStringCp1252()
             friends +=
                 UpdateFriendlist.Friend(
                     rename,

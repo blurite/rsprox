@@ -2,11 +2,13 @@ package net.rsprox.protocol.rs3v951.game.incoming.decoder.codec.dialog
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.incoming.model.dialog.ResumePStringDialog
-import net.rsprox.protocol.rs3v951.buffer.readNativeString
 import net.rsprox.protocol.session.Session
 
+@Consistent
 internal class ResumePStringDialogDecoder(
     override val prot: ClientProt,
 ) : ProxyMessageDecoder<ResumePStringDialog> {
@@ -14,7 +16,7 @@ internal class ResumePStringDialogDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): ResumePStringDialog {
-        val value = buffer.readNativeString()
+        val value = buffer.gStringCp1252()
         return ResumePStringDialog(
             value,
         )

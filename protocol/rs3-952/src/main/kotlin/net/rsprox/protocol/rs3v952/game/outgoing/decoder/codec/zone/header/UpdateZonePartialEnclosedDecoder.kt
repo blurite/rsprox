@@ -35,16 +35,17 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
         buffer: JagByteBuf,
         session: Session,
     ): UpdateZonePartialEnclosed {
-        val zoneZ = buffer.g1Alt1().toByte().toInt()
+        val zoneZ = buffer.g1sAlt1()
         val level = buffer.g1()
-        val zoneX = buffer.g1Alt1().toByte().toInt()
+        val zoneX = buffer.g1sAlt1()
         val packets =
             buildList {
                 while (buffer.isReadable) {
                     val selector = buffer.g1()
                     val decoder =
                         requireNotNull(decoders[selector]) {
-                            "Unverified or invalid revision 952 zone selector $selector at byte ${buffer.buffer.readerIndex() - 1}"
+                            "Unverified or invalid revision 952 zone selector $selector" +
+                                " at byte ${buffer.buffer.readerIndex() - 1}"
                         }
                     add(decoder.decode(buffer, session) as IncomingServerGameMessage)
                 }

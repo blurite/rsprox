@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v951.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedId
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetRetex
 import net.rsprox.protocol.rs3v951.game.outgoing.decoder.prot.GameServerProt
@@ -17,7 +18,7 @@ internal class IfSetRetexDecoder : ProxyMessageDecoder<IfSetRetex> {
         val source = buffer.g2()
         val index = buffer.g1Alt3()
         val destination = buffer.g2Alt2()
-        val componentHash = buffer.g4().toLong() and 0xFFFF_FFFFL
-        return IfSetRetex(destination, index, source, componentHash)
+        val combinedId = buffer.gCombinedId()
+        return IfSetRetex(destination, index, source, combinedId)
     }
 }

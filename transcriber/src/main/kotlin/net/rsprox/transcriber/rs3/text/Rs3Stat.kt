@@ -42,7 +42,10 @@ internal enum class Rs3Stat : NamedEnum {
         get() = name.lowercase()
 }
 
-internal fun Property.skill(name: String, id: Int) {
+internal fun Property.skill(
+    name: String,
+    id: Int,
+) {
     val skill = Rs3Stat.entries.getOrNull(id)
     if (skill != null) namedEnum(name, skill) else int(name, id)
 }

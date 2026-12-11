@@ -22,5 +22,7 @@ public class AnimationExtendedInfo(
         return result
     }
 
-    override fun toString(): String = "AnimationExtendedInfo(animId=$animId, speed=$speed)"
+    override fun toString(): String {
+        return "AnimationExtendedInfo(animId=$animId, speed=$speed)"
+    }
 }

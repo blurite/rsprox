@@ -2,6 +2,7 @@ package net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.interfaces
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.util.gCombinedId
 import net.rsprox.protocol.ProxyMessageDecoder
 import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetRecol
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.prot.GameServerProt
@@ -15,12 +16,12 @@ internal class IfSetRecolDecoder : ProxyMessageDecoder<IfSetRecol> {
         session: Session,
     ): IfSetRecol {
         val index = buffer.g1Alt3()
-        val componentHash = buffer.g4().toLong() and 0xFFFF_FFFFL
+        val combinedId = buffer.gCombinedId()
         val destination = buffer.g2Alt3()
         val source = buffer.g2Alt2()
         return IfSetRecol(
             index,
-            componentHash,
+            combinedId,
             destination,
             source,
         )

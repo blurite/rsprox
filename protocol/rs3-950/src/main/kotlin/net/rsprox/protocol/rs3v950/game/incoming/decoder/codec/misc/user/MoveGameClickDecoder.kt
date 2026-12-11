@@ -13,9 +13,9 @@ internal class MoveGameClickDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): MoveGameClick {
-        val y = buffer.g2()
-        val run = (buffer.g1Alt1() and 1) != 0
+        val z = buffer.g2()
+        val controlKey = buffer.g1Alt1() and 1 != 0
         val x = buffer.g2Alt3()
-        return MoveGameClick(x, y, run)
+        return MoveGameClick(x, z, controlKey)
     }
 }

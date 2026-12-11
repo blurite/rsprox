@@ -15,30 +15,43 @@ internal class HintArrowDecoder : ProxyMessageDecoder<HintArrow> {
         session: Session,
     ): HintArrow {
         val header = buffer.g1()
-        val kind = header and 31
+        val kind = header and KIND_MASK
         val payload =
             when (kind) {
-                0 -> HintArrow.Clear(List(13) { buffer.g1() })
-                1, 10 ->
+                CLEAR -> HintArrow.Clear(List(CLEAR_RESERVED_LENGTH) { buffer.g1() })
+                NPC, PLAYER ->
                     HintArrow.Actor(
-                        buffer.g1(),
-                        buffer.g2(),
-                        buffer.g2(),
-                        List(4) { buffer.g1() },
-                        buffer.g4(),
+                        sprite = buffer.g1(),
+                        index = buffer.g2(),
+                        parameter = buffer.g2(),
+                        reserved = List(ACTOR_RESERVED_LENGTH) { buffer.g1() },
+                        parameter32 = buffer.g4(),
                     )
-                in 2..6 ->
+                in FIRST_TILE_KIND..LAST_TILE_KIND ->
                     HintArrow.Location(
-                        buffer.g1(),
-                        buffer.g1(),
-                        buffer.g2(),
-                        buffer.g2(),
-                        buffer.g1(),
-                        buffer.g2(),
-                        buffer.g4(),
+                        sprite = buffer.g1(),
+                        level = buffer.g1(),
+                        x = buffer.g2(),
+                        z = buffer.g2(),
+                        height = buffer.g1(),
+                        range = buffer.g2(),
+                        parameter32 = buffer.g4(),
                     )
-                else -> HintArrow.Other(buffer.g1(), buffer.g4(), List(8) { buffer.g1() })
+                else -> HintArrow.Other(buffer.g1(), buffer.g4(), List(OTHER_RESERVED_LENGTH) { buffer.g1() })
             }
-        return HintArrow(header ushr 5, kind, payload)
+        return HintArrow(header ushr SLOT_SHIFT, kind, payload)
+    }
+
+    private companion object {
+        const val KIND_MASK = 0x1F
+        const val SLOT_SHIFT = 5
+        const val CLEAR = 0
+        const val NPC = 1
+        const val PLAYER = 10
+        const val FIRST_TILE_KIND = 2
+        const val LAST_TILE_KIND = 6
+        const val CLEAR_RESERVED_LENGTH = 13
+        const val ACTOR_RESERVED_LENGTH = 4
+        const val OTHER_RESERVED_LENGTH = 8
     }
 }

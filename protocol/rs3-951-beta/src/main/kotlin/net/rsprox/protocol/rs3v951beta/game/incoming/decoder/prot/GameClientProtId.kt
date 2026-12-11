@@ -1,6 +1,7 @@
 package net.rsprox.protocol.rs3v951beta.game.incoming.decoder.prot
 
 // Verified 951 senders; UNNAMED_OPCODE entries retain descriptor metadata only.
+// AUTO_SETUP_RESULT, DIRECTX_FAILURE and MAP_BUILD_STUCK use historical descriptor names.
 internal object GameClientProtId {
     const val FRIEND_SETNOTES: Int = 0
     const val RESUME_P_NAMEDIALOG: Int = 1
@@ -44,7 +45,7 @@ internal object GameClientProtId {
     const val EVENT_MOUSE_CLICK: Int = 39
     const val OPLOC3: Int = 40
     const val GAMELOGEVENT: Int = 41
-    const val UNNAMED_OPCODE_42: Int = 42
+    const val MAP_BUILD_STUCK: Int = 42
     const val ABORT_P_DIALOG: Int = 43
     const val FRIENDLIST_DEL: Int = 44
     const val IF_CRMVIEW_OP: Int = 45
@@ -56,13 +57,13 @@ internal object GameClientProtId {
     const val OPPLAYER2: Int = 51
     const val CREATE_ACCOUNT: Int = 52
     const val OPPLAYER9: Int = 53
-    const val UNNAMED_BATCH_80: Int = 54
+    const val PLUGIN_LIST: Int = 54
     const val OPPLAYER4: Int = 55
     const val RESUME_P_COUNTDIALOG: Int = 56
-    const val MIDI_SONG_STOP: Int = 57
+    const val SOUND_SONGEND: Int = 57
     const val CHANGE_EMAIL_ADDRESS: Int = 58
     const val MESSAGE_QUICKCHAT_PUBLIC: Int = 59
-    const val UNNAMED_EVENT_92: Int = 60
+    const val PLUGIN_EVENT: Int = 60
     const val ADD_NEW_EMAIL_ADDRESS: Int = 61
     const val RESUME_P_LONGDIALOG: Int = 62
     const val IF_BUTTON1_V2: Int = 63
@@ -74,7 +75,7 @@ internal object GameClientProtId {
     const val UNNAMED_OPCODE_69: Int = 69
     const val CLAN_JOINCHAT_LEAVECHAT: Int = 70
     const val IF_BUTTON4_V2: Int = 71
-    const val UNNAMED_OPCODE_72: Int = 72
+    const val DIRECTX_FAILURE: Int = 72
     const val RESUME_P_CLANFORUMQFCDIALOG: Int = 73
     const val BUG_REPORT: Int = 74
     const val IF_BUTTON5_V2: Int = 75
@@ -122,7 +123,7 @@ internal object GameClientProtId {
     const val NO_TIMEOUT: Int = 117
     const val OPPLAYER7: Int = 118
     const val IF_BUTTON7_V2: Int = 119
-    const val UNNAMED_OPCODE_120: Int = 120
+    const val AUTO_SETUP_RESULT: Int = 120
     const val UID_PASSPORT_RESEND_REQUEST: Int = 121
     const val OPPLAYER6: Int = 122
     const val UNNAMED_OPCODE_123: Int = 123
@@ -133,5 +134,5 @@ internal object GameClientProtId {
     const val LOCSELECT_SUBMIT: Int = 128
     const val EVENT_CAMERA_POSITION: Int = 129
     const val CLAN_KICKUSER: Int = 130
-    const val UNNAMED_OPCODE_131: Int = 131
+    const val TELEMETRY_REQUEST_FULL_RESYNC: Int = 131
 }

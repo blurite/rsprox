@@ -3,8 +3,8 @@ package net.rsprox.protocol.rs3v951.game.incoming.decoder.codec.misc.user
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.incoming.model.misc.user.BugReport
-import net.rsprox.protocol.rs3v951.buffer.readNativeString2
 import net.rsprox.protocol.session.Session
 
 internal class BugReportDecoder(
@@ -15,8 +15,8 @@ internal class BugReportDecoder(
         session: Session,
     ): BugReport {
         val reportCategory = buffer.g1Alt2()
-        val details = buffer.readNativeString2()
-        val summary = buffer.readNativeString2()
+        val details = buffer.gStringCp1252(versioned = true)
+        val summary = buffer.gStringCp1252(versioned = true)
         return BugReport(
             reportCategory,
             details,

@@ -35,8 +35,8 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
         buffer: JagByteBuf,
         session: Session,
     ): UpdateZonePartialEnclosed {
-        val zoneZ = buffer.g1().toByte().toInt()
-        val zoneX = buffer.g1Alt3().toByte().toInt()
+        val zoneZ = buffer.g1s()
+        val zoneX = buffer.g1sAlt3()
         val level = buffer.g1()
         val packets =
             buildList {
@@ -44,7 +44,8 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
                     val selector = buffer.g1()
                     val decoder =
                         requireNotNull(decoders[selector]) {
-                            "Invalid revision 951 beta zone selector $selector at byte ${buffer.buffer.readerIndex() - 1}"
+                            "Invalid revision 951 beta zone selector $selector" +
+                                " at byte ${buffer.buffer.readerIndex() - 1}"
                         }
                     add(decoder.decode(buffer, session) as IncomingServerGameMessage)
                 }

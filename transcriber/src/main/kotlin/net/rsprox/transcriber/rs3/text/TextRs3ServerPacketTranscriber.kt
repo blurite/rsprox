@@ -3,10 +3,6 @@ package net.rsprox.transcriber.rs3.text
 import net.rsprox.cache.api.rs3.Rs3Gameval
 import net.rsprox.cache.api.rs3.Rs3VariableDomain
 import net.rsprox.protocol.common.CoordGrid
-import net.rsprox.protocol.game.outgoing.model.misc.client.MinimapToggle
-import net.rsprox.protocol.game.outgoing.model.misc.client.SiteSettings
-import net.rsprox.protocol.game.outgoing.model.misc.player.ChatFilterSettingsPrivateChat
-import net.rsprox.protocol.game.outgoing.model.misc.player.RunClientScript
 import net.rsprox.protocol.game.outgoing.model.unknown.UnknownServerPacket
 import net.rsprox.protocol.rs3.game.outgoing.model.account.CreateAccountReply
 import net.rsprox.protocol.rs3.game.outgoing.model.account.CreateCheckEmailReply
@@ -95,11 +91,13 @@ import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.Js5Reload
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.Logout
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.LogoutFull
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.LogoutTransfer
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.MinimapToggle
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.NoTimeout
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.ResetAnims
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.SendPing
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.SetDrawOrder
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.ShowFaceHere
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.SiteSettings
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.StoreReset
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.StoreServerpermVarcsAck
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.SyncClock
@@ -110,11 +108,13 @@ import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.Unnamed2
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.UpdateRebootTimer
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.UpdateUid192
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.ChatFilterSettings
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.ChatFilterSettingsPrivateChat
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.ClearPlayerSnapshot
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.JcoinsUpdate
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.LastLoginInfo
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.LoyaltyUpdate
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.MessageGame
+import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.RunClientScript
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.SetMapFlag
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.SetMoveAction
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.SetNpcAttackPriority
@@ -155,6 +155,7 @@ import net.rsprox.protocol.rs3.game.outgoing.model.sound.SoundMixbussAdd
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.SoundMixbussSetLevel
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.SoundStop
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.SynthSound
+import net.rsprox.protocol.rs3.game.outgoing.model.sound.VorbisPreloadSoundGroup
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.VorbisPreloadSounds
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.VorbisSound
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.VorbisSoundGroup
@@ -357,11 +358,11 @@ public class TextRs3ServerPacketTranscriber(
     override fun messageQuickchatPrivateServer(message: MessageQuickchatPrivate) {
         if (!includePacket(PropertyFilter.MESSAGE_PRIVATE)) return omit()
         root.string("from", message.sender)
-        message.alternateSender?.let { root.string("alternate", it) }
-        root.int("alternateflag", message.alternateSenderFlag)
+        message.baseName?.let { root.string("basename", it) }
+        root.int("basenameflag", message.baseNameFlag)
         root.int("world", message.messageWorld)
         root.int("counter", message.messageCounter)
-        root.int("playertype", message.playerType)
+        root.int("chatcrown", message.chatCrown)
         root.appendQuickChat(message.phraseId, message.quickChat)
     }
 
@@ -377,19 +378,19 @@ public class TextRs3ServerPacketTranscriber(
         root.string("from", message.sender)
         root.int("world", message.messageWorld)
         root.int("counter", message.messageCounter)
-        root.int("playertype", message.playerType)
+        root.int("chatcrown", message.chatCrown)
         root.appendQuickChat(message.phraseId, message.quickChat)
     }
 
     override fun messageQuickchatFriendchat(message: MessageQuickchatFriendchat) {
         if (!includePacket(PropertyFilter.MESSAGE_FRIENDCHANNEL)) return omit()
         root.string("from", message.sender)
-        message.alternateSender?.let { root.string("alternate", it) }
-        root.int("alternateflag", message.alternateSenderFlag)
+        message.baseName?.let { root.string("basename", it) }
+        root.int("basenameflag", message.baseNameFlag)
         root.string("channel", message.channelName)
         root.int("world", message.messageWorld)
         root.int("counter", message.messageCounter)
-        root.int("playertype", message.playerType)
+        root.int("chatcrown", message.chatCrown)
         root.appendQuickChat(message.phraseId, message.quickChat)
     }
 
@@ -399,7 +400,7 @@ public class TextRs3ServerPacketTranscriber(
         root.int("broadcast", message.broadcast)
         root.int("world", message.messageWorld)
         root.int("counter", message.messageCounter)
-        root.int("playertype", message.playerType)
+        root.int("chatcrown", message.chatCrown)
         root.appendQuickChat(message.phraseId, message.quickChat)
     }
 
@@ -433,8 +434,8 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun chatFilterSettings(message: ChatFilterSettings) {
         if (!includePacket(PropertyFilter.CHAT_FILTER_SETTINGS)) return omit()
-        root.int("filterslot1", message.filterSlot1)
-        root.int("filterslot0", message.filterSlot0)
+        root.int("tradechatfilter", message.tradeChatFilter)
+        root.int("publicchatfilter", message.publicChatFilter)
     }
 
     override fun logoutFull(message: LogoutFull) {
@@ -493,6 +494,11 @@ public class TextRs3ServerPacketTranscriber(
         root.int("delay", message.delay)
         root.int("volume", message.volume)
         root.int("rate", message.rate)
+        root.int("group", message.group)
+    }
+
+    override fun vorbisPreloadSoundGroup(message: VorbisPreloadSoundGroup) {
+        if (!includePacket(PropertyFilter.SYNTH_SOUND)) return omit()
         root.int("group", message.group)
     }
 
@@ -555,7 +561,9 @@ public class TextRs3ServerPacketTranscriber(
         if (!includePacket(PropertyFilter.SYNTH_SOUND)) return omit()
     }
 
-    private fun hex(bytes: ByteArray): String = bytes.joinToString(" ") { "%02x".format(it) }
+    private fun hex(bytes: ByteArray): String {
+        return bytes.joinToString(" ") { "%02x".format(it) }
+    }
 
     private companion object {
         private val KG_NUMBER_FORMAT: NumberFormat = DecimalFormat("###,###,###kg")
@@ -621,11 +629,11 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifOpenSubActivePlayer(message: IfOpenSubActivePlayer) {
         if (!includePacket(PropertyFilter.IF_OPENSUB)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.destinationCombinedId)
         root.int("playerindex", message.playerIndex)
-        root.scriptVarType("id", ScriptVarType.INTERFACE, message.childId)
+        root.scriptVarType("id", ScriptVarType.INTERFACE, message.interfaceId)
         root.ifType(message.layer)
-        root.xteas(message.legacyWord0, message.legacyWord1, message.legacyWord2, message.legacyWord3)
+        root.xteas(message.xtea0, message.xtea1, message.xtea2, message.xtea3)
         if (message.reserved.isNotEmpty()) {
             root.filteredAny("reserved", message.reserved, List(message.reserved.size) { 0 })
         }
@@ -633,11 +641,11 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifOpenSubActiveNpc(message: IfOpenSubActiveNpc) {
         if (!includePacket(PropertyFilter.IF_OPENSUB)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.destinationCombinedId)
         root.int("npcindex", message.npcIndex)
-        root.scriptVarType("id", ScriptVarType.INTERFACE, message.childId)
+        root.scriptVarType("id", ScriptVarType.INTERFACE, message.interfaceId)
         root.ifType(message.layer)
-        root.xteas(message.legacyWord0, message.legacyWord1, message.legacyWord2, message.legacyWord3)
+        root.xteas(message.xtea0, message.xtea1, message.xtea2, message.xtea3)
         if (message.reserved.isNotEmpty()) {
             root.filteredAny("reserved", message.reserved, List(message.reserved.size) { 0 })
         }
@@ -649,7 +657,7 @@ public class TextRs3ServerPacketTranscriber(
         root.filteredScriptVarType("previousid", ScriptVarType.INTERFACE, existing, -1)
         root.scriptVarType("id", ScriptVarType.INTERFACE, message.interfaceId)
         message.unused?.let { root.filteredInt("unused", it, 128) }
-        root.xteas(message.legacyWord0, message.legacyWord1, message.legacyWord2, message.legacyWord3)
+        root.xteas(message.xtea0, message.xtea1, message.xtea2, message.xtea3)
         if (message.reserved.isNotEmpty()) {
             root.filteredAny("reserved", message.reserved, List(message.reserved.size) { 0 })
         }
@@ -657,10 +665,10 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifOpenSub(message: IfOpenSub) {
         if (!includePacket(PropertyFilter.IF_OPENSUB)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.destinationCombinedId)
         root.scriptVarType("id", ScriptVarType.INTERFACE, message.childId)
         root.ifType(message.layer)
-        root.xteas(message.legacyWord0, message.legacyWord1, message.legacyWord2, message.legacyWord3)
+        root.xteas(message.xtea0, message.xtea1, message.xtea2, message.xtea3)
         if (message.reserved.isNotEmpty()) {
             root.filteredAny("reserved", message.reserved, List(message.reserved.size) { 0 })
         }
@@ -668,8 +676,8 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifCloseSub(message: IfCloseSub) {
         if (!includePacket(PropertyFilter.IF_CLOSESUB)) return omit()
-        root.component("com", message.parentComponentHash)
-        val interfaceId = sessionState.getOpenInterface(message.parentComponentHash)
+        root.component("com", message.combinedId)
+        val interfaceId = sessionState.getOpenInterface(message.combinedId)
         if (interfaceId != null) {
             root.scriptVarType("id", ScriptVarType.INTERFACE, interfaceId)
         }
@@ -677,7 +685,7 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifSetHide(message: IfSetHide) {
         if (!includePacket(PropertyFilter.IF_SETHIDE)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.boolean("hide", message.hidden)
     }
 
@@ -685,7 +693,7 @@ public class TextRs3ServerPacketTranscriber(
         if (!includePacket(PropertyFilter.MESSAGE_PUBLIC_SERVER)) return omit()
         root.int("playerindex", message.playerIndex)
         root.int("coloureffectandquickflag", message.colourEffectAndQuickFlag)
-        root.int("playertype", message.playerType)
+        root.int("chatcrown", message.chatCrown)
         message.message?.let { root.string("message", it) }
         message.quickChat?.let { root.appendQuickChat(checkNotNull(message.phraseId), it) }
     }
@@ -699,9 +707,9 @@ public class TextRs3ServerPacketTranscriber(
     override fun playerGroupDelta(message: PlayerGroupDelta) {
         if (!includePacket(PropertyFilter.GROUP)) return omit()
         root.long("discardedkey", message.discardedKey)
+        message.unrecognizedRecordType?.let { root.int("unrecognizedrecordtype", it) }
         root.int("revision", message.revision)
         root.appendPlayerGroupRecords(message.records)
-        root.int("terminator", message.terminator)
     }
 
     override fun playerGroupVarps(message: PlayerGroupVarps) {
@@ -719,12 +727,12 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun messagePrivate(message: MessagePrivate) {
         if (!includePacket(PropertyFilter.MESSAGE_PRIVATE)) return omit()
-        root.int("alternatesenderflag", message.alternateSenderFlag)
+        root.int("basenameflag", message.baseNameFlag)
         root.string("from", message.sender)
-        message.alternateSender?.let { root.string("alternatesender", it) }
+        message.baseName?.let { root.string("basename", it) }
         root.int("world", message.messageWorld)
         root.int("mescount", message.messageCounter)
-        root.int("chatcrown", message.playerType)
+        root.int("chatcrown", message.chatCrown)
         root.string("message", message.message)
     }
 
@@ -734,19 +742,19 @@ public class TextRs3ServerPacketTranscriber(
         root.string("name", message.sender)
         root.int("world", message.messageWorld)
         root.int("mescount", message.messageCounter)
-        root.int("chatcrown", message.playerType)
+        root.int("chatcrown", message.chatCrown)
         root.string("message", message.message)
     }
 
     override fun messageFriendchannel(message: MessageFriendchannel) {
         if (!includePacket(PropertyFilter.MESSAGE_FRIENDCHANNEL)) return omit()
-        root.int("alternatesenderflag", message.alternateSenderFlag)
+        root.int("basenameflag", message.baseNameFlag)
         root.string("name", message.sender)
-        message.alternateSender?.let { root.string("alternatesender", it) }
+        message.baseName?.let { root.string("basename", it) }
         root.string("channelname", message.channelName)
         root.int("world", message.messageWorld)
         root.int("mescount", message.messageCounter)
-        root.int("chatcrown", message.playerType)
+        root.int("chatcrown", message.chatCrown)
         root.string("message", message.message)
     }
 
@@ -755,7 +763,7 @@ public class TextRs3ServerPacketTranscriber(
         root.string("sender", message.sender)
         root.int("messageworld", message.messageWorld)
         root.int("messagecounter", message.messageCounter)
-        root.int("playertype", message.playerType)
+        root.int("chatcrown", message.chatCrown)
         root.int("broadcast", message.broadcast)
         root.string("message", message.message)
     }
@@ -819,21 +827,21 @@ public class TextRs3ServerPacketTranscriber(
         root.int("channel", message.channel)
         root.int("flags", message.flags)
         message.sender?.let { root.string("sender", it) }
-        message.alternateSender?.let { root.string("alternatesender", it) }
+        message.baseName?.let { root.string("basename", it) }
         root.string("message", message.message)
     }
 
     override fun rebuildNormal(message: RebuildNormal) {
         if (!includePacket(PropertyFilter.REBUILD)) return omit()
         root.sceneBase(message.baseTileX, message.baseTileZ)
-        root.int("basechunkx", message.baseChunkX)
-        root.int("basechunkz", message.baseChunkZ)
+        root.int("centerzonex", message.centerZoneX)
+        root.int("centerzonez", message.centerZoneZ)
         root.int("format", message.format)
         root.int("npccoordbits", message.npcCoordinateBits)
         root.int("worldarea", message.worldAreaId)
         root.scriptVarType("mincoord", ScriptVarType.COORDGRID, message.minimumCoordinate)
         root.scriptVarType("maxcoord", ScriptVarType.COORDGRID, message.maximumCoordinate)
-        root.filteredInt("unused", message.unused, 0xFF80)
+        root.filteredInt("reserved", message.reserved, 0xFF80)
     }
 
     override fun reconnect(message: Reconnect) {
@@ -1504,36 +1512,36 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifSetNpcHead(message: IfSetNpcHead) {
         if (!includePacket(PropertyFilter.IF_SETNPCHEAD)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.scriptVarType("id", ScriptVarType.NPC, message.npcId)
     }
 
     override fun ifSetPlayerHead(message: IfSetPlayerHead) {
         if (!includePacket(PropertyFilter.IF_SETPLAYERHEAD)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
     }
 
     override fun ifSetText(message: IfSetText) {
         if (!includePacket(PropertyFilter.IF_SETTEXT)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.string("text", message.text)
     }
 
     override fun ifSetObject(message: IfSetObject) {
         if (!includePacket(PropertyFilter.IF_SETOBJECT)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.scriptVarType("id", ScriptVarType.OBJ, message.objId)
         root.int("zoomorcount", message.count)
     }
 
     override fun ifOpenSubActiveObj(message: IfOpenSubActiveObj) {
         if (!includePacket(PropertyFilter.IF_OPENSUB)) return omit()
-        root.component("com", message.componentHash)
-        root.scriptVarType("id", ScriptVarType.INTERFACE, message.childId)
+        root.component("com", message.destinationCombinedId)
+        root.scriptVarType("id", ScriptVarType.INTERFACE, message.interfaceId)
         root.scriptVarType("obj", ScriptVarType.OBJ, message.objId)
         root.ifType(message.layer)
         root.int("coordinate", message.coord)
-        root.xteas(message.extra1, message.extra2, message.extra3, message.extra4)
+        root.xteas(message.xtea0, message.xtea1, message.xtea2, message.xtea3)
         if (message.reserved.isNotEmpty()) {
             root.filteredAny("reserved", message.reserved, List(message.reserved.size) { 0 })
         }
@@ -1541,14 +1549,14 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifOpenSubActiveLoc(message: IfOpenSubActiveLoc) {
         if (!includePacket(PropertyFilter.IF_OPENSUB)) return omit()
-        root.component("com", message.componentHash)
-        root.scriptVarType("id", ScriptVarType.INTERFACE, message.childId)
+        root.component("com", message.destinationCombinedId)
+        root.scriptVarType("id", ScriptVarType.INTERFACE, message.interfaceId)
         root.scriptVarType("loc", ScriptVarType.LOC, message.locId)
         root.scriptVarType("shape", ScriptVarType.LOC_SHAPE, message.shape)
         root.int("rotation", message.rotation)
         root.ifType(message.layer)
         root.int("coordinate", message.coord)
-        root.xteas(message.extra1, message.extra2, message.extra3, message.extra4)
+        root.xteas(message.xtea0, message.xtea1, message.xtea2, message.xtea3)
         if (message.reserved.isNotEmpty()) {
             root.filteredAny("reserved", message.reserved, List(message.reserved.size) { 0 })
         }
@@ -1556,43 +1564,43 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifSetModel(message: IfSetModel) {
         if (!includePacket(PropertyFilter.IF_SETMODEL)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.scriptVarType("id", ScriptVarType.MODEL, message.modelId)
     }
 
     override fun ifSetPosition(message: IfSetPosition) {
         if (!includePacket(PropertyFilter.IF_SETPOSITION)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.int("x", message.x)
         root.int("y", message.y)
     }
 
     override fun ifSetAnim(message: IfSetAnim) {
         if (!includePacket(PropertyFilter.IF_SETANIM)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.scriptVarType("id", ScriptVarType.SEQ, message.animId)
     }
 
     override fun ifSetColour(message: IfSetColour) {
         if (!includePacket(PropertyFilter.IF_SETCOLOUR)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.scriptVarType("colour", ScriptVarType.COLOUR, message.packedColor)
     }
 
     override fun ifSetScrollPos(message: IfSetScrollPos) {
         if (!includePacket(PropertyFilter.IF_SETSCROLLPOS)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.int("scrollpos", message.scrollPos)
     }
 
     override fun ifSetPlayerModelSelf(message: IfSetPlayerModelSelf) {
         if (!includePacket(PropertyFilter.IF_SETPLAYERMODEL)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
     }
 
     override fun ifSetTargetParam(message: IfSetTargetParam) {
         if (!includePacket(PropertyFilter.IF_SETEVENTS)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.gameval("targetparam", Rs3Gameval.PARAM, message.targetParam)
         root.int("fromslot", if (message.fromSlot == 65535) -1 else message.fromSlot)
         root.int("toslot", if (message.toSlot == 65535) -1 else message.toSlot)
@@ -1600,7 +1608,7 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifSetEvents(message: IfSetEvents) {
         if (!includePacket(PropertyFilter.IF_SETEVENTS)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.int("start", if (message.fromSlot == 65535) -1 else message.fromSlot)
         root.int("end", if (message.toSlot == 65535) -1 else message.toSlot)
         root.any("events", Rs3InterfaceEvents.list(message.settings).toString())
@@ -1626,8 +1634,8 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun camForceAngle(message: CamForceAngle) {
         if (!includePacket(PropertyFilter.CAM_LOOKAT)) return omit()
-        root.int("angle0", message.angle0)
-        root.int("angle1", message.angle1)
+        root.int("pitch", message.pitch)
+        root.int("yaw", message.yaw)
     }
 
     override fun camMoveTo(message: CamMoveTo) {
@@ -1649,61 +1657,60 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifSetPlayerHeadIgnoreWorn(message: IfSetPlayerHeadIgnoreWorn) {
         if (!includePacket(PropertyFilter.IF_SETPLAYERHEAD)) return omit()
-        root.component("com", message.componentHash)
-        root.int("kitlow", message.kitLow)
-        root.int("kitextra", message.kitExtra)
-        root.int("kithigh", message.kitHigh)
+        root.component("com", message.combinedId)
+        root.int("appearanceid", message.appearanceId)
+        root.int("playerindex", message.playerIndex)
     }
 
     override fun ifSetPlayerHeadOther(message: IfSetPlayerHeadOther) {
         if (!includePacket(PropertyFilter.IF_SETPLAYERHEAD)) return omit()
-        root.component("com", message.componentHash)
-        root.int("appearancehash", message.appearanceHash)
+        root.component("com", message.combinedId)
+        root.int("secondarymodelid", message.secondaryModelId)
         root.int("playerindex", message.playerIndex)
     }
 
     override fun ifSetPlayerModelOther(message: IfSetPlayerModelOther) {
         if (!includePacket(PropertyFilter.IF_SETPLAYERMODEL)) return omit()
-        root.component("com", message.componentHash)
-        root.int("appearancehash", message.appearanceHash)
+        root.component("com", message.combinedId)
+        root.int("secondarymodelid", message.secondaryModelId)
         root.int("playerindex", message.playerIndex)
     }
 
     override fun ifSetAngle(message: IfSetAngle) {
         if (!includePacket(PropertyFilter.IF_SETANGLE)) return omit()
-        root.component("com", message.componentHash)
-        root.int("angle0", message.angle0)
-        root.int("angle1", message.angle1)
+        root.component("com", message.combinedId)
+        root.int("angleX", message.angleX)
+        root.int("angleY", message.angleY)
         root.int("zoom", message.zoom)
     }
 
     override fun ifSetTextAntiMacro(message: IfSetTextAntiMacro) {
         if (!includePacket(PropertyFilter.IF_SETTEXTANTIMACRO)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.boolean("enabled", message.enabled)
     }
 
     override fun ifSetClickMask(message: IfSetClickMask) {
         if (!includePacket(PropertyFilter.IF_SETCLICKMASK)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.boolean("enabled", message.enabled)
     }
 
     override fun ifSetTextFont(message: IfSetTextFont) {
         if (!includePacket(PropertyFilter.IF_SETTEXTFONT)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.scriptVarType("font", ScriptVarType.FONTMETRICS, message.fontId)
     }
 
     override fun ifSetGraphic(message: IfSetGraphic) {
         if (!includePacket(PropertyFilter.IF_SETGRAPHIC)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.scriptVarType("graphic", ScriptVarType.GRAPHIC, message.graphicId)
     }
 
     override fun ifSetRecol(message: IfSetRecol) {
         if (!includePacket(PropertyFilter.IF_SETRECOL)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.int("index", message.index)
         root.int("source", message.source)
         root.int("destination", message.destination)
@@ -1711,7 +1718,7 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifSetRetex(message: IfSetRetex) {
         if (!includePacket(PropertyFilter.IF_SETRETEX)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.int("index", message.index)
         root.scriptVarType("source", ScriptVarType.MATERIAL, message.source)
         root.scriptVarType("destination", ScriptVarType.MATERIAL, message.destination)
@@ -1719,22 +1726,22 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifMoveSub(message: IfMoveSub) {
         if (!includePacket(PropertyFilter.IF_MOVESUB)) return omit()
-        root.component("sourcecom", message.source)
-        root.component("destcom", message.destination)
-        sessionState.getOpenInterface(message.source)?.let {
+        root.component("sourcecom", message.sourceCombinedId)
+        root.component("destcom", message.destinationCombinedId)
+        sessionState.getOpenInterface(message.sourceCombinedId)?.let {
             root.scriptVarType("id", ScriptVarType.INTERFACE, it)
         }
     }
 
     override fun ifSetHttpImage(message: IfSetHttpImage) {
         if (!includePacket(PropertyFilter.IF_SET_HTTP_IMAGE)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.int("imageid", message.imageId)
     }
 
     override fun ifSetObjectLongV2(message: IfSetObjectLongV2) {
         if (!includePacket(PropertyFilter.IF_SETOBJECT)) return omit()
-        root.component("com", message.componentHash)
+        root.component("com", message.combinedId)
         root.scriptVarType("id", ScriptVarType.OBJ, message.objId)
         root.long("zoomorcount", message.quantity)
     }
@@ -1832,9 +1839,9 @@ public class TextRs3ServerPacketTranscriber(
                 group {
                     scriptVarType("id", ScriptVarType.OBJ, obj.id)
                     formattedInt("count", obj.count)
-                    if (obj.vars.isNotEmpty()) {
+                    if (obj.varObjs.isNotEmpty()) {
                         group("VAROBJ") {
-                            for (variable in obj.vars) {
+                            for (variable in obj.varObjs) {
                                 group {
                                     varobj("id", variable.varId)
                                     int("value", variable.value)
@@ -1866,9 +1873,9 @@ public class TextRs3ServerPacketTranscriber(
                     int("slot", obj.slot)
                     scriptVarType("id", ScriptVarType.OBJ, obj.id)
                     formattedInt("count", obj.count)
-                    if (obj.vars.isNotEmpty()) {
+                    if (obj.varObjs.isNotEmpty()) {
                         group("VAROBJ") {
-                            for (variable in obj.vars) {
+                            for (variable in obj.varObjs) {
                                 group {
                                     varobj("id", variable.varId)
                                     int("value", variable.value)
@@ -2002,14 +2009,14 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun ifSetPlayerModelSnapshot(message: IfSetPlayerModelSnapshot) {
         if (!includePacket(PropertyFilter.IF_SETPLAYERMODEL)) return omit()
-        root.component("com", message.componentHash)
-        root.int("snapshotslot", message.snapshotSlot)
+        root.component("com", message.combinedId)
+        root.int("slot", message.slot)
     }
 
     override fun ifSetPlayerHeadSnapshot(message: IfSetPlayerHeadSnapshot) {
         if (!includePacket(PropertyFilter.IF_SETPLAYERHEAD)) return omit()
-        root.component("com", message.componentHash)
-        root.int("snapshotslot", message.snapshotSlot)
+        root.component("com", message.combinedId)
+        root.int("slot", message.slot)
     }
 
     override fun vorbisSound(message: VorbisSound) {
@@ -2037,7 +2044,16 @@ public class TextRs3ServerPacketTranscriber(
                 message.types
             }
         if (retention.enabled) {
-            retention.capture(RetainedClientScript(root.prot, message, types, isRs3 = true))
+            retention.capture(
+                RetainedClientScript(
+                    protocol = root.prot,
+                    id = message.id,
+                    wireTypes = message.types,
+                    arguments = message.values,
+                    inferredTypes = types,
+                    isRs3 = true,
+                ),
+            )
         } else {
             root.appendRs3ClientScriptArguments(types, message.values)
         }
@@ -2169,7 +2185,7 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun clearPlayerSnapshot(message: ClearPlayerSnapshot) {
         if (!includePacket(PropertyFilter.CLEAR_PLAYER_SNAPSHOT)) return omit()
-        root.int("index", message.index)
+        root.int("slot", message.slot)
     }
 
     override fun telemetryGridAddColumn(message: TelemetryGridAddColumn) {
@@ -2252,22 +2268,22 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun setMapFlag(message: SetMapFlag) {
         if (!includePacket(PropertyFilter.SET_MAP_FLAG)) return omit()
-        root.int("id", message.id)
-        root.int("sourcex", message.sourceX)
-        root.int("sourcez", message.sourceZ)
-        root.int("targetx", message.targetX)
-        root.int("targetz", message.targetZ)
-        root.int("type", message.type)
-        root.int("flags", message.flags)
+        root.int("targetId", message.targetId)
+        root.int("destinationlocalx", message.destinationLocalX)
+        root.int("destinationlocalz", message.destinationLocalZ)
+        root.int("targetlocalx", message.targetLocalX)
+        root.int("targetlocalz", message.targetLocalZ)
+        root.int("targetType", message.targetType)
+        root.int("destinationLevel", message.destinationLevel)
     }
 
     override fun locSelectConfigure(message: LocSelectConfigure) {
         if (!includePacket(PropertyFilter.LOC_SELECTION)) return omit()
         root.int("id", message.id)
         root.boolean("enabled", message.enabled)
-        root.int("from", message.from)
-        root.int("count", message.count)
-        root.int("to", message.to)
+        root.int("minimumCoordinate", message.minimumCoordinate)
+        root.int("flags", message.flags)
+        root.int("maximumCoordinate", message.maximumCoordinate)
     }
 
     override fun locAnimSpecific(message: LocAnimSpecific) {
@@ -2287,7 +2303,7 @@ public class TextRs3ServerPacketTranscriber(
         if (!includePacket(PropertyFilter.NPC_ANIM_SPECIFIC)) return omit()
         entities.npc(root, message.npc)
         root.appendSequences(
-            listOf(message.animation0, message.animation1, message.animation2, message.animation3),
+            listOf(message.stationary, message.crawl, message.walk, message.run),
             message.delay,
         )
     }
@@ -2295,7 +2311,7 @@ public class TextRs3ServerPacketTranscriber(
     override fun playerAnimSpecific(message: PlayerAnimSpecific) {
         if (!includePacket(PropertyFilter.ANIM_SPECIFIC)) return omit()
         root.appendSequences(
-            listOf(message.animation0, message.animation1, message.animation2, message.animation3),
+            listOf(message.stationary, message.crawl, message.walk, message.run),
             message.delay,
         )
     }
@@ -2392,11 +2408,11 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun setLocOpOverride(message: SetLocOpOverride) {
         if (!includePacket(PropertyFilter.LOC_SELECTION)) return omit()
-        root.int("overridestart", message.overrideStart)
-        root.int("operation", message.operation)
-        root.string("label", message.label)
+        root.int("paramid", message.paramId)
+        root.int("opIndex", message.opIndex)
+        root.string("op", message.op)
         root.cursor(message.cursor)
-        root.int("overrideend", message.overrideEnd)
+        root.int("paramvalue", message.paramValue)
     }
 
     override fun projAnimSpecific(message: ProjAnimSpecific) {
@@ -2590,8 +2606,8 @@ public class TextRs3ServerPacketTranscriber(
 
     override fun rebuildRegion(message: RebuildRegion) {
         if (!includePacket(PropertyFilter.REBUILD)) return omit()
-        root.int("zonex", message.baseChunkX)
-        root.int("zonez", message.baseChunkZ)
+        root.int("zonex", message.centerZoneX)
+        root.int("zonez", message.centerZoneZ)
         root.int("mode", message.mode)
         root.int("widthinzones", message.rows)
         root.int("lengthinzones", message.columns)
@@ -2607,7 +2623,7 @@ public class TextRs3ServerPacketTranscriber(
             int("regionoriginz", message.regionOriginZ)
             int("format", message.format)
             int("npccoordbits", message.npcCoordinateBits)
-            filteredInt("unused", message.unused, 255)
+            filteredInt("reserved", message.reserved, 255)
         }
     }
 
@@ -2679,6 +2695,7 @@ public class TextRs3ServerPacketTranscriber(
         if (!includePacket(PropertyFilter.CLANCHANNEL)) return omit()
         root.int("clantype", message.channelIndex)
         root.long("clanhash", message.discardedKey)
+        message.unrecognizedRecordType?.let { root.int("unrecognizedrecordtype", it) }
         root.long("updatenum", message.updateNumber)
         // Preserve wire order, not the native application's reverse iteration.
         for (record in message.records) {
@@ -2720,7 +2737,6 @@ public class TextRs3ServerPacketTranscriber(
                     }
             }
         }
-        root.int("terminator", message.terminator)
     }
 
     override fun clanSettingsFull(message: ClanSettingsFull) {
@@ -2772,6 +2788,7 @@ public class TextRs3ServerPacketTranscriber(
         if (!includePacket(PropertyFilter.CLANSETTINGS)) return omit()
         root.int("clantype", message.channelIndex)
         root.long("ownerhash", message.discardedKey)
+        message.unrecognizedRecordType?.let { root.int("unrecognizedrecordtype", it) }
         root.int("updatenum", message.revision)
         root.group("UPDATES") {
             for (record in message.records) {
@@ -2856,7 +2873,6 @@ public class TextRs3ServerPacketTranscriber(
                 }
             }
         }
-        root.int("terminator", message.terminator)
     }
 
     override fun unknownServerOpcode(message: UnknownServerPacket) {

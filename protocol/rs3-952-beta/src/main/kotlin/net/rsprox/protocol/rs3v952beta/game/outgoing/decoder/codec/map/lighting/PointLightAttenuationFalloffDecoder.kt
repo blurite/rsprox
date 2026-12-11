@@ -14,7 +14,7 @@ internal class PointLightAttenuationFalloffDecoder : ProxyMessageDecoder<PointLi
         buffer: JagByteBuf,
         session: Session,
     ): PointLightAttenuationFalloff {
-        val id = buffer.g2().toShort().toInt()
+        val id = buffer.g2s()
         val falloff = buffer.g2Alt3()
         return PointLightAttenuationFalloff(falloff, id)
     }

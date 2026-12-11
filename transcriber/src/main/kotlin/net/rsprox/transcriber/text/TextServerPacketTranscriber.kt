@@ -2317,7 +2317,16 @@ public class TextServerPacketTranscriber(
                 message.types
             }
         if (retention.enabled) {
-            retention.capture(RetainedClientScript(root.prot, message, types, isRs3 = false))
+            retention.capture(
+                RetainedClientScript(
+                    protocol = root.prot,
+                    id = message.id,
+                    wireTypes = message.types,
+                    arguments = message.values,
+                    inferredTypes = types,
+                    isRs3 = false,
+                ),
+            )
         } else {
             root.appendOsrsClientScriptArguments(types, message.values, activeSettings, formatterCollection)
         }

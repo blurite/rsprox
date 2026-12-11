@@ -14,8 +14,8 @@ internal class MoveGameClickDecoder(
         session: Session,
     ): MoveGameClick {
         val x = buffer.g2Alt3()
-        val y = buffer.g2()
-        val run = (buffer.g1Alt2() and 1) != 0
-        return MoveGameClick(x, y, run)
+        val z = buffer.g2()
+        val controlKey = buffer.g1Alt2() and 1 != 0
+        return MoveGameClick(x, z, controlKey)
     }
 }

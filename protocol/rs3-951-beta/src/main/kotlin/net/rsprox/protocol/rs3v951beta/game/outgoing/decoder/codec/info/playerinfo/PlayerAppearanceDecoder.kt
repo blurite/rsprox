@@ -4,9 +4,11 @@ import io.netty.buffer.Unpooled
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprox.cache.api.rs3.Rs3AppearanceDefinitions
+import net.rsprox.protocol.common.g1OrMinusOne
+import net.rsprox.protocol.common.g2OrMinusOne
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.outgoing.model.appearance.AppearanceBody
 import net.rsprox.protocol.rs3.game.outgoing.model.info.playerinfo.extendedinfo.PlayerExtendedInfo
-import net.rsprox.protocol.rs3v951beta.buffer.readNativeString
 import net.rsprox.protocol.rs3v951beta.game.outgoing.decoder.codec.appearance.AppearanceBodyDecoder
 
 /** Native shared appearance grammar plus the player-profile prefix/footer. */
@@ -26,23 +28,23 @@ internal object PlayerAppearanceDecoder {
                 } else {
                     emptyList()
                 }
-            val visibility = buffer.g1().toByte().toInt()
+            val visibility = buffer.g1s()
             val appearance = decodeBody(buffer, definitions)
-            val name = buffer.readNativeString()
+            val name = buffer.gStringCp1252()
             val combat = buffer.g1()
-            val skillLevel = if (flags and 4 != 0) buffer.g2().let { if (it == 65535) -1 else it } else null
+            val skillLevel = if (flags and 4 != 0) buffer.g2OrMinusOne() else null
             val effectiveCombat = if (flags and 4 == 0) buffer.g1() else null
-            val colourParameter = if (flags and 4 == 0) buffer.g1().let { if (it == 255) -1 else it } else null
-            val soundRange = buffer.g1().toByte().toInt()
+            val colourParameter = if (flags and 4 == 0) buffer.g1OrMinusOne() else null
+            val soundRange = buffer.g1s()
             val backgroundSound =
                 if (soundRange != 0) {
                     // Native applies these four IDs as signed shorts; 65535 is the absent sound -1.
                     PlayerExtendedInfo.BackgroundSound(
                         range = soundRange,
-                        stationary = buffer.g2().toShort().toInt(),
-                        crawl = buffer.g2().toShort().toInt(),
-                        walk = buffer.g2().toShort().toInt(),
-                        run = buffer.g2().toShort().toInt(),
+                        stationary = buffer.g2s(),
+                        crawl = buffer.g2s(),
+                        walk = buffer.g2s(),
+                        run = buffer.g2s(),
                         volume = buffer.g1(),
                     )
                 } else {
@@ -77,5 +79,7 @@ internal object PlayerAppearanceDecoder {
     fun decodeBody(
         buffer: JagByteBuf,
         definitions: Rs3AppearanceDefinitions,
-    ): AppearanceBody = AppearanceBodyDecoder.decodeBody(buffer, definitions)
+    ): AppearanceBody {
+        return AppearanceBodyDecoder.decodeBody(buffer, definitions)
+    }
 }

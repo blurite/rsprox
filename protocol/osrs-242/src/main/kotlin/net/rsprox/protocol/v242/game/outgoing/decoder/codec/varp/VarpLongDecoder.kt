@@ -15,11 +15,10 @@ internal class VarpLongDecoder : ProxyMessageDecoder<VarpLong> {
         session: Session,
     ): VarpLong {
         val id = buffer.g2Alt3()
-        val high = buffer.g4Alt3()
-        val low = buffer.g4Alt3()
+        val value = buffer.g8Alt3()
         return VarpLong(
             id,
-            (high.toLong() shl 32) or (low.toLong() and 0xFFFFFFFFL),
+            value,
         )
     }
 }

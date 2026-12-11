@@ -1,9 +1,10 @@
 package net.rsprox.protocol.rs3.game.outgoing.model.interfaces
 
+import net.rsprot.protocol.util.CombinedId
 import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
 
 public class IfSetObject(
-    public val componentHash: Long,
+    public val combinedId: CombinedId,
     public val objId: Int,
     public val count: Int,
 ) : IncomingServerGameMessage {
@@ -13,7 +14,7 @@ public class IfSetObject(
 
         other as IfSetObject
 
-        if (componentHash != other.componentHash) return false
+        if (combinedId != other.combinedId) return false
         if (objId != other.objId) return false
         if (count != other.count) return false
 
@@ -21,13 +22,13 @@ public class IfSetObject(
     }
 
     override fun hashCode(): Int {
-        var result = componentHash.hashCode()
+        var result = combinedId.hashCode()
         result = 31 * result + objId
         result = 31 * result + count
         return result
     }
 
     override fun toString(): String {
-        return "IfSetObject(componentHash=$componentHash, objId=$objId, count=$count)"
+        return "IfSetObject(combinedId=$combinedId, objId=$objId, count=$count)"
     }
 }

@@ -1,18 +1,19 @@
 package net.rsprox.protocol.rs3v951.game.incoming.decoder.prot
 
 // Verified 951 senders; UNNAMED_OPCODE entries retain descriptor metadata only.
+// AUTO_SETUP_RESULT, DIRECTX_FAILURE and MAP_BUILD_STUCK use historical descriptor names.
 internal object GameClientProtId {
     const val OPLOC5: Int = 0
     const val CLICKWORLDMAP: Int = 1
-    const val UNNAMED_OPCODE_2: Int = 2
+    const val AUTO_SETUP_RESULT: Int = 2
     const val IF_BUTTON2_V2: Int = 3
     const val MOVE_MINIMAPCLICK: Int = 4
-    const val UNNAMED_OPCODE_5: Int = 5
+    const val DIRECTX_FAILURE: Int = 5
     const val OPOBJ4_V2: Int = 6
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL: Int = 7
     const val IF_TEXT_CHANGE: Int = 8
     const val ADD_NEW_EMAIL_ADDRESS: Int = 9
-    const val UNNAMED_BATCH_80: Int = 10
+    const val PLUGIN_LIST: Int = 10
     const val FACE_SQUARE: Int = 11
     const val IF_BUTTOND_V2: Int = 12
     const val IF_BUTTONT_V2: Int = 13
@@ -67,7 +68,7 @@ internal object GameClientProtId {
     const val RESUME_P_OBJDIALOG: Int = 62
     const val OPPLAYER8: Int = 63
     const val URL_REQUEST: Int = 64
-    const val UNNAMED_OPCODE_65: Int = 65
+    const val MAP_BUILD_STUCK: Int = 65
     const val OPPLAYERT_V2: Int = 66
     const val UNNAMED_OPCODE_67: Int = 67
     const val MESSAGE_PRIVATE: Int = 68
@@ -113,7 +114,7 @@ internal object GameClientProtId {
     const val OPNPC1: Int = 108
     const val UNNAMED_OPCODE_109: Int = 109
     const val ABORT_P_DIALOG: Int = 110
-    const val MIDI_SONG_STOP: Int = 111
+    const val SOUND_SONGEND: Int = 111
     const val EVENT_MOUSE_MOVE: Int = 112
     const val CLAN_KICKUSER: Int = 113
     const val UNNAMED_OPCODE_114: Int = 114
@@ -125,7 +126,7 @@ internal object GameClientProtId {
     const val OPNPC3: Int = 120
     const val CREATE_ACCOUNT: Int = 121
     const val OPOBJ5_V2: Int = 122
-    const val UNNAMED_OPCODE_123: Int = 123
+    const val TELEMETRY_REQUEST_FULL_RESYNC: Int = 123
     const val WORLDLIST_FETCH: Int = 124
     const val CREATE_CHECK_NAME: Int = 125
     const val CLIENT_CHEAT: Int = 126
@@ -133,5 +134,5 @@ internal object GameClientProtId {
     const val IF_VALUE_CHANGE_32: Int = 128
     const val MAP_BUILD_COMPLETE: Int = 129
     const val IF_BUTTON7_V2: Int = 130
-    const val UNNAMED_EVENT_92: Int = 131
+    const val PLUGIN_EVENT: Int = 131
 }

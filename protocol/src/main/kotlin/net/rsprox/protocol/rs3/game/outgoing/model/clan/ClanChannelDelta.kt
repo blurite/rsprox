@@ -7,7 +7,7 @@ public data class ClanChannelDelta(
     public val discardedKey: Long,
     public val updateNumber: Long,
     public val records: List<Record>,
-    public val terminator: Int,
+    public val unrecognizedRecordType: Int? = null,
 ) : IncomingServerGameMessage {
     /** Wire order is retained; the native client applies successful channel records in reverse order. */
     public sealed interface Record

@@ -2,11 +2,13 @@ package net.rsprox.protocol.rs3v951.game.incoming.decoder.codec.account
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
+import net.rsprot.protocol.metadata.Consistent
 import net.rsprox.protocol.ProxyMessageDecoder
+import net.rsprox.protocol.rs3.buffer.gStringCp1252
 import net.rsprox.protocol.rs3.game.incoming.model.account.SendEmailValidationCode
-import net.rsprox.protocol.rs3v951.buffer.readNativeString
 import net.rsprox.protocol.session.Session
 
+@Consistent
 internal class SendEmailValidationCodeDecoder(
     override val prot: ClientProt,
 ) : ProxyMessageDecoder<SendEmailValidationCode> {
@@ -14,7 +16,7 @@ internal class SendEmailValidationCodeDecoder(
         buffer: JagByteBuf,
         session: Session,
     ): SendEmailValidationCode {
-        val code = buffer.readNativeString()
+        val code = buffer.gStringCp1252()
         return SendEmailValidationCode(
             code,
         )
