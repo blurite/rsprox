@@ -1,0 +1,20 @@
+package net.rsprox.protocol.v227.game.outgoing.encoder.codec.misc.player
+
+import net.rsprot.buffer.JagByteBuf
+import net.rsprox.protocol.MessageEncoder
+import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateStatV2
+import net.rsprox.protocol.v227.game.outgoing.decoder.prot.GameServerProt
+
+internal class UpdateStatV2Encoder : MessageEncoder<GameServerProt, UpdateStatV2> {
+    override val prot: GameServerProt = GameServerProt.UPDATE_STAT_V2
+
+    override fun encode(
+        buffer: JagByteBuf,
+        message: UpdateStatV2,
+    ) {
+        buffer.p4(message.experience)
+        buffer.p1(message.invisibleBoostedLevel)
+        buffer.p1(message.currentLevel)
+        buffer.p1(message.stat)
+    }
+}

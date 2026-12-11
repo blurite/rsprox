@@ -1,0 +1,19 @@
+package net.rsprox.protocol.v230.game.outgoing.encoder.codec.interfaces
+
+import net.rsprot.buffer.JagByteBuf
+import net.rsprox.protocol.MessageEncoder
+import net.rsprox.protocol.game.outgoing.model.interfaces.IfSetPosition
+import net.rsprox.protocol.v230.game.outgoing.decoder.prot.GameServerProt
+
+internal class IfSetPositionEncoder : MessageEncoder<GameServerProt, IfSetPosition> {
+    override val prot: GameServerProt = GameServerProt.IF_SETPOSITION
+
+    override fun encode(
+        buffer: JagByteBuf,
+        message: IfSetPosition,
+    ) {
+        buffer.p4Alt2(message.combinedId.combinedId)
+        buffer.p2Alt3(message.x)
+        buffer.p2(message.y)
+    }
+}
