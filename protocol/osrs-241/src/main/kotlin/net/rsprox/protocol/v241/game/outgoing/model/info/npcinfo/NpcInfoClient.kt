@@ -664,7 +664,7 @@ internal class NpcInfoClient(
     ) {
         val flag = buffer.g1Alt3()
         if (flag and 0x1 != 0) {
-            blocks += BodyCustomisationExtendedInfo(ResetCustomisation)
+            blocks += HeadCustomisationExtendedInfo(ResetCustomisation)
             return
         }
         val models =
