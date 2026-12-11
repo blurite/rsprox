@@ -152,6 +152,7 @@ import net.rsprox.protocol.rs3.game.outgoing.model.sound.SoundMixbussAdd
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.SoundMixbussSetLevel
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.SoundStop
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.SynthSound
+import net.rsprox.protocol.rs3.game.outgoing.model.sound.VorbisPreloadSoundGroup
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.VorbisPreloadSounds
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.VorbisSound
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.VorbisSoundGroup
@@ -277,6 +278,8 @@ public interface Rs3ServerPacketTranscriber {
     public fun vorbisSoundGroupStart(message: VorbisSoundGroupStart)
 
     public fun soundMixbussAdd(message: SoundMixbussAdd)
+
+    public fun vorbisPreloadSoundGroup(message: VorbisPreloadSoundGroup)
 
     public fun vorbisPreloadSounds(message: VorbisPreloadSounds)
 

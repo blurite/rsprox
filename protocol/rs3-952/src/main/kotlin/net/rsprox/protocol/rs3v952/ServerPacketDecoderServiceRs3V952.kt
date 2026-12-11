@@ -21,15 +21,11 @@ public class ServerPacketDecoderServiceRs3V952(
         payload: JagByteBuf,
         session: Session,
     ): IncomingMessage {
-        val inactiveReason =
-            when (opcode) {
-                GameServerProt.CUTSCENE.opcode ->
-                    "Inactive native 952 handler: no payload fields are read; no format is claimed"
-                GameServerProt.VORBIS_PRELOAD_SOUND_GROUP.opcode ->
-                    "Inactive native 952 handler: cursor skips two bytes without reading a value"
-                else -> null
-            }
-        if (inactiveReason != null) throw UnsupportedOperationException(inactiveReason)
+        if (opcode == GameServerProt.CUTSCENE.opcode) {
+            throw UnsupportedOperationException(
+                "Inactive native 952 handler: no payload fields are read; no format is claimed",
+            )
+        }
         val decoder = repository.getDecoder(opcode)
         val message = decoder.decode(payload, session)
         require(payload.readableBytes() == 0) {

@@ -158,6 +158,7 @@ import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.sound.SoundMixbus
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.sound.SoundMixbussSetLevelDecoder
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.sound.SoundStopDecoder
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.sound.SynthSoundDecoder
+import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.sound.VorbisPreloadSoundGroupDecoder
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.sound.VorbisPreloadSoundsDecoder
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.sound.VorbisSoundDecoder
 import net.rsprox.protocol.rs3v950.game.outgoing.decoder.codec.sound.VorbisSoundGroupDecoder
@@ -417,6 +418,7 @@ internal object ServerMessageDecoderRepository {
                 bind(VorbisSoundGroupStopDecoder())
                 bind(VorbisSoundGroupStartDecoder())
                 bind(SoundMixbussAddDecoder())
+                bind(VorbisPreloadSoundGroupDecoder())
                 bind(VorbisPreloadSoundsDecoder())
                 bind(VorbisSoundGroupDecoder())
                 bind(VorbisSpeechSoundDecoder())

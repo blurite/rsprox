@@ -411,6 +411,7 @@ public class Rs3TranscriberPlugin(
             "VORBIS_SOUND_GROUP_STOP" -> pass(message, Rs3Transcriber::vorbisSoundGroupStop)
             "VORBIS_SOUND_GROUP_START" -> pass(message, Rs3Transcriber::vorbisSoundGroupStart)
             "SOUND_MIXBUSS_ADD" -> pass(message, Rs3Transcriber::soundMixbussAdd)
+            "VORBIS_PRELOAD_SOUND_GROUP" -> pass(message, Rs3Transcriber::vorbisPreloadSoundGroup)
             "VORBIS_PRELOAD_SOUNDS" -> pass(message, Rs3Transcriber::vorbisPreloadSounds)
             "VORBIS_SOUND_GROUP" -> pass(message, Rs3Transcriber::vorbisSoundGroup)
             "VORBIS_SPEECH_SOUND" -> pass(message, Rs3Transcriber::vorbisSpeechSound)

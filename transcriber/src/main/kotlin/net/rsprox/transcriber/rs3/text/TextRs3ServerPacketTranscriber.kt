@@ -155,6 +155,7 @@ import net.rsprox.protocol.rs3.game.outgoing.model.sound.SoundMixbussAdd
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.SoundMixbussSetLevel
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.SoundStop
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.SynthSound
+import net.rsprox.protocol.rs3.game.outgoing.model.sound.VorbisPreloadSoundGroup
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.VorbisPreloadSounds
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.VorbisSound
 import net.rsprox.protocol.rs3.game.outgoing.model.sound.VorbisSoundGroup
@@ -493,6 +494,11 @@ public class TextRs3ServerPacketTranscriber(
         root.int("delay", message.delay)
         root.int("volume", message.volume)
         root.int("rate", message.rate)
+        root.int("group", message.group)
+    }
+
+    override fun vorbisPreloadSoundGroup(message: VorbisPreloadSoundGroup) {
+        if (!includePacket(PropertyFilter.SYNTH_SOUND)) return omit()
         root.int("group", message.group)
     }
 
