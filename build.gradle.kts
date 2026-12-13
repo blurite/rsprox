@@ -208,6 +208,13 @@ tasks.create<JavaExec>("transcribe") {
     mainClass.set("net.rsprox.proxy.cli.TranscribeCommandKt")
 }
 
+tasks.create<JavaExec>("scrub") {
+    environment("APP_VERSION", project.version)
+    group = "run"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("net.rsprox.proxy.cli.ScrubRecordingCommandKt")
+}
+
 tasks.create<JavaExec>("index") {
     environment("APP_VERSION", project.version)
     group = "run"
