@@ -17,7 +17,7 @@ internal fun PlayerUpdateType.extensions(): List<ExtendedInfo> {
     }
 }
 
-internal fun OldSchoolAliases.playerInfo(
+internal fun RecordingAliases.playerInfo(
     info: PlayerInfoV2,
     localPlayerIndex: Int,
 ): PlayerInfoV2 {
@@ -43,7 +43,7 @@ internal fun OldSchoolAliases.playerInfo(
     return info.copy(updates = updates)
 }
 
-private fun OldSchoolAliases.scrubPlayerExtension(
+private fun RecordingAliases.scrubPlayerExtension(
     block: ExtendedInfo,
     local: Boolean,
 ): ExtendedInfo {
@@ -51,7 +51,7 @@ private fun OldSchoolAliases.scrubPlayerExtension(
         is AppearanceExtendedInfo -> {
             val name =
                 if (local) {
-                    OldSchoolAliases.LOCAL_PLAYER_NAME
+                    RecordingAliases.LOCAL_PLAYER_NAME
                 } else {
                     player(block.name)
                 }
@@ -64,7 +64,7 @@ private fun OldSchoolAliases.scrubPlayerExtension(
     }
 }
 
-internal fun OldSchoolAliases.scrubSay(block: SayExtendedInfo): SayExtendedInfo {
+internal fun RecordingAliases.scrubSay(block: SayExtendedInfo): SayExtendedInfo {
     return SayExtendedInfo(playerMentions(block.text))
 }
 

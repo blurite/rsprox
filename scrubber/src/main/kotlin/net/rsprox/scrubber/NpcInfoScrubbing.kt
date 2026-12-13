@@ -5,7 +5,7 @@ import net.rsprox.protocol.game.outgoing.model.info.npcinfo.NpcUpdateType
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.ExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.SayExtendedInfo
 
-internal fun OldSchoolAliases.npcInfo(info: NpcInfo): NpcInfo {
+internal fun RecordingAliases.npcInfo(info: NpcInfo): NpcInfo {
     val updates =
         info.updates.mapValues { (_, update) ->
             when (update) {
@@ -19,7 +19,7 @@ internal fun OldSchoolAliases.npcInfo(info: NpcInfo): NpcInfo {
     return info.copy(updates = updates)
 }
 
-private fun OldSchoolAliases.scrubNpcSpeech(blocks: List<ExtendedInfo>): List<ExtendedInfo> {
+private fun RecordingAliases.scrubNpcSpeech(blocks: List<ExtendedInfo>): List<ExtendedInfo> {
     if (blocks.none { block -> block is SayExtendedInfo }) {
         return blocks
     }

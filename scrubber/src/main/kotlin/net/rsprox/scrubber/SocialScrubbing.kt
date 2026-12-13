@@ -10,7 +10,7 @@ import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPostV2
 import net.rsprox.protocol.game.outgoing.model.social.UpdateFriendList
 import net.rsprox.protocol.game.outgoing.model.social.UpdateIgnoreList
 
-internal fun OldSchoolAliases.friendList(message: UpdateFriendList): UpdateFriendList {
+internal fun RecordingAliases.friendList(message: UpdateFriendList): UpdateFriendList {
     val friends =
         message.friends.map { friend ->
             val name = player(friend.name)
@@ -45,7 +45,7 @@ internal fun OldSchoolAliases.friendList(message: UpdateFriendList): UpdateFrien
     return UpdateFriendList(friends)
 }
 
-internal fun OldSchoolAliases.ignoreList(message: UpdateIgnoreList): UpdateIgnoreList {
+internal fun RecordingAliases.ignoreList(message: UpdateIgnoreList): UpdateIgnoreList {
     val ignores =
         message.ignores.map { entry ->
             val name = player(entry.name)
@@ -64,7 +64,7 @@ internal fun OldSchoolAliases.ignoreList(message: UpdateIgnoreList): UpdateIgnor
     return UpdateIgnoreList(ignores)
 }
 
-internal fun OldSchoolAliases.friendChatFull(message: UpdateFriendChatChannelFull): UpdateFriendChatChannelFull {
+internal fun RecordingAliases.friendChatFull(message: UpdateFriendChatChannelFull): UpdateFriendChatChannelFull {
     val update = message.updateType as? UpdateFriendChatChannelFull.JoinUpdate ?: return message
     return UpdateFriendChatChannelFull(
         UpdateFriendChatChannelFull.JoinUpdate(
@@ -76,7 +76,7 @@ internal fun OldSchoolAliases.friendChatFull(message: UpdateFriendChatChannelFul
     )
 }
 
-internal fun OldSchoolAliases.friendChatFull(message: UpdateFriendChatChannelFullV2): UpdateFriendChatChannelFullV2 {
+internal fun RecordingAliases.friendChatFull(message: UpdateFriendChatChannelFullV2): UpdateFriendChatChannelFullV2 {
     val update = message.updateType as? UpdateFriendChatChannelFullV2.JoinUpdate ?: return message
     return UpdateFriendChatChannelFullV2(
         UpdateFriendChatChannelFullV2.JoinUpdate(
@@ -88,13 +88,13 @@ internal fun OldSchoolAliases.friendChatFull(message: UpdateFriendChatChannelFul
     )
 }
 
-private fun OldSchoolAliases.friendChatEntries(update: FriendChatChannelFullJoinUpdate): List<FriendChatEntry> {
+private fun RecordingAliases.friendChatEntries(update: FriendChatChannelFullJoinUpdate): List<FriendChatEntry> {
     return update.entries.map { entry ->
         FriendChatEntry(player(entry.name), entry.worldId, entry.rank, entry.worldName)
     }
 }
 
-internal fun OldSchoolAliases.friendChatSingleUser(
+internal fun RecordingAliases.friendChatSingleUser(
     message: UpdateFriendChatChannelSingleUser,
 ): UpdateFriendChatChannelSingleUser {
     return UpdateFriendChatChannelSingleUser(
@@ -114,7 +114,7 @@ internal fun OldSchoolAliases.friendChatSingleUser(
     )
 }
 
-internal fun OldSchoolAliases.tradingPost(message: UpdateTradingPost): UpdateTradingPost {
+internal fun RecordingAliases.tradingPost(message: UpdateTradingPost): UpdateTradingPost {
     val update = message.updateType as? UpdateTradingPost.SetTradingPostOfferList ?: return message
     val offers =
         update.offers.map { offer ->
@@ -132,7 +132,7 @@ internal fun OldSchoolAliases.tradingPost(message: UpdateTradingPost): UpdateTra
     )
 }
 
-internal fun OldSchoolAliases.tradingPost(message: UpdateTradingPostV2): UpdateTradingPostV2 {
+internal fun RecordingAliases.tradingPost(message: UpdateTradingPostV2): UpdateTradingPostV2 {
     val update = message.update ?: return message
     val offers =
         update.offers.map { offer ->

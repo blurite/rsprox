@@ -16,7 +16,7 @@ import net.rsprox.protocol.game.outgoing.model.clan.ClanSettingsDelta.ClanSettin
 import net.rsprox.protocol.game.outgoing.model.clan.ClanSettingsDelta.ClanSettingsDeltaUpdate
 import net.rsprox.protocol.game.outgoing.model.clan.ClanSettingsFull
 
-internal fun OldSchoolAliases.clanChannelFull(message: ClanChannelFull): ClanChannelFull {
+internal fun RecordingAliases.clanChannelFull(message: ClanChannelFull): ClanChannelFull {
     val update = message.update as? ClanChannelFull.ClanChannelFullJoinUpdate ?: return message
     val members =
         update.members.map { member ->
@@ -43,7 +43,7 @@ internal fun OldSchoolAliases.clanChannelFull(message: ClanChannelFull): ClanCha
     )
 }
 
-internal fun OldSchoolAliases.clanChannelDelta(message: ClanChannelDelta): ClanChannelDelta {
+internal fun RecordingAliases.clanChannelDelta(message: ClanChannelDelta): ClanChannelDelta {
     return ClanChannelDelta(
         message.clanType,
         clanId(message.clanHash),
@@ -52,7 +52,7 @@ internal fun OldSchoolAliases.clanChannelDelta(message: ClanChannelDelta): ClanC
     )
 }
 
-private fun OldSchoolAliases.clanChannelEvent(event: ClanChannelDeltaEvent): ClanChannelDeltaEvent {
+private fun RecordingAliases.clanChannelEvent(event: ClanChannelDeltaEvent): ClanChannelDeltaEvent {
     return when (event) {
         is ClanChannelDeltaAddUserEvent -> {
             ClanChannelDeltaAddUserEvent(player(event.name), event.world, event.rank)
@@ -85,7 +85,7 @@ private fun OldSchoolAliases.clanChannelEvent(event: ClanChannelDeltaEvent): Cla
     }
 }
 
-internal fun OldSchoolAliases.clanSettingsFull(message: ClanSettingsFull): ClanSettingsFull {
+internal fun RecordingAliases.clanSettingsFull(message: ClanSettingsFull): ClanSettingsFull {
     val update = message.update as? ClanSettingsFull.ClanSettingsFullJoinUpdate ?: return message
     return ClanSettingsFull(
         message.clanType,
@@ -120,7 +120,7 @@ internal fun OldSchoolAliases.clanSettingsFull(message: ClanSettingsFull): ClanS
     )
 }
 
-private fun OldSchoolAliases.clanMember(
+private fun RecordingAliases.clanMember(
     member: ClanSettingsFull.AffinedClanMember,
 ): ClanSettingsFull.AffinedClanMember {
     val name = member.name?.let(::player)
@@ -145,7 +145,7 @@ private fun OldSchoolAliases.clanMember(
     }
 }
 
-internal fun OldSchoolAliases.clanSettingsDelta(message: ClanSettingsDelta): ClanSettingsDelta {
+internal fun RecordingAliases.clanSettingsDelta(message: ClanSettingsDelta): ClanSettingsDelta {
     return ClanSettingsDelta(
         message.clanType,
         clanId(message.owner),
@@ -154,7 +154,7 @@ internal fun OldSchoolAliases.clanSettingsDelta(message: ClanSettingsDelta): Cla
     )
 }
 
-private fun OldSchoolAliases.clanSettingsUpdate(update: ClanSettingsDeltaUpdate): ClanSettingsDeltaUpdate {
+private fun RecordingAliases.clanSettingsUpdate(update: ClanSettingsDeltaUpdate): ClanSettingsDeltaUpdate {
     return when (update) {
         is ClanSettingsDeltaAddBannedUpdate -> {
             ClanSettingsDeltaAddBannedUpdate(

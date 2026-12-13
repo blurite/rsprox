@@ -2,7 +2,7 @@ package net.rsprox.scrubber
 
 private val textToken =
     Regex(
-        "</?(?:col|shad|str|u)(?:=[^<>]*)?>|<(?:img=[0-9]+|lt|gt|br)>|[\\p{L}\\p{M}\\p{N}]+",
+        "<[^<>]*>|[\\p{L}\\p{M}\\p{N}]+|[^\\p{L}\\p{M}\\p{N}\\s<>_-]",
         RegexOption.IGNORE_CASE,
     )
 

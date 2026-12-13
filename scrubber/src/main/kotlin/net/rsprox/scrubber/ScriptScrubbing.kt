@@ -2,7 +2,7 @@ package net.rsprox.scrubber
 
 import net.rsprox.protocol.game.outgoing.model.misc.player.RunClientScript
 
-internal fun OldSchoolAliases.scriptArguments(message: RunClientScript): RunClientScript {
+internal fun RecordingAliases.scriptArguments(message: RunClientScript): RunClientScript {
     val values =
         message.values.map { argument ->
             when (argument) {

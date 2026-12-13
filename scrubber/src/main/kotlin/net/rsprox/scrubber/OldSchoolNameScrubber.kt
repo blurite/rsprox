@@ -28,6 +28,7 @@ import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChanne
 import net.rsprox.protocol.game.outgoing.model.friendchat.UpdateFriendChatChannelSingleUser
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.NpcInfo
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfoV2
+import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.AppearanceExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.interfaces.IfSetText
 import net.rsprox.protocol.game.outgoing.model.misc.player.MessageGame
 import net.rsprox.protocol.game.outgoing.model.misc.player.RunClientScript
@@ -47,7 +48,7 @@ import net.rsprox.protocol.game.incoming.model.messaging.MessagePrivate as Clien
  */
 public class OldSchoolNameScrubber private constructor(
     private val localPlayerIndex: Int,
-    private val aliases: OldSchoolAliases,
+    private val aliases: RecordingAliases,
 ) {
     public fun scrubClient(message: IncomingGameMessage): IncomingGameMessage {
         return with(aliases) {
@@ -202,9 +203,27 @@ public class OldSchoolNameScrubber private constructor(
             require(localPlayerIndex in 0..2047) {
                 "Invalid Old School local player index"
             }
-            val aliases = OldSchoolAliases()
+            val aliases = RecordingAliases()
             val scrubber = OldSchoolNameScrubber(localPlayerIndex, aliases)
-            aliases.collect(localPlayerIndex, packets, knownPlayerNames, scrubber::collectNames)
+            for (packet in packets) {
+                if (packet is PlayerInfoV2) {
+                    for ((index, update) in packet.updates) {
+                        for (block in update.extensions()) {
+                            if (block is AppearanceExtendedInfo) {
+                                aliases.observePlayer(index, block.name, localPlayerIndex)
+                            }
+                        }
+                    }
+                } else {
+                    scrubber.collectNames(packet)
+                }
+            }
+            for (name in knownPlayerNames) {
+                if (name.isNotBlank()) {
+                    aliases.player(name)
+                }
+            }
+            aliases.finishCollecting()
             return scrubber
         }
     }
