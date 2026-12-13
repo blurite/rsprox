@@ -2,12 +2,14 @@ package net.rsprox.protocol.rs3v950beta.game.outgoing.decoder.prot
 
 import net.rsprot.protocol.ClientProt
 import net.rsprot.protocol.Prot
+import net.rsprot.protocol.ServerProt
 
 // Note(revision): Inactive native handlers still need entries here for transport framing and forwarding.
 public enum class GameServerProt(
     override val opcode: Int,
     override val size: Int,
-) : ClientProt {
+) : ServerProt,
+    ClientProt {
     HINT_ARROW(GameServerProtId.HINT_ARROW, 14),
     PLAYER_INFO(GameServerProtId.PLAYER_INFO, Prot.VAR_SHORT),
     IF_SETANIM(GameServerProtId.IF_SETANIM, 8),

@@ -10,7 +10,7 @@ internal object PlayerVariableMaskDecoder {
         buffer: JagByteBuf,
         full: Boolean,
     ): PlayerExtendedInfo.Variables {
-        buffer.g2() // Native discarded prefix, not a trusted length.
+        val reservedPrefix = buffer.g2()
         val entries =
             List(buffer.g1()) {
                 val tag = if (full) buffer.g1() else buffer.g1Alt3()
@@ -27,6 +27,6 @@ internal object PlayerVariableMaskDecoder {
                     }
                 PlayerExtendedInfo.Variable(id, value)
             }
-        return PlayerExtendedInfo.Variables(full, entries)
+        return PlayerExtendedInfo.Variables(full, entries, reservedPrefix)
     }
 }

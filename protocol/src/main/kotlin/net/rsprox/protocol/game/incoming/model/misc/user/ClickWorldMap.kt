@@ -24,7 +24,7 @@ import net.rsprox.protocol.game.incoming.model.GameClientProtCategory
  * @property level the level to set the destination to
  */
 public class ClickWorldMap(
-    private val coordGrid: CoordGrid,
+    public val coordGrid: CoordGrid,
 ) : IncomingGameMessage {
     public val x: Int
         get() = coordGrid.x

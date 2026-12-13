@@ -8,6 +8,9 @@ import net.rsprot.buffer.bitbuffer.toBitBuf
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprot.compression.HuffmanCodec
 import net.rsprox.protocol.common.CoordGrid
+import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfoMovementV2
+import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfoMovementV2.HighResolutionMovement
+import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfoMovementV2.LowResolutionMovement
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfoV2
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfoV2Decoder
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerUpdateType
@@ -89,7 +92,7 @@ internal class PlayerInfoClient(
             player?.extendedInfoBlocks = emptyList()
         }
         val updates = mutableMapOf<Int, PlayerUpdateType>()
-        decodeBitCodes(buffer)
+        val movement = decodeBitCodes(buffer)
         for ((index, updateType) in updateTypes.withIndex()) {
             when (updateType) {
                 UpdateType.LOW_RESOLUTION_IDLE -> {
@@ -146,7 +149,7 @@ internal class PlayerInfoClient(
                 }
             }
         }
-        return PlayerInfoV2(updates)
+        return PlayerInfoV2(updates, movement)
     }
 
     private fun setUpdateType(
@@ -156,108 +159,14 @@ internal class PlayerInfoClient(
         this.updateTypes[idx] = updateType
     }
 
-    private fun decodeBitCodes(byteBuf: ByteBuf) {
-        byteBuf.toBitBuf().use { buffer ->
-            var skipped = 0
-            for (i in 0..<highResolutionCount) {
-                val idx = highResolutionIndices[i]
-                if (unmodifiedFlags[idx].toInt() and CUR_CYCLE_INACTIVE == 0) {
-                    if (skipped > 0) {
-                        --skipped
-                        setUpdateType(idx, UpdateType.HIGH_RESOLUTION_IDLE)
-                        unmodifiedFlags[idx] = (unmodifiedFlags[idx].toInt() or NEXT_CYCLE_INACTIVE).toByte()
-                    } else {
-                        val active = buffer.gBits(1)
-                        if (active == 0) {
-                            skipped = readStationary(buffer)
-                            setUpdateType(idx, UpdateType.HIGH_RESOLUTION_IDLE)
-                            unmodifiedFlags[idx] = (unmodifiedFlags[idx].toInt() or NEXT_CYCLE_INACTIVE).toByte()
-                        } else {
-                            getHighResolutionPlayerPosition(buffer, idx)
-                        }
-                    }
-                }
-            }
-            if (skipped != 0) {
-                throw RuntimeException()
-            }
-        }
-        byteBuf.toBitBuf().use { buffer ->
-            var skipped = 0
-            for (i in 0..<highResolutionCount) {
-                val idx = highResolutionIndices[i]
-                if (unmodifiedFlags[idx].toInt() and CUR_CYCLE_INACTIVE != 0) {
-                    if (skipped > 0) {
-                        --skipped
-                        setUpdateType(idx, UpdateType.HIGH_RESOLUTION_IDLE)
-                        unmodifiedFlags[idx] = (unmodifiedFlags[idx].toInt() or NEXT_CYCLE_INACTIVE).toByte()
-                    } else {
-                        val active = buffer.gBits(1)
-                        if (active == 0) {
-                            skipped = readStationary(buffer)
-                            setUpdateType(idx, UpdateType.HIGH_RESOLUTION_IDLE)
-                            unmodifiedFlags[idx] = (unmodifiedFlags[idx].toInt() or NEXT_CYCLE_INACTIVE).toByte()
-                        } else {
-                            getHighResolutionPlayerPosition(buffer, idx)
-                        }
-                    }
-                }
-            }
-            if (skipped != 0) {
-                throw RuntimeException()
-            }
-        }
-
-        byteBuf.toBitBuf().use { buffer ->
-            var skipped = 0
-            for (i in 0..<lowResolutionCount) {
-                val idx = lowResolutionIndices[i]
-                if (unmodifiedFlags[idx].toInt() and CUR_CYCLE_INACTIVE != 0) {
-                    if (skipped > 0) {
-                        --skipped
-                        setUpdateType(idx, UpdateType.LOW_RESOLUTION_IDLE)
-                        unmodifiedFlags[idx] = (unmodifiedFlags[idx].toInt() or NEXT_CYCLE_INACTIVE).toByte()
-                    } else {
-                        val active = buffer.gBits(1)
-                        if (active == 0) {
-                            skipped = readStationary(buffer)
-                            setUpdateType(idx, UpdateType.LOW_RESOLUTION_IDLE)
-                            unmodifiedFlags[idx] = (unmodifiedFlags[idx].toInt() or NEXT_CYCLE_INACTIVE).toByte()
-                        } else if (getLowResolutionPlayerPosition(buffer, idx)) {
-                            unmodifiedFlags[idx] = (unmodifiedFlags[idx].toInt() or NEXT_CYCLE_INACTIVE).toByte()
-                        }
-                    }
-                }
-            }
-            if (skipped != 0) {
-                throw RuntimeException()
-            }
-        }
-        byteBuf.toBitBuf().use { buffer ->
-            var skipped = 0
-            for (i in 0..<lowResolutionCount) {
-                val idx = lowResolutionIndices[i]
-                if (unmodifiedFlags[idx].toInt() and CUR_CYCLE_INACTIVE == 0) {
-                    if (skipped > 0) {
-                        --skipped
-                        setUpdateType(idx, UpdateType.LOW_RESOLUTION_IDLE)
-                        unmodifiedFlags[idx] = (unmodifiedFlags[idx].toInt() or NEXT_CYCLE_INACTIVE).toByte()
-                    } else {
-                        val active = buffer.gBits(1)
-                        if (active == 0) {
-                            skipped = readStationary(buffer)
-                            setUpdateType(idx, UpdateType.LOW_RESOLUTION_IDLE)
-                            unmodifiedFlags[idx] = (unmodifiedFlags[idx].toInt() or NEXT_CYCLE_INACTIVE).toByte()
-                        } else if (getLowResolutionPlayerPosition(buffer, idx)) {
-                            unmodifiedFlags[idx] = (unmodifiedFlags[idx].toInt() or NEXT_CYCLE_INACTIVE).toByte()
-                        }
-                    }
-                }
-            }
-            if (skipped != 0) {
-                throw RuntimeException()
-            }
-        }
+    private fun decodeBitCodes(byteBuf: ByteBuf): PlayerInfoMovementV2 {
+        val movement =
+            PlayerInfoMovementV2(
+                decodeHighResolutionPass(byteBuf, inactive = false),
+                decodeHighResolutionPass(byteBuf, inactive = true),
+                decodeLowResolutionPass(byteBuf, inactive = true),
+                decodeLowResolutionPass(byteBuf, inactive = false),
+            )
         lowResolutionCount = 0
         highResolutionCount = 0
         for (i in 1..<2048) {
@@ -270,7 +179,66 @@ internal class PlayerInfoClient(
             }
         }
         decodeExtendedInfo(byteBuf.toJagByteBuf())
+        return movement
     }
+
+    private fun decodeHighResolutionPass(
+        byteBuf: ByteBuf,
+        inactive: Boolean,
+    ): List<PlayerInfoMovementV2.HighResolutionEntry> =
+        buildList {
+            byteBuf.toBitBuf().use { buffer ->
+                var skipped = 0
+                for (i in 0..<highResolutionCount) {
+                    val index = highResolutionIndices[i]
+                    if ((unmodifiedFlags[index].toInt() and CUR_CYCLE_INACTIVE != 0) != inactive) continue
+                    if (skipped > 0) {
+                        skipped--
+                    } else if (buffer.gBits(1) != 0) {
+                        add(getHighResolutionPlayerPosition(buffer, index))
+                        continue
+                    } else {
+                        val skip = readStationary(buffer)
+                        skipped = skip.count
+                        add(skip)
+                    }
+                    setUpdateType(index, UpdateType.HIGH_RESOLUTION_IDLE)
+                    unmodifiedFlags[index] = (unmodifiedFlags[index].toInt() or NEXT_CYCLE_INACTIVE).toByte()
+                }
+                check(skipped == 0) { "Player movement skip exceeds the high-resolution pass" }
+            }
+        }
+
+    private fun decodeLowResolutionPass(
+        byteBuf: ByteBuf,
+        inactive: Boolean,
+    ): List<PlayerInfoMovementV2.LowResolutionEntry> =
+        buildList {
+            byteBuf.toBitBuf().use { buffer ->
+                var skipped = 0
+                for (i in 0..<lowResolutionCount) {
+                    val index = lowResolutionIndices[i]
+                    if ((unmodifiedFlags[index].toInt() and CUR_CYCLE_INACTIVE != 0) != inactive) continue
+                    if (skipped > 0) {
+                        skipped--
+                    } else if (buffer.gBits(1) != 0) {
+                        val update = getLowResolutionPlayerPosition(buffer, index)
+                        add(PlayerInfoMovementV2.LowResolutionUpdate(index, update))
+                        if (update is LowResolutionMovement.Add) {
+                            unmodifiedFlags[index] = (unmodifiedFlags[index].toInt() or NEXT_CYCLE_INACTIVE).toByte()
+                        }
+                        continue
+                    } else {
+                        val skip = readStationary(buffer)
+                        skipped = skip.count
+                        add(skip)
+                    }
+                    setUpdateType(index, UpdateType.LOW_RESOLUTION_IDLE)
+                    unmodifiedFlags[index] = (unmodifiedFlags[index].toInt() or NEXT_CYCLE_INACTIVE).toByte()
+                }
+                check(skipped == 0) { "Player movement skip exceeds the low-resolution pass" }
+            }
+        }
 
     private fun decodeExtendedInfo(buffer: JagByteBuf) {
         for (i in 0..<extendedInfoCount) {
@@ -732,17 +700,19 @@ internal class PlayerInfoClient(
     private fun getHighResolutionPlayerPosition(
         buffer: BitBuf,
         idx: Int,
-    ) {
+    ): PlayerInfoMovementV2.HighResolutionUpdate {
         val extendedInfo = buffer.gBits(1) == 1
         if (extendedInfo) {
             extendedInfoIndices[extendedInfoCount++] = idx
         }
         val opcode = buffer.gBits(2)
         val cachedPlayer = checkNotNull(cachedPlayers[idx])
+        val movement: HighResolutionMovement
         if (opcode == 0) {
             if (extendedInfo) {
                 cachedPlayer.queuedMove = false
                 setUpdateType(idx, UpdateType.HIGH_RESOLUTION_IDLE)
+                movement = HighResolutionMovement.Stationary
             } else if (localIndex == idx) {
                 throw RuntimeException()
             } else {
@@ -752,13 +722,13 @@ internal class PlayerInfoClient(
                         .or(cachedPlayer.coord.x shr 13 shl 14)
                 cachedPlayers[idx] = null
                 setUpdateType(idx, UpdateType.HIGH_RESOLUTION_TO_LOW_RESOLUTION)
-                if (buffer.gBits(1) != 0) {
-                    getLowResolutionPlayerPosition(buffer, idx)
-                }
+                val region = if (buffer.gBits(1) != 0) getLowResolutionPlayerPosition(buffer, idx) else null
+                movement = HighResolutionMovement.Remove(region)
             }
         } else if (opcode == 1) {
             setUpdateType(idx, UpdateType.HIGH_RESOLUTION_MOVEMENT)
             val movementOpcode = buffer.gBits(3)
+            movement = HighResolutionMovement.Walk(movementOpcode)
             var curX = cachedPlayer.coord.x
             var curZ = cachedPlayer.coord.z
             when (movementOpcode) {
@@ -796,6 +766,7 @@ internal class PlayerInfoClient(
         } else if (opcode == 2) {
             setUpdateType(idx, UpdateType.HIGH_RESOLUTION_MOVEMENT)
             val movementOpcode = buffer.gBits(4)
+            movement = HighResolutionMovement.Run(movementOpcode)
             var curX = cachedPlayer.coord.x
             var curZ = cachedPlayer.coord.z
             when (movementOpcode) {
@@ -879,6 +850,7 @@ internal class PlayerInfoClient(
                 var curLevel = cachedPlayer.coord.level
                 var curX = cachedPlayer.coord.x
                 var curZ = cachedPlayer.coord.z
+                movement = HighResolutionMovement.LocalTeleport(deltaLevel, deltaX, deltaZ)
                 curX += deltaX
                 curZ += deltaZ
                 curLevel = (curLevel + deltaLevel) and 0x3
@@ -892,6 +864,7 @@ internal class PlayerInfoClient(
                 var curLevel = cachedPlayer.coord.level
                 var curX = cachedPlayer.coord.x
                 var curZ = cachedPlayer.coord.z
+                movement = HighResolutionMovement.GlobalTeleport(deltaLevel, deltaX, deltaZ)
                 curX = (curX + deltaX) and 16383
                 curZ = (curZ + deltaZ) and 16383
                 curLevel = (curLevel + deltaLevel) and 0x3
@@ -899,18 +872,17 @@ internal class PlayerInfoClient(
                 cachedPlayer.queuedMove = extendedInfo
             }
         }
+        return PlayerInfoMovementV2.HighResolutionUpdate(idx, movement, extendedInfo)
     }
 
     private fun getLowResolutionPlayerPosition(
         buffer: BitBuf,
         idx: Int,
-    ): Boolean {
+    ): LowResolutionMovement {
         val opcode = buffer.gBits(2)
         when (opcode) {
             0 -> {
-                if (buffer.gBits(1) != 0) {
-                    getLowResolutionPlayerPosition(buffer, idx)
-                }
+                val prior = if (buffer.gBits(1) != 0) getLowResolutionPlayerPosition(buffer, idx) else null
                 val x = buffer.gBits(13)
                 val z = buffer.gBits(13)
                 val extendedInfo = buffer.gBits(1) == 1
@@ -930,7 +902,7 @@ internal class PlayerInfoClient(
                 player.coord = CoordGrid(level, (lowResX shl 13) + x, (lowResZ shl 13) + z)
                 player.queuedMove = false
                 setUpdateType(idx, UpdateType.LOW_RESOLUTION_TO_HIGH_RESOLUTION)
-                return true
+                return LowResolutionMovement.Add(x, z, extendedInfo, prior)
             }
             1 -> {
                 val levelDelta = buffer.gBits(2)
@@ -939,7 +911,7 @@ internal class PlayerInfoClient(
                     ((((lowResPosition shr 28) + levelDelta) and 3 shl 28))
                         .plus(lowResPosition and 268435455)
                 setUpdateType(idx, UpdateType.LOW_RESOLUTION_MOVEMENT)
-                return false
+                return LowResolutionMovement.LevelChange(levelDelta)
             }
             2 -> {
                 setUpdateType(idx, UpdateType.LOW_RESOLUTION_MOVEMENT)
@@ -986,7 +958,7 @@ internal class PlayerInfoClient(
                     ++z
                 }
                 lowResolutionPositions[idx] = (x shl 14) + z + (level shl 28)
-                return false
+                return LowResolutionMovement.AdjacentRegion(levelDelta, movementCode)
             }
             else -> {
                 setUpdateType(idx, UpdateType.LOW_RESOLUTION_MOVEMENT)
@@ -999,19 +971,15 @@ internal class PlayerInfoClient(
                 val x = (xDelta + (lowResPosition shr 14)) and 255
                 val z = (zDelta + lowResPosition) and 255
                 lowResolutionPositions[idx] = (x shl 14) + z + (level shl 28)
-                return false
+                return LowResolutionMovement.RegionChange(levelDelta, xDelta, zDelta)
             }
         }
     }
 
-    private fun readStationary(buffer: BitBuf): Int {
-        val type = buffer.gBits(2)
-        return when (type) {
-            0 -> 0
-            1 -> buffer.gBits(5)
-            2 -> buffer.gBits(8)
-            else -> buffer.gBits(11)
-        }
+    private fun readStationary(buffer: BitBuf): PlayerInfoMovementV2.Skip {
+        val size = PlayerInfoMovementV2.SkipSize.entries[buffer.gBits(2)]
+        val count = if (size.bits != 0) buffer.gBits(size.bits) else 0
+        return PlayerInfoMovementV2.Skip(count, size)
     }
 
     private companion object {

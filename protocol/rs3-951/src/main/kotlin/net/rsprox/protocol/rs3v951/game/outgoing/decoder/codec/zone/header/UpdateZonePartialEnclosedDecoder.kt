@@ -38,10 +38,12 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
         val zoneX = buffer.g1sAlt2()
         val level = buffer.g1Alt2()
         val zoneZ = buffer.g1s()
+        val selectors = mutableListOf<Int>()
         val packets =
             buildList {
                 while (buffer.isReadable) {
                     val selector = buffer.g1()
+                    selectors += selector
                     val decoder =
                         requireNotNull(decoders[selector]) {
                             "Unverified or invalid revision 951 zone selector $selector" +
@@ -50,7 +52,7 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
                     add(decoder.decode(buffer, session) as IncomingServerGameMessage)
                 }
             }
-        return UpdateZonePartialEnclosed(level, zoneX, zoneZ, packets)
+        return UpdateZonePartialEnclosed(level, zoneX, zoneZ, packets, selectors)
     }
 
     private companion object {

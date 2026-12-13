@@ -7,7 +7,7 @@ import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.Extended
 public sealed interface PlayerUpdateType {
     public data object LowResolutionIdle : PlayerUpdateType
 
-    public class HighResolutionIdle(
+    public data class HighResolutionIdle(
         public val extendedInfo: List<ExtendedInfo>,
     ) : PlayerUpdateType {
         override fun equals(other: Any?): Boolean {
@@ -28,7 +28,7 @@ public sealed interface PlayerUpdateType {
         }
     }
 
-    public class LowResolutionToHighResolution(
+    public data class LowResolutionToHighResolution(
         public val coord: CoordGrid,
         public val extendedInfo: List<ExtendedInfo>,
     ) : PlayerUpdateType {
@@ -58,7 +58,7 @@ public sealed interface PlayerUpdateType {
         }
     }
 
-    public class HighResolutionMovement(
+    public data class HighResolutionMovement(
         public val coord: CoordGrid,
         public val extendedInfo: List<ExtendedInfo>,
     ) : PlayerUpdateType {

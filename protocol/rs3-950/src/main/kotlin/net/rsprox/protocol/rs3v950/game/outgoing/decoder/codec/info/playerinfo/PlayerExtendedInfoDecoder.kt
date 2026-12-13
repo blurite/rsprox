@@ -44,8 +44,6 @@ internal object PlayerExtendedInfoDecoder {
         val flag: Int = 1 shl bit
     }
 
-    private const val SAY_FLAG = 0x1
-
     private val continuationBits = intArrayOf(4, 15, 18)
     private val knownBits =
         continuationBits.fold(Mask.entries.fold(0) { bits, mask -> bits or mask.flag }) { bits, bit ->
@@ -107,7 +105,7 @@ internal object PlayerExtendedInfoDecoder {
             Mask.VARP_DELTA -> PlayerVariableMaskDecoder.decode(buffer, full = false)
             Mask.HITMARKS_AND_HEADBARS_V1 -> PlayerHitMaskDecoder.decode(buffer, wide = false)
             Mask.HEAD_ICONS -> decodeHeadIcons(buffer)
-            Mask.SAY_V2 -> PlayerExtendedInfo.SayV2(buffer.gStringCp1252(), buffer.g1() and SAY_FLAG != 0)
+            Mask.SAY_V2 -> PlayerExtendedInfo.SayV2(buffer.gStringCp1252(), buffer.g1())
             Mask.EXACT_MOVE ->
                 PlayerExtendedInfo.ExactMove(
                     deltaX1 = buffer.g1sAlt3(),
@@ -227,10 +225,8 @@ internal object PlayerExtendedInfoDecoder {
                         )
                     }
                 }
-            // Native 0x002216c0 reads only the presence-selected records, not the entire blob.
-            // Unused tail bytes are legal inside this already-consumed, length-bounded envelope.
-            // Keep slot-read bounds and the enclosing PLAYER_INFO consumption check strict.
-            return PlayerExtendedInfo.HeadIcons(update = true, slots = slots)
+            val trailingBytes = if (inner.isReadable) List(inner.readableBytes()) { inner.g1() } else emptyList()
+            return PlayerExtendedInfo.HeadIcons(update = true, slots = slots, trailingBytes = trailingBytes)
         } finally {
             storage.release()
         }

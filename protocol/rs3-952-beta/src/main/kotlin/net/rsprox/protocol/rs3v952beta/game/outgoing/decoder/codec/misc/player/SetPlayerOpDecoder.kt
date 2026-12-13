@@ -17,13 +17,15 @@ internal class SetPlayerOpDecoder : ProxyMessageDecoder<SetPlayerOp> {
     ): SetPlayerOp {
         val text = buffer.gjstr()
         val cursor = buffer.g2Alt1().unsignedShortOrMinusOne()
-        val priority = buffer.g1() == 0
+        val priorityByte = buffer.g1()
+        val priority = priorityByte == 0
         val slot = buffer.g1Alt3() - 1
         return SetPlayerOp(
             slot,
             priority,
             text,
             cursor,
+            priorityByte,
         )
     }
 }

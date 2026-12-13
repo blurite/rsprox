@@ -6,6 +6,7 @@ import net.rsprox.protocol.common.CoordGrid
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.EnabledOpsExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.ExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.SequenceExtendedInfo
+import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityCoordDelta
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfo
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfoDecoder
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfoMessage
@@ -15,6 +16,7 @@ import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityI
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfoV5
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfoV6
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityMoveSpeed
+import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityMovement
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityUpdateType
 
 public class WorldEntityInfoClient : WorldEntityInfoDecoder {
@@ -31,32 +33,43 @@ public class WorldEntityInfoClient : WorldEntityInfoDecoder {
     ): WorldEntityInfoMessage {
         updates.clear()
         earlyRemovals.clear()
+        val retained = mutableListOf<WorldEntityMovement>()
+        val additionOrder: List<Int>
         if (version >= 6) {
-            decodeHighResolutionV4(buffer)
-            decodeLowResolutionV4(buffer, baseCoord)
+            decodeHighResolutionV4(buffer, retained)
+            additionOrder = decodeAdditions { decodeLowResolutionV4(buffer, baseCoord) }
         } else if (version >= 5) {
-            decodeHighResolutionV3(buffer)
-            decodeLowResolutionV3(buffer, baseCoord)
+            decodeHighResolutionV3(buffer, retained)
+            additionOrder = decodeAdditions { decodeLowResolutionV3(buffer, baseCoord) }
         } else if (version >= 3) {
-            decodeHighResolutionV2(buffer)
-            decodeLowResolutionV2(buffer, baseCoord, version)
+            decodeHighResolutionV2(buffer, retained)
+            additionOrder = decodeAdditions { decodeLowResolutionV2(buffer, baseCoord, version) }
         } else {
-            decodeHighResolutionV1(buffer)
-            decodeLowResolutionV1(buffer, baseCoord)
+            decodeHighResolutionV1(buffer, retained)
+            additionOrder = decodeAdditions { decodeLowResolutionV1(buffer, baseCoord) }
         }
         val updates = updates.toMap()
         return when (version) {
-            1 -> WorldEntityInfo(updates)
-            2 -> WorldEntityInfoV2(updates)
-            3 -> WorldEntityInfoV3(updates)
-            4 -> WorldEntityInfoV4(updates)
-            5 -> WorldEntityInfoV5(earlyRemovals, updates)
-            6 -> WorldEntityInfoV6(earlyRemovals, updates)
+            1 -> WorldEntityInfo(updates, additionOrder, retained)
+            2 -> WorldEntityInfoV2(updates, additionOrder, retained)
+            3 -> WorldEntityInfoV3(updates, additionOrder, retained)
+            4 -> WorldEntityInfoV4(updates, additionOrder, retained)
+            5 -> WorldEntityInfoV5(earlyRemovals.toSet(), updates, additionOrder, retained)
+            6 -> WorldEntityInfoV6(earlyRemovals.toSet(), updates, additionOrder, retained)
             else -> error("Invalid version: $version")
         }
     }
 
-    private fun decodeHighResolutionV1(buffer: JagByteBuf) {
+    private inline fun decodeAdditions(decode: () -> Unit): List<Int> {
+        val additionStart = transmittedWorldEntityCount
+        decode()
+        return (additionStart..<transmittedWorldEntityCount).map { transmittedWorldEntity[it] }
+    }
+
+    private fun decodeHighResolutionV1(
+        buffer: JagByteBuf,
+        retained: MutableList<WorldEntityMovement>,
+    ) {
         val count = buffer.g1()
         if (count < transmittedWorldEntityCount) {
             throw RuntimeException("dang")
@@ -72,6 +85,7 @@ public class WorldEntityInfoClient : WorldEntityInfoDecoder {
             if (!keep) {
                 this.worldEntity[index] = null
                 updates[index] = WorldEntityUpdateType.HighResolutionToLowResolution
+                retained += WorldEntityMovement(index, WorldEntityMovement.Command.Remove)
                 continue
             }
             this.transmittedWorldEntity[this.transmittedWorldEntityCount++] = index
@@ -83,6 +97,8 @@ public class WorldEntityInfoClient : WorldEntityInfoDecoder {
             worldEntity.coordGrid = CoordGrid(coord.level, coord.x + dx, coord.z + dz)
             worldEntity.angle = angle
             worldEntity.moveSpeed = WorldEntityMoveSpeed.Companion[moveSpeed]
+            retained +=
+                WorldEntityMovement(index, WorldEntityMovement.Command.GridStep(dx, dz, angle, worldEntity.moveSpeed))
             if (dx == 0 &&
                 dz == 0 &&
                 angle == worldEntity.angle &&
@@ -101,7 +117,10 @@ public class WorldEntityInfoClient : WorldEntityInfoDecoder {
         }
     }
 
-    private fun decodeHighResolutionV2(buffer: JagByteBuf) {
+    private fun decodeHighResolutionV2(
+        buffer: JagByteBuf,
+        retained: MutableList<WorldEntityMovement>,
+    ) {
         val count = buffer.g1()
         if (count < transmittedWorldEntityCount) {
             throw RuntimeException("dang")
@@ -118,25 +137,23 @@ public class WorldEntityInfoClient : WorldEntityInfoDecoder {
             if (remove) {
                 this.worldEntity[index] = null
                 updates[index] = WorldEntityUpdateType.HighResolutionToLowResolution
+                retained += WorldEntityMovement(index, WorldEntityMovement.Command.Remove)
                 continue
             }
             this.transmittedWorldEntity[this.transmittedWorldEntityCount++] = index
             if (opcode == 1) {
                 updates[index] = WorldEntityUpdateType.Idle
+                retained += WorldEntityMovement(index, WorldEntityMovement.Command.Idle())
                 continue
             }
             val teleport = opcode == 3
-            val bitpackedAngledCoordFineOpcodes = buffer.g1s()
-            if (bitpackedAngledCoordFineOpcodes != 0) {
-                val deltaX = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 0)
-                val deltaY = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 2)
-                val deltaZ = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 4)
-                val angle = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 6)
+            val delta = decodeCoordinateDelta(buffer)
+            if (delta.widthCodes != 0) {
                 val current = worldEntity.coordFine
-                val next = CoordFine(current.x + deltaX, current.y + deltaY, current.z + deltaZ)
-                worldEntity.coordFine = next
-                worldEntity.angle = (worldEntity.angle + angle) and 2047
+                worldEntity.coordFine = CoordFine(current.x + delta.x, current.y + delta.y, current.z + delta.z)
+                worldEntity.angle = (worldEntity.angle + delta.angle) and 2047
             }
+            retained += WorldEntityMovement(index, WorldEntityMovement.Command.FineStep(opcode, delta))
             updates[index] =
                 WorldEntityUpdateType.ActiveV2(
                     worldEntity.angle,
@@ -146,7 +163,10 @@ public class WorldEntityInfoClient : WorldEntityInfoDecoder {
         }
     }
 
-    private fun decodeHighResolutionV3(buffer: JagByteBuf) {
+    private fun decodeHighResolutionV3(
+        buffer: JagByteBuf,
+        retained: MutableList<WorldEntityMovement>,
+    ) {
         val count = buffer.g1()
         if (count < transmittedWorldEntityCount) {
             for (i in count..<transmittedWorldEntityCount) {
@@ -167,25 +187,23 @@ public class WorldEntityInfoClient : WorldEntityInfoDecoder {
             if (remove) {
                 this.worldEntity[index] = null
                 updates[index] = WorldEntityUpdateType.HighResolutionToLowResolution
+                retained += WorldEntityMovement(index, WorldEntityMovement.Command.Remove)
                 continue
             }
             this.transmittedWorldEntity[this.transmittedWorldEntityCount++] = index
             if (opcode == 1) {
                 updates[index] = WorldEntityUpdateType.Idle
+                retained += WorldEntityMovement(index, WorldEntityMovement.Command.Idle())
                 continue
             }
             val teleport = opcode == 3
-            val bitpackedAngledCoordFineOpcodes = buffer.g1s()
-            if (bitpackedAngledCoordFineOpcodes != 0) {
-                val deltaX = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 0)
-                val deltaY = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 2)
-                val deltaZ = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 4)
-                val angle = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 6)
+            val delta = decodeCoordinateDelta(buffer)
+            if (delta.widthCodes != 0) {
                 val current = worldEntity.coordFine
-                val next = CoordFine(current.x + deltaX, current.y + deltaY, current.z + deltaZ)
-                worldEntity.coordFine = next
-                worldEntity.angle = (worldEntity.angle + angle) and 2047
+                worldEntity.coordFine = CoordFine(current.x + delta.x, current.y + delta.y, current.z + delta.z)
+                worldEntity.angle = (worldEntity.angle + delta.angle) and 2047
             }
+            retained += WorldEntityMovement(index, WorldEntityMovement.Command.FineStep(opcode, delta))
             updates[index] =
                 WorldEntityUpdateType.ActiveV2(
                     worldEntity.angle,
@@ -195,7 +213,10 @@ public class WorldEntityInfoClient : WorldEntityInfoDecoder {
         }
     }
 
-    private fun decodeHighResolutionV4(buffer: JagByteBuf) {
+    private fun decodeHighResolutionV4(
+        buffer: JagByteBuf,
+        retained: MutableList<WorldEntityMovement>,
+    ) {
         val count = buffer.g1()
         if (count < transmittedWorldEntityCount) {
             for (i in count..<transmittedWorldEntityCount) {
@@ -216,11 +237,13 @@ public class WorldEntityInfoClient : WorldEntityInfoDecoder {
             if (remove) {
                 this.worldEntity[index] = null
                 updates[index] = WorldEntityUpdateType.HighResolutionToLowResolution
+                retained += WorldEntityMovement(index, WorldEntityMovement.Command.Remove)
                 continue
             }
             this.transmittedWorldEntity[this.transmittedWorldEntityCount++] = index
             if (opcode == 1) {
                 val extendedInfo = decodeWorldEntityInfoExtendedInfo(buffer)
+                retained += WorldEntityMovement(index, WorldEntityMovement.Command.Idle(extendedInfo))
                 if (extendedInfo.isEmpty()) {
                     updates[index] = WorldEntityUpdateType.Idle
                 } else {
@@ -229,18 +252,14 @@ public class WorldEntityInfoClient : WorldEntityInfoDecoder {
                 continue
             }
             val teleport = opcode == 3
-            val bitpackedAngledCoordFineOpcodes = buffer.g1s()
-            if (bitpackedAngledCoordFineOpcodes != 0) {
-                val deltaX = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 0)
-                val deltaY = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 2)
-                val deltaZ = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 4)
-                val angle = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 6)
+            val delta = decodeCoordinateDelta(buffer)
+            if (delta.widthCodes != 0) {
                 val current = worldEntity.coordFine
-                val next = CoordFine(current.x + deltaX, current.y + deltaY, current.z + deltaZ)
-                worldEntity.coordFine = next
-                worldEntity.angle = (worldEntity.angle + angle) and 2047
+                worldEntity.coordFine = CoordFine(current.x + delta.x, current.y + delta.y, current.z + delta.z)
+                worldEntity.angle = (worldEntity.angle + delta.angle) and 2047
             }
             val extendedInfo = decodeWorldEntityInfoExtendedInfo(buffer)
+            retained += WorldEntityMovement(index, WorldEntityMovement.Command.FineStep(opcode, delta, extendedInfo))
             updates[index] =
                 WorldEntityUpdateType.ActiveV3(
                     worldEntity.angle,
@@ -267,6 +286,17 @@ public class WorldEntityInfoClient : WorldEntityInfoDecoder {
             blocks += EnabledOpsExtendedInfo(buffer.g1())
         }
         return blocks
+    }
+
+    private fun decodeCoordinateDelta(buffer: JagByteBuf): WorldEntityCoordDelta {
+        val widths = buffer.g1()
+        return WorldEntityCoordDelta(
+            widths,
+            decodeAngledCoordFineComponent(buffer, widths, 0),
+            decodeAngledCoordFineComponent(buffer, widths, 2),
+            decodeAngledCoordFineComponent(buffer, widths, 4),
+            decodeAngledCoordFineComponent(buffer, widths, 6),
+        )
     }
 
     private fun decodeAngledCoordFineComponent(
@@ -332,12 +362,12 @@ public class WorldEntityInfoClient : WorldEntityInfoDecoder {
             val level = buffer.g1s()
             var coordFine = CoordFine(0, 0, 0)
             var angle = 0
-            val bitpackedAngledCoordFineOpcodes = buffer.g1s()
-            if (bitpackedAngledCoordFineOpcodes != 0) {
-                val deltaX = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 0)
-                val deltaY = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 2)
-                val deltaZ = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 4)
-                angle = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 6)
+            val delta = decodeCoordinateDelta(buffer)
+            if (delta.widthCodes != 0) {
+                val deltaX = delta.x
+                val deltaY = delta.y
+                val deltaZ = delta.z
+                angle = delta.angle
                 coordFine = CoordFine(coordFine.x + deltaX, coordFine.y + deltaY, coordFine.z + deltaZ)
             }
             coordFine =
@@ -369,6 +399,7 @@ public class WorldEntityInfoClient : WorldEntityInfoDecoder {
                     level,
                     centerFineOffsetX,
                     centerFineOffsetZ,
+                    delta,
                 )
         }
     }
@@ -385,12 +416,12 @@ public class WorldEntityInfoClient : WorldEntityInfoDecoder {
             val id = buffer.g2()
             var coordFine = CoordFine(0, 0, 0)
             var angle = 0
-            val bitpackedAngledCoordFineOpcodes = buffer.g1s()
-            if (bitpackedAngledCoordFineOpcodes != 0) {
-                val deltaX = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 0)
-                val deltaY = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 2)
-                val deltaZ = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 4)
-                angle = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 6)
+            val delta = decodeCoordinateDelta(buffer)
+            if (delta.widthCodes != 0) {
+                val deltaX = delta.x
+                val deltaY = delta.y
+                val deltaZ = delta.z
+                angle = delta.angle
                 coordFine = CoordFine(coordFine.x + deltaX, coordFine.y + deltaY, coordFine.z + deltaZ)
             }
             coordFine =
@@ -419,6 +450,7 @@ public class WorldEntityInfoClient : WorldEntityInfoDecoder {
                     angle,
                     priority,
                     coordFine,
+                    delta,
                 )
         }
     }
@@ -435,12 +467,12 @@ public class WorldEntityInfoClient : WorldEntityInfoDecoder {
             val id = buffer.g2s()
             var coordFine = CoordFine(0, 0, 0)
             var angle = 0
-            val bitpackedAngledCoordFineOpcodes = buffer.g1s()
-            if (bitpackedAngledCoordFineOpcodes != 0) {
-                val deltaX = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 0)
-                val deltaY = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 2)
-                val deltaZ = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 4)
-                angle = decodeAngledCoordFineComponent(buffer, bitpackedAngledCoordFineOpcodes, 6)
+            val delta = decodeCoordinateDelta(buffer)
+            if (delta.widthCodes != 0) {
+                val deltaX = delta.x
+                val deltaY = delta.y
+                val deltaZ = delta.z
+                angle = delta.angle
                 coordFine = CoordFine(coordFine.x + deltaX, coordFine.y + deltaY, coordFine.z + deltaZ)
             }
             coordFine =
@@ -471,6 +503,7 @@ public class WorldEntityInfoClient : WorldEntityInfoDecoder {
                     priority,
                     coordFine,
                     extendedInfo,
+                    delta,
                 )
         }
     }

@@ -6,6 +6,7 @@ import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfoV2
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerUpdateType
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.AppearanceExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.ChatExtendedInfo
+import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.LegacyChatExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.MoveSpeedExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.NameExtrasExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.PlayerResetExtendedInfo
@@ -19,6 +20,7 @@ import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.FreezeEx
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.HeadbarExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.HitExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.HitmarkExtendedInfo
+import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.OpaqueEntityInfo
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.SayExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.SequenceExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.SpotanimExtendedInfo
@@ -202,7 +204,7 @@ public class TextPlayerInfoTranscriber(
                             // no-op
                         }
                         is PlayerUpdateType.HighResolutionIdle -> {
-                            if (update.extendedInfo.isEmpty()) continue
+                            if (!update.extendedInfo.hasTranscriptExtension()) continue
                             appendWhen(PropertyFilter.PLAYER_EXT_INFO) {
                                 val player = sessionState.getPlayer(index)
                                 group("IDLE") {
@@ -212,7 +214,7 @@ public class TextPlayerInfoTranscriber(
                             }
                         }
                         is PlayerUpdateType.HighResolutionMovement -> {
-                            val hasExtendedInfo = update.extendedInfo.isNotEmpty()
+                            val hasExtendedInfo = update.extendedInfo.hasTranscriptExtension()
                             if (!retaining &&
                                 !filters[PropertyFilter.PLAYER_MOVEMENT] &&
                                 (!filters[PropertyFilter.PLAYER_EXT_INFO] || !hasExtendedInfo)
@@ -250,7 +252,7 @@ public class TextPlayerInfoTranscriber(
                             }
                         }
                         is PlayerUpdateType.LowResolutionToHighResolution -> {
-                            val hasExtendedInfo = update.extendedInfo.isNotEmpty()
+                            val hasExtendedInfo = update.extendedInfo.hasTranscriptExtension()
                             if (!retaining &&
                                 !filters[PropertyFilter.PLAYER_ADD] &&
                                 (!filters[PropertyFilter.PLAYER_EXT_INFO] || !hasExtendedInfo)
@@ -298,6 +300,9 @@ public class TextPlayerInfoTranscriber(
     ) {
         with(sessionState.retainedTranscript) { this@appendWhen.appendWhen(filter, filters, block) }
     }
+
+    private fun List<ExtendedInfo>.hasTranscriptExtension(): Boolean =
+        any { it !is LegacyChatExtendedInfo && it !is OpaqueEntityInfo }
 
     private fun Property.appendExtendedInfo(
         player: Player,
@@ -430,6 +435,7 @@ public class TextPlayerInfoTranscriber(
                         }
                     }
                 }
+                is LegacyChatExtendedInfo, is OpaqueEntityInfo -> Unit
                 else -> error("Unknown extended info: $info")
             }
         }

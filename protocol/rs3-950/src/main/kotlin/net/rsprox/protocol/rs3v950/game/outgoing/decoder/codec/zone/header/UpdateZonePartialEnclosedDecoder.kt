@@ -35,10 +35,12 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
         val level = buffer.g1Alt3()
         val zoneX = buffer.g1sAlt2()
         val zoneZ = buffer.g1s()
+        val selectors = mutableListOf<Int>()
         val packets =
             buildList {
                 while (buffer.isReadable) {
                     val index = buffer.g1()
+                    selectors += index
                     val decoder =
                         requireNotNull(IndexedZoneProtDecoder.byIndexOrNull(index)) {
                             "Unknown revision 950 zone selector $index at byte ${buffer.buffer.readerIndex() - 1}"
@@ -46,7 +48,7 @@ internal class UpdateZonePartialEnclosedDecoder : ProxyMessageDecoder<UpdateZone
                     add(decoder.decoder.decode(buffer, session) as IncomingServerGameMessage)
                 }
             }
-        return UpdateZonePartialEnclosed(level, zoneX, zoneZ, packets)
+        return UpdateZonePartialEnclosed(level, zoneX, zoneZ, packets, selectors)
     }
 
     private enum class IndexedZoneProtDecoder(

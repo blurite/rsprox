@@ -2,7 +2,7 @@ package net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo
 
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.ExtendedInfo
 
-public class AppearanceExtendedInfo(
+public data class AppearanceExtendedInfo(
     public val name: String,
     public val combatLevel: Int,
     public val skillLevel: Int,

@@ -19,6 +19,7 @@ public sealed interface WorldEntityUpdateType {
         public val priority: Int,
         public val coordFine: CoordFine,
         public val extendedInfo: List<ExtendedInfo>,
+        public val coordinateDelta: WorldEntityCoordDelta? = null,
     ) : WorldEntityUpdateType
 
     public class LowResolutionToHighResolutionV3(
@@ -28,6 +29,7 @@ public sealed interface WorldEntityUpdateType {
         public val angle: Int,
         public val priority: Int,
         public val coordFine: CoordFine,
+        public val coordinateDelta: WorldEntityCoordDelta? = null,
     ) : WorldEntityUpdateType
 
     public class LowResolutionToHighResolutionV2(
@@ -38,6 +40,7 @@ public sealed interface WorldEntityUpdateType {
         public val level: Int,
         public val centerFineOffsetX: Int?,
         public val centerFineOffsetZ: Int?,
+        public val coordinateDelta: WorldEntityCoordDelta? = null,
     ) : WorldEntityUpdateType
 
     public class LowResolutionToHighResolutionV1(

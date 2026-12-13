@@ -4,6 +4,8 @@ import net.rsprox.protocol.game.outgoing.model.IncomingServerGameMessage
 
 public class PlayerInfo(
     public val updates: Map<Int, PlayerUpdateType>,
+    public val movementPasses: List<List<PlayerMovement>> = emptyList(),
+    public val extensionBlocks: List<PlayerMovement.ExtensionBlock> = emptyList(),
 ) : IncomingServerGameMessage {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -11,11 +13,16 @@ public class PlayerInfo(
 
         other as PlayerInfo
 
-        return updates == other.updates
+        return updates == other.updates &&
+            movementPasses == other.movementPasses &&
+            extensionBlocks == other.extensionBlocks
     }
 
     override fun hashCode(): Int {
-        return updates.hashCode()
+        var result = updates.hashCode()
+        result = 31 * result + movementPasses.hashCode()
+        result = 31 * result + extensionBlocks.hashCode()
+        return result
     }
 
     override fun toString(): String {

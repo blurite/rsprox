@@ -143,6 +143,7 @@ public sealed interface PlayerExtendedInfo {
     public data class Variables(
         public val full: Boolean,
         public val entries: List<Variable>,
+        public val reservedPrefix: Int = 0,
     ) : PlayerExtendedInfo
 
     public data class Variable(
@@ -237,8 +238,17 @@ public sealed interface PlayerExtendedInfo {
 
     public data class SayV2(
         public val text: String,
-        public val chatbox: Boolean,
-    ) : PlayerExtendedInfo
+        public val flags: Int,
+    ) : PlayerExtendedInfo {
+        public constructor(text: String, chatbox: Boolean) : this(text, if (chatbox) CHATBOX_FLAG else 0)
+
+        public val chatbox: Boolean
+            get() = flags and CHATBOX_FLAG != 0
+
+        private companion object {
+            const val CHATBOX_FLAG = 0x1
+        }
+    }
 
     public data class ExactMove(
         public val deltaX1: Int,
@@ -301,6 +311,7 @@ public sealed interface PlayerExtendedInfo {
         /** False only for an empty envelope, which native skips without changing any icons. */
         public val update: Boolean,
         public val slots: List<HeadIcon>,
+        public val trailingBytes: List<Int> = emptyList(),
     ) : PlayerExtendedInfo
 
     public data class HeadIcon(

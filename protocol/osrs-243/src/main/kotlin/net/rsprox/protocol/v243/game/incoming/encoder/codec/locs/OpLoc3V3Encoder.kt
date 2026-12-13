@@ -1,0 +1,23 @@
+package net.rsprox.protocol.v243.game.incoming.encoder.codec.locs
+
+import net.rsprot.buffer.JagByteBuf
+import net.rsprox.protocol.MessageEncoder
+import net.rsprox.protocol.game.incoming.model.locs.OpLocV3
+import net.rsprox.protocol.toInt
+import net.rsprox.protocol.v243.game.incoming.decoder.prot.GameClientProt
+
+internal class OpLoc3V3Encoder : MessageEncoder<GameClientProt, OpLocV3> {
+    override val prot: GameClientProt = GameClientProt.OPLOC3_V3
+
+    override fun encode(
+        buffer: JagByteBuf,
+        message: OpLocV3,
+    ) {
+        require(message.op == 3) { "OPLOC3_V3 requires op 3" }
+        buffer.p1Alt2(message.subop)
+        buffer.p2Alt3(message.x)
+        buffer.p2(message.z)
+        buffer.p1(message.controlKey.toInt())
+        buffer.p3Alt3(message.id)
+    }
+}

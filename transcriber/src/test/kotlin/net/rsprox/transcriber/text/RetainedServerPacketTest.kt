@@ -12,7 +12,11 @@ import net.rsprox.protocol.common.CoordGrid
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.MoveSpeed
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.NpcInfo
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.NpcUpdateType
+import net.rsprox.protocol.game.outgoing.model.info.npcinfo.extendedinfo.HeadCustomisationExtendedInfo
+import net.rsprox.protocol.game.outgoing.model.info.npcinfo.extendedinfo.customisation.ResetCustomisation
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfoV2
+import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.LegacyChatExtendedInfo
+import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.OpaqueEntityInfo
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.SayExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityInfo
 import net.rsprox.protocol.game.outgoing.model.info.worldentityinfo.WorldEntityUpdateType
@@ -161,6 +165,80 @@ class RetainedServerPacketTest {
         fixture.settings -= Setting.NPC_EXT_INFO_INDICATOR
         fixture.settings += Setting.PLAYER_EXT_INFO_INLINE
         assertTrue("npc=" !in say(npc) && "player=Player" in say(player))
+    }
+
+    @Test
+    fun `extensions retained for encoding alone do not reveal actor rows`() {
+        val fixture = Fixture(cache = only<Cache>("getNpcType") { null })
+        val monitor = CaptureMonitor()
+        val transcriber = fixture.textTranscriber(monitor)
+        val coordinate = CoordGrid(0, 3200, 3200)
+        fixture.state.createWorld(SessionState.ROOT_WORLD).createNpc(7, 100, "Npc", 0, 0, coordinate)
+        fixture.state.overridePlayer(Player(3, "Player", coordinate))
+        fixture.settings += listOf(Setting.PLAYER_INFO_HIDE_EMPTY, Setting.NPC_INFO_HIDE_EMPTY)
+        fixture.enabled +=
+            listOf(
+                PropertyFilter.PLAYER_INFO,
+                PropertyFilter.PLAYER_EXT_INFO,
+                PropertyFilter.NPC_INFO,
+                PropertyFilter.NPC_EXT_INFO,
+            )
+        val npcUpdate =
+            NpcUpdateType.Active(
+                3200,
+                3200,
+                0,
+                emptyList(),
+                MoveSpeed.STATIONARY,
+                listOf(OpaqueEntityInfo(0x40, 0)),
+                false,
+            )
+        val playerExtensions = listOf(LegacyChatExtendedInfo(0, byteArrayOf(1)), OpaqueEntityInfo(0x100000, 0))
+
+        fixture.state.currentProt = "NPC_INFO_SMALL_V6"
+        assertTrue(transcriber.onTranscribeStart())
+        transcriber.npcInfoV6(NpcInfo(mapOf(7 to npcUpdate)))
+        transcriber.onTranscribeEnd()
+
+        fixture.state.currentProt = "PLAYER_INFO_V2"
+        assertTrue(transcriber.onTranscribeStart())
+        transcriber.playerInfoV2(PlayerInfoV2(mapOf(3 to OsrsPlayerUpdateType.HighResolutionIdle(playerExtensions))))
+        transcriber.onTranscribeEnd()
+
+        val (npc, player) = monitor.captured
+        assertTrue(monitor.published.isEmpty())
+        assertTrue(fixture.project(npc).isEmpty())
+        assertTrue(fixture.project(player).isEmpty())
+        fixture.enabled += PropertyFilter.NPC_MOVEMENT
+        assertTrue(fixture.project(npc).isNotEmpty())
+    }
+
+    @Test
+    fun `npc head resets use the head customisation transcript filter`() {
+        val fixture = Fixture(cache = only<Cache>("getNpcType") { null })
+        val monitor = CaptureMonitor()
+        val transcriber = fixture.textTranscriber(monitor)
+        val coordinate = CoordGrid(0, 3200, 3200)
+        fixture.state.createWorld(SessionState.ROOT_WORLD).createNpc(7, 100, "Npc", 0, 0, coordinate)
+        fixture.state.currentProt = "NPC_INFO_SMALL_V6"
+        fixture.enabled +=
+            listOf(
+                PropertyFilter.NPC_INFO,
+                PropertyFilter.NPC_EXT_INFO,
+                PropertyFilter.NPC_HEAD_CUSTOMISATION,
+            )
+        val extensions = listOf(HeadCustomisationExtendedInfo(ResetCustomisation))
+        val update = NpcUpdateType.Active(3200, 3200, 0, emptyList(), MoveSpeed.STATIONARY, extensions, false)
+
+        assertTrue(transcriber.onTranscribeStart())
+        transcriber.npcInfoV6(NpcInfo(mapOf(7 to update)))
+        transcriber.onTranscribeEnd()
+
+        val entry = monitor.captured.single()
+        assertTrue(fixture.format(fixture.project(entry)).any { "[head_customisation]" in it })
+        fixture.enabled -= PropertyFilter.NPC_HEAD_CUSTOMISATION
+        fixture.enabled += PropertyFilter.NPC_BODY_CUSTOMISATION
+        assertFalse(fixture.format(fixture.project(entry)).any { "customisation]" in it })
     }
 
     @Test

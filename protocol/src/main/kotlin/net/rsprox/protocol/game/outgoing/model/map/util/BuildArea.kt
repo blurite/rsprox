@@ -28,6 +28,17 @@ public class BuildArea(
         return RebuildRegionZone(packed)
     }
 
+    /** Visits zones in level, x, z order. */
+    public fun forEachZone(action: (RebuildRegionZone) -> Unit) {
+        for (level in zones) {
+            for (row in level) {
+                for (packed in row) {
+                    action(RebuildRegionZone(packed))
+                }
+            }
+        }
+    }
+
     public operator fun set(
         level: Int,
         zoneX: Int,

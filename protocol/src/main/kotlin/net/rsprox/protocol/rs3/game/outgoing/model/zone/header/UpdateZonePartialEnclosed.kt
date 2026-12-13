@@ -7,6 +7,7 @@ public class UpdateZonePartialEnclosed(
     public val zoneX: Int,
     public val zoneZ: Int,
     public val packets: List<IncomingServerGameMessage>,
+    public val selectors: List<Int> = emptyList(),
 ) : IncomingServerGameMessage {
     override fun toString(): String {
         return "UpdateZonePartialEnclosed(level=$level, zoneX=$zoneX, zoneZ=$zoneZ, packets=$packets)"
