@@ -22,6 +22,7 @@ include(
     "transcriber",
     "cache",
     "shared",
+    "scrubber",
     "launcher",
     "runelite",
     "observer",

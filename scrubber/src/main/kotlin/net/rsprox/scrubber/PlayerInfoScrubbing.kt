@@ -1,0 +1,70 @@
+package net.rsprox.scrubber
+
+import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfoV2
+import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerUpdateType
+import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.AppearanceExtendedInfo
+import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.ChatExtendedInfo
+import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.LegacyChatExtendedInfo
+import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.ExtendedInfo
+import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.SayExtendedInfo
+
+internal fun PlayerUpdateType.extensions(): List<ExtendedInfo> {
+    return when (this) {
+        is PlayerUpdateType.HighResolutionIdle -> extendedInfo
+        is PlayerUpdateType.HighResolutionMovement -> extendedInfo
+        is PlayerUpdateType.LowResolutionToHighResolution -> extendedInfo
+        else -> emptyList()
+    }
+}
+
+internal fun RecordingAliases.playerInfo(
+    info: PlayerInfoV2,
+    localPlayerIndex: Int,
+): PlayerInfoV2 {
+    val updates =
+        info.updates.mapValues { (index, update) ->
+            val blocks = update.extensions()
+            if (blocks.isEmpty()) {
+                return@mapValues update
+            }
+
+            val scrubbed =
+                blocks.map { block ->
+                    scrubPlayerExtension(block, index, localPlayerIndex)
+                }
+            when (update) {
+                is PlayerUpdateType.HighResolutionIdle -> update.copy(extendedInfo = scrubbed)
+                is PlayerUpdateType.HighResolutionMovement -> update.copy(extendedInfo = scrubbed)
+                is PlayerUpdateType.LowResolutionToHighResolution -> update.copy(extendedInfo = scrubbed)
+                else -> update
+            }
+        }
+    return info.copy(updates = updates)
+}
+
+private fun RecordingAliases.scrubPlayerExtension(
+    block: ExtendedInfo,
+    index: Int,
+    localPlayerIndex: Int,
+): ExtendedInfo {
+    return when (block) {
+        is AppearanceExtendedInfo -> {
+            block.copy(name = appearanceName(index, block.name, localPlayerIndex))
+        }
+        is ChatExtendedInfo -> block.copy(text = redact(block.text))
+        is SayExtendedInfo -> scrubSay(block)
+        is LegacyChatExtendedInfo -> block.copy(payload = byteArrayOf())
+        else -> block
+    }
+}
+
+internal fun RecordingAliases.scrubSay(block: SayExtendedInfo): SayExtendedInfo {
+    return SayExtendedInfo(playerMentions(block.text))
+}
+
+internal fun redact(text: String): String {
+    if (text.isEmpty()) {
+        return text
+    }
+    return "[redacted]"
+}
