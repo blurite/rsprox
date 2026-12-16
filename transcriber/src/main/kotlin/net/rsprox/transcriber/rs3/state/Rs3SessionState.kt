@@ -25,6 +25,7 @@ public class Rs3SessionState(
 
     private val worlds: MutableMap<Int, Rs3World> = mutableMapOf()
     private val players: MutableMap<Int, Rs3Player> = mutableMapOf()
+    private val lastKnownPlayerNames: MutableMap<Int, String> = mutableMapOf()
 
     private val experience = LongArray(MAX_SKILLS) { -1L }
 
@@ -92,10 +93,14 @@ public class Rs3SessionState(
 
     public fun overridePlayer(player: Rs3Player) {
         this.players[player.index] = player
+        if (player.name != null) {
+            this.lastKnownPlayerNames[player.index] = player.name
+        }
     }
 
     public fun clearPlayers() {
         this.players.clear()
+        this.lastKnownPlayerNames.clear()
     }
 
     public fun removePlayer(index: Int) {
@@ -108,6 +113,10 @@ public class Rs3SessionState(
 
     public fun getPlayerOrNull(index: Int): Rs3Player? {
         return this.players[index]
+    }
+
+    public fun getLastKnownPlayerName(index: Int): String? {
+        return this.lastKnownPlayerNames[index]
     }
 
     public fun level(): Int {

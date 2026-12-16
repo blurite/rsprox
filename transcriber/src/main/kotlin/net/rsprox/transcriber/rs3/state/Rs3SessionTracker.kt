@@ -69,7 +69,7 @@ public class Rs3SessionTracker(
                 // so references in the transcript still describe the source position.
                 for ((index, update) in message.updates) {
                     if (update is PlayerUpdateType.LowResolutionToHighResolution) {
-                        val name = sessionState.getPlayerOrNull(index)?.name
+                        val name = sessionState.getLastKnownPlayerName(index)
                         sessionState.overridePlayer(Rs3Player(index, name, update.level, update.x, update.z))
                     }
                     val masks =
