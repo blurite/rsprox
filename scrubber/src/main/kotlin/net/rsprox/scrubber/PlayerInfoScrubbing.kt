@@ -28,10 +28,9 @@ internal fun RecordingAliases.playerInfo(
                 return@mapValues update
             }
 
-            val local = index == localPlayerIndex
             val scrubbed =
                 blocks.map { block ->
-                    scrubPlayerExtension(block, local)
+                    scrubPlayerExtension(block, index, localPlayerIndex)
                 }
             when (update) {
                 is PlayerUpdateType.HighResolutionIdle -> update.copy(extendedInfo = scrubbed)
@@ -45,17 +44,12 @@ internal fun RecordingAliases.playerInfo(
 
 private fun RecordingAliases.scrubPlayerExtension(
     block: ExtendedInfo,
-    local: Boolean,
+    index: Int,
+    localPlayerIndex: Int,
 ): ExtendedInfo {
     return when (block) {
         is AppearanceExtendedInfo -> {
-            val name =
-                if (local) {
-                    RecordingAliases.LOCAL_PLAYER_NAME
-                } else {
-                    player(block.name)
-                }
-            block.copy(name = name)
+            block.copy(name = appearanceName(index, block.name, localPlayerIndex))
         }
         is ChatExtendedInfo -> block.copy(text = redact(block.text))
         is SayExtendedInfo -> scrubSay(block)

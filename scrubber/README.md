@@ -18,8 +18,12 @@ definitions are resolved through the existing recorded-cache resolvers.
 ## Replacement rules
 
 - The local player becomes `PlayerName`.
-- Players associated with one unshared index become `Player-<index>`.
-- Other players receive readable word-pair aliases, consistent within that run.
+- Other known player names receive readable prefix/suffix aliases, shared across
+  appearances, public chat, friends and clan packets within that recording.
+- Appearances with no name use `Player-<index>`. Missing appearance blocks stay
+  absent; references to those players retain their indices.
+- The resource word lists provide 16,384 distinct word pairs of at most 11
+  characters. Short suffixes distinguish names after every pair has been used.
 - Public, private, friends-chat and clan-chat message bodies become `[redacted]`.
 - Known player names are replaced in game messages, forced speech, interface text
   and clientscript string arguments; surrounding text is preserved.

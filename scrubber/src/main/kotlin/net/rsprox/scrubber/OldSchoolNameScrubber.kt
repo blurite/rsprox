@@ -191,8 +191,8 @@ public class OldSchoolNameScrubber private constructor(
          * Collects structured names and appearances before any packets are rewritten, so an earlier
          * chat message can use the same alias as a later appearance or friend list entry.
          *
-         * Players seen in exactly one unshared slot receive a slot-based alias. Other names receive
-         * a readable word-pair alias unique to the recording. Only keyed fingerprints are retained.
+         * Known player names receive a readable word-pair alias shared across appearances and
+         * social packets. Only keyed fingerprints are retained.
          * Supply [knownPlayerNames] for any names obtained outside the packet stream.
          */
         public fun forRecording(

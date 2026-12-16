@@ -9,10 +9,9 @@ import javax.crypto.spec.SecretKeySpec
 internal class RecordingAliases {
     private val key = createKey()
     private val localNames = mutableSetOf<Long>()
-    private val uniqueSlots = mutableMapOf<Long, Int>()
     private val knownPlayers = mutableSetOf<Long>()
     private val nameLengths = mutableSetOf<Int>()
-    private val fallbackAliases = mutableMapOf<Long, String>()
+    private val playerAliases = mutableMapOf<Long, String>()
     private val clanAliases = mutableMapOf<Long, Int>()
     private val friendChatAliases = mutableMapOf<Long, Int>()
     private val shuffledWordPairs by lazy {
@@ -61,18 +60,25 @@ internal class RecordingAliases {
         if (fingerprint in localNames) {
             return LOCAL_PLAYER_NAME
         }
-        val slot = uniqueSlots[fingerprint]
-        return if (slot != null) {
-            "Player-$slot"
-        } else {
-            fallbackAliases.getOrPut(fingerprint) {
-                nextFallbackAlias()
-            }
+        return playerAliases.getOrPut(fingerprint) {
+            nextPlayerAlias()
         }
     }
 
-    private fun nextFallbackAlias(): String {
-        val index = fallbackAliases.size
+    fun appearanceName(
+        index: Int,
+        name: String,
+        localPlayerIndex: Int,
+    ): String {
+        return when {
+            index == localPlayerIndex -> LOCAL_PLAYER_NAME
+            name.isBlank() -> "Player-$index"
+            else -> player(name)
+        }
+    }
+
+    private fun nextPlayerAlias(): String {
+        val index = playerAliases.size
         val words = shuffledWordPairs[index % shuffledWordPairs.size]
         val reuse = index / shuffledWordPairs.size
         // Every pair is used once before a suffix is needed. The suffix keeps subsequent uses distinct.
@@ -128,9 +134,6 @@ internal class RecordingAliases {
         return (fingerprint(key, domain, value.toString()) and Long.MAX_VALUE).coerceAtLeast(1L)
     }
 
-    private val namesBySlot = mutableMapOf<Int, Long>()
-    private val slotsByName = mutableMapOf<Long, Int>()
-    private val reusedSlots = mutableSetOf<Int>()
     private val groupAliases = mutableMapOf<Long, Int>()
 
     fun observePlayer(
@@ -138,33 +141,16 @@ internal class RecordingAliases {
         name: String,
         localPlayerIndex: Int,
     ) {
-        if (name.isEmpty()) {
+        if (name.isBlank()) {
             return
         }
         val fingerprint = registerPlayer(name)
         if (index == localPlayerIndex) {
             localNames.add(fingerprint)
-            return
-        }
-        val oldName = namesBySlot.putIfAbsent(index, fingerprint)
-        if (oldName != null && oldName != fingerprint) {
-            reusedSlots.add(index)
-        }
-        val oldSlot = slotsByName.putIfAbsent(fingerprint, index)
-        if (oldSlot != null && oldSlot != index) {
-            slotsByName[fingerprint] = AMBIGUOUS
         }
     }
 
     fun finishCollecting() {
-        for ((fingerprint, slot) in slotsByName) {
-            if (slot != AMBIGUOUS && slot !in reusedSlots) {
-                uniqueSlots[fingerprint] = slot
-            }
-        }
-        namesBySlot.clear()
-        slotsByName.clear()
-        reusedSlots.clear()
         collectingNames = false
     }
 
@@ -184,7 +170,6 @@ internal class RecordingAliases {
         private const val CLAN_ID: Byte = 4
         private const val MEMBER_ID: Byte = 5
         private const val GROUP: Byte = 6
-        private const val AMBIGUOUS = -1
 
         private val random = SecureRandom()
         private val WORD_PAIRS =

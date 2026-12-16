@@ -26,7 +26,7 @@ internal fun RecordingAliases.runeScapePlayerInfo(
         info.updates.mapValues { (index, update) ->
             val blocks =
                 update.runeScapeExtensions().map { block ->
-                    runeScapePlayerExtension(block, index == localIndex)
+                    runeScapePlayerExtension(block, index, localIndex)
                 }
             when (update) {
                 is PlayerUpdateType.HighResolutionIdle -> update.copy(extendedInfo = blocks)
@@ -40,12 +40,12 @@ internal fun RecordingAliases.runeScapePlayerInfo(
 
 private fun RecordingAliases.runeScapePlayerExtension(
     block: PlayerExtendedInfo,
-    local: Boolean,
+    index: Int,
+    localPlayerIndex: Int,
 ): PlayerExtendedInfo {
     return when (block) {
         is PlayerExtendedInfo.Appearance -> {
-            val name = if (local) RecordingAliases.LOCAL_PLAYER_NAME else player(block.name)
-            block.copy(name = name)
+            block.copy(name = appearanceName(index, block.name, localPlayerIndex))
         }
         is PlayerExtendedInfo.UndecodedAppearance -> error("An undecoded RS3 appearance cannot be scrubbed.")
         is PlayerExtendedInfo.SayV1 -> block.copy(text = playerMentions(block.text))

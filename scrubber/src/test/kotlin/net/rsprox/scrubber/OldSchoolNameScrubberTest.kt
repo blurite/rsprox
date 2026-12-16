@@ -10,6 +10,7 @@ import net.rsprox.protocol.game.outgoing.model.clan.ClanChannelDelta
 import net.rsprox.protocol.game.outgoing.model.clan.ClanChannelFull
 import net.rsprox.protocol.game.outgoing.model.clan.ClanSettingsDelta
 import net.rsprox.protocol.game.outgoing.model.clan.ClanSettingsFull
+import net.rsprox.protocol.game.outgoing.model.clan.MessageClanChannel
 import net.rsprox.protocol.game.outgoing.model.clan.MessageClanChannelSystem
 import net.rsprox.protocol.game.outgoing.model.friendchat.FriendChatChannelFullJoinUpdate.FriendChatEntry
 import net.rsprox.protocol.game.outgoing.model.friendchat.MessageFriendChannel
@@ -52,10 +53,13 @@ internal class OldSchoolNameScrubberTest {
                     514 to update("Test Friend", nameExtras, ChatExtendedInfo(0, 0, 0, false, "example chat", null)),
                 ),
             )
-        val scrubber = OldSchoolNameScrubber.forRecording(1, sequenceOf(info))
+        val chat = MessageClanChannel(0, "TEST_FRIEND", 367, 7, 0, "example chat")
+        val scrubber = OldSchoolNameScrubber.forRecording(1, sequenceOf(chat, info))
         val friend = UpdateFriendList.OfflineFriend(false, "TEST_FRIEND", "Old Name", 0, 0, "private note")
         val friendList = assertIs<UpdateFriendList>(scrubber.scrubServer(UpdateFriendList(listOf(friend))))
-        assertEquals("Player-514", friendList.friends.single().name)
+        val alias = friendList.friends.single().name
+        assertTrue(Regex("[A-Z][a-z]+[A-Z][a-z]+").matches(alias))
+        assertEquals(alias, assertIs<MessageClanChannel>(scrubber.scrubServer(chat)).name)
         assertEquals("", friendList.friends.single().notes)
         assertNotEquals("Old Name", friendList.friends.single().previousName)
 
@@ -69,7 +73,7 @@ internal class OldSchoolNameScrubberTest {
         val remote = blocks(result, 514)
         val appearance = remote.filterIsInstance<AppearanceExtendedInfo>().single()
         val originalAppearance = blocks(info, 514).filterIsInstance<AppearanceExtendedInfo>().single()
-        assertEquals(originalAppearance.copy(name = "Player-514"), appearance)
+        assertEquals(originalAppearance.copy(name = alias), appearance)
         assertEquals(nameExtras, remote.filterIsInstance<NameExtrasExtendedInfo>().single())
         assertEquals("[redacted]", remote.filterIsInstance<ChatExtendedInfo>().single().text)
         assertTrue(
@@ -108,10 +112,10 @@ internal class OldSchoolNameScrubberTest {
     }
 
     @Test
-    fun `word-pair aliases stay distinct and fit when all pairs have been assigned`() {
+    fun `word-pair aliases stay distinct and fit for twenty thousand names`() {
         val scrubber = OldSchoolNameScrubber.forRecording(1, emptySequence())
         val aliases =
-            (1..1500).map { index ->
+            (1..20_000).map { index ->
                 val message = scrubber.scrubClient(FriendListAdd("Name $index"))
                 assertIs<FriendListAdd>(message).name
             }
@@ -148,7 +152,9 @@ internal class OldSchoolNameScrubberTest {
         val rosterUpdate = assertIs<UpdateFriendChatChannelFullV2.JoinUpdate>(roster.updateType)
         assertEquals(firstChannel, rosterUpdate.channelName)
         assertEquals(firstChannel, message.channelName)
-        assertEquals("Player-2047", message.sender)
+        assertTrue(Regex("[A-Z][a-z]+[A-Z][a-z]+").matches(message.sender))
+        val appearance = blocks(assertIs<PlayerInfoV2>(scrubber.scrubServer(info)), 2047)
+        assertEquals(message.sender, appearance.filterIsInstance<AppearanceExtendedInfo>().single().name)
         assertEquals(message.sender, rosterUpdate.channelOwner)
         assertEquals(message.sender, rosterUpdate.entries.single().name)
         assertEquals("[redacted]", message.message)
@@ -171,7 +177,8 @@ internal class OldSchoolNameScrubberTest {
         val scrubber = OldSchoolNameScrubber.forRecording(1, sequenceOf(playerInfo))
         val scrubbed = assertIs<PlayerInfoV2>(scrubber.scrubServer(playerInfo))
         val say = blocks(scrubbed, 514).filterIsInstance<SayExtendedInfo>().single()
-        assertEquals("Hello, <col=ffff00>Player-514</col>!", say.text)
+        val alias = blocks(scrubbed, 514).filterIsInstance<AppearanceExtendedInfo>().single().name
+        assertEquals("Hello, <col=ffff00>$alias</col>!", say.text)
 
         val npc =
             NpcUpdateType.LowResolutionToHighResolution(
@@ -196,7 +203,12 @@ internal class OldSchoolNameScrubberTest {
         val sender = MessageGame(2, "Other Friend", "Test-Friend traded with Other Friend. Testy found 10 coins.")
         val rewritten = scrubber.scrubServer(sender)
         val message = assertIs<MessageGame>(roundTrip(GameServerProt.MESSAGE_GAME, rewritten))
-        assertEquals("Player-514 traded with ${message.name}. Testy found 10 coins.", message.message)
+        val alias =
+            blocks(assertIs<PlayerInfoV2>(scrubber.scrubServer(info)), 514)
+                .filterIsInstance<AppearanceExtendedInfo>()
+                .single()
+                .name
+        assertEquals("$alias traded with ${message.name}. Testy found 10 coins.", message.message)
         assertNotEquals(sender.name, message.name)
         assertEquals(2, message.type)
 
@@ -305,6 +317,18 @@ internal class OldSchoolNameScrubberTest {
         val memberUpdate = deltaSettings.updates.single()
         val addedMember = assertIs<ClanSettingsDelta.ClanSettingsDeltaAddMemberUpdate>(memberUpdate)
         assertEquals(memberHash, addedMember.hash)
+    }
+
+    @Test
+    fun `missing names use indices without inventing appearance blocks`() {
+        val unnamed = update("")
+        val absent = PlayerUpdateType.HighResolutionIdle(listOf(SayExtendedInfo("Walk on.")))
+        val info = PlayerInfoV2(mapOf(1 to update(""), 514 to unnamed, 515 to absent))
+        val scrubber = OldSchoolNameScrubber.forRecording(1, sequenceOf(info))
+        val result = assertIs<PlayerInfoV2>(scrubber.scrubServer(info))
+        assertEquals("PlayerName", blocks(result, 1).filterIsInstance<AppearanceExtendedInfo>().single().name)
+        assertEquals("Player-514", blocks(result, 514).filterIsInstance<AppearanceExtendedInfo>().single().name)
+        assertEquals(absent, result.updates.getValue(515))
     }
 
     private fun roundTrip(

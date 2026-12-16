@@ -19,6 +19,7 @@ import net.rsprox.protocol.rs3.game.outgoing.model.interfaces.IfSetText
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.client.UpdateUid192
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.MessageGame
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.RunClientScript
+import net.rsprox.protocol.rs3.game.outgoing.model.social.MessageClanchannel
 import net.rsprox.protocol.rs3.game.outgoing.model.social.MessagePrivate
 import net.rsprox.protocol.rs3.game.outgoing.model.social.MessageQuickchatPrivate
 import net.rsprox.protocol.rs3.game.outgoing.model.social.UpdateFriendchatChannelFull
@@ -32,6 +33,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 internal class RuneScapeNameScrubberTest {
     @Test
@@ -60,7 +62,11 @@ internal class RuneScapeNameScrubberTest {
                     514 to PlayerUpdateType.HighResolutionIdle(listOf(remote)),
                 ),
             )
-        val scrubber = RuneScapeNameScrubber.forRecording(1, sequenceOf(FriendListAdd("Test Friend"), info))
+        val chat = MessageClanchannel(0, "TEST_FRIEND", 367, 7, 2, "private prose")
+        val scrubber = RuneScapeNameScrubber.forRecording(1, sequenceOf(chat, FriendListAdd("Test Friend"), info))
+        val alias = scrubber.scrubPlayerName("Test Friend")
+        assertTrue(Regex("[A-Z][a-z]+[A-Z][a-z]+").matches(alias))
+        assertEquals(chat.copy(sender = alias, message = "[redacted]"), scrubber.scrub(chat))
         val scrubbed = assertIs<PlayerInfo>(scrubber.scrub(info))
         val localBlock =
             assertIs<PlayerUpdateType.HighResolutionIdle>(
@@ -71,31 +77,33 @@ internal class RuneScapeNameScrubberTest {
                 scrubbed.updates.getValue(514),
             ).extendedInfo.single()
         assertEquals(local.copy(name = "PlayerName"), localBlock)
-        assertEquals(remote.copy(name = "Player-514"), remoteBlock)
-        assertEquals(FriendListAdd("Player-514"), scrubber.scrub(FriendListAdd("TEST_FRIEND")))
+        assertEquals(remote.copy(name = alias), remoteBlock)
+        assertEquals(FriendListAdd(alias), scrubber.scrub(FriendListAdd("TEST_FRIEND")))
         assertEquals("Test Friend", remote.name)
     }
 
     @Test
     fun `ordinary chat is redacted while quick chat keeps its phrase and parameters`() {
         val scrubber = scrubber()
+        val alias = scrubber.scrubPlayerName("Test Friend")
         val message = MessagePrivate(1, "Test Friend", "Test Friend", 367, 7, 2, "private prose")
         assertEquals(
-            message.copy(sender = "Player-514", baseName = "Player-514", message = "[redacted]"),
+            message.copy(sender = alias, baseName = alias, message = "[redacted]"),
             scrubber.scrub(message),
         )
         val phrase = QuickChat("I have < coins.", listOf(QuickChat.Parameter(2, emptyList(), 1234)))
         val quick = MessageQuickchatPrivate(1, "Test Friend", "TEST_FRIEND", 367, 7, 2, 42, phrase)
         val result = assertIs<MessageQuickchatPrivate>(scrubber.scrub(quick))
-        assertEquals(quick.copy(sender = "Player-514", baseName = "Player-514"), result)
+        assertEquals(quick.copy(sender = alias, baseName = alias), result)
         assertSame(phrase, result.quickChat)
     }
 
     @Test
     fun `game text and forced speech keep wording while replacing known names`() {
         val scrubber = scrubber()
+        val alias = scrubber.scrubPlayerName("Test Friend")
         val game = MessageGame(0, 0, 0, null, null, "Welcome, <col=ffff00>Test Friend</col>!")
-        assertEquals(game.copy(message = "Welcome, <col=ffff00>Player-514</col>!"), scrubber.scrub(game))
+        assertEquals(game.copy(message = "Welcome, <col=ffff00>$alias</col>!"), scrubber.scrub(game))
         val info =
             PlayerInfo(
                 mapOf(
@@ -112,8 +120,8 @@ internal class RuneScapeNameScrubberTest {
         val blocks = assertIs<PlayerUpdateType.HighResolutionIdle>(result.updates.getValue(514)).extendedInfo
         assertEquals(
             listOf(
-                PlayerExtendedInfo.SayV1("Follow Player-514."),
-                PlayerExtendedInfo.SayV2("Welcome Player-514!", 0xFF),
+                PlayerExtendedInfo.SayV1("Follow $alias."),
+                PlayerExtendedInfo.SayV2("Welcome $alias!", 0xFF),
             ),
             blocks,
         )
@@ -122,6 +130,7 @@ internal class RuneScapeNameScrubberTest {
     @Test
     fun `social aliases and optional roster updates retain their flags and counts`() {
         val scrubber = scrubber()
+        val alias = scrubber.scrubPlayerName("Test Friend")
         val friend =
             UpdateFriendlist.Friend(
                 1,
@@ -136,7 +145,7 @@ internal class RuneScapeNameScrubberTest {
                 "personal note",
             )
         val output = assertIs<UpdateFriendlist>(scrubber.scrub(UpdateFriendlist(listOf(friend)))).friends.single()
-        assertEquals("Player-514", output.name)
+        assertEquals(alias, output.name)
         assertNotEquals(friend.previousName, output.previousName)
         assertEquals(friend.copy(name = output.name, previousName = output.previousName, note = ""), output)
         val channel = UpdateFriendchatChannelFull.Channel("Test Friend", 1, "TEST_FRIEND", "Private Room", 3, -1, null)
@@ -144,12 +153,13 @@ internal class RuneScapeNameScrubberTest {
             assertIs<UpdateFriendchatChannelFull>(
                 scrubber.scrub(UpdateFriendchatChannelFull(channel)),
             ).channel!!
-        assertEquals(channel.copy(owner = "Player-514", alias = "Player-514", name = "Chat\u00a01"), result)
+        assertEquals(channel.copy(owner = alias, alias = alias, name = "Chat\u00a01"), result)
     }
 
     @Test
     fun `clan keys names and member identities are consistently remapped`() {
         val scrubber = scrubber()
+        val alias = scrubber.scrubPlayerName("Test Friend")
         val channel =
             ClanChannelFull.Channel(
                 2,
@@ -175,7 +185,7 @@ internal class RuneScapeNameScrubberTest {
         assertEquals(99L, full.updateNumber)
         val added = assertIs<ClanChannelDelta.Add>(delta.records[0])
         val member = assertIs<ClanChannelDelta.Member>(delta.records[1])
-        assertEquals("Player-514", added.name)
+        assertEquals(alias, added.name)
         assertEquals(added.memberIdentity, member.memberIdentity)
         assertNotEquals(456L, member.memberIdentity)
     }
@@ -183,6 +193,7 @@ internal class RuneScapeNameScrubberTest {
     @Test
     fun `player groups preserve gameplay numbers while scrubbing nested names and strings`() {
         val scrubber = scrubber()
+        val alias = scrubber.scrubPlayerName("Test Friend")
         val variables =
             listOf(
                 TypedVariable(1, 36, TypedVariable.StringValue("Follow Test Friend")),
@@ -204,9 +215,9 @@ internal class RuneScapeNameScrubberTest {
             )
         val result = assertIs<PlayerGroupFull>(scrubber.scrub(PlayerGroupFull(1, group))).group!!
         assertEquals("Group 1", result.displayName)
-        assertEquals("Player-514", result.members.single().name)
-        assertEquals(listOf("Player-514"), result.bannedNames)
-        val expected = variables[0].copy(value = TypedVariable.StringValue("Follow Player-514"))
+        assertEquals(alias, result.members.single().name)
+        assertEquals(listOf(alias), result.bannedNames)
+        val expected = variables[0].copy(value = TypedVariable.StringValue("Follow $alias"))
         assertEquals(listOf(expected, variables[1]), result.variables)
         assertEquals(result.variables, result.members.single().variables)
         assertEquals(
@@ -226,17 +237,18 @@ internal class RuneScapeNameScrubberTest {
             )
         val updated = assertIs<PlayerGroupDelta>(scrubber.scrub(delta))
         assertEquals(result.members.single(), assertIs<PlayerGroupDelta.AddMember>(updated.records[0]).member)
-        assertEquals(PlayerGroupDelta.AddBanned("Player-514"), updated.records[1])
+        assertEquals(PlayerGroupDelta.AddBanned(alias), updated.records[1])
     }
 
     @Test
     fun `UI script and player-variable strings use the same name replacement`() {
         val scrubber = scrubber()
+        val alias = scrubber.scrubPlayerName("Test Friend")
         val label = IfSetText(CombinedId(1, 2), "Hello Test Friend")
-        assertEquals(IfSetText(label.combinedId, "Hello Player-514"), scrubber.scrub(label))
+        assertEquals(IfSetText(label.combinedId, "Hello $alias"), scrubber.scrub(label))
         val script = RunClientScript(1, charArrayOf('s', 'l', 'i'), listOf("Test Friend joined", 42L, 7))
         val result = assertIs<RunClientScript>(scrubber.scrub(script))
-        assertEquals(listOf("Player-514 joined", 42L, 7), result.values)
+        assertEquals(listOf("$alias joined", 42L, 7), result.values)
         assertContentEquals(script.types, result.types)
         val block =
             PlayerExtendedInfo.Variables(
@@ -256,7 +268,7 @@ internal class RuneScapeNameScrubberTest {
             block.copy(
                 entries =
                     listOf(
-                        block.entries.single().copy(value = PlayerExtendedInfo.VariableValue.StringValue("Player-514")),
+                        block.entries.single().copy(value = PlayerExtendedInfo.VariableValue.StringValue(alias)),
                     ),
             ),
             update.extendedInfo.single(),
@@ -296,6 +308,20 @@ internal class RuneScapeNameScrubberTest {
                 ),
             )
         assertFailsWith<IllegalStateException> { RuneScapeNameScrubber.forRecording(1, sequenceOf(info)) }
+    }
+
+    @Test
+    fun `missing names use indices without inventing appearance blocks`() {
+        val unnamed = PlayerUpdateType.HighResolutionIdle(listOf(appearance("")))
+        val absent = PlayerUpdateType.HighResolutionIdle(listOf(PlayerExtendedInfo.SayV1("Walk on.")))
+        val info = PlayerInfo(mapOf(1 to unnamed, 514 to unnamed, 515 to absent))
+        val scrubber = RuneScapeNameScrubber.forRecording(1, sequenceOf(info))
+        val result = assertIs<PlayerInfo>(scrubber.scrub(info))
+        val local = assertIs<PlayerUpdateType.HighResolutionIdle>(result.updates.getValue(1))
+        val remote = assertIs<PlayerUpdateType.HighResolutionIdle>(result.updates.getValue(514))
+        assertEquals("PlayerName", assertIs<PlayerExtendedInfo.Appearance>(local.extendedInfo.single()).name)
+        assertEquals("Player-514", assertIs<PlayerExtendedInfo.Appearance>(remote.extendedInfo.single()).name)
+        assertEquals(absent, result.updates.getValue(515))
     }
 
     private fun scrubber(): RuneScapeNameScrubber {
