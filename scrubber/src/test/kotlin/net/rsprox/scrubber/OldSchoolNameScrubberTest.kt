@@ -26,6 +26,7 @@ import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.Name
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.ExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.info.shared.extendedinfo.SayExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.interfaces.IfSetText
+import net.rsprox.protocol.game.outgoing.model.misc.client.UrlOpen
 import net.rsprox.protocol.game.outgoing.model.misc.player.MessageGame
 import net.rsprox.protocol.game.outgoing.model.misc.player.RunClientScript
 import net.rsprox.protocol.game.outgoing.model.social.UpdateFriendList
@@ -329,6 +330,30 @@ internal class OldSchoolNameScrubberTest {
         assertEquals("PlayerName", blocks(result, 1).filterIsInstance<AppearanceExtendedInfo>().single().name)
         assertEquals("Player-514", blocks(result, 514).filterIsInstance<AppearanceExtendedInfo>().single().name)
         assertEquals(absent, result.updates.getValue(515))
+    }
+
+    @Test
+    fun `URLs retain only their origin and reject unsafe or malformed values`() {
+        val scrubber = OldSchoolNameScrubber.forRecording(1, emptySequence())
+        val urls =
+            mapOf(
+                "https://secure.example.test/afterLogin?token=private-token&sig=private-signature#account" to
+                    "https://secure.example.test",
+                "http://example.test:8080/private/path?token=private-token" to "http://example.test:8080",
+                "https://example.test" to "https://example.test",
+                "https://user:password@example.test/private" to "",
+                "https:///missing-host?token=private-token" to "",
+                "//example.test/private?token=private-token" to "",
+                "file:///private/account" to "",
+                "javascript:alert('private-token')" to "",
+                "not a URL" to "",
+                "" to "",
+            )
+        for ((original, expected) in urls) {
+            val result = scrubber.scrubServer(UrlOpen(original))
+            assertEquals(UrlOpen(expected), roundTrip(GameServerProt.URL_OPEN, result))
+            assertEquals(result, scrubber.scrubServer(result))
+        }
     }
 
     private fun roundTrip(

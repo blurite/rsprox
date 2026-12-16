@@ -15,6 +15,7 @@ import net.rsprox.protocol.game.incoming.model.messaging.MessagePrivate
 import net.rsprox.protocol.game.incoming.model.social.FriendListAdd
 import net.rsprox.protocol.game.outgoing.model.interfaces.IfSetText
 import net.rsprox.protocol.game.outgoing.model.misc.client.PacketGroupStart
+import net.rsprox.protocol.game.outgoing.model.misc.client.UrlOpen
 import net.rsprox.protocol.game.outgoing.model.misc.player.MessageGame
 import net.rsprox.protocol.game.outgoing.model.social.MessagePrivateEcho
 import net.rsprox.protocol.game.outgoing.model.varp.VarpSmall
@@ -62,6 +63,7 @@ internal class OldSchoolRecordingScrubberTest {
                         fixture.client("MESSAGE_PRIVATE", MessagePrivate("Friend Account", "Private text")),
                         fixture.server("MESSAGE_PRIVATE_ECHO", MessagePrivateEcho("Friend Account", "Echo text")),
                         fixture.server("IF_SETTEXT", IfSetText(1, 2, "Trade with Friend Account")),
+                        fixture.server("URL_OPEN", UrlOpen("https://example.test/private?token=private-token#account")),
                         fixture.server("VARP_SMALL", VarpSmall(1, -7)),
                     )
                 val original = fixture.record(frames)
@@ -69,7 +71,7 @@ internal class OldSchoolRecordingScrubberTest {
                 val output = directory.resolve("$revision-scrubbed.bin")
                 Files.write(input, original)
 
-                assertEquals(5, OldSchoolRecordingScrubber(caches).scrub(input, output))
+                assertEquals(6, OldSchoolRecordingScrubber(caches).scrub(input, output))
                 assertContentEquals(original, Files.readAllBytes(input))
                 assertEquals(fixture.header, readBinaryHeader(output))
 
@@ -80,7 +82,8 @@ internal class OldSchoolRecordingScrubberTest {
                 assertEquals(MessagePrivate(friend.name, "[redacted]"), packets[2].message)
                 assertEquals(MessagePrivateEcho(friend.name, "[redacted]"), packets[3].message)
                 assertEquals(IfSetText(1, 2, "Trade with ${friend.name}"), packets[4].message)
-                assertEquals(VarpSmall(1, -7), packets[5].message)
+                assertEquals(UrlOpen("https://example.test"), packets[5].message)
+                assertEquals(VarpSmall(1, -7), packets[6].message)
                 assertContentEquals(frames.last().payload, packets.last().payload)
                 for ((index, packet) in packets.withIndex()) {
                     assertEquals(frames[index].direction, packet.direction)
@@ -97,19 +100,21 @@ internal class OldSchoolRecordingScrubberTest {
         val text = fixture.server("IF_SETTEXT", IfSetText(1, 2, "Trade with Friend Account"))
         val name = fixture.client("FRIENDLIST_ADD", FriendListAdd("Friend Account"))
         val unchanged = fixture.server("VARP_SMALL", VarpSmall(1, -7))
-        val length = text.framedSize + unchanged.framedSize
+        val url = fixture.server("URL_OPEN", UrlOpen("https://example.test/private?token=private-token"))
+        val length = text.framedSize + url.framedSize + unchanged.framedSize
         val start = fixture.server("PACKET_GROUP_START", PacketGroupStart(length))
         val input = directory.resolve("group.bin")
         val output = directory.resolve("group-scrubbed.bin")
-        Files.write(input, fixture.record(listOf(start, text, name, unchanged)))
+        Files.write(input, fixture.record(listOf(start, text, name, url, unchanged)))
 
         OldSchoolRecordingScrubber(caches).scrub(input, output)
 
         val packets = fixture.read(output)
         val group = assertIs<PacketGroupStart>(packets[0].message)
-        val expected = packets[1].framedSize + packets[3].framedSize
+        val expected = packets[1].framedSize + packets[3].framedSize + packets[4].framedSize
         assertEquals(expected, group.length)
-        assertContentEquals(unchanged.payload, packets[3].payload)
+        assertEquals(UrlOpen("https://example.test"), packets[3].message)
+        assertContentEquals(unchanged.payload, packets[4].payload)
     }
 
     @Test

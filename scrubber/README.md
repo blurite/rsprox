@@ -32,6 +32,8 @@ definitions are resolved through the existing recorded-cache resolvers.
 - Clan and friends-chat names become `Clan 1`, `Chat 1`, and so on. Clan/member
   identifiers are remapped, and clan string settings are redacted.
 - Appearance changes are limited to the player's name.
+- URL-open packets retain only the HTTP(S) origin. Paths, queries and fragments
+  are removed; invalid URLs, URLs with credentials and other schemes are cleared.
 
 ## RuneScape 3
 

@@ -30,6 +30,7 @@ import net.rsprox.protocol.game.outgoing.model.info.npcinfo.NpcInfo
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerInfoV2
 import net.rsprox.protocol.game.outgoing.model.info.playerinfo.extendedinfo.AppearanceExtendedInfo
 import net.rsprox.protocol.game.outgoing.model.interfaces.IfSetText
+import net.rsprox.protocol.game.outgoing.model.misc.client.UrlOpen
 import net.rsprox.protocol.game.outgoing.model.misc.player.MessageGame
 import net.rsprox.protocol.game.outgoing.model.misc.player.RunClientScript
 import net.rsprox.protocol.game.outgoing.model.misc.player.UpdateTradingPost
@@ -121,6 +122,7 @@ public class OldSchoolNameScrubber private constructor(
                     IfSetText(message.interfaceId, message.componentId, playerMentions(message.text))
                 }
                 is RunClientScript -> scriptArguments(message)
+                is UrlOpen -> UrlOpen(scrubUrl(message.url))
                 is UpdateTradingPost -> tradingPost(message)
                 is UpdateTradingPostV2 -> tradingPost(message)
                 is MessagePrivate -> {

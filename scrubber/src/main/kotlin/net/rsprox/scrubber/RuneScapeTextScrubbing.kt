@@ -1,22 +1,6 @@
 package net.rsprox.scrubber
 
 import net.rsprox.protocol.rs3.game.outgoing.model.debug.DbFilterDebug
-import java.net.URI
-
-internal fun scrubUrl(value: String): String {
-    return try {
-        val uri = URI(value)
-        if (uri.scheme?.lowercase() !in setOf("http", "https") || uri.host == null || uri.rawUserInfo != null) {
-            ""
-        } else {
-            URI(uri.scheme, null, uri.host, uri.port, null, null, null).toASCIIString()
-        }
-    } catch (_: IllegalArgumentException) {
-        ""
-    } catch (_: java.net.URISyntaxException) {
-        ""
-    }
-}
 
 internal fun RecordingAliases.runeScapeDebugFilter(filter: DbFilterDebug.Filter): DbFilterDebug.Filter {
     return when (filter) {
