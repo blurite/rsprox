@@ -37,6 +37,7 @@ internal class ObservationStatusLabel : FlatLabel() {
                     }
                 ObservationStatus.READY, ObservationStatus.DISCONNECTED -> "Waiting for login"
                 ObservationStatus.STARTING -> "Starting recording…"
+                ObservationStatus.LOGIN_SKIPPED -> "Login skipped · Waiting for next login"
                 ObservationStatus.RECORDING -> "Recording"
                 ObservationStatus.STOPPED -> "Capture stopped"
                 ObservationStatus.FAILED -> failure?.label ?: "Capture failed"
@@ -58,6 +59,7 @@ internal class ObservationStatusLabel : FlatLabel() {
                 when (status) {
                     ObservationStatus.PREPARING,
                     ObservationStatus.STARTING,
+                    ObservationStatus.LOGIN_SKIPPED,
                     ObservationStatus.PERMISSION_REQUIRED,
                     ObservationStatus.WAITING_FOR_LOGIN_SCREEN,
                     ->

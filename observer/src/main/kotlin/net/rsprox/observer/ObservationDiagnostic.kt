@@ -10,6 +10,8 @@ import java.time.Instant
 import java.util.Collections
 import java.util.IdentityHashMap
 
+private const val RETRY_LOGIN = "Log out and log in again. RSProx will watch for the next login."
+
 public enum class ObservationFailureKind(
     public val label: String,
     public val summary: String,
@@ -39,6 +41,31 @@ public enum class ObservationFailureKind(
         "Login context unavailable",
         "A valid login cipher context could not be recovered in time.",
         "Restart RSProx with the client at its login screen, wait for capture readiness, then log in.",
+    ),
+    LOGIN_NO_MATCH(
+        "No matching login context",
+        "No incoming cipher candidate matched the initial scene packet. RSProx skipped this login.",
+        RETRY_LOGIN,
+    ),
+    LOGIN_AMBIGUOUS(
+        "Ambiguous login context",
+        "Multiple incoming cipher candidates matched the initial scene packet. RSProx skipped this login.",
+        RETRY_LOGIN,
+    ),
+    LOGIN_INVALID(
+        "Invalid login data",
+        "RSProx skipped this login because the captured login data failed validation.",
+        RETRY_LOGIN,
+    ),
+    LOGIN_BUFFER_LIMIT(
+        "Login buffer full",
+        "RSProx skipped this login because the pending login data exceeded the buffer limit.",
+        RETRY_LOGIN,
+    ),
+    RECONNECT_UNAVAILABLE(
+        "Reconnect unavailable",
+        "RSProx skipped this reconnect because it had no matching previous login for this world.",
+        RETRY_LOGIN,
     ),
     CAPTURE(
         "Traffic capture failed",

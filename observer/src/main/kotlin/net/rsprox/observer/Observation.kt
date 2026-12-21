@@ -41,6 +41,7 @@ public enum class ObservationStatus {
     FAILED,
     UNAVAILABLE,
     WAITING_FOR_LOGIN_SCREEN,
+    LOGIN_SKIPPED,
 }
 
 public enum class TrafficDirection {

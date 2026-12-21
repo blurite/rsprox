@@ -3,6 +3,8 @@ package net.rsprox.proxy.observer
 import net.rsprox.observer.LoginSnapshot
 import net.rsprox.observer.ObservationDiagnostic
 import net.rsprox.observer.ObservationEvent
+import net.rsprox.observer.ObservationException
+import net.rsprox.observer.ObservationFailureKind
 import net.rsprox.observer.ObservationListener
 import net.rsprox.observer.ObservationStage
 import net.rsprox.observer.ObservationStatus
@@ -19,6 +21,13 @@ import java.nio.ByteBuffer
 import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
+
+internal fun loginMatchFailure(count: Int): ObservationFailureKind? =
+    when (count) {
+        0 -> ObservationFailureKind.LOGIN_NO_MATCH
+        1 -> null
+        else -> ObservationFailureKind.LOGIN_AMBIGUOUS
+    }
 
 /** A client can produce multiple independent login/world-hop connections in the same tab. */
 public class ObservedClientSession internal constructor(
@@ -77,10 +86,7 @@ public class ObservedClientSession internal constructor(
                     .snapshot(event.snapshot)
             is ObservationEvent.Disconnected -> {
                 connections.remove(event.connection)?.close()
-                if (connections.values.none {
-                        it.recording
-                    }
-                ) {
+                if (connections.values.none { it.recording }) {
                     onStatus(ObservationStatus.DISCONNECTED, "$clientName disconnected. Waiting for the next login.")
                 }
             }
@@ -127,7 +133,7 @@ public class ObservedClientSession internal constructor(
                 feed(direction, bytes)
                 return
             }
-            require(bytes.size <= 4 * 1024 * 1024 - size) { "Login buffering limit exceeded." }
+            if (bytes.size > 4 * 1024 * 1024 - size) return skipLogin(ObservationFailureKind.LOGIN_BUFFER_LIMIT)
             size += bytes.size
             (if (direction == TrafficDirection.CLIENT_TO_SERVER) sent else received).write(bytes)
             buffered += Chunk(direction, bytes)
@@ -135,9 +141,37 @@ public class ObservedClientSession internal constructor(
         }
 
         fun snapshot(snapshot: LoginSnapshot) {
-            check(context == null)
+            if (rejected) return
+            check(!recording)
+            if (context != null) return skipLogin(ObservationFailureKind.LOGIN_INVALID)
             context = snapshot
             startIfReady()
+        }
+
+        // Keep ignoring this connection until its disconnect, including late login events.
+        private fun discardLogin() {
+            rejected = true
+            buffered.clear()
+            sent.reset()
+            received.reset()
+            context = null
+        }
+
+        private fun skipLogin(
+            kind: ObservationFailureKind,
+            cause: Exception? = null,
+        ) {
+            check(!recording)
+            discardLogin()
+            // A later reconnect must not inherit the identity from before an unrecorded login.
+            previous = null
+            val error = ObservationException(kind, ObservationStage.DECODING_SESSION, cause)
+            onDiagnostic(ObservationDiagnostic.from(error, error.stage))
+            if (connections.values.any { it.recording }) {
+                onStatus(ObservationStatus.RECORDING, "Recording $clientName traffic.")
+            } else {
+                onStatus(ObservationStatus.LOGIN_SKIPPED, "${kind.summary} ${kind.nextStep}")
+            }
         }
 
         private fun startIfReady() {
@@ -145,19 +179,17 @@ public class ObservedClientSession internal constructor(
             val tx = sent.toByteArray()
             val rx = received.toByteArray()
             if (tx.size < 18 || rx.size < 12) return
-            require(tx[0].toInt() == 14 && tx[1].toInt() in listOf(16, 18) && rx[0].toInt() == 0)
-            val envelope =
-                try {
-                    LoginEnvelope.parse(rx)
-                } catch (_: LoginRejected) {
-                    rejected = true
-                    buffered.clear()
-                    sent.reset()
-                    received.reset()
-                    this.context = null
-                    return
-                } ?: return
-            val request = LoginEnvelope.lastRequest(tx) ?: return
+            val envelope: LoginEnvelope
+            val request: Int
+            try {
+                require(tx[0].toInt() == 14 && tx[1].toInt() in listOf(16, 18) && rx[0].toInt() == 0)
+                envelope = LoginEnvelope.parse(rx) ?: return
+                request = LoginEnvelope.lastRequest(tx) ?: return
+            } catch (_: LoginRejected) {
+                return discardLogin()
+            } catch (error: IllegalArgumentException) {
+                return skipLogin(ObservationFailureKind.LOGIN_INVALID, error)
+            }
             outgoingSkip = tx.size
             incomingSkip = envelope.gameOffset
             if (!envelope.reconnect && rx.size < incomingSkip + 2) return
@@ -166,10 +198,10 @@ public class ObservedClientSession internal constructor(
             onStatus(ObservationStatus.STARTING, "Preparing the recording for this login.")
             val context = prepareContext(capturedContext, revision)
             val last = previous
-            if (envelope.reconnect) {
-                require(
-                    last != null && last.world == context.worldId && last.incomingPath in context.cipherPaths,
-                ) { "Reconnect requires a prior observed login for this world." }
+            if (envelope.reconnect &&
+                (last == null || last.world != context.worldId || last.incomingPath !in context.cipherPaths)
+            ) {
+                return skipLogin(ObservationFailureKind.RECONNECT_UNAVAILABLE)
             }
             val lease = caches.acquire(revision, context)
             val cache = lease.cache
@@ -183,7 +215,9 @@ public class ObservedClientSession internal constructor(
                     } else {
                         val candidates =
                             context.incomingCipherIndex?.let { index ->
-                                require(index in context.ciphers.indices) { "Invalid incoming cipher index." }
+                                if (index !in context.ciphers.indices) {
+                                    return skipLogin(ObservationFailureKind.LOGIN_INVALID)
+                                }
                                 listOf(index)
                             } ?: context.ciphers.indices.toList()
                         candidates.filter { index ->
@@ -208,20 +242,14 @@ public class ObservedClientSession internal constructor(
                             }
                         }
                     }
-                require(matches.size == 1) {
-                    if (matches.isEmpty()) {
-                        "No candidate matched the incoming login cipher direction."
-                    } else {
-                        "Multiple candidates (${matches.size}) matched the incoming login cipher direction."
-                    }
-                }
+                loginMatchFailure(matches.size)?.let { return skipLogin(it) }
                 val incoming = matches.single()
                 val serverCipher = context.ciphers[incoming].cipher()
                 repeat(consumed) { serverCipher.nextInt() }
                 val clientOffset = request + if (revision >= 232) 15 else 11
-                require(tx.size > clientOffset + 1)
+                if (tx.size <= clientOffset + 1) return skipLogin(ObservationFailureKind.LOGIN_INVALID)
                 val player = if (envelope.reconnect) last!!.player else u16(rx, envelope.metadataOffset + 7)
-                require(player in 0..2047) { "Invalid local player index." }
+                if (player !in 0..2047) return skipLogin(ObservationFailureKind.LOGIN_INVALID)
                 val hasIdentity = !envelope.reconnect && incomingSkip - envelope.metadataOffset >= 34
                 val userId = if (hasIdentity) i64(rx, envelope.metadataOffset + 18) else last?.userId
                 val userHash = if (hasIdentity) i64(rx, envelope.metadataOffset + 26) else last?.userHash

@@ -37,9 +37,9 @@ Enrollment must finish at the login screen. The footer shows capture status for
 the selected tab. **Waiting for login** means the capture hooks are connected;
 RuneLite's window may still be opening at that point.
 
-On Windows, RSProx's taskbar button also shows a yellow underline while an
-enrolled client is preparing and a red underline when capture needs permission
-or has failed, including when RSProx is minimized. The fill indicates status, not
+On Windows, RSProx's taskbar button shows a yellow underline during preparation
+or a skipped login. A red underline indicates that capture needs permission or
+has failed, including when RSProx is minimized. The fill indicates status, not
 preparation progress. Ready, recording and idle states have no taskbar highlight.
 The indicator combines all observed tabs; closing a tab removes its contribution,
 and disabling capture clears it. It starts only after client detection, so an
@@ -355,6 +355,12 @@ disabled. These deadlines are not hard real-time guarantees against OS or JVM st
 Normal logins resolve cipher direction using the initial scene opcode. Compact reconnects require a previously observed login and matching cipher field paths; their initialization is recorded using RSProx's existing reconnect record. Unsupported layouts or asynchronous game transfers stop observation. Live capture does not support enrolling midway through an existing session.
 
 ## Failure diagnostics
+
+For OSRS, **Login skipped** means RSProx could not validate one login and
+continues watching the same client. Log out and log in again to start a new
+recording. The missed session cannot be recovered. The report distinguishes
+`LOGIN_NO_MATCH` from `LOGIN_AMBIGUOUS` and retains the reason after a later
+login succeeds. A normal server rejection does not count as an observer failure.
 
 Observed tabs expose a **Diagnostics…** action in the footer, including after
 capture fails. The failure label distinguishes operating-system permissions,

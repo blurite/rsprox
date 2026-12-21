@@ -50,7 +50,7 @@ internal class CaptureTaskbarIndicator(
         val next =
             when {
                 clients.values.any { it in BLOCKED } -> Taskbar.State.ERROR
-                clients.values.any { it in PREPARING } -> Taskbar.State.PAUSED
+                clients.values.any { it in WAITING } -> Taskbar.State.PAUSED
                 else -> Taskbar.State.OFF
             }
         show(next)
@@ -95,7 +95,12 @@ internal class CaptureTaskbarIndicator(
 
     private companion object {
         const val FULL_INDICATOR_FILL = 100
-        val PREPARING = setOf(ObservationStatus.PREPARING, ObservationStatus.WAITING_FOR_LOGIN_SCREEN)
+        val WAITING =
+            setOf(
+                ObservationStatus.PREPARING,
+                ObservationStatus.WAITING_FOR_LOGIN_SCREEN,
+                ObservationStatus.LOGIN_SKIPPED,
+            )
         val BLOCKED =
             setOf(ObservationStatus.PERMISSION_REQUIRED, ObservationStatus.FAILED, ObservationStatus.UNAVAILABLE)
     }
