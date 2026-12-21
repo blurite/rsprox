@@ -2,6 +2,7 @@ package net.rsprox.proxy.server
 
 import com.github.michaelbull.logging.InlineLogger
 import io.netty.buffer.ByteBuf
+import io.netty.buffer.ByteBufUtil
 import io.netty.buffer.Unpooled
 import io.netty.channel.Channel
 import io.netty.channel.ChannelFuture
@@ -11,7 +12,6 @@ import io.netty.handler.codec.ByteToMessageDecoder
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprot.crypto.xtea.XteaKey
-import net.rsprox.cache.api.CacheProvider
 import net.rsprox.proxy.attributes.BINARY_BLOB
 import net.rsprox.proxy.attributes.BINARY_HEADER_BUILDER
 import net.rsprox.proxy.attributes.PREVIOUS_SESSION_KEY
@@ -33,9 +33,11 @@ import net.rsprox.proxy.client.ClientRelayHandler
 import net.rsprox.proxy.config.LATEST_SUPPORTED_PLUGIN
 import net.rsprox.proxy.connection.ProxyConnectionContainer
 import net.rsprox.proxy.plugin.DecoderLoader
+import net.rsprox.proxy.plugin.RevisionDecoder
 import net.rsprox.proxy.server.prot.LoginServerProt
 import net.rsprox.proxy.target.ProxyTarget
 import net.rsprox.proxy.util.UserUid
+import net.rsprox.proxy.worlds.WorldListProvider
 import net.rsprox.shared.StreamDirection
 import net.rsprox.shared.filters.PropertyFilterSetStore
 import net.rsprox.shared.settings.SettingSetStore
@@ -280,44 +282,25 @@ public class ServerGameLoginDecoder(
             serverChannel.attr(BINARY_BLOB).set(blob)
             clientChannel.attr(BINARY_BLOB).set(blob)
 
-            val payload = input.buffer.readBytes(this.stateValue)
-            val cache: CacheProvider
-            try {
-                writeToClient {
-                    buffer.writeBytes(payload, payload.readerIndex(), payload.readableBytes())
-                }
-                cache = blob.liveCache()
-                val prot =
-                    decoderLoader
-                        .getDecoder(
-                            target.revisionNum(clientChannel),
-                            cache,
-                        ).gameServerProtProvider[0xFF]
-                val packet = ServerPacket(prot, 0, 0, payload)
-                blob.append(
-                    StreamDirection.SERVER_TO_CLIENT,
-                    packet.encode(ctx.alloc(), mod = false),
-                    serverChannel,
-                )
-            } finally {
-                payload.release()
-            }
-            val pipeline = ctx.pipeline()
-            pipeline.replace<ServerGameLoginDecoder>(
-                ServerGenericDecoder(
-                    serverChannel.getServerToClientStreamCipher(),
-                    decoderLoader.getDecoder(target.revisionNum(clientChannel), cache).gameServerProtProvider,
-                ),
+            val decoder = decoderLoader.getDecoder(target.revisionNum(clientChannel), blob.liveCache())
+            val payload = input.buffer.readSlice(stateValue)
+            val reply = ByteBufUtil.getBytes(payload)
+            val packet = ServerPacket(decoder.gameServerProtProvider[0xFF], 0, 0, payload)
+            blob.append(
+                StreamDirection.SERVER_TO_CLIENT,
+                packet.encode(ctx.alloc(), mod = false),
+                serverChannel,
             )
-            pipeline.replace<ServerRelayHandler>(ServerGameHandler(clientChannel, target.worldListProvider))
-            switchClientToGameDecoding(ctx, cache)
+            ctx.finishGameLogin(clientChannel, target.worldListProvider, decoder, reply)
+            return
         }
         if (state == State.LOGIN_OK_READ_DATA) {
             if (!input.isReadable(stateValue)) {
                 return
             }
+            val replyStart = inputNettyBuf.readerIndex()
             val authenticator = input.g1()
-            val encryptedAuthenticatorCode = input.g4()
+            input.g4() // Encrypted authenticator code
             if (authenticator == 1) {
                 val cipher = ctx.channel().getServerToClientStreamCipher()
                 // Increment the cipher by 4 values, as each of the auth code bytes is encrypted
@@ -325,11 +308,11 @@ public class ServerGameLoginDecoder(
                     cipher.nextInt()
                 }
             }
-            val staffModLevel = input.g1()
-            val playerMod = input.gboolean()
+            input.g1() // Staff mod level
+            input.gboolean() // Player mod
             val localPlayerIndex = input.g2()
-            val members = input.gboolean()
-            val accountHash = input.g8()
+            input.gboolean() // Members
+            input.g8() // Account hash
             val userId = input.g8()
             val userHash = input.g8()
             val userUid = UserUid(userId, userHash)
@@ -377,48 +360,11 @@ public class ServerGameLoginDecoder(
             // Set the binary blob in place, this will periodically flush & save on disk
             serverChannel.attr(BINARY_BLOB).set(blob)
             clientChannel.attr(BINARY_BLOB).set(blob)
-            writeToClient {
-                p1(authenticator)
-                p4(encryptedAuthenticatorCode)
-                p1(staffModLevel)
-                pboolean(playerMod)
-                p2(localPlayerIndex)
-                pboolean(members)
-                p8(accountHash)
-                p8(userId)
-                p8(userHash)
-            }
-            val cache = blob.liveCache()
-            val pipeline = ctx.pipeline()
-            pipeline.replace<ServerGameLoginDecoder>(
-                ServerGenericDecoder(
-                    serverChannel.getServerToClientStreamCipher(),
-                    decoderLoader
-                        .getDecoder(
-                            target.revisionNum(clientChannel),
-                            cache,
-                        ).gameServerProtProvider,
-                ),
-            )
-            pipeline.replace<ServerRelayHandler>(ServerGameHandler(clientChannel, target.worldListProvider))
-            switchClientToGameDecoding(ctx, cache)
+            // The advertised length includes the first game packet's header. Leave it for the game decoder.
+            val reply = ByteBufUtil.getBytes(inputNettyBuf, replyStart, inputNettyBuf.readerIndex() - replyStart)
+            val decoder = decoderLoader.getDecoder(target.revisionNum(clientChannel), blob.liveCache())
+            ctx.finishGameLogin(clientChannel, target.worldListProvider, decoder, reply)
         }
-    }
-
-    private fun switchClientToGameDecoding(
-        ctx: ChannelHandlerContext,
-        cache: CacheProvider,
-    ) {
-        val cipher = ctx.channel().getClientToServerStreamCipher()
-        val clientPipeline = clientChannel.pipeline()
-        clientPipeline.remove<ClientRelayHandler>()
-        clientPipeline.addLast(
-            ClientGenericDecoder(
-                cipher,
-                decoderLoader.getDecoder(target.revisionNum(clientChannel), cache).gameClientProtProvider,
-            ),
-        )
-        clientPipeline.addLast(ClientGameHandler(ctx.channel()))
     }
 
     private inline fun writeToClient(function: JagByteBuf.() -> Unit): ChannelFuture {
@@ -430,4 +376,40 @@ public class ServerGameLoginDecoder(
     private companion object {
         private val logger = InlineLogger()
     }
+}
+
+internal fun ChannelHandlerContext.finishGameLogin(
+    clientChannel: Channel,
+    worldListProvider: WorldListProvider,
+    decoder: RevisionDecoder,
+    reply: ByteArray,
+) {
+    val serverChannel = channel()
+    val clientDecoder =
+        ClientGenericDecoder(serverChannel.getClientToServerStreamCipher(), decoder.gameClientProtProvider)
+    val serverDecoder =
+        ServerGenericDecoder(serverChannel.getServerToClientStreamCipher(), decoder.gameServerProtProvider)
+    // The client may respond as soon as the reply arrives. Install both handlers and send the
+    // reply in one client event-loop turn, ahead of any coalesced game data forwarded below.
+    val handoff =
+        Runnable {
+            if (!clientChannel.isActive) return@Runnable
+            try {
+                val pipeline = clientChannel.pipeline()
+                pipeline.remove<ClientRelayHandler>()
+                pipeline.addLast(clientDecoder, ClientGameHandler(serverChannel))
+                val write = clientChannel.writeAndFlush(Unpooled.wrappedBuffer(reply))
+                write.addListener(ChannelFutureListener.CLOSE_ON_FAILURE)
+            } catch (e: Exception) {
+                clientChannel.pipeline().fireExceptionCaught(e)
+                clientChannel.close()
+                serverChannel.close()
+            }
+        }
+    val loop = clientChannel.eventLoop()
+    if (loop.inEventLoop()) handoff.run() else loop.execute(handoff)
+
+    val pipeline = pipeline()
+    pipeline.replace<ServerRelayHandler>(ServerGameHandler(clientChannel, worldListProvider))
+    pipeline.replace(handler(), serverDecoder::class.qualifiedName, serverDecoder)
 }
