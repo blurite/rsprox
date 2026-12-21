@@ -690,7 +690,14 @@ public open class TextClientPacketTranscriber(
 
     override fun clickWorldMap(message: ClickWorldMap) {
         if (!includePacket(PropertyFilter.CLICKWORLDMAP)) return omit()
-        root.coordGrid(message.level, message.x, message.z)
+        val coord = message.coordGrid
+        if (coord.level < 4) {
+            root.coordGrid(coord.level, coord.x, coord.z)
+        } else {
+            // The client can send a packed coord with level bits outside 0..3 (e.g. -1), which
+            // CoordGrid(level, x, z) rejects; print it as-is, as the RS3 transcriber does.
+            root.scriptVarType("coord", ScriptVarType.COORDGRID, coord.packed)
+        }
     }
 
     override fun clientCheat(message: ClientCheat) {

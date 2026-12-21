@@ -9,6 +9,7 @@ import net.rsprox.cache.api.type.ClientScriptDefinitionProvider
 import net.rsprox.cache.api.type.VarBitType
 import net.rsprox.protocol.common.CoordFine
 import net.rsprox.protocol.common.CoordGrid
+import net.rsprox.protocol.game.incoming.model.misc.user.ClickWorldMap
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.MoveSpeed
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.NpcInfo
 import net.rsprox.protocol.game.outgoing.model.info.npcinfo.NpcUpdateType
@@ -77,6 +78,26 @@ import net.rsprox.protocol.game.outgoing.model.info.playerinfo.PlayerUpdateType 
 import net.rsprox.protocol.rs3.game.outgoing.model.misc.player.RunClientScript as Rs3RunClientScript
 
 class RetainedServerPacketTest {
+    @Test
+    fun `world map clicks with an out-of-range level are transcribed instead of aborting`() {
+        val fixture = Fixture()
+        fixture.enabled += PropertyFilter.CLICKWORLDMAP
+        fixture.state.currentProt = "CLICKWORLDMAP"
+        val monitor = CaptureMonitor()
+        val live = fixture.textTranscriber(monitor)
+
+        for (packed in intArrayOf(-1, (15 shl 28) or (3200 shl 14) or 3201)) {
+            assertTrue(live.onTranscribeStart())
+            live.clickWorldMap(ClickWorldMap(CoordGrid(packed)))
+            live.onTranscribeEnd()
+        }
+
+        assertEquals(
+            listOf("[clickworldmap] coord=null", "[clickworldmap] coord=(3200, 3201, 15)"),
+            monitor.captured.flatMap { fixture.format(fixture.project(it)) },
+        )
+    }
+
     @Test
     fun `retained UI can skip legacy rows while a text consumer still receives them`() {
         val fixture = Fixture()
