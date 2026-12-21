@@ -14,11 +14,11 @@ import net.rsprox.cache.api.rs3.Rs3VarbitDefinition
 import net.rsprox.cache.api.rs3.Rs3VariableDefinition
 import net.rsprox.cache.api.rs3.Rs3VariableDomain
 import net.rsprox.cache.dictionary.openrs2.CacheScope
+import net.rsprox.cache.js5.Js5Compression
+import net.rsprox.cache.js5.Js5Group
+import net.rsprox.cache.js5.Js5Index
+import net.rsprox.cache.js5.use
 import net.rsprox.cache.util.downloadOpenRs2Group
-import org.openrs2.buffer.use
-import org.openrs2.cache.Group
-import org.openrs2.cache.Js5Compression
-import org.openrs2.cache.Js5Index
 import java.nio.ByteBuffer
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
@@ -50,8 +50,8 @@ public class Rs3LiveCacheResolver(
             var groups = 0
             var downloads = 0
             val prefetched = HashMap<Rs3Js5Connection.Request, ByteArray>()
-            val prefetch: (Int, List<Js5Index.MutableGroup>) -> Unit = { archive, entries ->
-                val missing = LinkedHashMap<Rs3Js5Connection.Request, Js5Index.MutableGroup>()
+            val prefetch: (Int, List<Js5Group>) -> Unit = { archive, entries ->
+                val missing = LinkedHashMap<Rs3Js5Connection.Request, Js5Group>()
                 for (group in entries) {
                     val request = Rs3Js5Connection.Request(archive, group.id)
                     val cached = readCachedGroup(directory, archive, group.id, group.version, group.checksum)
@@ -204,7 +204,7 @@ public class Rs3LiveCacheResolver(
         private fun loadSnapshot(
             master: ByteArray,
             onProgress: (String, Int, Int) -> Unit = { _, _, _ -> },
-            prefetch: (Int, List<Js5Index.MutableGroup>) -> Unit = { _, _ -> },
+            prefetch: (Int, List<Js5Group>) -> Unit = { _, _ -> },
             readGroup: (Int, Int, Int, Int) -> ByteArray,
         ): LoadedSnapshot {
             val started = System.nanoTime()
@@ -231,11 +231,11 @@ public class Rs3LiveCacheResolver(
 
             fun files(
                 archive: Int,
-                group: Js5Index.MutableGroup,
+                group: Js5Group,
             ): Map<Int, ByteArray> {
                 val bytes = readGroup(archive, group.id, group.version, group.checksum)
                 return Unpooled.wrappedBuffer(unpack(bytes)).use { data ->
-                    val decoded = Group.unpack(data, group)
+                    val decoded = group.unpack(data)
                     try {
                         decoded.mapValues { (_, value) ->
                             ByteArray(value.readableBytes()).also { value.readBytes(it) }
@@ -435,12 +435,6 @@ public class Rs3LiveCacheResolver(
         private fun checksum(bytes: ByteArray): Int = CRC32().apply { update(bytes) }.value.toInt()
 
         private fun unpack(bytes: ByteArray): ByteArray {
-            require(bytes.size >= 5)
-            if (bytes[0].toInt() != 0) {
-                require(bytes.size >= 9 && ByteBuffer.wrap(bytes).getInt(5) in 0..64 * 1024 * 1024) {
-                    "Excessive RS3 decompressed group size"
-                }
-            }
             return Unpooled.wrappedBuffer(bytes).use { compressed ->
                 Js5Compression.uncompress(compressed).use { data ->
                     ByteArray(data.readableBytes()).also { data.readBytes(it) }

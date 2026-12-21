@@ -10,15 +10,14 @@ import net.rsprox.cache.api.type.GameValType
 import net.rsprox.cache.api.type.NpcType
 import net.rsprox.cache.api.type.VarBitType
 import net.rsprox.cache.clientscript.RSProxArchiveClientScriptIndex
+import net.rsprox.cache.js5.Js5Compression
+import net.rsprox.cache.js5.Js5Index
+import net.rsprox.cache.js5.use
 import net.rsprox.cache.resolver.CacheResolver
 import net.rsprox.cache.type.OldSchoolGameValType
 import net.rsprox.cache.type.OldSchoolNpcType
 import net.rsprox.cache.type.OldSchoolVarBitType
 import net.rsprox.cache.util.CacheGroupRequest
-import org.openrs2.buffer.use
-import org.openrs2.cache.Group
-import org.openrs2.cache.Js5Compression
-import org.openrs2.cache.Js5Index
 import kotlin.time.measureTime
 
 public class OldSchoolCache(
@@ -249,7 +248,7 @@ public class OldSchoolCache(
         try {
             return Js5Compression.uncompress(indexBuf).use { uncompressedIndex ->
                 Js5Compression.uncompress(groupBuf).use { uncompressedGroup ->
-                    Group.unpack(uncompressedGroup, checkNotNull(Js5Index.read(uncompressedIndex)[group]))
+                    checkNotNull(Js5Index.read(uncompressedIndex)[group]).unpack(uncompressedGroup)
                 }
             }
         } finally {
@@ -276,7 +275,7 @@ public class OldSchoolCache(
                     continue
                 }
                 Js5Compression.uncompress(compressed).use { group ->
-                    val files = Group.unpack(group, checkNotNull(indexes.getValue(request.archive)[request.group]))
+                    val files = checkNotNull(indexes.getValue(request.archive)[request.group]).unpack(group)
                     try {
                         consume(request, files)
                     } finally {

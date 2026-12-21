@@ -1,10 +1,10 @@
 package net.rsprox.cache.rs3
 
 import io.netty.buffer.Unpooled
+import net.rsprot.buffer.extensions.gjstr
 import net.rsprox.cache.api.rs3.Rs3Gameval
 import net.rsprox.cache.api.rs3.Rs3Gamevals
-import org.openrs2.buffer.readString
-import org.openrs2.buffer.use
+import net.rsprox.cache.js5.use
 import java.util.Locale
 
 /** Archive 67 debug-name packs. These groups are not ordinary multi-file config groups. */
@@ -35,7 +35,7 @@ internal object Rs3GamevalDecoder {
                     if (offset == -1) return@repeat
                     require(offset in 0 until tableLength) { "Invalid gameval string offset" }
                     buffer.readerIndex(tableStart + offset)
-                    var name = buffer.readString().lowercase(Locale.ROOT)
+                    var name = buffer.gjstr().lowercase(Locale.ROOT)
                     var id = ids[index]
                     var target = type
                     if (type != Rs3Gameval.SOUND) {

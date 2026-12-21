@@ -4,11 +4,9 @@ import com.github.michaelbull.logging.InlineLogger
 import io.netty.buffer.ByteBuf
 import net.rsprox.cache.Js5MasterIndex
 import net.rsprox.cache.dictionary.openrs2.CacheScope
+import net.rsprox.cache.js5.Js5DiskStore
 import net.rsprox.cache.util.atomicWrite
 import net.rsprox.cache.util.openOpenRs2DiskCache
-import org.openrs2.cache.DiskStore
-import org.openrs2.cache.Store
-import org.openrs2.cache.VersionTrailer
 import java.io.BufferedInputStream
 import java.nio.file.Files
 import java.nio.file.LinkOption
@@ -27,7 +25,7 @@ public class OpenRs2DiskCacheStore(
     private val storePath: Path = path.resolve(ZIP_CACHE_DIRECTORY)
     private val marker: Path = path.resolve(MARKER_FILE)
     private val lock: Any = locks.computeIfAbsent(path.toAbsolutePath().normalize()) { Any() }
-    private var store: Store? = null
+    private var store: Js5DiskStore? = null
 
     override fun get(
         archive: Int,
@@ -98,28 +96,24 @@ public class OpenRs2DiskCacheStore(
         }
     }
 
-    private fun openStore(): Store {
+    private fun openStore(): Js5DiskStore {
         hydrateIfNeeded()
         val existing = store
         if (existing != null) {
             return existing
         }
-        val opened = DiskStore.open(storePath)
+        val opened = Js5DiskStore(storePath)
         store = opened
         return opened
     }
 
     private fun read(
-        store: Store,
+        store: Js5DiskStore,
         archive: Int,
         group: Int,
     ): ByteBuf? {
         return try {
-            val buffer = store.read(archive, group)
-            if (archive != Store.ARCHIVESET) {
-                VersionTrailer.strip(buffer)
-            }
-            buffer
+            store.read(archive, group)
         } catch (e: Exception) {
             logger.debug(e) { "Unable to read OpenRS2 disk cache group $archive:$group from $cacheId" }
             null

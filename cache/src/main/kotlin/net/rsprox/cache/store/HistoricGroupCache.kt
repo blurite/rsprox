@@ -5,8 +5,8 @@ import net.rsprox.cache.CACHES_DIRECTORY
 import net.rsprox.cache.Js5MasterIndex
 import net.rsprox.cache.OPENRS2_DISK_CACHES_DIRECTORY
 import net.rsprox.cache.RSPROX_ARCHIVE_DISK_CACHES_DIRECTORY
+import net.rsprox.cache.js5.use
 import net.rsprox.cache.util.atomicWrite
-import org.openrs2.buffer.use
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.zip.CRC32

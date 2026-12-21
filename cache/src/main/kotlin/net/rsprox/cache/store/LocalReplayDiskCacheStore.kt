@@ -3,9 +3,7 @@ package net.rsprox.cache.store
 import com.github.michaelbull.logging.InlineLogger
 import io.netty.buffer.ByteBuf
 import net.rsprox.cache.Js5MasterIndex
-import org.openrs2.cache.DiskStore
-import org.openrs2.cache.Store
-import org.openrs2.cache.VersionTrailer
+import net.rsprox.cache.js5.Js5DiskStore
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
@@ -20,7 +18,7 @@ public class LocalReplayDiskCacheStore(
     private val path: Path,
 ) : ReplayDiskCacheStore {
     private val lock: Any = Any()
-    private var store: Store? = null
+    private var store: Js5DiskStore? = null
 
     override fun get(
         archive: Int,
@@ -38,7 +36,7 @@ public class LocalReplayDiskCacheStore(
     }
 
     public fun match(masterIndex: Js5MasterIndex): ReplayCacheMatch {
-        val buffer = get(Store.ARCHIVESET, Store.ARCHIVESET) ?: return ReplayCacheMatch.UNVERIFIABLE
+        val buffer = get(Js5DiskStore.ARCHIVESET, Js5DiskStore.ARCHIVESET) ?: return ReplayCacheMatch.UNVERIFIABLE
         try {
             val actual = ByteArray(buffer.readableBytes())
             buffer.getBytes(buffer.readerIndex(), actual)
@@ -59,7 +57,7 @@ public class LocalReplayDiskCacheStore(
         }
     }
 
-    private fun openStore(): Store {
+    private fun openStore(): Js5DiskStore {
         val existing = store
         if (existing != null) {
             return existing
@@ -70,23 +68,18 @@ public class LocalReplayDiskCacheStore(
         require(Files.isRegularFile(path.resolve(DATA_FILE), LinkOption.NOFOLLOW_LINKS)) {
             "Cache directory does not contain $DATA_FILE: $path"
         }
-        val opened = DiskStore.open(path)
+        val opened = Js5DiskStore(path)
         store = opened
         return opened
     }
 
     private fun read(
-        store: Store,
+        store: Js5DiskStore,
         archive: Int,
         group: Int,
     ): ByteBuf? {
         return try {
-            if (!store.exists(archive, group)) return null
-            val buffer = store.read(archive, group)
-            if (archive != Store.ARCHIVESET) {
-                VersionTrailer.strip(buffer)
-            }
-            buffer
+            store.read(archive, group)
         } catch (error: Exception) {
             logger.debug(error) { "Unable to read local replay cache group $archive:$group from $path" }
             null

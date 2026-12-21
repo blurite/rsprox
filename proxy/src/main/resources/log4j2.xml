@@ -34,6 +34,5 @@
 			<AppenderRef level="all" ref="roll-by-time-and-size"/>
 		</Root>
 		<Logger name="io.netty" level="info"/>
-		<Logger name="org.openrs2.compress" level="warn" additivity="false"/>
 	</Loggers>
 </Configuration>

@@ -3,10 +3,10 @@ package net.rsprox.cache.rs3
 import io.netty.buffer.Unpooled
 import net.rsprox.cache.CACHES_DIRECTORY
 import net.rsprox.cache.dictionary.openrs2.CacheScope
+import net.rsprox.cache.js5.Js5Compression
+import net.rsprox.cache.js5.Js5Index
+import net.rsprox.cache.js5.use
 import net.rsprox.cache.util.downloadOpenRs2Group
-import org.openrs2.buffer.use
-import org.openrs2.cache.Js5Compression
-import org.openrs2.cache.Js5Index
 import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.nio.ByteBuffer

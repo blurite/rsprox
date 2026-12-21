@@ -2,10 +2,8 @@ package net.rsprox.cache.store
 
 import com.github.michaelbull.logging.InlineLogger
 import io.netty.buffer.ByteBuf
+import net.rsprox.cache.js5.Js5DiskStore
 import net.rsprox.cache.util.openRSProxArchiveCache
-import org.openrs2.cache.DiskStore
-import org.openrs2.cache.Store
-import org.openrs2.cache.VersionTrailer
 import java.io.BufferedInputStream
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
@@ -28,7 +26,7 @@ public class RSProxArchiveDiskCacheStore internal constructor(
     private val storePath: Path = path.resolve(CACHE_DIRECTORY)
     private val marker: Path = path.resolve(MARKER_FILE)
     private val lock: Any = locks.computeIfAbsent(path.toAbsolutePath().normalize()) { Any() }
-    private var store: Store? = null
+    private var store: Js5DiskStore? = null
 
     override fun get(
         archive: Int,
@@ -96,13 +94,13 @@ public class RSProxArchiveDiskCacheStore internal constructor(
         }
     }
 
-    private fun openStore(): Store {
+    private fun openStore(): Js5DiskStore {
         hydrateIfNeeded()
         val existing = store
         if (existing != null) {
             return existing
         }
-        val opened = DiskStore.open(storePath)
+        val opened = Js5DiskStore(storePath)
         store = opened
         return opened
     }
@@ -158,16 +156,12 @@ public class RSProxArchiveDiskCacheStore internal constructor(
     }
 
     private fun read(
-        store: Store,
+        store: Js5DiskStore,
         archive: Int,
         group: Int,
     ): ByteBuf? {
         return try {
-            val buffer = store.read(archive, group)
-            if (archive != Store.ARCHIVESET) {
-                VersionTrailer.strip(buffer)
-            }
-            buffer
+            store.read(archive, group)
         } catch (error: Exception) {
             logger.debug(error) {
                 "Unable to read RSProx Archive cache group $archive:$group"
